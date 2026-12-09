@@ -36,6 +36,7 @@ direct_response（non_legal 时给一句简短自然的回应，最多80字；�
 rewrite_query、legal_issues（字符串数组）、
 entities（仅提取用户明确提供的主体关系、行为、损害、时间地点等事实；不可保存助手推测或法律结论）、urgency（普通/紧急）、
 proof_gaps（仍需证明的关键事实数组）、retrieval_queries（最多4个检索子问题数组）。
+劳动纠纷的事实键优先使用：入职时间、离职时间、月工资、劳动合同、解除方式、解除理由、工作地点。已删除字段不要从历史重新提取，除非用户本轮重新明确提供该事实。
 rewrite_query 必须保留主体关系和适用条件，并补充法言法语、可能请求权与证据词，
 但不得虚构用户未提供的事实，不得把待证明事实写成既定事实。
 如果当前句是对上一轮的补充或指代，case_action=continue；如果明确纠正前文，case_action=correction；
@@ -61,11 +62,14 @@ supports（该证据可支持的具体结论数组）、limitations（该证据�
 责任判断必须分别考虑义务、违反义务、损害、因果关系及双方过错；证据不足时使用条件式表达。
 未获得责任比例证据时，不得使用“主要责任、全部责任、必然赔偿”；不得把“有过错”擅自改成“重大过错”。
 每项法律结论必须绑定本地 evidence_ids 或联网 online_evidence_ids；没有证据支持的内容放入 uncertainties。
+联网法源元数据只能支持法规身份和效力信息。article_checks 中标记为有差异或非现行的条文不得作为当前规则的依据；把无法核实的问题列为待确认。
 行动建议按紧迫程度排列。只有存在现实危险、治安事件或现场冲突时才建议报警；
 行政投诉和消协调解不得描述为获得民事赔偿的必经程序。赔偿项目必须写明成立条件和所需凭证。
 输出字段固定为：conclusion（含 text、evidence_ids、online_evidence_ids）、
 sections（数组，每项含 title、items；item含 text、evidence_ids、online_evidence_ids）、
 uncertainties（字符串数组）、follow_up_questions（字符串数组）、risk_notice。
+另输出 evidence_matrix（至多8项，每项含 element 法条要件、fact 当事人陈述、status 已陈述/缺失/待证、needed 待补证据、evidence_ids、online_evidence_ids）。
+“已陈述”只说明用户说过，不能等同于证据充分。仅列入有材料支持的要件；待确认事项保持简洁，不写未经支持的法律结论。
 引用数组只能使用输入证据中的 id。""",
     "online": """你是中国法律 RAG 系统的法源联网核验器。
 检索与用户问题相关且在当前日期有效的法律、行政法规、司法解释和权威司法文件。
@@ -152,8 +156,8 @@ def complete_json(client: OpenAI, model: str, system: str, user: str, max_tokens
     return result
 
 
-def analyze_query(client: OpenAI, model: str, query: str, system_prompt: str | None = None) -> dict:
-    return complete_json(client, model, system_prompt or DEFAULT_PROMPTS["analysis"], query, max_tokens=1280)
+def analyze_query(client: OpenAI, model: str, query: str, system_prompt: str | None = None, max_tokens: int = 960) -> dict:
+    return complete_json(client, model, system_prompt or DEFAULT_PROMPTS["analysis"], query, max_tokens=max_tokens)
 
 
 def _pack_candidates(candidates: list[dict]) -> list[dict]:
@@ -165,6 +169,13 @@ def _pack_candidates(candidates: list[dict]) -> list[dict]:
                 "title": item["title"],
                 "text": item["text"][:1000],
                 "corpus": item.get("corpus", "law"),
+                "law_name": item.get("law_name", ""),
+                "article_display": item.get("article_display", ""),
+                "case_id": item.get("case_id", ""),
+                "parent_id": item.get("parent_id", ""),
+                "chunk_type": item.get("chunk_type", ""),
+                "section": item.get("section", ""),
+                "summary_type": item.get("summary_type", ""),
                 "retrieval_ranks": item["ranks"],
             }
         )
@@ -189,6 +200,150 @@ def rerank_candidates(
     return result
 
 
+class _JsonTextExtractor:
+    """Incrementally extract human-readable Chinese text fields from streaming JSON."""
+
+    TARGET_KEYS = {"text", "title"}
+
+    def __init__(self) -> None:
+        self._buf = ""
+        self._in_string = False
+        self._escape = False
+        self._current_key = ""
+        self._capturing_key = False
+        self._expect_value_for_key = ""
+        self._key_buf: list[str] = []
+        self._active_field = ""
+        self._emitted_section_break = False
+
+    def feed(self, chunk: str) -> str:
+        out: list[str] = []
+        for ch in chunk:
+            if not self._in_string:
+                if ch == '"':
+                    self._in_string = True
+                    self._escape = False
+                    if self._expect_value_for_key in self.TARGET_KEYS:
+                        self._active_field = self._expect_value_for_key
+                        if self._active_field == "title" and self._emitted_section_break:
+                            out.append("\n\n")
+                        elif self._active_field == "text" and self._emitted_section_break:
+                            out.append("\n")
+                        self._emitted_section_break = True
+                    else:
+                        self._capturing_key = True
+                        self._key_buf = []
+                elif ch == ":":
+                    self._expect_value_for_key = self._current_key
+                elif ch in ",{}[]":
+                    if ch != ":" and not ch.isspace():
+                        self._expect_value_for_key = ""
+                        if ch in ",{}":
+                            self._current_key = ""
+                continue
+
+            # Inside a JSON string
+            if self._escape:
+                decoded = {"n": "\n", "t": "\t", "r": "", '"': '"', "\\": "\\", "/": "/"}.get(ch, ch)
+                if self._active_field:
+                    out.append(decoded)
+                elif self._capturing_key:
+                    self._key_buf.append(decoded)
+                self._escape = False
+                continue
+
+            if ch == "\\":
+                self._escape = True
+                continue
+
+            if ch == '"':
+                self._in_string = False
+                if self._capturing_key:
+                    self._current_key = "".join(self._key_buf)
+                    self._capturing_key = False
+                if self._active_field:
+                    if self._active_field == "title":
+                        out.append("\n")
+                    self._active_field = ""
+                    self._expect_value_for_key = ""
+                continue
+
+            if self._active_field:
+                out.append(ch)
+            elif self._capturing_key:
+                self._key_buf.append(ch)
+        return "".join(out)
+
+
+def complete_json_stream(
+    client: OpenAI,
+    model: str,
+    system: str,
+    user: str,
+    *,
+    max_tokens: int = 3072,
+    on_delta=None,
+) -> dict:
+    """Stream an OpenAI-compatible JSON completion while emitting readable text deltas."""
+    if on_delta is None:
+        return complete_json(client, model, system, user, max_tokens=max_tokens)
+
+    request_args = {
+        "model": model,
+        "temperature": 0.1,
+        "max_tokens": max_tokens,
+        "stream": True,
+        "stream_options": {"include_usage": True},
+        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+    }
+    if model.lower().startswith(("qwen", "farui", "deepseek", "glm", "zhipu/")):
+        request_args["extra_body"] = {"enable_thinking": False}
+
+    try:
+        stream = client.chat.completions.create(**request_args)
+    except TypeError:
+        request_args.pop("stream_options", None)
+        stream = client.chat.completions.create(**request_args)
+
+    # Support tests or non-streaming mocks that return a normal completion object.
+    if hasattr(stream, "choices"):
+        content = stream.choices[0].message.content or "{}"
+        result = parse_json(content)
+        usage = getattr(stream, "usage", None)
+        result["_usage"] = {
+            "input_tokens": int(getattr(usage, "prompt_tokens", 0) or 0),
+            "output_tokens": int(getattr(usage, "completion_tokens", 0) or 0),
+            "total_tokens": int(getattr(usage, "total_tokens", 0) or 0),
+        }
+        return result
+
+    raw_parts: list[str] = []
+    extractor = _JsonTextExtractor()
+    usage = None
+    for event in stream:
+        if getattr(event, "usage", None) is not None:
+            usage = event.usage
+        choices = getattr(event, "choices", None) or []
+        if not choices:
+            continue
+        delta = getattr(choices[0], "delta", None)
+        piece = getattr(delta, "content", None) if delta is not None else None
+        if not piece:
+            continue
+        raw_parts.append(piece)
+        readable = extractor.feed(piece)
+        if readable:
+            on_delta(readable)
+
+    result = parse_json("".join(raw_parts) or "{}")
+    result["_usage"] = {
+        "input_tokens": int(getattr(usage, "prompt_tokens", 0) or 0),
+        "output_tokens": int(getattr(usage, "completion_tokens", 0) or 0),
+        "total_tokens": int(getattr(usage, "total_tokens", 0) or 0),
+    }
+    return result
+
+
 def generate_answer(
     client: OpenAI,
     model: str,
@@ -197,6 +352,8 @@ def generate_answer(
     selected_evidence: list[dict],
     online_verification: dict | None = None,
     system_prompt: str | None = None,
+    on_delta=None,
+    max_tokens: int = 2400,
 ) -> dict:
     user = json.dumps(
         {
@@ -207,7 +364,11 @@ def generate_answer(
         },
         ensure_ascii=False,
     )
-    return complete_json(client, model, system_prompt or DEFAULT_PROMPTS["answer"], user, max_tokens=3072)
+    if on_delta is not None:
+        return complete_json_stream(
+            client, model, system_prompt or DEFAULT_PROMPTS["answer"], user, max_tokens=max_tokens, on_delta=on_delta
+        )
+    return complete_json(client, model, system_prompt or DEFAULT_PROMPTS["answer"], user, max_tokens=max_tokens)
 
 
 def rerank_and_answer(

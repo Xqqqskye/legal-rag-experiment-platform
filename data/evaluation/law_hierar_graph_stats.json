@@ -1,0 +1,162 @@
+{
+  "schema_version": "legal_hierar_graph_v1 (LegalGraphRAG 3-Layer)",
+  "built_at": "2026-12-09T22:08:45+08:00",
+  "elapsed_sec": 19.468,
+  "output_dir": "E:\\LLMall\\数据集+代码\\data\\indexes\\law_hierar_graph",
+  "rule_layer": {
+    "unique_laws": 502,
+    "unique_articles": 29854,
+    "hierarchy_sections": 2838,
+    "resolved_citation_edges": 2851,
+    "articles_with_condition_logic": 23883,
+    "articles_with_consequence_logic": 20925,
+    "norm_type_distribution": {
+      "义务性规范": 9266,
+      "一般条款规范": 6718,
+      "责任/罚则规范": 3815,
+      "禁止性规范": 3544,
+      "程序/时效规范": 3407,
+      "授权/权利规范": 2388,
+      "定义/适用范围规范": 716
+    },
+    "top_inbound_cited_articles": [
+      [
+        "art:民法典:510",
+        27
+      ],
+      [
+        "art:刑法:234",
+        7
+      ],
+      [
+        "art:精神卫生法:30",
+        7
+      ],
+      [
+        "art:行政许可法:12",
+        7
+      ],
+      [
+        "art:企业破产法:2",
+        6
+      ],
+      [
+        "art:土地管理法:44",
+        6
+      ],
+      [
+        "art:产品质量法:49",
+        5
+      ],
+      [
+        "art:企业所得税法:3",
+        5
+      ],
+      [
+        "art:危险化学品安全法:58",
+        5
+      ],
+      [
+        "art:进出境动植物检疫法:18",
+        5
+      ],
+      [
+        "art:食品安全法:50",
+        5
+      ],
+      [
+        "art:香港特别行政区维护国家安全法:55",
+        5
+      ]
+    ]
+  },
+  "ontology_layer": {
+    "unique_feature_nodes": 56,
+    "statute_feature_edges": 66175,
+    "case_feature_edges": 3091,
+    "domain_distribution": {
+      "综合法规": 9537,
+      "诉讼仲裁与执行": 4093,
+      "合同与债": 2740,
+      "公司与商事": 2530,
+      "行政与治安": 2327,
+      "刑事犯罪": 1717,
+      "消费者与市场监管": 1508,
+      "劳动与社保": 1206,
+      "知识产权": 997,
+      "物权与担保": 959,
+      "宪法与民法总则": 951,
+      "婚姻家庭继承": 790,
+      "侵权责任": 499
+    },
+    "top_features": [
+      [
+        "subject_role:国家机关与公职人员",
+        11589
+      ],
+      [
+        "domain:综合法规",
+        9537
+      ],
+      [
+        "domain:诉讼仲裁与执行",
+        4093
+      ],
+      [
+        "domain:合同与债",
+        2740
+      ],
+      [
+        "domain:公司与商事",
+        2530
+      ],
+      [
+        "liability_remedy:行政责任",
+        2413
+      ],
+      [
+        "domain:行政与治安",
+        2327
+      ],
+      [
+        "conduct:诉讼举证与时效程序",
+        2122
+      ],
+      [
+        "domain:刑事犯罪",
+        1717
+      ],
+      [
+        "domain:消费者与市场监管",
+        1508
+      ],
+      [
+        "liability_remedy:刑事责任",
+        1444
+      ],
+      [
+        "conduct:行政执法与监管",
+        1436
+      ],
+      [
+        "domain:劳动与社保",
+        1206
+      ],
+      [
+        "subject_role:公司与股东高管",
+        1156
+      ],
+      [
+        "conduct:借贷与担保物权",
+        1074
+      ]
+    ]
+  },
+  "fact_layer_bridge": {
+    "cases_indexed": 723,
+    "case_to_article_edges": 1319,
+    "articles_linked_to_cases": 673
+  },
+  "total_typed_edges": 106276,
+  "meta_jsonl_enriched_rows": 30109
+}

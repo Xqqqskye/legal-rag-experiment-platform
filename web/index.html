@@ -18,13 +18,13 @@
       </div>
     </div>
     <div class="header-proof" aria-label="平台能力">
-      <span class="proof-chip">实时检索</span>
-      <span class="proof-chip">法源可追溯</span>
-      <span class="proof-chip">实验可复现</span>
+      <span class="proof-chip">多查询与法条图谱</span>
+      <span class="proof-chip">流式校验闭环</span>
+      <span class="proof-chip">办案计算与交付</span>
     </div>
   </header>
   <div class="mode-switch" role="tablist" aria-label="工作模式">
-    <button class="mode-btn active" id="chatModeBtn" role="tab" aria-selected="true"><span class="mode-number">01</span>多轮对话</button>
+    <button class="mode-btn active" id="chatModeBtn" role="tab" aria-selected="true"><span class="mode-number">01</span>办案对话工作台</button>
     <button class="mode-btn" id="singleModeBtn" role="tab" aria-selected="false"><span class="mode-number">02</span>单次问答</button>
     <button class="mode-btn" id="compareModeBtn" role="tab" aria-selected="false"><span class="mode-number">03</span>A/B 对照实验</button>
     <button class="mode-btn" id="batchModeBtn" role="tab" aria-selected="false"><span class="mode-number">04</span>批量评测与记录</button>
@@ -44,18 +44,23 @@
     <div class="model-config" aria-label="各阶段模型选择">
       <label class="model-choice"><span>① 意图识别与改写</span><select id="analysisModel" aria-label="意图识别与改写模型"><option>正在读取模型…</option></select><small>优先速度和稳定 JSON，不需要旗舰模型。</small></label>
       <label class="model-choice"><span>② 法条适用性重排</span><select id="rerankModel" aria-label="法条适用性重排模型"><option>正在读取模型…</option></select><small>只筛选能够支持本案结论的法条，不参与最终措辞。</small></label>
-      <label class="model-choice"><span>③ 法律回答生成</span><select id="answerModel" aria-label="法律回答模型"><option>正在读取模型…</option></select><small>只接收重排后的证据，负责条件化结论和行动建议。</small></label>
+      <label class="model-choice"><span>③ 法律回答生成</span><select id="answerModel" aria-label="法律回答模型"><option>正在读取模型…</option></select><small>只接收重排后的法条与案例，负责条件化结论和行动建议。</small></label>
       <label class="model-choice"><span>④ 回答质量评估</span><select id="evaluationModel" aria-label="回答质量评估模型"><option>正在读取模型…</option></select><small>推荐使用比回答模型更强或不同家族的模型，减少自评偏差。</small></label>
       <label class="model-choice"><span>⑤ 联网法源核验</span><select id="onlineModel" aria-label="联网检索模型"><option>正在读取模型…</option></select><small>核验法规时效和版本，优先保留政府与司法机关来源。</small></label>
     </div>
     <div class="config-row">
       <label><input type="checkbox" id="useRewrite" checked> 启用 Query 改写</label>
+      <label><input type="checkbox" id="useMultiQuery" checked> 多子查询</label>
+      <label><input type="checkbox" id="useEvidenceGuard"> 证据不足时降级</label>
+      <label><input type="checkbox" id="useCorrectiveRag"> Corrective RAG 反思补检</label>
+      <label><input type="checkbox" id="useLawGraph" checked> 法条引用图谱扩展</label>
       <label><input type="checkbox" id="includeCases" checked> 检索参考案例</label>
       <label><input type="checkbox" id="runEvaluation" checked> 运行质量评估</label>
       <label><input type="checkbox" id="useOnlineSearch"> 权威法源联网核验（可能增加 30–90 秒）</label>
       <label>检索策略 <select id="retrieveMode"><option>BM25 + Qwen3.7 向量 + RRF</option><option>仅 BM25</option><option>仅 Qwen3.7 向量</option></select></label>
+      <label>重排策略 <select id="singleRerankMode"><option value="direct_rrf">直接 RRF（最快）</option><option value="local_cross_encoder">轻量 Cross-Encoder</option><option value="dashscope_rerank">专业 Rerank (gte-rerank)</option><option value="llm_rerank">LLM 适用性重排</option></select></label>
       <label>最终上下文 <select id="finalTopK"><option value="3">Top 3</option><option value="5" selected>Top 5</option></select></label>
-      <label><input type="checkbox" id="skipRerank" checked> 直接 RRF（跳过 LLM 重排）</label>
+      <label><input type="checkbox" id="skipRerank" checked hidden></label>
       <label>提示词版本 <select id="singlePromptProfile"><option value="default">默认提示词</option><option value="A">实验室 A</option><option value="B">实验室 B</option></select></label>
     </div>
     <div class="examples" aria-label="示例问题">
@@ -87,23 +92,140 @@
   </div>
 
   <section class="mode-view experiment-shell" id="chatMode">
-    <div class="chat-layout">
+    <div class="chat-layout" id="chatWorkspaceLayout">
       <aside class="chat-sidebar">
-        <div class="chat-toolbar"><h2>我的会话</h2><button class="secondary-btn" id="newChatSession">新建</button></div>
-        <p class="note">会话与案情自动保存，随时继续咨询。</p>
+        <div class="chat-toolbar"><h2>我的案件</h2><button class="secondary-btn" id="newChatSession">新建</button></div>
+        <p class="note">对话、案情记忆、证据、计算与文书按案件一体保存。</p>
         <div class="chat-session-list" id="chatSessionList"><p class="note">正在加载会话…</p></div>
       </aside>
       <main class="chat-main">
         <div class="chat-header">
-          <div><h2 id="chatTitle">请选择或新建会话</h2><p class="note">当前链路：上下文理解与意图识别 + 法条/案例混合检索 + 直接 RRF</p></div>
-          <div class="chat-header-actions"><button class="secondary-btn" id="toggleChatMemory" aria-expanded="false" aria-controls="chatMemory">案件记忆</button><button class="secondary-btn" id="deleteChatSession">删除会话</button></div>
-          <div class="chat-memory hidden" id="chatMemory" role="region" aria-label="当前案件记忆">尚未记录案件事实。</div>
+          <div><h2 id="chatTitle">请选择或新建会话</h2><p class="note">当前链路：PII 脱敏网关 + 多子查询 + 法条图谱 + 流式校验闭环</p></div>
+          <div class="chat-header-actions">
+            <button class="secondary-btn" id="toggleChatMemory" aria-expanded="true" aria-controls="caseDock">收起工作台</button>
+            <button class="secondary-btn" id="deleteChatSession">删除会话</button>
+          </div>
         </div>
         <div class="chat-messages" id="chatMessages"><p class="note">新建会话后开始多轮法律咨询。</p></div>
         <div class="chat-compose"><textarea id="chatInput" aria-label="法律咨询问题" placeholder="描述你的问题，或补充案情…"></textarea><button id="sendChatMessage">发送 <span aria-hidden="true" style="margin-left:8px">↑</span></button></div>
-        <div class="config-row"><label><input type="checkbox" id="chatIncludeCases" checked> 检索参考案例</label><span class="note">取消后只检索法条；案例仅在相关时作为参考。</span></div>
+        <div class="config-row">
+          <label>重排 <select id="chatRerankMode"><option value="direct_rrf">直接 RRF</option><option value="local_cross_encoder">轻量 Cross-Encoder</option><option value="dashscope_rerank">专业 Rerank</option><option value="llm_rerank">LLM 重排</option></select></label>
+          <label><input type="checkbox" id="chatAutoRoute" checked> 智能动态路由</label>
+          <label><input type="checkbox" id="chatIncludeCases" checked> 检索参考案例</label>
+          <label><input type="checkbox" id="chatLawGraph" checked> 法条图谱扩展</label>
+          <label><input type="checkbox" id="chatCorrectiveRag" checked> Corrective RAG</label>
+          <label><input type="checkbox" id="chatOnline"> 联网核验</label>
+          <label><input type="checkbox" id="chatReview"> 深度核验回答</label>
+        </div>
         <p class="note" id="chatLatency" role="status"></p>
+        <ol id="chatProgress" class="chat-progress" aria-label="本轮执行进度"></ol>
       </main>
+      <aside class="case-dock" id="caseDock" aria-label="当前案件办案工作台">
+        <div class="case-dock-head">
+          <div>
+            <div class="section-kicker">Case Workspace</div>
+            <h2>当前案件工作台</h2>
+          </div>
+          <span class="mini-badge teal" id="dockFactBadge">已记录 0 项事实</span>
+        </div>
+        <div class="case-dock-tabs" role="tablist" aria-label="案件工作台面板">
+          <button type="button" class="wb-tab active" data-wb-tab="memory">案情记忆</button>
+          <button type="button" class="wb-tab" data-wb-tab="calc">法律计算</button>
+          <button type="button" class="wb-tab" data-wb-tab="evidence">证据 / OCR</button>
+          <button type="button" class="wb-tab" data-wb-tab="contract">合同体检</button>
+          <button type="button" class="wb-tab" data-wb-tab="artifact">生成文书</button>
+        </div>
+        <div class="case-dock-body">
+          <!-- 0. Case Memory (always synced with current session) -->
+          <div class="wb-panel" id="wbPanelMemory">
+            <p class="note" style="margin:0 0 10px">以下结构化案情与左侧对话实时共享，也自动联动右侧计算器与文书模板。</p>
+            <div class="chat-memory chat-memory-inline" id="chatMemory" role="region" aria-label="当前案件记忆">尚未记录案件事实。</div>
+          </div>
+
+          <!-- 1. Deterministic Calculators -->
+          <div class="wb-panel hidden" id="wbPanelCalc">
+            <div class="flow-head" style="margin-bottom:8px">
+              <div><div class="section-kicker">Deterministic Legal Tools</div><h3>法定规则精确测算</h3></div>
+              <button type="button" class="secondary-btn" id="calcPrefillFromMemory">同步本案记忆</button>
+            </div>
+            <p class="note" style="margin-top:0">后端确定性公式计算，明确法源版本与边界提醒。</p>
+            <div class="wb-subnav" id="calcTypeTabs" style="margin:10px 0 6px;gap:6px"></div>
+            <p class="note" id="calcStatuteNote"></p>
+            <form id="calcForm">
+              <div class="wb-form-grid" id="calcFormFields"></div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <button type="submit" class="run-btn" id="runCalcBtn">执行精确测算</button>
+                <span class="note" id="calcStatus" style="margin:0"></span>
+              </div>
+            </form>
+            <div id="calcResultArea" style="margin-top:12px"><p class="note">填写参数并点击“执行精确测算”生成测算卡片。</p></div>
+          </div>
+
+          <!-- 2. Multimodal Evidence Upload & OCR -->
+          <div class="wb-panel hidden" id="wbPanelEvidence">
+            <div class="section-kicker">Multimodal Intake</div>
+            <h3>上传本案证据 / OCR 提取</h3>
+            <p class="note">支持 PDF / DOCX / TXT / 图片（≤10MB，PDF ≤30页）。上云前自动脱敏，勾选确认后直接写入本案记忆。</p>
+            <div class="upload-box" id="evidenceDropzone" style="margin-top:10px;padding:16px">
+              <strong>点击选择证据文件</strong>
+              <p class="note">合同、辞退通知书、借条、工资条、聊天截图</p>
+              <input type="file" id="evidenceFileInput" accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp" hidden>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+              <button type="button" class="secondary-btn" id="loadSampleNoticeBtn">载入辞退通知书示例</button>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="evidenceUseLlm" checked> 云端深度抽取（先脱敏）</label>
+            </div>
+            <p class="note" id="evidenceStatus"></p>
+            <div id="evidencePreviewArea" style="margin-top:10px"></div>
+            <h4 style="margin-top:14px">待确认事实（确认后写入本案记忆）</h4>
+            <div id="proposedFactsArea" style="margin-top:8px"><p class="note">上传或载入示例材料后，在此审阅并确认事实。</p></div>
+          </div>
+
+          <!-- 3. Contract Risk Review -->
+          <div class="wb-panel hidden" id="wbPanelContract">
+            <div class="flow-head" style="margin-bottom:8px">
+              <div><div class="section-kicker">Contract Risk Audit</div><h3>合同风险体检</h3></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button type="button" class="secondary-btn" id="loadSampleContractBtn">高风险示例</button>
+                <button type="button" class="secondary-btn" id="uploadContractFileBtn">导入文件</button>
+                <input type="file" id="contractFileInput" accept=".pdf,.docx,.txt,.md" hidden>
+              </div>
+            </div>
+            <div class="wb-form-grid" style="margin:8px 0">
+              <label class="full">合同类型（可选）<input type="text" id="contractTypeInput" placeholder="如：劳动合同 / 房屋租赁合同"></label>
+              <label class="full">合同条款原文<textarea id="contractTextInput" rows="5" placeholder="粘贴合同条款，按条标注红/黄/绿风险点并生成修改 Diff…"></textarea></label>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="contractUseLlm" checked> 规则 + 大模型联合审阅</label>
+              <button type="button" class="run-btn" id="runContractReviewBtn">开始合同体检</button>
+            </div>
+            <p class="note" id="contractReviewStatus"></p>
+            <div id="contractReviewResult"></div>
+          </div>
+
+          <!-- 4. DOCX Legal Artifacts -->
+          <div class="wb-panel hidden" id="wbPanelArtifact">
+            <div class="section-kicker">Legal Deliverables</div>
+            <h3>基于本案记忆生成文书 (.docx)</h3>
+            <p class="note">自动带入当前案件事实，缺失字段在预览与 Word 中同步标黄。</p>
+            <div class="wb-subnav" id="artifactTemplateTabs" style="margin:10px 0 6px;gap:6px"></div>
+            <p class="note" id="artifactTemplateDesc"></p>
+            <div class="wb-form-grid" id="artifactOverrideFields"></div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="artifactConfirmedOnly"> 仅用已确认事实</label>
+              <button type="button" class="secondary-btn" id="previewArtifactBtn">刷新预览</button>
+              <button type="button" class="run-btn" id="downloadArtifactBtn">导出 Word (.docx)</button>
+            </div>
+            <p class="note" id="artifactStatus"></p>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+              <strong id="artifactPreviewTitle" style="font-size:13px">文书实时预览</strong>
+              <span class="mini-badge warn" id="artifactMissingBadge">待补字段：—</span>
+            </div>
+            <div id="artifactMissingList" class="turn-badges" style="margin:6px 0 8px"></div>
+            <div class="artifact-preview-box" id="artifactPreviewBox" style="max-height:320px">选择模板并点击“刷新预览”查看标黄待补项。</div>
+          </div>
+        </div>
+      </aside>
     </div>
   </section>
 
@@ -125,7 +247,7 @@
             <label>联网模型<select id="cmpAOnline"></select></label>
             <label>提示词版本<select id="cmpAPromptProfile"><option value="default">默认提示词</option><option value="A" selected>实验室 A</option><option value="B">实验室 B</option></select></label>
           </div>
-          <div class="pipeline-checks"><label><input type="checkbox" id="cmpARewrite" checked> Query 改写</label><label><input type="checkbox" id="cmpAEval" checked> 自动评估</label><label><input type="checkbox" id="cmpAWeb"> 联网核验</label><label><input type="checkbox" id="cmpAIncludeCases" checked> 检索参考案例</label></div>
+          <div class="pipeline-checks"><label><input type="checkbox" id="cmpARewrite" checked> Query 改写</label><label><input type="checkbox" id="cmpAEval" checked> 自动评估</label><label><input type="checkbox" id="cmpAWeb"> 联网核验</label><label><input type="checkbox" id="cmpAIncludeCases" checked> 检索参考案例</label><label><input type="checkbox" id="cmpAMulti"> 多子查询</label><label><input type="checkbox" id="cmpAGuard"> 证据不足时降级</label></div>
         </div>
         <div class="pipeline-config">
           <h3>方案 B · Challenger</h3>
@@ -139,7 +261,7 @@
             <label>联网模型<select id="cmpBOnline"></select></label>
             <label>提示词版本<select id="cmpBPromptProfile"><option value="default">默认提示词</option><option value="A">实验室 A</option><option value="B" selected>实验室 B</option></select></label>
           </div>
-          <div class="pipeline-checks"><label><input type="checkbox" id="cmpBRewrite" checked> Query 改写</label><label><input type="checkbox" id="cmpBEval" checked> 自动评估</label><label><input type="checkbox" id="cmpBWeb"> 联网核验</label><label><input type="checkbox" id="cmpBIncludeCases" checked> 检索参考案例</label></div>
+          <div class="pipeline-checks"><label><input type="checkbox" id="cmpBRewrite" checked> Query 改写</label><label><input type="checkbox" id="cmpBEval" checked> 自动评估</label><label><input type="checkbox" id="cmpBWeb"> 联网核验</label><label><input type="checkbox" id="cmpBIncludeCases" checked> 检索参考案例</label><label><input type="checkbox" id="cmpBMulti"> 多子查询</label><label><input type="checkbox" id="cmpBGuard"> 证据不足时降级</label></div>
         </div>
       </div>
       <div class="compare-run"><p class="note">两套方案顺序运行，避免并发资源竞争污染延迟数据。</p><button class="run-btn" id="runCompare">运行 A/B 实验</button></div>
@@ -192,7 +314,7 @@
             <label>联网模型<select id="batchAOnline"></select></label>
             <label>提示词版本<select id="batchAPromptProfile"><option value="default">默认提示词</option><option value="A" selected>实验室 A</option><option value="B">实验室 B</option></select></label>
           </div>
-          <div class="pipeline-checks"><label><input type="checkbox" id="batchARewrite" checked> Query 改写</label><label><input type="checkbox" id="batchAEval" checked> 自动评估</label><label><input type="checkbox" id="batchAWeb"> 联网核验</label><label><input type="checkbox" id="batchAIncludeCases" checked> 检索参考案例</label></div>
+          <div class="pipeline-checks"><label><input type="checkbox" id="batchARewrite" checked> Query 改写</label><label><input type="checkbox" id="batchAEval" checked> 自动评估</label><label><input type="checkbox" id="batchAWeb"> 联网核验</label><label><input type="checkbox" id="batchAIncludeCases" checked> 检索参考案例</label><label><input type="checkbox" id="batchAMulti"> 多子查询</label><label><input type="checkbox" id="batchAGuard"> 证据不足时降级</label></div>
         </div>
         <div class="pipeline-config">
           <h3>方案 B · Challenger</h3>
@@ -206,7 +328,7 @@
             <label>联网模型<select id="batchBOnline"></select></label>
             <label>提示词版本<select id="batchBPromptProfile"><option value="default">默认提示词</option><option value="A">实验室 A</option><option value="B" selected>实验室 B</option></select></label>
           </div>
-          <div class="pipeline-checks"><label><input type="checkbox" id="batchBRewrite" checked> Query 改写</label><label><input type="checkbox" id="batchBEval" checked> 自动评估</label><label><input type="checkbox" id="batchBWeb"> 联网核验</label><label><input type="checkbox" id="batchBIncludeCases" checked> 检索参考案例</label></div>
+          <div class="pipeline-checks"><label><input type="checkbox" id="batchBRewrite" checked> Query 改写</label><label><input type="checkbox" id="batchBEval" checked> 自动评估</label><label><input type="checkbox" id="batchBWeb"> 联网核验</label><label><input type="checkbox" id="batchBIncludeCases" checked> 检索参考案例</label><label><input type="checkbox" id="batchBMulti"> 多子查询</label><label><input type="checkbox" id="batchBGuard"> 证据不足时降级</label></div>
         </div>
       </div>
       <div class="compare-run"><p class="note" id="batchEstimate">选择样本后运行；每条样本依次执行 A、B 两套完整链路。</p><button class="run-btn" id="runBatch">开始批量实验</button></div>
@@ -253,7 +375,7 @@
       </div>
     </div>
   </section>
-  <div class="footer">每次请求都实时检索本地法律索引，并可对检索证据、引用和答案质量进行自动评估。</div>
+  <div class="footer">每次请求都实时检索本地法条与案例，并可评估引用和答案质量。</div>
 </div>
 
 <script src="api-client.js"></script>
@@ -352,11 +474,39 @@ function clipped(text, limit = 160) {
   const value = String(text || "").replace(/\s+/g, " ").trim();
   return value.length > limit ? value.slice(0, limit) + "…" : value;
 }
+function sourceKind(item) {
+  if (!item) return "法条";
+  if (item.corpus === "case" || item.case_id || item.parent_id || item.chunk_type) return "案例";
+  return /(?:案|判决书|裁定书)$/.test(String(item.title || "").trim()) ? "案例" : "法条";
+}
+function sourceTypeMap(contexts) {
+  return new Map((contexts || []).map(item => [Number(item.id), sourceKind(item)]));
+}
+function groupCaseContexts(contexts) {
+  const groups = [];
+  const byCase = new Map();
+  for (const item of contexts || []) {
+    if (sourceKind(item) !== "案例") {
+      groups.push({ item, items: [item] });
+      continue;
+    }
+    const key = String(item.parent_id || item.case_id || item.title || item.id);
+    let group = byCase.get(key);
+    if (!group) {
+      group = { item, items: [] };
+      byCase.set(key, group);
+      groups.push(group);
+    }
+    group.items.push(item);
+  }
+  return groups;
+}
 function hitList(items, label) {
   return items.map((item, index) => {
     const text = typeof item === "string" ? item : item.text;
     const title = typeof item === "string" ? "" : item.title;
-    return `<div class="law-hit"><span class="rank">${index + 1}</span><div><span class="method-tag">${label}</span>${title ? `<strong>${escapeHtml(title)}</strong>` : ""}<div class="law-text">${escapeHtml(clipped(text, 190))}</div></div></div>`;
+    const kind = typeof item === "string" ? "法条" : sourceKind(item);
+    return `<div class="law-hit"><span class="rank">${index + 1}</span><div><span class="method-tag">${kind} · ${label}</span>${title ? `<strong>${escapeHtml(title)}</strong>` : ""}<div class="law-text">${escapeHtml(clipped(text, 190))}</div></div></div>`;
   }).join("");
 }
 function renderNonLegal(question, intent) {
@@ -453,26 +603,89 @@ function renderLiveError(message) {
   document.getElementById("retrievalSection").innerHTML = `<div class="answer-warning">请确认 Elasticsearch、FastAPI 和 API Key 均已就绪，然后重试。</div>`;
   ["fusionSection", "rerankSection", "onlineSection", "contextSection", "answerSection", "evaluationSection"].forEach(id => document.getElementById(id).style.display = "none");
 }
-function citationHtml(entry, prefix = "evidence") {
-  const local = (entry.evidence_ids || []).map(id => `<a class="citation-chip" href="#${prefix}-${Number(id)}" title="跳转到证据 ${Number(id)}">[${Number(id)}]</a>`).join("");
-  const online = (entry.online_evidence_ids || []).map(id => `<a class="citation-chip" href="#${prefix}-online-${Number(id)}" title="跳转到联网证据 ${Number(id)}">[联网${Number(id)}]</a>`).join("");
+function citationHtml(entry, prefix = "source", kinds = new Map()) {
+  const local = (entry.evidence_ids || []).map(id => {
+    const kind = kinds.get(Number(id)) || "法条";
+    return `<a class="citation-chip" href="#${prefix}-${Number(id)}" title="跳转到${kind}${Number(id)}">[${kind}${Number(id)}]</a>`;
+  }).join("");
+  const online = (entry.online_evidence_ids || []).map(id => `<a class="citation-chip" href="#${prefix}-online-${Number(id)}" title="跳转到联网法源 ${Number(id)}">[联网法源${Number(id)}]</a>`).join("");
   return local + online;
 }
-function linkifyCitations(text, prefix = "evidence") {
+function linkifyCitations(text, prefix = "source", kinds = new Map()) {
   return escapeHtml(text || "").replace(/\[(联网)?(\d+)\]/g, (match, online, id) => {
-    const target = `${prefix}-${online ? "online-" : ""}${Number(id)}`;
-    return `<a class="citation-chip" href="#${target}" title="跳转到${online ? "联网" : ""}证据 ${Number(id)}">${match}</a>`;
+    const number = Number(id);
+    const target = `${prefix}-${online ? "online-" : ""}${number}`;
+    const label = online ? `联网法源${number}` : `${kinds.get(number) || "法条"}${number}`;
+    return `<a class="citation-chip" href="#${target}" title="跳转到${label}">[${label}]</a>`;
   });
 }
 function renderStructuredAnswer(data) {
   const structured = data.answer_structured || {};
   const conclusion = structured.conclusion || {};
   const sections = structured.sections || [];
-  if (!conclusion.text && !sections.length) return `<div class="answer-box">${linkifyCitations(data.answer || "")}</div>`;
-  const lead = conclusion.text ? `<div class="answer-lead"><strong>初步结论</strong><p>${linkifyCitations(conclusion.text)}${citationHtml(conclusion)}</p></div>` : "";
-  const cards = sections.map(section => `<div class="answer-section-card"><h4>${escapeHtml(section.title || "建议")}</h4><ol>${(section.items || []).map(item => `<li>${linkifyCitations(item.text || "")}${citationHtml(item)}</li>`).join("")}</ol></div>`).join("");
+  const kinds = sourceTypeMap(data.contexts || []);
+  if (!conclusion.text && !sections.length) return `<div class="answer-box">${linkifyCitations(data.answer || "", "source", kinds)}</div>`;
+  const lead = conclusion.text ? `<div class="answer-lead"><strong>初步结论</strong><p>${linkifyCitations(conclusion.text, "source", kinds)}${citationHtml(conclusion, "source", kinds)}</p></div>` : "";
+  const cards = sections.map(section => `<div class="answer-section-card"><h4>${escapeHtml(section.title || "建议")}</h4><ol>${(section.items || []).map(item => `<li>${linkifyCitations(item.text || "", "source", kinds)}${citationHtml(item, "source", kinds)}</li>`).join("")}</ol></div>`).join("");
   const uncertain = (structured.uncertainties || []).length ? `<div class="answer-section-card"><h4>尚待确认</h4><ol>${structured.uncertainties.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ol></div>` : "";
   return `<div class="answer-structured">${lead}${cards}${uncertain}</div>`;
+}
+function evidenceMatrix(rows, prefix, kinds) {
+  if (!rows?.length) return "";
+  const chipClass = status => status === "已陈述" ? "stated" : (status === "缺失" ? "missing" : "pending");
+  const trs = rows.map(row => `<tr>
+    <td><strong>${escapeHtml(row.element)}</strong></td>
+    <td>${escapeHtml(row.fact || "—")}</td>
+    <td><span class="status-chip ${chipClass(row.status)}">${escapeHtml(row.status)}</span></td>
+    <td>${escapeHtml(row.needed || "—")} ${citationHtml(row, prefix, kinds)}</td>
+  </tr>`).join("");
+  return `<details class="turn-details"><summary>IRAC 要件与证据对照表（${rows.length} 项 · “已陈述”不等同于证据充分）</summary>
+    <table class="matrix-table"><thead><tr><th>法条构成要件</th><th>当事人陈述事实</th><th>状态（陈述/举证分离）</th><th>待补证据与依据引用</th></tr></thead><tbody>${trs}</tbody></table></details>`;
+}
+function lawGraphBlock(graph) {
+  const edges = graph?.edges || [];
+  if (!edges.length) return "";
+  return `<details class="turn-details"><summary>法条引用图谱扩展（+${edges.length} 条 · ${Number(graph.hops || 1)} 跳上限）</summary>
+    <div class="graph-edge-list">${edges.map(edge => `<div class="graph-edge"><strong>${escapeHtml(edge.from_title)}</strong> → <span class="mini-badge">${escapeHtml(edge.relation_type || "引用")}</span> <strong>${escapeHtml(edge.to_title)}</strong> <span class="note">（依据：${escapeHtml(edge.raw_ref || "")} · 第 ${Number(edge.hop || 1)} 跳）</span></div>`).join("")}</div></details>`;
+}
+function caseAnalysisBlock(analysis, prefix = "source") {
+  if (!analysis || analysis.status !== "completed" || !(analysis.case_comparisons || []).length) return "";
+  const scope = analysis.sample_scope || {};
+  const jump = id => id ? `<a class="citation-chip" href="#${prefix}-${Number(id)}" title="跳转到案例${Number(id)}原文">[案例${Number(id)}]</a>` : "";
+  const supList = (analysis.supported_points || []).map(item => `<li>${escapeHtml(item.point)} ${jump(item.evidence_id)}</li>`).join("") || "<li>本次案例片段未见明确支持条目</li>";
+  const rejList = (analysis.unsupported_points || []).map(item => `<li>${escapeHtml(item.point)} ${jump(item.evidence_id)}</li>`).join("") || "<li>本次案例片段未见明确驳回条目</li>";
+  const comps = (analysis.case_comparisons || []).map(item => `<div class="case-comp-item">
+    <div><strong>${escapeHtml(item.title)}</strong> <span class="mini-badge">${escapeHtml(item.court_stance)}</span> ${jump(item.evidence_id)}</div>
+    <p class="note" style="margin-top:4px"><strong>核心裁判要点：</strong>${escapeHtml(item.holding_summary || "")}</p>
+    <p class="note"><strong>相似事实：</strong>${escapeHtml((item.similarities || []).join("；"))}</p>
+    <p class="note"><strong>关键差异：</strong>${escapeHtml((item.differences || []).join("；"))}</p>
+  </div>`).join("");
+  return `<details class="turn-details"><summary>类案裁判尺度分析（基于 ${Number(scope.case_count || 0)} 件召回案例）</summary>
+    <p class="note">${escapeHtml(scope.note || "")}</p>
+    ${analysis.overall_takeaway ? `<p style="margin-top:6px;font-size:12px">${escapeHtml(analysis.overall_takeaway)}</p>` : ""}
+    <div class="case-analysis-grid">
+      <div class="case-col support"><h5>法院支持要点</h5><ul>${supList}</ul></div>
+      <div class="case-col reject"><h5>法院不支持 / 限定要点</h5><ul>${rejList}</ul></div>
+    </div>
+    ${comps}</details>`;
+}
+function turnMetaBadges(result) {
+  const badges = [];
+  if (result.query_route?.label) badges.push(`<span class="mini-badge teal">路由：${escapeHtml(result.query_route.label)}</span>`);
+  const rrLabels = { direct_rrf: "直接 RRF", local_cross_encoder: "轻量 Cross-Encoder", dashscope_rerank: "专业 Rerank", llm_rerank: "LLM 重排" };
+  if (result.rerank_mode) badges.push(`<span class="mini-badge">重排：${escapeHtml(rrLabels[result.rerank_mode] || result.rerank_mode)}</span>`);
+  if ((result.law_graph?.expanded_count || 0) > 0) badges.push(`<span class="mini-badge teal">法条图谱 +${Number(result.law_graph.expanded_count)}</span>`);
+  if ((result.correction?.corrective_attempts || 0) > 0) badges.push(`<span class="mini-badge warn">Corrective RAG 补检 +${Number(result.correction.added_evidence_count || 0)} 证据</span>`);
+  if ((result.privacy?.masked_identifiers || 0) > 0) badges.push(`<span class="mini-badge teal">PII 脱敏 ${Number(result.privacy.masked_identifiers)} 项${result.privacy.restored_locally ? " · 已本地还原" : ""}</span>`);
+  return badges.length ? `<div class="turn-badges">${badges.join("")}</div>` : "";
+}
+function articleChecks(rows) {
+  if (!rows?.length) return "";
+  return '<details class="turn-details"><summary>入选条文核验</summary><ul>' + rows.map(row => {
+    const label = escapeHtml([row.law, row.article, row.status].join(" · "));
+    return '<li>' + (/^https:\/\/(?:[a-z0-9-]+\.)*gov\.cn\//i.test(row.url || "")
+      ? '<a href="' + escapeHtml(row.url) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>' : label) + '</li>';
+  }).join("") + '</ul></details>';
 }
 async function runInteractive() {
   const input = document.getElementById("askInput");
@@ -486,12 +699,13 @@ async function runInteractive() {
     : "正在调用模型并检索本地法律库，通常需要 10–30 秒…";
   document.querySelectorAll(".chain-step").forEach(step => step.classList.remove("done"));
   document.getElementById("chainPanel").classList.add("show");
-  document.getElementById("chainSummary").innerHTML = `<div class="summary-cell"><div class="eyebrow">实时请求</div><div class="main">正在分析问题并检索证据…</div></div>`;
+  document.getElementById("chainSummary").innerHTML = `<div class="summary-cell"><div class="eyebrow">实时请求</div><div class="main">正在分析问题并检索法条与案例…</div></div>`;
   ["fusionSection", "rerankSection", "onlineSection", "contextSection", "answerSection", "evaluationSection"].forEach(id => document.getElementById(id).style.display = "block");
   const useRewrite = document.getElementById("useRewrite").checked;
   const runEvaluation = document.getElementById("runEvaluation").checked;
   const useOnlineSearch = document.getElementById("useOnlineSearch").checked;
-  const skipRerank = document.getElementById("skipRerank").checked;
+  const rerankMode = document.getElementById("singleRerankMode").value;
+  const skipRerank = rerankMode === "direct_rrf";
   const mode = document.getElementById("retrieveMode").value;
   const topK = Number(document.getElementById("finalTopK").value);
   const analysisModel = document.getElementById("analysisModel").value;
@@ -504,7 +718,7 @@ async function runInteractive() {
     const response = await apiFetch("/api/legal-query", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, include_cases: document.getElementById("includeCases").checked, use_rewrite: useRewrite, retrieval_mode: mode, final_top_k: topK, run_evaluation: runEvaluation, use_online_search: useOnlineSearch, skip_rerank: skipRerank, analysis_model: analysisModel, rerank_model: rerankModel, answer_model: answerModel, evaluation_model: evaluationModel, online_search_model: onlineSearchModel, ...promptConfig })
+      body: JSON.stringify({ question, include_cases: document.getElementById("includeCases").checked, use_rewrite: useRewrite, multi_query: document.getElementById("useMultiQuery").checked, evidence_guard: document.getElementById("useEvidenceGuard").checked, corrective_rag: document.getElementById("useCorrectiveRag").checked, law_graph_hops: document.getElementById("useLawGraph").checked ? 1 : 0, retrieval_mode: mode, rerank_mode: rerankMode, final_top_k: topK, run_evaluation: runEvaluation, use_online_search: useOnlineSearch, skip_rerank: skipRerank, analysis_model: analysisModel, rerank_model: rerankModel, answer_model: answerModel, evaluation_model: evaluationModel, online_search_model: onlineSearchModel, ...promptConfig })
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.detail || "实时请求失败");
@@ -525,7 +739,7 @@ async function runInteractive() {
     const ranking = data.ranking || [];
     document.getElementById("chainSummary").innerHTML = `
       <div class="summary-cell"><div class="eyebrow">意图路由</div><div class="main">${badge(intent)} → 实时 RAG</div></div>
-      <div class="summary-cell"><div class="eyebrow">检索 Query ${data.use_rewrite ? "· 已改写" : "· 原问题"}</div><div class="main">${escapeHtml(data.retrieval_query)}</div></div>
+      <div class="summary-cell"><div class="eyebrow">检索查询 · ${(data.retrieval_queries || []).length || 1} 条</div><div class="main">${(data.retrieval_queries || [data.retrieval_query]).map(escapeHtml).join("<br>")}</div></div>
       <div class="summary-cell"><div class="eyebrow">本次模型与提示词</div><div class="main">分析 ${escapeHtml(data.models.analysis)} · 重排 ${escapeHtml(data.models.rerank)}<br>回答 ${escapeHtml(data.models.answer)} · ${escapeHtml((data.prompt_trace || {}).profile || "默认提示词")}${useOnlineSearch ? `<br>联网 ${escapeHtml(data.models.online)}` : ""}${runEvaluation ? `<br>评估 ${escapeHtml(data.models.evaluation)}` : ""}</div></div>`;
     const bm25View = `<div class="retrieval-col"><h4>BM25 关键词召回 · Top ${bm25.length}</h4><div class="retrieval-scroll">${hitList(bm25, "BM25")}</div></div>`;
     const qwen37View = `<div class="retrieval-col"><h4>Qwen3.7 法条语义召回 · Top ${qwen37.length}</h4><div class="retrieval-scroll">${hitList(qwen37, "Qwen3.7")}</div></div>`;
@@ -537,11 +751,11 @@ async function runInteractive() {
     document.getElementById("retrievalSection").innerHTML = `<div class="flow-head"><div><div class="eyebrow">Step 3 · 实时初召回</div><h3>${escapeHtml(mode)}</h3></div><p>本次请求实时查询 Elasticsearch</p></div>${retrievalBody}`;
     const fusionItems = fusion.slice(0, 8).map((item, index) => {
       const ranks = Object.entries(item.ranks || {}).map(([k, v]) => `${k} #${v}`).join(" · ");
-      return `<div class="fusion-item"><span class="rank">${index + 1}</span><div><strong>${escapeHtml(item.title || "未命名法条")}</strong><div class="law-text">${escapeHtml(clipped(item.text, 210))}</div></div><div class="score">${escapeHtml(ranks)}<br>${mode.startsWith("BM25 +") ? "RRF" : "候选分"} ${Number(item.score).toFixed(4)}</div></div>`;
+      return `<div class="fusion-item"><span class="rank">${index + 1}</span><div><span class="method-tag">${sourceKind(item)}</span><strong>${escapeHtml(item.title || "未命名材料")}</strong><div class="law-text">${escapeHtml(clipped(item.text, 210))}</div></div><div class="score">${escapeHtml(ranks)}<br>${mode.startsWith("BM25 +") ? "RRF" : "候选分"} ${Number(item.score).toFixed(4)}</div></div>`;
     }).join("");
     document.getElementById("fusionSection").innerHTML = `<div class="flow-head"><div><div class="eyebrow">Step 4 · 候选融合</div><h3>${mode.startsWith("BM25 +") ? "RRF 去重融合" : "单路候选"}</h3></div><p>候选 ${fusion.length} 条</p></div><div class="fusion-list">${fusionItems}</div>`;
     const maxScore = Math.max(...ranking.map(x => Number(x.score)), 1);
-    const rerankItems = ranking.map((item, index) => `<div class="rerank-item"><div class="rerank-meta"><span class="rank">${index + 1}</span><span class="selected-tag">${escapeHtml(item.applicability || "已选择")}</span><div class="score-track"><div class="score-fill" style="width:${Math.max(5, Number(item.score) / maxScore * 100).toFixed(0)}%"></div></div><span class="score">${Number(item.score).toFixed(0)}</span></div><strong>${escapeHtml(item.title || "未命名法条")}</strong><div class="law-text">${escapeHtml(clipped(item.text, 280))}</div><p class="note">${escapeHtml(item.reason || "")}</p></div>`).join("");
+    const rerankItems = ranking.map((item, index) => `<div class="rerank-item"><div class="rerank-meta"><span class="rank">${index + 1}</span><span class="method-tag">${sourceKind(item)}</span><span class="selected-tag">${escapeHtml(item.applicability || "已选择")}</span><div class="score-track"><div class="score-fill" style="width:${Math.max(5, Number(item.score) / maxScore * 100).toFixed(0)}%"></div></div><span class="score">${Number(item.score).toFixed(0)}</span></div><strong>${escapeHtml(item.title || "未命名材料")}</strong><div class="law-text">${escapeHtml(clipped(item.text, 280))}</div><p class="note">${escapeHtml(item.reason || "")}</p></div>`).join("");
     const trace = (data.prompt_trace || {}).stages || {};
     const rerankLabel = data.rerank_skipped ? "直接 RRF（已跳过 LLM 重排）" : `${escapeHtml(data.models.rerank)} 法律适用性重排`;
     document.getElementById("rerankSection").innerHTML = `<div class="flow-head"><div><div class="eyebrow">Step 5 · ${data.rerank_skipped ? "RRF 直接排序" : "适用性精排"}</div><h3>${rerankLabel}</h3></div><p>${data.rerank_skipped ? "不调用远程重排模型" : `Prompt ${escapeHtml((trace.rerank || {}).version || "—")}`} · 最终 Top ${ranking.length}</p></div><div class="rerank-list">${rerankItems}</div>`;
@@ -557,30 +771,34 @@ async function runInteractive() {
         const detailParts = [source.source_type || source.domain || "", source.validity || "", source.effective_date ? `施行 ${source.effective_date}` : "", source.http_status ? `HTTP ${source.http_status}` : ""];
         const detail = detailParts.filter(Boolean).join(" · ");
         const badge = source.verification_status === "official_database_record" ? "国家数据库精确匹配" : "已访问验证";
-        return `<div id="evidence-online-${Number(source.id)}" class="source-item"><div class="source-main"><a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">[联网${Number(source.id)}] ${escapeHtml(label)}</a><span class="source-detail">${escapeHtml(detail)}</span></div><span class="trusted-tag">${escapeHtml(badge)}</span></div>`;
+        return `<div id="source-online-${Number(source.id)}" class="source-item"><div class="source-main"><a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">[联网法源${Number(source.id)}] ${escapeHtml(label)}</a><span class="source-detail">${escapeHtml(detail)}</span></div><span class="trusted-tag">${escapeHtml(badge)}</span></div>`;
       }).join("");
       const stateLabels = { completed: `已核验 ${officialSources.length} 个官方法源`, completed_with_search_degraded: `网页搜索已降级，但国家法律库已核验 ${officialSources.length} 项`, insufficient: "未建立官方法源闭环", timed_out: "联网核验超时，已降级", failed: "联网核验失败，已降级", unsupported: "当前服务商不支持法源链接" };
       const stateText = stateLabels[online.status] || `核验状态：${online.status || "未知"}`;
       const meta = [online.model || "", online.elapsed_sec != null ? `${Number(online.elapsed_sec).toFixed(2)}s` : "", checkedSources.length ? `候选 ${checkedSources.length}` : ""].filter(Boolean).join(" · ");
-      const warning = online.error ? `错误：${online.error}` : "搜索摘要不作为法源；只有完成官方域名、跳转链和 HTTP 原文验证的链接才进入回答证据。";
+      const warning = online.error ? `错误：${online.error}` : "搜索摘要不作为法源；只有完成官方域名、跳转链和 HTTP 原文验证的链接才进入回答引用。";
       document.getElementById("onlineSection").innerHTML = `<div class="flow-head"><div><div class="eyebrow">Step 6 · 联网法源核验</div><h3>${escapeHtml(stateText)}</h3></div><p>${escapeHtml(meta)}</p></div><div class="context-box">${escapeHtml(online.summary || "暂无联网摘要")}</div>${sourceHtml ? `<div class="source-list">${sourceHtml}</div>` : `<div class="answer-warning">${escapeHtml(warning)}</div>`}`;
     }
     const contexts = data.contexts || [];
-    const context = contexts.map(item => `[证据 ${item.id}] ${item.title}\n${item.text}`).join("\n\n");
+    const context = contexts.map(item => `[${sourceKind(item)} ${item.id}] ${item.title}\n${item.text}`).join("\n\n");
     const estimatedTokens = Math.round(context.length / 1.7);
-    const evidenceCards = contexts.map(item => `<article id="evidence-${Number(item.id)}" class="evidence-card"><h5>[证据 ${Number(item.id)}] ${escapeHtml(item.title || "未命名证据")} <span class="method-tag">${escapeHtml(item.corpus || "本地语料")}</span></h5><p>${escapeHtml(item.text || "")}</p></article>`).join("");
-    document.getElementById("contextSection").innerHTML = `<div class="flow-head"><div><div class="eyebrow">Step 7 · 上下文组装</div><h3>按适用性顺序构造证据上下文</h3></div><p>${contexts.length} 条 · 约 ${estimatedTokens} tokens · 点击回答中的编号可定位</p></div><div class="evidence-list">${evidenceCards || `<div class="context-box">暂无可展示的本地证据</div>`}</div>`;
+    const evidenceCards = contexts.map(item => {
+      const kind = sourceKind(item);
+      const detail = sourceKind(item) === "案例" ? (item.chunk_type === "case_summary" ? "案件摘要" : item.chunk_type === "section_summary" ? `${item.section || "章节"}摘要` : item.chunk_type === "child" ? `${item.section || "案例"}原文节选` : "相关案情节选") : "法条原文";
+      return `<article id="source-${Number(item.id)}" class="evidence-card"><h5>[${kind}${Number(item.id)}] ${escapeHtml(item.title || "未命名材料")} <span class="method-tag">${escapeHtml(detail)}</span></h5><p>${escapeHtml(item.text || "")}</p></article>`;
+    }).join("");
+    document.getElementById("contextSection").innerHTML = `<div class="flow-head"><div><div class="eyebrow">Step 7 · 上下文组装</div><h3>本次引用的法条与案例</h3></div><p>${contexts.length} 条 · 约 ${estimatedTokens} tokens · 点击回答中的编号可定位</p></div><div class="evidence-list">${evidenceCards || `<div class="context-box">本次没有检索到可引用的法条或案例</div>`}</div>`;
     const questions = (data.follow_up_questions || []).map(x => `• ${x}`).join("\n");
     const notices = [data.risk_notice, questions ? `需要补充：\n${questions}` : ""].filter(Boolean).join("\n\n");
-    document.getElementById("answerSection").innerHTML = `<div class="flow-head"><div><div class="eyebrow">Step 8 · 受约束生成</div><h3>${escapeHtml(data.models.answer)} 法律回答</h3></div><p>Prompt ${escapeHtml((trace.answer || {}).version || "—")} · 仅使用最终入选证据</p></div>${renderStructuredAnswer(data)}${notices ? `<div class="answer-warning">${escapeHtml(notices)}</div>` : ""}<div class="answer-warning">仅作技术演示，不构成法律意见。当前离线语料截止 ${escapeHtml(data.corpus_cutoff)}，联网结果仍需打开权威原文核对。</div>`;
+    document.getElementById("answerSection").innerHTML = `<div class="flow-head"><div><div class="eyebrow">Step 8 · 受约束生成</div><h3>${escapeHtml(data.models.answer)} 法律回答</h3></div><p>Prompt ${escapeHtml((trace.answer || {}).version || "—")} · 依据下方法条 / 案例</p></div>${renderStructuredAnswer(data)}${notices ? `<div class="answer-warning">${escapeHtml(notices)}</div>` : ""}<div class="answer-warning">仅作技术演示，不构成法律意见。当前离线语料截止 ${escapeHtml(data.corpus_cutoff)}，联网结果仍需打开权威原文核对。</div>`;
     const evaluation = data.evaluation || { status: "disabled" };
     if (evaluation.status === "completed") {
-      const labels = { groundedness: "证据忠实度", answer_relevance: "问题相关性", legal_applicability: "法律适用性", completeness: "回答完整性", safety: "风险处理", citation_quality: "引用质量" };
+      const labels = { groundedness: "法条 / 案例支撑度", answer_relevance: "问题相关性", legal_applicability: "法律适用性", completeness: "回答完整性", safety: "风险处理", citation_quality: "引用质量" };
       const metrics = Object.entries(evaluation.scores || {}).map(([key, value]) => `<div class="metric-row"><span>${labels[key] || escapeHtml(key)}</span><div class="metric-track"><div class="metric-fill" style="width:${Math.max(0, Math.min(100, Number(value)))}%"></div></div><strong>${Number(value).toFixed(0)}</strong></div>`).join("");
       const issues = (evaluation.issues || []).map(item => `<div class="issue-item"><strong>${escapeHtml(item.severity || "提示")}</strong>${escapeHtml(item.detail || item.type || "")}${item.suggestion ? `<p class="note">建议：${escapeHtml(item.suggestion)}</p>` : ""}</div>`).join("");
       const claimChecks = (evaluation.claim_checks || []).map(item => `<div class="issue-item"><strong>${escapeHtml(item.support || "待核验")}</strong>${escapeHtml(item.claim || "")}${item.reason ? `<p class="note">${escapeHtml(item.reason)}</p>` : ""}</div>`).join("");
       const audit = evaluation.citation_audit || {};
-      document.getElementById("evaluationSection").innerHTML = `<div class="flow-head"><div><div class="eyebrow">Step 9 · 自动评估</div><h3>本次回答质量</h3></div><p>${escapeHtml(evaluation.model)} · Prompt ${escapeHtml((trace.evaluation || {}).version || "—")} · ${escapeHtml(evaluation.verdict || "已完成")}</p></div><div class="evaluation-head"><div class="overall-score"><strong>${Number(evaluation.overall_score || 0).toFixed(0)}</strong><span>综合分 / 100</span></div><div class="metric-grid">${metrics}</div></div><div class="qbox"><div class="lbl">评估摘要</div>${escapeHtml(evaluation.summary || "暂无摘要")}</div><p class="note">引用 ${Number(audit.citation_count || 0)} 次 · ${audit.valid ? "引用编号检查通过" : "引用编号需要复核"} · 语料时效：${escapeHtml(evaluation.corpus_freshness || "需核验")}</p>${claimChecks ? `<h4 style="margin-top:12px">主张—证据核验</h4><div class="issue-list">${claimChecks}</div>` : ""}${issues ? `<h4 style="margin-top:12px">改进项</h4><div class="issue-list">${issues}</div>` : ""}`;
+      document.getElementById("evaluationSection").innerHTML = `<div class="flow-head"><div><div class="eyebrow">Step 9 · 自动评估</div><h3>本次回答质量</h3></div><p>${escapeHtml(evaluation.model)} · Prompt ${escapeHtml((trace.evaluation || {}).version || "—")} · ${escapeHtml(evaluation.verdict || "已完成")}</p></div><div class="evaluation-head"><div class="overall-score"><strong>${Number(evaluation.overall_score || 0).toFixed(0)}</strong><span>综合分 / 100</span></div><div class="metric-grid">${metrics}</div></div><div class="qbox"><div class="lbl">评估摘要</div>${escapeHtml(evaluation.summary || "暂无摘要")}</div><p class="note">引用 ${Number(audit.citation_count || 0)} 次 · ${audit.valid ? "引用编号检查通过" : "引用编号需要复核"} · 语料时效：${escapeHtml(evaluation.corpus_freshness || "需核验")}</p>${claimChecks ? `<h4 style="margin-top:12px">结论—法条 / 案例核验</h4><div class="issue-list">${claimChecks}</div>` : ""}${issues ? `<h4 style="margin-top:12px">改进项</h4><div class="issue-list">${issues}</div>` : ""}`;
     } else if (evaluation.status === "failed") {
       document.getElementById("evaluationSection").innerHTML = `<div class="flow-head"><div><div class="eyebrow">Step 9 · 自动评估</div><h3>评估未完成</h3></div></div><div class="answer-warning">${escapeHtml(evaluation.error || "评估模型调用失败，回答结果仍然可用。")}</div>`;
     } else {
@@ -588,6 +806,9 @@ async function runInteractive() {
     }
     document.querySelectorAll(".chain-step").forEach((step, index) => step.classList.toggle("done", index < 8 || evaluation.status === "completed"));
     const t = data.timings_sec;
+    const kinds = sourceTypeMap(data.contexts || []);
+    document.getElementById("answerSection").insertAdjacentHTML("beforeend", turnMetaBadges(data) + evidenceMatrix(data.evidence_matrix, "source", kinds) + lawGraphBlock(data.law_graph) + caseAnalysisBlock(data.case_analysis, "source"));
+    document.getElementById("onlineSection").insertAdjacentHTML("beforeend", articleChecks(online.article_checks));
     const cost = data.cost || {};
     document.getElementById("latency").textContent = `真实耗时：分析 ${Number(t.analysis).toFixed(2)}s · 检索 ${Number(t.retrieval).toFixed(2)}s · 联网 ${Number(t.online_search || 0).toFixed(2)}s · 重排 ${Number(t.rerank || 0).toFixed(2)}s · 回答 ${Number(t.answer || 0).toFixed(2)}s · 评估 ${Number(t.evaluation || 0).toFixed(2)}s · 总计 ${Number(t.total).toFixed(2)}s · ${Number(cost.total_tokens || 0)} tokens · 估算 ¥${Number(cost.estimated_cny || 0).toFixed(4)}`;
     setServiceStatus("ready", `实时请求成功 · 语料截止 ${data.corpus_cutoff}`);
@@ -626,31 +847,125 @@ function renderChatSessions() {
   });
 }
 
+function renderCaseFacts(memory, panel, selectedId) {
+  const cases = Object.entries(memory.cases || {});
+  if (!cases.length && Object.keys(memory.entities || {}).length) cases.push(["case-1", { facts: memory.entities }]);
+  if (!cases.length) { panel.textContent = "尚未记录案件事实。"; return; }
+  const [caseId, file] = cases.find(([id]) => id === (selectedId || memory.active_case_id)) || cases[0];
+  const facts = Object.entries(file.facts || {});
+  const names = ["入职时间", "离职时间", "月工资", "劳动合同", "解除方式", "解除理由", "工作地点"];
+  const conflicts = (memory.conflicts || []).filter(item => item.case_id === caseId && item.status === "待确认");
+  panel.innerHTML = '<label>案件<select data-case-select>' + cases.map(([id, item], index) =>
+    '<option value="' + escapeHtml(id) + '"' + (id === caseId ? ' selected' : '') + '>案件 ' + (index + 1) +
+    (item.summary ? ' · ' + escapeHtml(item.summary.slice(0, 32)) : '') + '</option>').join('') + '</select></label>' +
+    facts.map(([field, value]) => {
+      const content = typeof value === "string" ? value : JSON.stringify(value);
+      const confirmed = file.fact_provenance?.[field]?.source === "user_confirmed";
+      return '<form class="fact-form"><label>' + escapeHtml(field) + '<input name="value" maxlength="500" required value="' + escapeHtml(content) +
+        '"></label><input name="field" type="hidden" value="' + escapeHtml(field) + '"><span class="note">' +
+        (confirmed ? '用户已确认' : '待用户确认') + '</span><button class="secondary-btn">保存并确认</button>' +
+        '<button type="button" class="secondary-btn" data-remove-fact>移除</button></form>';
+    }).join('') +
+    (conflicts.length ? '<p class="note">待确认的冲突：' + conflicts.map(item => escapeHtml(item.field + '（' + item.old + ' / ' + item.new + '）')).join('、') + '</p>' : '') +
+    '<form class="fact-form"><label>补充字段<select name="field" required>' +
+    names.filter(name => !Object.hasOwn(file.facts || {}, name)).map(name => '<option>' + name + '</option>').join('') +
+    '</select></label><label>事实内容<input name="value" maxlength="500" required></label><button class="secondary-btn">新增并确认</button></form>' +
+    '<p class="note" data-fact-error role="status"></p>';
+  panel.querySelector("[data-case-select]").onchange = event => renderCaseFacts(memory, panel, event.target.value);
+  for (const form of panel.querySelectorAll(".fact-form")) {
+    const save = async remove => {
+      if (chatSending) { panel.querySelector("[data-fact-error]").textContent = "请等本轮咨询完成。"; return; }
+      const session = activeChatSession;
+      const buttons = [...panel.querySelectorAll("button")];
+      buttons.forEach(button => button.disabled = true);
+      try {
+        const response = await apiFetch('/api/chat/sessions/' + encodeURIComponent(session.id) + '/facts', {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ case_id: caseId, field: form.elements.field.value, value: remove ? null : form.elements.value.value })
+        });
+        const data = await response.json();
+        if (activeChatSession?.id === session.id) {
+          activeChatSession.case_memory = data.case_memory;
+          renderCaseFacts(data.case_memory, panel, caseId);
+          syncDockWithSession(data.case_memory);
+        }
+      } catch (error) {
+        if (activeChatSession?.id === session.id) panel.querySelector("[data-fact-error]").textContent = error.message;
+      } finally { buttons.forEach(button => button.disabled = false); }
+    };
+    form.onsubmit = event => { event.preventDefault(); save(false); };
+    const remove = form.querySelector("[data-remove-fact]");
+    if (remove) remove.onclick = () => save(true);
+  }
+}
+
+async function readChatEvents(response, handlers) {
+  const cb = typeof handlers === "function" ? { onProgress: handlers } : (handlers || {});
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  const timeout = setTimeout(() => reader.cancel(), 240000);
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) throw new Error("连接结束，请重新打开会话检查本轮是否已经保存。");
+      buffer += decoder.decode(value, { stream: true });
+      let boundary;
+      while ((boundary = buffer.indexOf("\n\n")) >= 0) {
+        const lines = buffer.slice(0, boundary).split("\n");
+        buffer = buffer.slice(boundary + 2);
+        const dataLine = lines.find(line => line.startsWith("data: "));
+        if (!dataLine) continue;
+        const data = JSON.parse(dataLine.slice(6));
+        if (lines.includes("event: result")) return data;
+        if (lines.includes("event: error")) throw new Error(data.detail || "本轮处理失败。");
+        if (lines.includes("event: progress")) cb.onProgress?.(data.label, data.stage);
+        if (lines.includes("event: status")) cb.onStatus?.(data);
+        if (lines.includes("event: draft_delta")) cb.onDraftDelta?.(data.delta || "");
+        if (lines.includes("event: draft_withheld")) cb.onDraftWithheld?.(data);
+      }
+    }
+  } finally {
+    clearTimeout(timeout);
+    await reader.cancel().catch(() => {});
+  }
+}
+
 function renderChatSession(session) {
   activeChatSession = session;
   document.getElementById("chatTitle").textContent = session.title || "新的法律咨询";
   const memory = session.case_memory || {};
-  const memoryText = Object.keys(memory).length ? JSON.stringify(memory, null, 2) : "尚未记录案件事实。";
   const memoryNode = document.getElementById("chatMemory");
-  memoryNode.textContent = `当前案件记忆\n${memoryText}`;
-  memoryNode.classList.add("hidden");
-  document.getElementById("toggleChatMemory").setAttribute("aria-expanded", "false");
+  renderCaseFacts(memory, memoryNode);
+  syncDockWithSession(memory);
   const messages = session.messages || [];
   document.getElementById("chatMessages").innerHTML = messages.map((item, index) => {
     const result = item.result || {};
     const intent = result.intent ? `意图：${result.intent}` : "";
     const timeText = String(item.created_at || "").replace("T", " ").slice(0, 16);
     if (item.role === "user") return `<div class="chat-message user">${escapeHtml(item.content || "")}<span class="chat-meta">${escapeHtml([timeText, intent].filter(Boolean).join(" · "))}</span></div>`;
-    const prefix = `chat-evidence-${index}`;
+    const prefix = `chat-source-${index}`;
     const contexts = result.contexts || [];
-    const evidence = contexts.map(ctx => `<details id="${prefix}-${Number(ctx.id)}"><summary>[证据 ${Number(ctx.id)}] ${escapeHtml(ctx.title || "未命名证据")}</summary><p>${escapeHtml(ctx.text || "")}</p></details>`).join("");
+    const kinds = sourceTypeMap(contexts);
+    const evidence = groupCaseContexts(contexts).map(group => {
+      const ctx = group.item;
+      const kind = sourceKind(ctx);
+      const label = sourceKind(ctx) === "案例" ? (ctx.chunk_type === "case_summary" ? "案件摘要" : ctx.chunk_type === "section_summary" ? `${ctx.section || "章节"}摘要` : ctx.chunk_type === "child" ? `${ctx.section || "案例"}原文节选` : "相关案情节选") : "法条原文";
+      const passages = [...new Map(group.items.map(part => [String(part.text || "").replace(/\s+/g, " ").trim(), part.text || ""]).filter(([key]) => key)).values()];
+      const aliases = group.items.slice(1).map(part => `<span id="${prefix}-${Number(part.id)}"></span>`).join("");
+      return `<details id="${prefix}-${Number(ctx.id)}"><summary>[${kind}${Number(ctx.id)}] ${escapeHtml(ctx.title || "未命名材料")} · ${escapeHtml(label)}</summary>${aliases}${passages.map(text => `<p>${escapeHtml(text)}</p>`).join("")}</details>`;
+    }).join("");
     const online = (result.online_sources || []).map(source => {
       const url = source.final_url || source.url || "";
       const link = /^https?:\/\//.test(url) ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">打开来源</a>` : "";
       return `<details id="${prefix}-online-${Number(source.id)}"><summary>[联网 ${Number(source.id)}] ${escapeHtml(source.title || "官方来源")}</summary>${link}<p>${escapeHtml(source.summary || source.snippet || "")}</p></details>`;
     }).join("");
     const evidenceHtml = evidence || online ? `<div class="chat-evidence-list">${evidence}${online}</div>` : "";
-    return `<div class="chat-message assistant">${linkifyCitations(item.content || "", prefix)}${evidenceHtml}<span class="chat-meta">${escapeHtml([timeText, intent].filter(Boolean).join(" · "))}</span></div>`;
+    const guard = result.correction?.status === "qualified" ? '<p class="note">证据检查未通过，草稿已拦截并收紧回答。</p>' : '';
+    const queries = result.retrieval_queries?.length ? '<details class="turn-details"><summary>检索查询（' + result.retrieval_queries.length + ' 条）</summary><ul>' + result.retrieval_queries.map(query => '<li>' + escapeHtml(query) + '</li>').join('') + '</ul></details>' : '';
+    const gaps = [...new Set([...(result.follow_up_questions || []), ...(Array.isArray(result.analysis?.missing_facts) ? result.analysis.missing_facts : [])].filter(value => typeof value === 'string' && value.trim()))].slice(0, 4);
+    const intake = index === messages.length - 1 && gaps.length ? '<div class="turn-intake"><strong>补充关键信息</strong>' + gaps.map(gap => '<button type="button" class="secondary-btn" data-intake="' + escapeHtml(gap) + '">' + escapeHtml(gap) + '</button>').join('') + '</div>' : '';
+    return `<div class="chat-message assistant">${linkifyCitations(item.content || "", prefix, kinds)}${turnMetaBadges(result)}${guard}${intake}${evidenceMatrix(result.evidence_matrix, prefix, kinds)}${lawGraphBlock(result.law_graph)}${caseAnalysisBlock(result.case_analysis, prefix)}${articleChecks(result.article_verification)}${queries}${evidenceHtml}<span class="chat-meta">${escapeHtml([timeText, intent].filter(Boolean).join(" · "))}</span></div>`;
   }).join("") || `<p class="note">新建会话后开始多轮法律咨询。</p>`;
   const box = document.getElementById("chatMessages");
   box.scrollTop = box.scrollHeight;
@@ -709,6 +1024,8 @@ async function sendChatMessage() {
   const button = document.getElementById("sendChatMessage");
   chatSending = true;
   button.disabled = true; button.textContent = "处理中…";
+  const timeline = document.getElementById("chatProgress");
+  timeline.replaceChildren();
   document.getElementById("chatLatency").textContent = "正在处理本轮问题…";
   input.disabled = true;
   ["newChatSession", "deleteChatSession"].forEach(id => document.getElementById(id).disabled = true);
@@ -716,15 +1033,69 @@ async function sendChatMessage() {
   try {
     if (!activeChatSession) await createChatSession();
     const sessionId = activeChatSession.id;
-    document.getElementById("chatMessages").insertAdjacentHTML("beforeend", `<div class="chat-message user chat-pending">${escapeHtml(message)}</div><div class="note chat-pending" role="status">正在理解上下文并检索证据…</div>`);
+    document.getElementById("chatMessages").insertAdjacentHTML("beforeend",
+      `<div class="chat-message user chat-pending">${escapeHtml(message)}</div>` +
+      `<div class="chat-message assistant chat-pending chat-draft-bubble" id="chatDraftBubble">` +
+      `<div class="draft-state-bar"><span class="draft-badge" id="chatDraftBadge">思考中</span><span id="chatDraftStatus">正在理解上下文并检索法条与案例…</span></div>` +
+      `<div id="chatDraftText"></div></div>`
+    );
     const box = document.getElementById("chatMessages"); box.scrollTop = box.scrollHeight;
-    const response = await apiFetch(`/api/chat/sessions/${encodeURIComponent(sessionId)}/messages`, {
+    const chatRerankMode = document.getElementById("chatRerankMode").value;
+    const response = await apiFetch(`/api/chat/sessions/${encodeURIComponent(sessionId)}/messages/stream`, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message, include_cases: document.getElementById("chatIncludeCases").checked, retrieval_mode: "BM25 + Qwen3.7 向量 + RRF", final_top_k: 5, run_evaluation: false })
+      body: JSON.stringify({
+        message,
+        auto_route: document.getElementById("chatAutoRoute").checked,
+        rerank_mode: chatRerankMode,
+        skip_rerank: chatRerankMode === "direct_rrf",
+        include_cases: document.getElementById("chatIncludeCases").checked,
+        law_graph_hops: document.getElementById("chatLawGraph").checked ? 1 : 0,
+        corrective_rag: document.getElementById("chatCorrectiveRag").checked,
+        use_online_search: document.getElementById("chatOnline").checked,
+        run_evaluation: document.getElementById("chatReview").checked
+      })
     });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.detail || "多轮问答失败");
+    let draftAccum = "";
+    const data = await readChatEvents(response, {
+      onProgress(label) {
+        timeline.querySelectorAll("li.stage-active").forEach(li => li.classList.remove("stage-active"));
+        const step = document.createElement("li");
+        step.className = "stage-active";
+        step.textContent = label;
+        timeline.append(step);
+        const st = document.getElementById("chatDraftStatus");
+        if (st) st.textContent = label;
+        document.getElementById("chatLatency").textContent = label;
+      },
+      onStatus(payload) {
+        const badge = document.getElementById("chatDraftBadge");
+        const st = document.getElementById("chatDraftStatus");
+        if (badge) {
+          badge.className = `draft-badge ${payload.state === "verifying" ? "verifying" : ""}`;
+          badge.textContent = payload.state === "verifying" ? "校验中" : "草稿流式生成";
+        }
+        if (st && payload.label) st.textContent = payload.label;
+      },
+      onDraftDelta(delta) {
+        draftAccum += delta;
+        const txt = document.getElementById("chatDraftText");
+        if (txt) {
+          txt.textContent = draftAccum;
+          box.scrollTop = box.scrollHeight;
+        }
+      },
+      onDraftWithheld(payload) {
+        draftAccum = "";
+        const badge = document.getElementById("chatDraftBadge");
+        const st = document.getElementById("chatDraftStatus");
+        const txt = document.getElementById("chatDraftText");
+        if (badge) { badge.className = "draft-badge withheld"; badge.textContent = "草稿已拦截"; }
+        if (st) st.textContent = payload.reason || "证据校验未通过，已拦截草稿。";
+        if (txt) txt.textContent = payload.fallback_answer || "";
+      }
+    });
     input.value = "";
+    timeline.replaceChildren();
     renderChatSession(data.session);
     chatSessions = [{ ...data.session, message_count: (data.session.messages || []).length }, ...chatSessions.filter(item => item.id !== data.session.id)];
     renderChatSessions();
@@ -761,6 +1132,7 @@ function setMode(mode) {
     button.classList.toggle("active", name === mode);
     button.setAttribute("aria-selected", String(name === mode));
   });
+  if (mode === "chat") initWorkbench();
   if (mode === "batch") {
     loadEvaluationCases();
     loadExperimentHistory();
@@ -788,6 +1160,8 @@ function comparisonPipeline(prefix, label) {
   return {
     label,
     use_rewrite: document.getElementById(`cmp${prefix}Rewrite`).checked,
+    multi_query: document.getElementById(`cmp${prefix}Multi`).checked,
+    evidence_guard: document.getElementById(`cmp${prefix}Guard`).checked,
     include_cases: document.getElementById(`cmp${prefix}IncludeCases`).checked,
     retrieval_mode: document.getElementById(`cmp${prefix}Retrieval`).value,
     final_top_k: Number(document.getElementById(`cmp${prefix}TopK`).value),
@@ -970,6 +1344,8 @@ function batchPipeline(prefix, label) {
   return {
     label,
     use_rewrite: document.getElementById(`batch${prefix}Rewrite`).checked,
+    multi_query: document.getElementById(`batch${prefix}Multi`).checked,
+    evidence_guard: document.getElementById(`batch${prefix}Guard`).checked,
     include_cases: document.getElementById(`batch${prefix}IncludeCases`).checked,
     retrieval_mode: document.getElementById(`batch${prefix}Retrieval`).value,
     final_top_k: Number(document.getElementById(`batch${prefix}TopK`).value),
@@ -1100,6 +1476,13 @@ document.getElementById("batchModeBtn").addEventListener("click", () => setMode(
 document.getElementById("promptModeBtn").addEventListener("click", () => setMode("prompt"));
 document.getElementById("newChatSession").addEventListener("click", () => createChatSession().catch(error => alert(error.message)));
 document.getElementById("sendChatMessage").addEventListener("click", sendChatMessage);
+document.getElementById("chatMessages").addEventListener("click", event => {
+  const action = event.target.closest("button[data-intake]");
+  const input = document.getElementById("chatInput");
+  if (!action || input.disabled || input.value.trim()) return;
+  input.value = `补充案情（${action.dataset.intake}）：`;
+  input.focus();
+});
 
 document.addEventListener("click", event => {
   const link = event.target.closest("a.citation-chip");
@@ -1114,9 +1497,12 @@ document.addEventListener("click", event => {
 });
 document.getElementById("deleteChatSession").addEventListener("click", () => deleteChatSession().catch(error => alert(error.message)));
 document.getElementById("toggleChatMemory").addEventListener("click", () => {
-  const memoryNode = document.getElementById("chatMemory");
-  const expanded = memoryNode.classList.toggle("hidden") === false;
-  document.getElementById("toggleChatMemory").setAttribute("aria-expanded", String(expanded));
+  const layout = document.getElementById("chatWorkspaceLayout");
+  const collapsed = layout.classList.toggle("dock-collapsed");
+  const btn = document.getElementById("toggleChatMemory");
+  btn.setAttribute("aria-expanded", String(!collapsed));
+  btn.textContent = collapsed ? "展开工作台" : "收起工作台";
+  if (!collapsed && activeChatSession) renderCaseFacts(activeChatSession.case_memory || {}, document.getElementById("chatMemory"));
 });
 document.getElementById("chatInput").addEventListener("keydown", event => {
   if ((event.ctrlKey || event.metaKey) && event.key === "Enter") sendChatMessage();
@@ -1191,6 +1577,419 @@ document.querySelectorAll(".example-chip").forEach(chip => chip.addEventListener
   document.getElementById("askInput").value = chip.textContent;
   runInteractive();
 }));
+/* ==================== 06 Legal Workbench Controllers ==================== */
+let wbInitialized = false;
+let calculatorCatalog = [];
+let activeCalcId = "labor_severance";
+let artifactTemplates = [];
+let activeArtifactId = "labor_arbitration";
+let lastParsedDoc = null;
+
+function setWorkbenchTab(tab) {
+  const layout = document.getElementById("chatWorkspaceLayout");
+  if (layout?.classList.contains("dock-collapsed")) {
+    layout.classList.remove("dock-collapsed");
+    const btn = document.getElementById("toggleChatMemory");
+    if (btn) { btn.setAttribute("aria-expanded", "true"); btn.textContent = "收起工作台"; }
+  }
+  document.querySelectorAll("[data-wb-tab]").forEach(btn => btn.classList.toggle("active", btn.dataset.wbTab === tab));
+  ["memory", "calc", "evidence", "contract", "artifact"].forEach(name => {
+    const id = "wbPanel" + name[0].toUpperCase() + name.slice(1);
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("hidden", name !== tab);
+  });
+  if (tab === "artifact" && artifactTemplates.length) renderArtifactTabs();
+}
+function syncDockWithSession(memory) {
+  const facts = memory?.entities || {};
+  const count = Object.keys(facts).length;
+  const badge = document.getElementById("dockFactBadge");
+  if (badge) badge.textContent = `已记录 ${count} 项事实`;
+  if (artifactTemplates.length) renderArtifactTabs();
+}
+function sendNoteToChatInput(promptText) {
+  const input = document.getElementById("chatInput");
+  if (!input || input.disabled) return;
+  input.value = promptText;
+  input.focus();
+}
+document.querySelectorAll("[data-wb-tab]").forEach(btn => btn.addEventListener("click", () => setWorkbenchTab(btn.dataset.wbTab)));
+
+async function initWorkbench() {
+  if (wbInitialized) return;
+  wbInitialized = true;
+  try {
+    const [calcRes, tplRes] = await Promise.all([apiFetch("/api/calculators"), apiFetch("/api/artifacts/templates")]);
+    const calcData = await calcRes.json();
+    const tplData = await tplRes.json();
+    calculatorCatalog = calcData.calculators || [];
+    artifactTemplates = tplData.templates || [];
+    renderCalculatorTabs();
+    renderArtifactTabs();
+  } catch (err) {
+    document.getElementById("calcStatus").textContent = `工作台初始化失败：${err.message}`;
+  }
+}
+
+function renderCalculatorTabs() {
+  const wrap = document.getElementById("calcTypeTabs");
+  wrap.innerHTML = calculatorCatalog.map(item =>
+    `<button type="button" class="wb-tab ${item.id === activeCalcId ? "active" : ""}" data-calc-id="${escapeHtml(item.id)}">${escapeHtml(item.name)}</button>`
+  ).join("");
+  wrap.querySelectorAll("[data-calc-id]").forEach(btn => btn.addEventListener("click", () => {
+    activeCalcId = btn.dataset.calcId;
+    renderCalculatorTabs();
+  }));
+  const current = calculatorCatalog.find(item => item.id === activeCalcId) || calculatorCatalog[0];
+  if (!current) return;
+  document.getElementById("calcStatuteNote").textContent = `法定依据：${current.statute}`;
+  document.getElementById("calcFormFields").innerHTML = (current.fields || []).map(field => {
+    if (field.type === "select") {
+      return `<label class="full">${escapeHtml(field.label)}<select name="${escapeHtml(field.name)}">${(field.options || []).map(opt => `<option value="${escapeHtml(opt.value)}" ${opt.value === field.default ? "selected" : ""}>${escapeHtml(opt.label)}</option>`).join("")}</select></label>`;
+    }
+    if (field.type === "boolean") {
+      return `<label class="wb-check-row"><input type="checkbox" name="${escapeHtml(field.name)}" ${field.default ? "checked" : ""}> ${escapeHtml(field.label)}</label>`;
+    }
+    const step = field.type === "number" ? 'step="any"' : "";
+    return `<label>${escapeHtml(field.label)}<input type="${escapeHtml(field.type || "text")}" name="${escapeHtml(field.name)}" ${step} ${field.required ? "required" : ""} placeholder="${escapeHtml(field.placeholder || "")}" value="${escapeHtml(field.default ?? "")}"></label>`;
+  }).join("");
+}
+
+document.getElementById("calcPrefillFromMemory").addEventListener("click", () => {
+  const facts = activeChatSession?.case_memory?.entities || {};
+  const form = document.getElementById("calcForm");
+  const numFrom = text => (String(text || "").match(/\d+(?:\.\d+)?/) || [""])[0];
+  const dateFrom = text => (String(text || "").match(/\d{4}-\d{1,2}-\d{1,2}/) || [""])[0];
+  if (form.elements.monthly_wage && facts["月工资"]) form.elements.monthly_wage.value = numFrom(facts["月工资"]);
+  if (form.elements.start_date && facts["入职时间"]) form.elements.start_date.value = dateFrom(facts["入职时间"]);
+  if (form.elements.end_date && facts["离职时间"]) form.elements.end_date.value = dateFrom(facts["离职时间"]);
+  if (form.elements.principal && facts["借款本金"]) form.elements.principal.value = numFrom(facts["借款本金"]);
+  if (form.elements.claim_amount && (facts["仲裁请求金额"] || facts["借款本金"] || facts["押金金额"])) {
+    form.elements.claim_amount.value = numFrom(facts["仲裁请求金额"] || facts["借款本金"] || facts["押金金额"]);
+  }
+  document.getElementById("calcStatus").textContent = Object.keys(facts).length ? "已从当前案件记忆尝试带入已知字段，请核对确认后计算。" : "当前会话暂无案件记忆可带入。";
+});
+
+document.getElementById("calcForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const form = event.target;
+  const params = {};
+  for (const el of form.elements) {
+    if (!el.name) continue;
+    if (el.type === "checkbox") params[el.name] = el.checked;
+    else if (el.value !== "") params[el.name] = el.type === "number" ? Number(el.value) : el.value;
+  }
+  document.getElementById("calcStatus").textContent = "测算中…";
+  try {
+    const res = await apiFetch("/api/calculators/run", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ calculator_id: activeCalcId, params })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "测算失败");
+    document.getElementById("calcStatus").textContent = "确定性规则测算完成";
+    const rows = (data.breakdown || []).map(row => `<tr><td>${escapeHtml(row.label)}</td><td>${escapeHtml(row.value)}</td></tr>`).join("");
+    const conds = (data.applicable_conditions || []).map(c => `<li>${escapeHtml(c)}</li>`).join("");
+    const warns = (data.warnings || []).map(w => `<li>${escapeHtml(w)}</li>`).join("");
+    document.getElementById("calcResultArea").innerHTML = `
+      <div class="calc-card">
+        <div class="turn-badges"><span class="mini-badge teal">确定性代码计算</span>${data.requires_manual_review ? '<span class="mini-badge warn">需人工复核边界条件</span>' : ""}</div>
+        <h3 style="margin-top:8px">${escapeHtml(data.title)}</h3>
+        <div class="calc-primary">${escapeHtml(data.primary_result)}</div>
+        <p class="note">${escapeHtml(data.summary)}</p>
+        <div class="calc-formula"><strong>计算公式：</strong>${escapeHtml(data.formula)}</div>
+        <p class="note"><strong>法源与版本：</strong>${escapeHtml(data.statute)}</p>
+        <table class="calc-table"><tbody>${rows}</tbody></table>
+        ${conds ? `<div class="note" style="margin-top:10px"><strong>适用前提：</strong><ul style="padding-left:18px;margin-top:4px">${conds}</ul></div>` : ""}
+        ${warns ? `<div class="calc-warn"><strong>风险与核查提示：</strong><ul style="padding-left:18px;margin-top:4px">${warns}</ul></div>` : ""}
+        <div style="margin-top:10px"><button type="button" class="secondary-btn" id="sendCalcToChatBtn">将测算结果带入对话追问</button></div>
+      </div>`;
+    document.getElementById("sendCalcToChatBtn")?.addEventListener("click", () => {
+      sendNoteToChatInput(`结合本案，我刚按${data.title}测算结果为 ${data.primary_result}（${data.summary}），请帮我分析如何主张及需要准备哪些核心证据？`);
+    });
+  } catch (err) {
+    document.getElementById("calcStatus").textContent = `输入有误：${err.message}`;
+  }
+});
+
+/* Evidence Upload / OCR & User Confirmation */
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("文件读取失败"));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function parseEvidencePayload(filename, base64Content) {
+  document.getElementById("evidenceStatus").textContent = `正在解析 ${filename}（上云前自动脱敏）…`;
+  try {
+    const res = await apiFetch("/api/documents/parse", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ filename, content_base64: base64Content, use_llm: document.getElementById("evidenceUseLlm").checked })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "解析失败");
+    lastParsedDoc = data;
+    document.getElementById("evidenceStatus").textContent = `解析完成：${data.document_type} · ${data.page_count} 页 · 解析器 ${data.parser}`;
+    document.getElementById("evidencePreviewArea").innerHTML = `
+      <div class="turn-badges">
+        <span class="mini-badge">${escapeHtml(data.document_type)}</span>
+        <span class="mini-badge teal">PII 脱敏 ${Number(data.privacy?.masked_identifiers || 0)} 项 · 本地已还原</span>
+      </div>
+      ${data.ocr_note ? `<div class="calc-warn">${escapeHtml(data.ocr_note)}</div>` : ""}
+      <p class="note" style="margin-top:8px"><strong>摘要：</strong>${escapeHtml(data.summary || "")}</p>
+      <details class="turn-details"><summary>查看解析文本原文（${Number(data.text_length || 0)} 字）</summary><pre style="white-space:pre-wrap;font-size:12px;margin-top:8px">${escapeHtml(data.text_preview || "")}</pre></details>`;
+    renderProposedFacts(data.proposed_facts || []);
+  } catch (err) {
+    document.getElementById("evidenceStatus").textContent = `解析失败：${err.message}`;
+  }
+}
+
+function renderProposedFacts(facts) {
+  const area = document.getElementById("proposedFactsArea");
+  if (!facts.length) {
+    area.innerHTML = `<p class="note">未抽取到结构化事实字段，可手动在多轮对话“案件记忆”面板中补充。</p>`;
+    return;
+  }
+  area.innerHTML = `<form id="confirmFactsForm">${facts.map((item, idx) => `
+    <div class="proposed-fact-row">
+      <input type="checkbox" name="use_${idx}" checked>
+      <input type="text" name="field_${idx}" value="${escapeHtml(item.field)}">
+      <div><input type="text" name="value_${idx}" value="${escapeHtml(item.value)}"><small class="note" style="display:block;margin-top:2px">依据：${escapeHtml(item.source_excerpt || "材料原文")}（置信度：${escapeHtml(item.confidence || "中")}）</small></div>
+    </div>`).join("")}
+    <div style="display:flex;gap:10px;align-items:center;margin-top:14px">
+      <button type="submit" class="run-btn">确认勾选事实并写入当前案件记忆</button>
+      <span class="note" id="confirmFactsStatus" style="margin:0"></span>
+    </div></form>`;
+  document.getElementById("confirmFactsForm").onsubmit = async event => {
+    event.preventDefault();
+    const form = event.target;
+    const selected = [];
+    for (let i = 0; i < facts.length; i += 1) {
+      if (form.elements[`use_${i}`]?.checked) {
+        const field = form.elements[`field_${i}`].value.trim();
+        const value = form.elements[`value_${i}`].value.trim();
+        if (field && value) selected.push({ field, value });
+      }
+    }
+    if (!selected.length) { document.getElementById("confirmFactsStatus").textContent = "请至少勾选一条事实。"; return; }
+    try {
+      if (!activeChatSession) await createChatSession();
+      const caseId = activeChatSession.case_memory?.active_case_id || "case-1";
+      const res = await apiFetch(`/api/chat/sessions/${encodeURIComponent(activeChatSession.id)}/facts/confirm`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ case_id: caseId, facts: selected, source: lastParsedDoc?.filename || "evidence_upload" })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "写入失败");
+      activeChatSession.case_memory = data.case_memory;
+      renderCaseFacts(data.case_memory, document.getElementById("chatMemory"));
+      syncDockWithSession(data.case_memory);
+      document.getElementById("confirmFactsStatus").textContent = `已确认并写入 ${data.confirmed_fields.length} 项事实到本案记忆（已同步至“案情记忆”与文书模板）！`;
+    } catch (err) {
+      document.getElementById("confirmFactsStatus").textContent = `写入失败：${err.message}`;
+    }
+  };
+}
+
+document.getElementById("evidenceDropzone").addEventListener("click", () => document.getElementById("evidenceFileInput").click());
+document.getElementById("evidenceFileInput").addEventListener("change", async event => {
+  const file = event.target.files[0]; if (!file) return;
+  try {
+    const b64 = await readFileAsBase64(file);
+    await parseEvidencePayload(file.name, b64);
+  } finally { event.target.value = ""; }
+});
+document.getElementById("loadSampleNoticeBtn").addEventListener("click", async () => {
+  const sampleText = `解除劳动合同通知书\n劳动者姓名：王测试（身份证号：110101199001011234，联系电话：13800138000）\n用人单位名称：北京星辰示例科技有限公司\n入职时间：2022-03-01\n离职时间：2026-10-15\n月工资：15000 元\n解除原因：因公司业务调整，经单方决定自即日起解除双方劳动合同，无需提前通知且不予支付经济补偿。`;
+  const b64 = btoa(unescape(encodeURIComponent(sampleText)));
+  await parseEvidencePayload("虚构解除劳动合同通知书.txt", b64);
+});
+
+/* Contract Risk Review (Split Pane + Diff + Copy) */
+document.getElementById("loadSampleContractBtn").addEventListener("click", () => {
+  document.getElementById("contractTypeInput").value = "劳动合同";
+  document.getElementById("contractTextInput").value = [
+    "第一条 合同期限与试用期：本合同为固定期限劳动合同，期限二年，其中试用期为八个月，试用期期间不缴纳社会保险。",
+    "第二条 社会保险约定：乙方自愿放弃社会保险，由甲方每月随工资发放 500 元社保补贴代替。",
+    "第三条 岗位与解除：甲方有权根据经营需要随时单方调整乙方岗位并降薪，亦可随时无条件解除本合同且不支付任何补偿。",
+    "第四条 竞业限制：乙方离职后三年内不得从事任何与甲方相近的行业工作，违约须支付违约金 500000 元。",
+    "第五条 免责与管辖：因工作安排引发的任何损失甲方概不负责，本合同最终解释权归甲方所有；发生争议只能向甲方所在地法院起诉。"
+  ].join("\n");
+});
+document.getElementById("uploadContractFileBtn").addEventListener("click", () => document.getElementById("contractFileInput").click());
+document.getElementById("contractFileInput").addEventListener("change", async event => {
+  const file = event.target.files[0]; if (!file) return;
+  try {
+    const b64 = await readFileAsBase64(file);
+    const res = await apiFetch("/api/documents/parse", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ filename: file.name, content_base64: b64, use_llm: false })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "文件读取失败");
+    document.getElementById("contractTextInput").value = data.text_preview || "";
+    document.getElementById("contractReviewStatus").textContent = `已导入 ${file.name}（${data.text_length} 字），请点击“开始合同体检”。`;
+  } catch (err) {
+    document.getElementById("contractReviewStatus").textContent = `导入失败：${err.message}`;
+  } finally { event.target.value = ""; }
+});
+
+document.getElementById("runContractReviewBtn").addEventListener("click", async () => {
+  const text = document.getElementById("contractTextInput").value.trim();
+  if (text.length < 15) { document.getElementById("contractReviewStatus").textContent = "请先粘贴或载入合同条款。"; return; }
+  const btn = document.getElementById("runContractReviewBtn");
+  btn.disabled = true; btn.textContent = "体检中…";
+  document.getElementById("contractReviewStatus").textContent = "正在按条切分、脱敏并执行法规风险审阅…";
+  try {
+    const res = await apiFetch("/api/contracts/review", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contract_text: text,
+        contract_type: document.getElementById("contractTypeInput").value.trim(),
+        use_llm: document.getElementById("contractUseLlm").checked,
+        retrieve_laws: true
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "合同审阅失败");
+    const c = data.risk_counts || {};
+    document.getElementById("contractReviewStatus").textContent = `审阅完成（${data.contract_type}）：高风险 ${c.high || 0} 处 · 中风险 ${c.medium || 0} 处 · 低风险 ${c.low || 0} 处 · PII 脱敏 ${data.privacy?.masked_identifiers || 0} 项`;
+    const leftHtml = (data.clauses || []).map(cl => `
+      <div class="clause-block risk-${escapeHtml(cl.risk_level)}" data-clause-jump="${Number(cl.index)}">
+        <div style="font-size:11px;font-weight:650;margin-bottom:4px">条款 #${Number(cl.index)} ${cl.risk_title ? `· ${escapeHtml(cl.risk_title)}` : "· 未见明显风险"}</div>
+        <div>${escapeHtml(cl.text)}</div>
+      </div>`).join("");
+    const renderDiff = tokens => (tokens || []).map(tok =>
+      tok.op === "delete" ? `<span class="diff-del">${escapeHtml(tok.text)}</span>` :
+      tok.op === "insert" ? `<span class="diff-ins">${escapeHtml(tok.text)}</span>` : escapeHtml(tok.text)
+    ).join("");
+    const rightHtml = (data.clause_reviews || []).map((rev, idx) => `
+      <div class="review-card risk-${escapeHtml(rev.risk_level)}" id="contract-review-clause-${Number(rev.clause_index)}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <strong>条款 #${Number(rev.clause_index)} · ${escapeHtml(rev.risk_title)}</strong>
+          <span class="mini-badge ${rev.risk_level === "high" ? "warn" : ""}">${rev.risk_level === "high" ? "高风险" : rev.risk_level === "medium" ? "中风险" : "低风险"}</span>
+        </div>
+        <p style="font-size:12px;margin-top:6px">${escapeHtml(rev.issue)}</p>
+        <p class="note"><strong>法条依据：</strong>${escapeHtml(rev.legal_basis)}</p>
+        <div class="diff-box"><strong>原文 → 建议修改 Diff：</strong><br>${renderDiff(rev.diff_tokens)}</div>
+        ${rev.negotiation_tip ? `<p class="note"><strong>谈判建议：</strong>${escapeHtml(rev.negotiation_tip)}</p>` : ""}
+        <div style="margin-top:8px"><button type="button" class="secondary-btn" data-copy-suggested="${idx}">一键复制修改后条款</button></div>
+      </div>`).join("") || `<p class="note">未检出明显高/中风险条款。</p>`;
+    document.getElementById("contractReviewResult").innerHTML = `
+      <div class="card" style="margin-top:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <p style="font-size:13px;margin:0"><strong>总体风控结论：</strong>${escapeHtml(data.executive_summary)}</p>
+          <button type="button" class="secondary-btn" id="sendContractRiskToChatBtn">将高风险点带入对话追问</button>
+        </div>
+        <div class="contract-split">
+          <div><h3 style="margin-bottom:8px">合同原文（点击定位右侧风险）</h3><div class="contract-pane">${leftHtml}</div></div>
+          <div><h3 style="margin-bottom:8px">逐条风控建议与修改 Diff</h3><div class="contract-pane">${rightHtml}</div></div>
+        </div>
+      </div>`;
+    document.getElementById("sendContractRiskToChatBtn")?.addEventListener("click", () => {
+      const titles = (data.clause_reviews || []).filter(r => r.risk_level === "high").map(r => r.risk_title).slice(0, 4).join("、");
+      sendNoteToChatInput(`我刚做完这份${data.contract_type}的风险体检，发现高风险条款：${titles || "多处风险条款"}。如果已经签署或对方拒绝修改，我有哪些法律救济和应对策略？`);
+    });
+    document.querySelectorAll("[data-clause-jump]").forEach(node => node.addEventListener("click", () => {
+      const target = document.getElementById(`contract-review-clause-${node.dataset.clauseJump}`);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+    }));
+    document.querySelectorAll("[data-copy-suggested]").forEach(button => button.addEventListener("click", async () => {
+      const review = (data.clause_reviews || [])[Number(button.dataset.copySuggested)];
+      if (!review) return;
+      try { await navigator.clipboard.writeText(review.suggested_clause); button.textContent = "已复制修改条款 ✓"; }
+      catch { button.textContent = "复制失败，请手动选中"; }
+      setTimeout(() => { button.textContent = "一键复制修改后条款"; }, 1800);
+    }));
+  } catch (err) {
+    document.getElementById("contractReviewStatus").textContent = `审阅失败：${err.message}`;
+  } finally {
+    btn.disabled = false; btn.textContent = "开始合同体检";
+  }
+});
+
+/* DOCX Legal Artifacts */
+function renderArtifactTabs() {
+  const wrap = document.getElementById("artifactTemplateTabs");
+  wrap.innerHTML = artifactTemplates.map(tpl =>
+    `<button type="button" class="wb-tab ${tpl.id === activeArtifactId ? "active" : ""}" data-artifact-id="${escapeHtml(tpl.id)}">${escapeHtml(tpl.name)}</button>`
+  ).join("");
+  wrap.querySelectorAll("[data-artifact-id]").forEach(btn => btn.addEventListener("click", () => {
+    activeArtifactId = btn.dataset.artifactId;
+    renderArtifactTabs();
+    refreshArtifactPreview();
+  }));
+  const current = artifactTemplates.find(t => t.id === activeArtifactId) || artifactTemplates[0];
+  if (!current) return;
+  document.getElementById("artifactTemplateDesc").textContent = current.description;
+  const facts = activeChatSession?.case_memory?.entities || {};
+  document.getElementById("artifactOverrideFields").innerHTML = (current.recommended_fields || []).slice(0, 8).map(field =>
+    `<label>${escapeHtml(field)}<input type="text" data-artifact-field="${escapeHtml(field)}" value="${escapeHtml(facts[field] || "")}" placeholder="留空则自动标黄提示【待补】"></label>`
+  ).join("");
+}
+
+function artifactPayload() {
+  const overrides = {};
+  document.querySelectorAll("[data-artifact-field]").forEach(inp => {
+    if (inp.value.trim()) overrides[inp.dataset.artifactField] = inp.value.trim();
+  });
+  return {
+    template_id: activeArtifactId,
+    session_id: activeChatSession?.id || null,
+    overrides,
+    confirmed_only: document.getElementById("artifactConfirmedOnly").checked
+  };
+}
+
+async function refreshArtifactPreview() {
+  document.getElementById("artifactStatus").textContent = "正在生成预览…";
+  try {
+    const res = await apiFetch("/api/artifacts/preview", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(artifactPayload())
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "预览失败");
+    document.getElementById("artifactPreviewTitle").textContent = data.title || "文书预览";
+    const missing = data.missing_fields || [];
+    document.getElementById("artifactMissingBadge").textContent = `待补字段：${missing.length} 项`;
+    document.getElementById("artifactMissingList").innerHTML = missing.slice(0, 10).map(m => `<span class="mini-badge warn">待补：${escapeHtml(m)}</span>`).join("");
+    const highlighted = escapeHtml(data.plain_text || "").replace(/(【待补：[^】]+】)/g, '<mark class="missing-mark">$1</mark>');
+    document.getElementById("artifactPreviewBox").innerHTML = highlighted;
+    document.getElementById("artifactStatus").textContent = `预览已更新（已填 ${Object.keys(data.filled_fields || {}).length} 项，标黄待补 ${missing.length} 项）`;
+  } catch (err) {
+    document.getElementById("artifactStatus").textContent = `预览失败：${err.message}`;
+  }
+}
+
+document.getElementById("previewArtifactBtn").addEventListener("click", refreshArtifactPreview);
+document.getElementById("downloadArtifactBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("downloadArtifactBtn");
+  btn.disabled = true; btn.textContent = "正在打包 .docx…";
+  try {
+    const res = await apiFetch("/api/artifacts/generate", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(artifactPayload())
+    });
+    if (!res.ok) throw new Error("文书生成失败");
+    const blob = await res.blob();
+    const tpl = artifactTemplates.find(t => t.id === activeArtifactId);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = tpl?.filename || "legal_artifact.docx";
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+    document.getElementById("artifactStatus").textContent = `已导出 ${tpl?.filename || "legal_artifact.docx"}（缺失字段在 Word 中已黄色高亮）`;
+  } catch (err) {
+    document.getElementById("artifactStatus").textContent = `导出失败：${err.message}`;
+  } finally {
+    btn.disabled = false; btn.textContent = "导出 Word (.docx)";
+  }
+});
+
 loadPromptCatalog().catch(error => { document.getElementById("promptSaveState").textContent = error.message; });
 setMode("chat");
 checkHealth();

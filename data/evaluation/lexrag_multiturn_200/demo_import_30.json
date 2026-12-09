@@ -1,0 +1,512 @@
+[
+  {
+    "id": "lexrag-11-t1",
+    "question": "我银行卡不知道怎么回事给别人做了担保， 被重庆江津警察冻结了。怎么办。",
+    "category": "LexRAG·第1轮",
+    "difficulty": "中",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-1"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "刑事诉讼法"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：刑事诉讼法第145条"
+  },
+  {
+    "id": "lexrag-297-t1",
+    "question": "你好，律师我问一下对方走了一个月不想离婚还要个过个的咋办呢。",
+    "category": "LexRAG·第1轮",
+    "difficulty": "中",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-1"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：民法典第1079条"
+  },
+  {
+    "id": "lexrag-548-t1",
+    "question": "持信用卡人差4万多元，出现精神病，无法还钱，怎么办。",
+    "category": "LexRAG·第1轮",
+    "difficulty": "中",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-1"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：民法典第143条、民法典第176条"
+  },
+  {
+    "id": "lexrag-731-t1",
+    "question": "在中介进的厂没签劳动合同，不给工资怎么办。",
+    "category": "LexRAG·第1轮",
+    "difficulty": "中",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-1"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "劳动合同法"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：劳动合同法第10条、劳动合同法第30条"
+  },
+  {
+    "id": "lexrag-60-t1",
+    "question": "买车交了一万定金。现在不给退。只开了收据。",
+    "category": "LexRAG·第1轮",
+    "difficulty": "中",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-1"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：民法典第587条"
+  },
+  {
+    "id": "lexrag-563-t1",
+    "question": "我里有一百万在钱宝网.还能不能要回来吗?",
+    "category": "LexRAG·第1轮",
+    "difficulty": "中",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-1"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "刑法"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：刑法第266条"
+  },
+  {
+    "id": "lexrag-389-t1",
+    "question": "没有离婚协议书能离婚吗？我们去民政局能不能办理离婚。",
+    "category": "LexRAG·第1轮",
+    "difficulty": "中",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-1"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：民法典第1076条"
+  },
+  {
+    "id": "lexrag-693-t1",
+    "question": "请问律师做代书遗嘱，遗嘱有效的条件是什么？",
+    "category": "LexRAG·第1轮",
+    "difficulty": "中",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-1"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：民法典第1135条"
+  },
+  {
+    "id": "lexrag-539-t1",
+    "question": "我和几位工友在郑州市，跟滑县的小老板C干了￣年的外墙保温的工程。",
+    "category": "LexRAG·第1轮",
+    "difficulty": "中",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-1"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "劳动合同法"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：劳动合同法第10条"
+  },
+  {
+    "id": "lexrag-229-t1",
+    "question": "今日头条根本无法解绑银行卡，并没有设置解绑银行卡的入口，可以起诉他们解绑吗？",
+    "category": "LexRAG·第1轮",
+    "difficulty": "中",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-1"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "消费者权益保护法"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：消费者权益保护法第24条"
+  },
+  {
+    "id": "lexrag-666-t1",
+    "question": "您好！我儿今年岁在学校和同学一起玩摔一跤。脸上摔伤，眼镜也擦花了。",
+    "category": "LexRAG·第1轮",
+    "difficulty": "中",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-1"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：民法典第1165条"
+  },
+  {
+    "id": "lexrag-4-t1",
+    "question": "你好律师！请问集体土地确权最快要多长时间?",
+    "category": "LexRAG·第1轮",
+    "difficulty": "中",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-1"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "土地管理法"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：土地管理法第12条"
+  },
+  {
+    "id": "lexrag-646-t1",
+    "question": "您好，请问在工厂操作机器手指压伤骨折，需要走哪些程序。",
+    "category": "LexRAG·第1轮",
+    "difficulty": "中",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-1"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "工伤保险条例"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：工伤保险条例第14条"
+  },
+  {
+    "id": "lexrag-190-t1",
+    "question": "夫妻一方死亡，生前有遗嘱要求自己应得的财产都给自己父母，配偶还能分到财产吗？",
+    "category": "LexRAG·第1轮",
+    "difficulty": "中",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-1"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：民法典第1123条"
+  },
+  {
+    "id": "lexrag-479-t1",
+    "question": "申请的贷款，现在不想做手术了，需不需要取消贷款。",
+    "category": "LexRAG·第1轮",
+    "difficulty": "中",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-1"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：民法典第562条"
+  },
+  {
+    "id": "lexrag-11-t3",
+    "question": "前情咨询：我银行卡不知道怎么回事给别人做了担保， 被重庆江津警察冻结了。怎么办。；如何证明自己与这件事无关\n当前追问：被冻结的银行卡是否可以解冻",
+    "category": "LexRAG·第3轮",
+    "difficulty": "高",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-3"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "刑事诉讼法"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：刑事诉讼法第147条"
+  },
+  {
+    "id": "lexrag-11-t4",
+    "question": "前情咨询：我银行卡不知道怎么回事给别人做了担保， 被重庆江津警察冻结了。怎么办。；如何证明自己与这件事无关；被冻结的银行卡是否可以解冻\n当前追问：如果警方拒绝解除冻结怎么办",
+    "category": "LexRAG·第4轮",
+    "difficulty": "高",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-4"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "行政复议法"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：行政复议法第6条"
+  },
+  {
+    "id": "lexrag-11-t5",
+    "question": "前情咨询：如何证明自己与这件事无关；被冻结的银行卡是否可以解冻；如果警方拒绝解除冻结怎么办\n当前追问：如何防止银行卡再次被错误冻结",
+    "category": "LexRAG·第5轮",
+    "difficulty": "高",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-5"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "银行业监督管理法"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：银行业监督管理法第21条"
+  },
+  {
+    "id": "lexrag-297-t3",
+    "question": "前情咨询：你好，律师我问一下对方走了一个月不想离婚还要个过个的咋办呢。；法院在分割财产时会考虑什么因素？\n当前追问：对方有隐藏或转移共同财产的行为，如何处理？",
+    "category": "LexRAG·第3轮",
+    "difficulty": "高",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-3"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：民法典第1092条"
+  },
+  {
+    "id": "lexrag-297-t4",
+    "question": "前情咨询：你好，律师我问一下对方走了一个月不想离婚还要个过个的咋办呢。；法院在分割财产时会考虑什么因素？；对方有隐藏或转移共同财产的行为，如何处理？\n当前追问：对方存在其他未公开的债务，是否影响财产分割？",
+    "category": "LexRAG·第4轮",
+    "difficulty": "高",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-4"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：民法典第1087条"
+  },
+  {
+    "id": "lexrag-297-t5",
+    "question": "前情咨询：法院在分割财产时会考虑什么因素？；对方有隐藏或转移共同财产的行为，如何处理？；对方存在其他未公开的债务，是否影响财产分割？\n当前追问：婚姻存续期间的债务是否需要双方共同承担？",
+    "category": "LexRAG·第5轮",
+    "difficulty": "高",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-5"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：民法典第1089条"
+  },
+  {
+    "id": "lexrag-548-t3",
+    "question": "前情咨询：持信用卡人差4万多元，出现精神病，无法还钱，怎么办。；银行会不会直接起诉他？\n当前追问：监护人需要替他还款吗？",
+    "category": "LexRAG·第3轮",
+    "difficulty": "高",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-3"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：民法典第27条"
+  },
+  {
+    "id": "lexrag-548-t4",
+    "question": "前情咨询：持信用卡人差4万多元，出现精神病，无法还钱，怎么办。；银行会不会直接起诉他？；监护人需要替他还款吗？\n当前追问：如果他痊愈后还需要还款吗？",
+    "category": "LexRAG·第4轮",
+    "difficulty": "高",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-4"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：民法典第176条"
+  },
+  {
+    "id": "lexrag-548-t5",
+    "question": "前情咨询：银行会不会直接起诉他？；监护人需要替他还款吗？；如果他痊愈后还需要还款吗？\n当前追问：如果他死了怎么办？",
+    "category": "LexRAG·第5轮",
+    "difficulty": "高",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-5"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：民法典第557条、民法典第119条"
+  },
+  {
+    "id": "lexrag-731-t3",
+    "question": "前情咨询：在中介进的厂没签劳动合同，不给工资怎么办。；怎么找他们要钱？\n当前追问：如果他不给钱怎么办？",
+    "category": "LexRAG·第3轮",
+    "difficulty": "高",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-3"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "劳动合同法"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：劳动合同法第30条、劳动合同法第85条"
+  },
+  {
+    "id": "lexrag-731-t4",
+    "question": "前情咨询：在中介进的厂没签劳动合同，不给工资怎么办。；怎么找他们要钱？；如果他不给钱怎么办？\n当前追问：中介是否有责任？",
+    "category": "LexRAG·第4轮",
+    "difficulty": "高",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-4"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "劳动合同法"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：劳动合同法第94条"
+  },
+  {
+    "id": "lexrag-731-t5",
+    "question": "前情咨询：怎么找他们要钱？；如果他不给钱怎么办？；中介是否有责任？\n当前追问：如果没签合同，我还能拿到赔偿吗？",
+    "category": "LexRAG·第5轮",
+    "difficulty": "高",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-5"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "劳动合同法"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：劳动合同法第82条"
+  },
+  {
+    "id": "lexrag-60-t3",
+    "question": "前情咨询：买车交了一万定金。现在不给退。只开了收据。；如果我和卖方没有签订正式合同，只有一张收据，这种情况下的定金是否还能适用《中华人民共和国民法典》中的规定？\n当前追问：如果卖方不履行合同，只有一张收据的情况下，我能否要求双倍返还定金？",
+    "category": "LexRAG·第3轮",
+    "difficulty": "高",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-3"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：民法典第587条"
+  },
+  {
+    "id": "lexrag-60-t4",
+    "question": "前情咨询：买车交了一万定金。现在不给退。只开了收据。；如果我和卖方没有签订正式合同，只有一张收据，这种情况下的定金是否还能适用《中华人民共和国民法典》中的规定？；如果卖方不履行合同，只有一张收据的情况下，我能否要求双倍返还定金？\n当前追问：如果卖方因为某些原因无法交付车辆，只有一张收据的情况下，我能否依据《中华人民共和国民法典》要求解除合同并双倍返还定金？",
+    "category": "LexRAG·第4轮",
+    "difficulty": "高",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-4"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：民法典第587条"
+  },
+  {
+    "id": "lexrag-60-t5",
+    "question": "前情咨询：如果我和卖方没有签订正式合同，只有一张收据，这种情况下的定金是否还能适用《中华人民共和国民法典》中的规定？；如果卖方不履行合同，只有一张收据的情况下，我能否要求双倍返还定金？；如果卖方因为某些原因无法交付车辆，只有一张收据的情况下，我能否依据《中华人民共和国民法典》要求解除合同并双倍返还定金？\n当前追问：如果卖方因为破产无法交付车辆，我能否依据《中华人民共和国民法典》要求解除合同并双倍返还定金？",
+    "category": "LexRAG·第5轮",
+    "difficulty": "高",
+    "tags": [
+      "LexRAG",
+      "多轮法律咨询",
+      "Turn-5"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "LexRAG 多轮真实咨询基准；期望法条：民法典第587条"
+  }
+]

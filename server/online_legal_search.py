@@ -277,7 +277,7 @@ def _page_title(body: bytes, content_type: str) -> str:
     return _SPACE_RE.sub(" ", unescape(match.group(1))).strip()[:240]
 
 
-def verify_official_source(source: dict[str, Any], timeout_seconds: float) -> dict[str, Any]:
+def verify_official_source(source: dict[str, Any], timeout_seconds: float, *, include_text: bool = False) -> dict[str, Any]:
     """Fetch one official URL while rejecting off-domain redirects and SSRF targets."""
 
     result = dict(source)
@@ -340,6 +340,8 @@ def verify_official_source(source: dict[str, Any], timeout_seconds: float) -> di
                     )
                     if not result.get("title"):
                         result["title"] = _page_title(bytes(body), result.get("content_type", ""))
+                    if include_text and result["content_type"] in {"text/html", "text/plain", "application/xhtml+xml"}:
+                        result["_page_text"] = _readable_law_text(bytes(body).decode(response.encoding or "utf-8", errors="replace"))
                     break
             else:  # pragma: no cover - loop is bounded and normally exits via return/break.
                 result["verification_status"] = "too_many_redirects"
@@ -350,6 +352,75 @@ def verify_official_source(source: dict[str, Any], timeout_seconds: float) -> di
         result["verification_error"] = str(exc)[:300]
     result["verification_elapsed_sec"] = round(time.perf_counter() - started, 3)
     return result
+
+
+_ARTICLE_RE = re.compile(r"第[零〇一二三四五六七八九十百千万两0-9]+条(?:之[一二三四五六七八九十0-9]+)?")
+
+
+def _readable_law_text(html: str) -> str:
+    html = re.sub(r"(?is)<(script|style|noscript)\b[^>]*>.*?</\1>", "", html)
+    html = re.sub(r"(?i)</(?:p|div|li|h[1-6])>|<br\s*/?>", "\n", html)
+    return unescape(_TAG_RE.sub("", html))
+
+
+def _article_passages(text: str) -> dict[str, str]:
+    starts = list(re.finditer(r"(?m)^[ \t\u3000]*(" + _ARTICLE_RE.pattern + r")[ \t\u3000]*(\S.*)?", text))
+    passages = {}
+    for index, marker in enumerate(starts):
+        end = starts[index + 1].start() if index + 1 < len(starts) else len(text)
+        body = _SPACE_RE.sub("", text[marker.end(1):end])
+        if len(body) >= 12:
+            passages[marker[1]] = body
+    return passages
+
+
+def verify_selected_articles(ranking, sources, checked_sources):
+    """Compare selected local excerpts with available official article text."""
+    checks = []
+    official_pages = {}
+    timeout = float(os.getenv("ONLINE_SOURCE_TIMEOUT_SECONDS", "8"))
+    for item in ranking:
+        if item.get("corpus") == "case":
+            continue
+        local_text = str(item.get("text") or "")
+        local_articles = _article_passages(local_text)
+        title = str(item.get("law_name") or item.get("title") or "")
+        named_acts = [title, *extract_law_names(title, local_text)]
+        record = next((s for s in sources if _law_key(s["title"]) in {_law_key(name) for name in named_acts}), None)
+        record_url = (record or {}).get("url")
+        article = str(item.get("article_display") or next(iter(local_articles), ""))
+        if _ARTICLE_RE.fullmatch(article) and article not in local_articles:
+            marker = re.search(re.escape(article) + r"(?!之)", local_text)
+            if marker:
+                local_articles[article] = _SPACE_RE.sub("", local_text[marker.end():])
+        status = "待核验"
+        source_url = record_url
+        if record and int(record.get("validity_code") or 0) != 3:
+            status = f"法源状态：{record.get('validity', '未知')}"
+        elif record and article:
+            key = _law_key(record["title"])
+            if key not in official_pages:
+                candidates = [
+                    s for s in checked_sources if s.get("verified")
+                    and _law_key(s.get("title", "")) == key
+                    and s.get("final_url") and s["final_url"].startswith("https://")
+                ]
+                source = next((s for s in candidates if s.get("content_type") in {"text/html", "text/plain", "application/xhtml+xml"}), None)
+                if source:
+                    fetched = verify_official_source({**source, "url": source["final_url"]}, timeout, include_text=True)
+                    official_pages[key] = fetched if fetched["verified"] else {}
+                else:
+                    official_pages[key] = {}
+            page = official_pages[key]
+            official_body = _article_passages(page.get("_page_text", "")).get(article, "")
+            if official_body and len(local_articles.get(article, "")) >= 12:
+                status = "条文节选一致" if local_articles[article] in official_body else "条文文本有差异，请复核"
+                source_url = page.get("final_url", record_url)
+            else:
+                status = "已核验法源，待核对条文"
+        checks.append({"evidence_id": item["id"], "law": title, "article": article or "—",
+                       "status": status, "url": source_url})
+    return checks
 
 
 def _verify_candidates(sources: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -479,7 +550,11 @@ def search_official_legal_sources(
         summary = ""
         if choices and isinstance(choices[0], dict):
             summary = str(((choices[0].get("message") or {}).get("content") or "")).strip()
-        law_names = extract_law_names(question, json.dumps(analysis, ensure_ascii=False), summary)
+        retrieved = analysis.get("retrieved_law_names") or []
+        law_names = list(dict.fromkeys([
+            *[name.strip("《》 ") for name in retrieved if isinstance(name, str) and name.strip()],
+            *extract_law_names(question, json.dumps(analysis, ensure_ascii=False), summary),
+        ]))[:6]
         # Discovery-page reachability is useful for audit, but only an exact
         # record from the National Laws and Regulations Database is promoted
         # into answer evidence.

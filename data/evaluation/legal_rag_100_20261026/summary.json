@@ -1,0 +1,42 @@
+{
+  "status": "completed",
+  "benchmark": "legal_rag_source_grounded_100",
+  "run_at": "2026-10-26T14:28:42+08:00",
+  "total_queries": 100,
+  "retrieval": {
+    "lexical": "local BM25",
+    "dense": "qwen3.7-text-embedding",
+    "fusion": "RRF",
+    "reranker": "disabled (direct RRF)",
+    "law_rows": 30132,
+    "case_rows": 31795
+  },
+  "metrics": {
+    "law": {
+      "count": 70,
+      "hit_rate_at_1": 0.7,
+      "hit_rate_at_5": 0.9571,
+      "hit_rate_at_10": 0.9857,
+      "mrr_at_10": 0.8135,
+      "not_found_top20": 0
+    },
+    "case": {
+      "count": 30,
+      "hit_rate_at_1": 0.4667,
+      "hit_rate_at_5": 0.8667,
+      "hit_rate_at_10": 0.9333,
+      "mrr_at_10": 0.6639,
+      "not_found_top20": 2
+    }
+  },
+  "latency_sec": {
+    "mean": 0.8689,
+    "median": 0.8317,
+    "p95": 1.1913
+  },
+  "limitations": [
+    "每条只标注一个出题源记录，未对全集做人工相关性标注，因此不报告完整 Precision@K/NDCG。",
+    "问题由 Qwen3.8-Max 基于真实语料撰写并按来源自动绑定金标，属于合成检索基准，需人工抽检。",
+    "本轮只测检索，不测答案正确性、引用正确性或用户满意度。"
+  ]
+}

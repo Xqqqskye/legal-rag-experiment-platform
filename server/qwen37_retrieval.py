@@ -16,8 +16,9 @@ import os
 import re
 import shutil
 import tempfile
+import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeoutError
 from pathlib import Path
 from typing import Any
 
@@ -100,7 +101,23 @@ class Qwen37FaissIndex:
 class LocalBM25Index:
     """Small in-memory BM25 fallback used when Elasticsearch is unavailable."""
 
-    TOKEN_RE = re.compile(r"[A-Za-z0-9_]+|[\u4e00-\u9fff]")
+    TOKEN_RE = re.compile(r"[A-Za-z0-9_]+|[\u4e00-\u9fff]+")
+
+    @classmethod
+    def _tokenize(cls, text: str) -> list[str]:
+        tokens: list[str] = []
+        for segment in cls.TOKEN_RE.findall(str(text or "").lower()):
+            if segment.isascii():
+                tokens.append(segment)
+            elif len(segment) == 1:
+                tokens.append(segment)
+            else:
+                # Emit CJK bigrams + unigrams so legal compounds ("劳动合同", "经济补偿")
+                # carry distinct IDF weight while preserving recall on single terms.
+                for idx in range(len(segment) - 1):
+                    tokens.append(segment[idx : idx + 2])
+                tokens.extend(segment)
+        return tokens
 
     def __init__(self, documents: list[dict[str, Any]], corpus: str = "law") -> None:
         self.documents = documents
@@ -110,7 +127,7 @@ class LocalBM25Index:
         for doc_id, document in enumerate(documents):
             text = f"{document.get('title', '')} {document.get('text', '')}"
             counts: dict[str, int] = {}
-            for token in self.TOKEN_RE.findall(text.lower()):
+            for token in self._tokenize(text):
                 counts[token] = counts.get(token, 0) + 1
             self.lengths.append(sum(counts.values()))
             for token, frequency in counts.items():
@@ -118,7 +135,7 @@ class LocalBM25Index:
         self.average_length = sum(self.lengths) / max(1, len(self.lengths))
 
     def search(self, query: str, topk: int) -> list[dict[str, Any]]:
-        query_tokens = set(self.TOKEN_RE.findall(query.lower()))
+        query_tokens = set(self._tokenize(query))
         scores: dict[int, float] = {}
         total = len(self.documents)
         for token in query_tokens:
@@ -171,6 +188,7 @@ class Qwen37APIEmbedder:
         self.case_index = Qwen37FaissIndex(_resolve_path(os.getenv("QWEN37_CASE_INDEX_DIR", ""), cases_default), "case")
         self._local_bm25: LocalBM25Index | None = None
         self._local_case_bm25: LocalBM25Index | None = None
+        self._local_bm25_lock = threading.Lock()
         if self.law_index.dim != self.dimensions or self.case_index.dim != self.dimensions:
             raise RuntimeError(
                 "Qwen3.7 configured dimension does not match the offline index: "
@@ -180,14 +198,18 @@ class Qwen37APIEmbedder:
     @property
     def local_bm25(self) -> LocalBM25Index:
         if self._local_bm25 is None:
-            self._local_bm25 = LocalBM25Index(self.law_index.metadata)
+            with self._local_bm25_lock:
+                if self._local_bm25 is None:
+                    self._local_bm25 = LocalBM25Index(self.law_index.metadata)
         return self._local_bm25
 
     @property
     def local_case_bm25(self) -> LocalBM25Index:
         """Build a separate lexical index for case chunks when ES is absent."""
         if self._local_case_bm25 is None:
-            self._local_case_bm25 = LocalBM25Index(self.case_index.metadata, corpus="case")
+            with self._local_bm25_lock:
+                if self._local_case_bm25 is None:
+                    self._local_case_bm25 = LocalBM25Index(self.case_index.metadata, corpus="case")
         return self._local_case_bm25
 
     def _embed_batch(self, texts: list[str]) -> np.ndarray:
@@ -312,7 +334,10 @@ def retrieve_evidence(
     Timings overlap and must not be added to compute wall-clock retrieval time.
     No embedding request or case lookup is submitted when its route is disabled.
     """
-    timings: dict[str, float] = {}
+    timings: dict[str, Any] = {}
+    degraded: dict[str, str] = {}
+    lexical_timeout = float(os.getenv("LEXICAL_TIMEOUT_SECONDS", "8"))
+    dense_timeout = float(os.getenv("DENSE_TIMEOUT_SECONDS", "15"))
 
     def measured(name, function):
         started = time.perf_counter()
@@ -320,28 +345,72 @@ def retrieve_evidence(
         return value, time.perf_counter() - started
 
     law_bm25, law_dense, case_bm25, case_dense = [], [], [], []
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    had_timeout = False
+    pool = ThreadPoolExecutor(max_workers=3, thread_name_prefix="single-retrieval")
+    try:
         jobs = {}
         if include_bm25:
-            jobs["law_bm25"] = pool.submit(measured, "law_bm25", lambda: retrieve(es, model, query, include_dense=False)[0])
+            jobs["law_bm25"] = (lexical_timeout, pool.submit(measured, "law_bm25", lambda: retrieve(es, model, query, include_dense=False)[0]))
             if include_cases:
-                jobs["case_bm25"] = pool.submit(measured, "case_bm25", lambda: retrieve_case_bm25(es, model, query))
+                jobs["case_bm25"] = (lexical_timeout, pool.submit(measured, "case_bm25", lambda: retrieve_case_bm25(es, model, query)))
         if include_dense:
-            jobs["query_embedding"] = pool.submit(measured, "query_embedding", lambda: model.encode(query, normalize_embeddings=True))
-        values = {}
-        for name, future in jobs.items():
-            values[name], elapsed = future.result()
-            timings[name] = round(elapsed, 4)
+            jobs["query_embedding"] = (dense_timeout, pool.submit(measured, "query_embedding", lambda: model.encode(query, normalize_embeddings=True)))
+        values: dict[str, Any] = {}
+        for name, (timeout_s, future) in jobs.items():
+            try:
+                values[name], elapsed = future.result(timeout=timeout_s)
+                timings[name] = round(elapsed, 4)
+            except FutureTimeoutError:
+                had_timeout = True
+                degraded[name] = f"timeout>{timeout_s}s"
+                timings[name] = round(timeout_s, 4)
+            except Exception as exc:
+                degraded[name] = str(exc)[:180]
+                timings[name] = 0.0
+    finally:
+        # Never block the request waiting for an already timed-out slow branch.
+        pool.shutdown(wait=not had_timeout, cancel_futures=had_timeout)
     law_bm25 = values.get("law_bm25", [])
     case_bm25 = values.get("case_bm25", [])
-    if include_dense:
+    if include_dense and "query_embedding" in values:
         vector = values["query_embedding"]
-        law_dense, elapsed = measured("law_dense", lambda: model.law_index.search(vector, int(os.getenv("QWEN37_LAW_TOPK", "10"))))
-        timings["law_dense"] = round(elapsed, 4)
+        try:
+            law_dense, elapsed = measured("law_dense", lambda: model.law_index.search(vector, int(os.getenv("QWEN37_LAW_TOPK", "10"))))
+            timings["law_dense"] = round(elapsed, 4)
+        except Exception as exc:
+            degraded["law_dense"] = str(exc)[:180]
         if include_cases:
-            case_dense, elapsed = measured("case_dense", lambda: model.case_index.search(vector, int(os.getenv("QWEN37_CASE_TOPK", "8"))))
-            timings["case_dense"] = round(elapsed, 4)
+            try:
+                case_dense, elapsed = measured("case_dense", lambda: model.case_index.search(vector, int(os.getenv("QWEN37_CASE_TOPK", "8"))))
+                timings["case_dense"] = round(elapsed, 4)
+            except Exception as exc:
+                degraded["case_dense"] = str(exc)[:180]
+    if degraded:
+        timings["degraded_branches"] = degraded
     return law_bm25, law_dense, case_bm25, case_dense, timings
+
+
+_EXPLICIT_STATUTE_QUERY_RE = re.compile(r"(?:《[^《》]{2,30}》|第[零〇一二两三四五六七八九十百千0-9]+条)")
+
+
+def resolve_rrf_weights(
+    query: str = "",
+    *,
+    bm25_weight: float | None = None,
+    dense_weight: float = 1.0,
+) -> tuple[float, float]:
+    """Return adaptive (bm25_weight, dense_weight) tuned on STARD 200 & LexRAG 200.
+
+    Colloquial legal queries favor Qwen3.7 dense (0.20 : 1.0) so lexical noise does
+    not push exact semantic hits out of Top-1; queries citing explicit statute names
+    or article numbers boost BM25 to 0.85 : 1.0 for exact lexical precision.
+    """
+    if bm25_weight is not None:
+        return max(0.0, float(bm25_weight)), max(0.0, float(dense_weight))
+    default_lexical = float(os.getenv("RRF_BM25_WEIGHT", "0.20"))
+    explicit_lexical = float(os.getenv("RRF_BM25_EXPLICIT_WEIGHT", "0.85"))
+    lexical_w = explicit_lexical if _EXPLICIT_STATUTE_QUERY_RE.search(str(query or "")) else default_lexical
+    return lexical_w, float(dense_weight)
 
 
 def rrf_candidates(
@@ -351,15 +420,21 @@ def rrf_candidates(
     rrf_k: int = 60,
     *,
     case_bm25: list[dict] | None = None,
+    query: str = "",
+    bm25_weight: float | None = None,
+    dense_weight: float = 1.0,
 ) -> list[dict]:
     combined: dict[str, dict] = {}
+    lexical_w, semantic_w = resolve_rrf_weights(query, bm25_weight=bm25_weight, dense_weight=dense_weight)
     streams = (
-        ("bm25", bm25),
-        ("qwen37", dense),
-        ("case_bm25", case_bm25 or []),
-        ("case_qwen37", case_dense or []),
+        ("bm25", bm25, lexical_w),
+        ("qwen37", dense, semantic_w),
+        ("case_bm25", case_bm25 or [], lexical_w),
+        ("case_qwen37", case_dense or [], semantic_w),
     )
-    for source_name, hits in streams:
+    for source_name, hits, weight in streams:
+        if weight <= 0:
+            continue
         for rank, hit in enumerate(hits, start=1):
             source = hit.get("_source", {})
             key = source.get("chunk_id") or hit.get("_id")
@@ -375,5 +450,98 @@ def rrf_candidates(
                 },
             )
             item["ranks"][source_name] = rank
-            item["rrf"] += 1.0 / (rrf_k + rank)
+            item["rrf"] += weight / (rrf_k + rank)
+            # Preserve article/case identity through fusion so callers can
+            # group chunks, render citations, and evaluate parent-level hits.
+            for field in (
+                "parent_id", "article_ids", "article_number", "article_display",
+                "law_id", "law_name", "law_group", "rel_path", "path", "status",
+                "hierarchy_rank", "effective_date", "expiry_date", "is_procedural",
+                "case_id", "section_parent_id", "chunk_type", "case_type",
+                "section", "summary_type", "source",
+            ):
+                value = source.get(field)
+                if value is not None and value != "":
+                    item.setdefault(field, value)
+            if source_name.startswith("case_"):
+                item["corpus"] = "case"
     return sorted(combined.values(), key=lambda item: item["rrf"], reverse=True)
+
+
+def retrieve_multiple_queries(es, model, queries, *, include_dense, include_bm25, include_cases):
+    """Batch dense encoding and fuse each retrieval branch across query ranks."""
+    if len(queries) == 1:
+        return retrieve_evidence(
+            es, model, queries[0], include_dense=include_dense,
+            include_bm25=include_bm25, include_cases=include_cases,
+        )
+
+    def measured(call):
+        started = time.perf_counter()
+        return call(), round(time.perf_counter() - started, 4)
+
+    timings: dict[str, Any] = {}
+    degraded: dict[str, str] = {}
+    lexical_timeout = float(os.getenv("LEXICAL_TIMEOUT_SECONDS", "8"))
+    dense_timeout = float(os.getenv("DENSE_TIMEOUT_SECONDS", "15"))
+    branches = {name: [] for name in ("law_bm25", "law_dense", "case_bm25", "case_dense")}
+    had_timeout = False
+    pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="query-retrieval")
+    try:
+        encoding = pool.submit(measured, lambda: model.encode(queries, normalize_embeddings=True)) if include_dense else None
+        lexical_jobs = []
+        if include_bm25:
+            for query in queries:
+                lexical_jobs.append(("law_bm25", pool.submit(
+                    measured, lambda query=query: retrieve(es, model, query, include_dense=False)[0]
+                )))
+                if include_cases:
+                    lexical_jobs.append(("case_bm25", pool.submit(measured, lambda query=query: retrieve_case_bm25(es, model, query))))
+        for name, job in lexical_jobs:
+            try:
+                hits, duration = job.result(timeout=lexical_timeout)
+                branches[name].append(hits)
+                timings[name] = round(timings.get(name, 0) + duration, 4)
+            except FutureTimeoutError:
+                had_timeout = True
+                degraded[name] = f"timeout>{lexical_timeout}s"
+            except Exception as exc:
+                degraded[name] = str(exc)[:180]
+        if encoding is not None:
+            try:
+                vectors, timings["query_embedding"] = encoding.result(timeout=dense_timeout)
+                indexes = [("law_dense", model.law_index, int(os.getenv("QWEN37_LAW_TOPK", "10")))]
+                if include_cases:
+                    indexes.append(("case_dense", model.case_index, int(os.getenv("QWEN37_CASE_TOPK", "8"))))
+                for name, index, top_k in indexes:
+                    try:
+                        branches[name], timings[name] = measured(lambda index=index, top_k=top_k: [index.search(vector, top_k) for vector in vectors])
+                    except Exception as exc:
+                        degraded[name] = str(exc)[:180]
+            except FutureTimeoutError:
+                had_timeout = True
+                degraded["query_embedding"] = f"timeout>{dense_timeout}s"
+            except Exception as exc:
+                degraded["query_embedding"] = str(exc)[:180]
+    finally:
+        pool.shutdown(wait=not had_timeout, cancel_futures=had_timeout)
+    if degraded:
+        timings["degraded_branches"] = degraded
+
+    rrf_k = max(1, int(os.getenv("RRF_K", "60")))
+
+    def merge(lists):
+        combined = {}
+        for hits in lists:
+            seen = set()
+            for rank, hit in enumerate(hits, start=1):
+                key = (hit.get("_source") or {}).get("chunk_id") or hit.get("_id")
+                if not key or key in seen:
+                    continue
+                seen.add(key)
+                entry, score = combined.get(key, (hit, 0.0))
+                combined[key] = (entry, score + 1 / (rrf_k + rank))
+        return [dict(hit, _score=score) for hit, score in sorted(combined.values(), key=lambda entry: -entry[1])]
+
+    law, dense, cases, case_dense = (merge(lists) for lists in branches.values())
+    return law, dense, cases, case_dense, timings

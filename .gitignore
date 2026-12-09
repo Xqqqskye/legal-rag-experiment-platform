@@ -27,6 +27,9 @@ data/private/
 data/raw/
 data/generated/
 data/full/
+data/evaluation/external/
+data/evaluation/**/full_covered*.jsonl
+docs/ANTIGRAVITY_HANDOFF.md
 output/private/
 output/evaluation/
 output/**/*.sqlite3

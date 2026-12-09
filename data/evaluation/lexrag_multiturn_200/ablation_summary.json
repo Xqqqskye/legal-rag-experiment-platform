@@ -1,0 +1,110 @@
+{
+  "benchmark": "LexRAG_200_multiturn_40x5",
+  "run_at": "2026-12-09T19:17:37+08:00",
+  "total_turns": 200,
+  "turn_1_count": 40,
+  "turns_2_to_5_count": 160,
+  "rerank_degraded_count": 0,
+  "overall": {
+    "hybrid_no_history": {
+      "count": 200,
+      "hit1": 0.11,
+      "hit5": 0.315,
+      "hit10": 0.395,
+      "recall5": 0.2975,
+      "recall10": 0.3775,
+      "mrr10": 0.1981,
+      "ndcg10": 0.2387,
+      "latency_mean_sec": 0.3993,
+      "latency_p95_sec": 0.4852
+    },
+    "hybrid_with_history": {
+      "count": 200,
+      "hit1": 0.07,
+      "hit5": 0.345,
+      "hit10": 0.465,
+      "recall5": 0.3212,
+      "recall10": 0.4412,
+      "mrr10": 0.1903,
+      "ndcg10": 0.246,
+      "latency_mean_sec": 0.4043,
+      "latency_p95_sec": 0.4934
+    },
+    "hybrid_with_history_plus_gte_rerank": {
+      "count": 200,
+      "hit1": 0.185,
+      "hit5": 0.425,
+      "hit10": 0.535,
+      "recall5": 0.3975,
+      "recall10": 0.5012,
+      "mrr10": 0.2885,
+      "ndcg10": 0.3291,
+      "latency_mean_sec": 1.3257,
+      "latency_p95_sec": 1.5629
+    }
+  },
+  "turn_1_standalone": {
+    "hybrid_no_history": {
+      "count": 40,
+      "hit1": 0.075,
+      "hit5": 0.275,
+      "hit10": 0.325,
+      "recall5": 0.2375,
+      "recall10": 0.2875,
+      "mrr10": 0.1646,
+      "ndcg10": 0.1876
+    },
+    "hybrid_with_history": {
+      "count": 40,
+      "hit1": 0.075,
+      "hit5": 0.275,
+      "hit10": 0.325,
+      "recall5": 0.2375,
+      "recall10": 0.2875,
+      "mrr10": 0.1646,
+      "ndcg10": 0.1876
+    },
+    "hybrid_with_history_plus_gte_rerank": {
+      "count": 40,
+      "hit1": 0.1,
+      "hit5": 0.4,
+      "hit10": 0.425,
+      "recall5": 0.3375,
+      "recall10": 0.35,
+      "mrr10": 0.2057,
+      "ndcg10": 0.222
+    }
+  },
+  "turns_2_to_5_followup": {
+    "hybrid_no_history": {
+      "count": 160,
+      "hit1": 0.1187,
+      "hit5": 0.325,
+      "hit10": 0.4125,
+      "recall5": 0.3125,
+      "recall10": 0.4,
+      "mrr10": 0.2065,
+      "ndcg10": 0.2514
+    },
+    "hybrid_with_history": {
+      "count": 160,
+      "hit1": 0.0688,
+      "hit5": 0.3625,
+      "hit10": 0.5,
+      "recall5": 0.3422,
+      "recall10": 0.4797,
+      "mrr10": 0.1967,
+      "ndcg10": 0.2606
+    },
+    "hybrid_with_history_plus_gte_rerank": {
+      "count": 160,
+      "hit1": 0.2062,
+      "hit5": 0.4313,
+      "hit10": 0.5625,
+      "recall5": 0.4125,
+      "recall10": 0.5391,
+      "mrr10": 0.3092,
+      "ndcg10": 0.3559
+    }
+  }
+}

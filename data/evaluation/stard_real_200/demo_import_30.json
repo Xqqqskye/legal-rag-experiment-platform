@@ -1,0 +1,519 @@
+[
+  {
+    "id": "stard-93",
+    "question": "购买了质量不合格的食品导致腹泻，我该找谁赔？",
+    "category": "STARD·食品安全法",
+    "difficulty": "高",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "多法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "食品安全法",
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：食品安全法第148条、民法典第1004条、民法典第1203条"
+  },
+  {
+    "id": "stard-1464",
+    "question": "我没有运输危险物品的资质，但是受别人委托运输了电瓶，被交警查处，损失如何分配？",
+    "category": "STARD·民法典",
+    "difficulty": "高",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "多法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：民法典第825条、民法典第828条"
+  },
+  {
+    "id": "stard-1497",
+    "question": "航空公司超售机票导致旅客无法按时登机的，是否承担相应责任？",
+    "category": "STARD·民法典",
+    "difficulty": "高",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "多法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典",
+      "消费者权益保护法"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：民法典第814条、民法典第577条、消费者权益保护法第8条、消费者权益保护法第43条"
+  },
+  {
+    "id": "stard-361",
+    "question": "什么情况下可以减轻或者免除饲养人的责任？",
+    "category": "STARD·民法典",
+    "difficulty": "高",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "多法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：民法典第1245条、民法典第1246条、民法典第1250条"
+  },
+  {
+    "id": "stard-858",
+    "question": "当事人以拼团为由要求赔偿损失是否能得到支持？",
+    "category": "STARD·民法典",
+    "difficulty": "高",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "多法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：民法典第509条、民法典第577条"
+  },
+  {
+    "id": "stard-1461",
+    "question": "快递公司明明确认了我寄送的东西，但是收货人收到时候缺缺少了东西，可以要求赔偿吗？",
+    "category": "STARD·民法典",
+    "difficulty": "高",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "多法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：民法典第577条、民法典第825条"
+  },
+  {
+    "id": "stard-756",
+    "question": "最高额抵押权担保的债权范围是什么？",
+    "category": "STARD·民法典",
+    "difficulty": "高",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "多法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典",
+      "最高人民法院关于适用《民法典》有关担保制度的解释"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：民法典第389条、民法典第420条、最高人民法院关于适用《民法典》有关担保制度的解释第15条"
+  },
+  {
+    "id": "stard-250",
+    "question": "如何判断合同是不是“名为保理实为借贷”？",
+    "category": "STARD·民法典",
+    "difficulty": "高",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "多法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：民法典第667条、民法典第761条、民法典第767条"
+  },
+  {
+    "id": "stard-513",
+    "question": "认定驰名商标会考虑哪些因素？",
+    "category": "STARD·商标法",
+    "difficulty": "高",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "多法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "商标法",
+      "最高人民法院关于审理涉及驰名商标保护的民事纠纷案件应用法律若干问题的解释"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：商标法第14条、最高人民法院关于审理涉及驰名商标保护的民事纠纷案件应用法律若干问题的解释第4条、最高人民法院关于审理涉及驰名商标保护的民事纠纷案件应用法律若干问题的解释第5条"
+  },
+  {
+    "id": "stard-1254",
+    "question": "书籍的责任编辑是作者吗？",
+    "category": "STARD·著作权法",
+    "difficulty": "高",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "多法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "著作权法"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：著作权法第11条、著作权法第13条"
+  },
+  {
+    "id": "stard-568",
+    "question": "我已经拿到土地部门的宅基地权属文书了，怎么别人还能说这土地是他的？",
+    "category": "STARD·民法典",
+    "difficulty": "高",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "多法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：民法典第362条、民法典第363条"
+  },
+  {
+    "id": "stard-623",
+    "question": "承包人能否以发包人未付清工程款为由拒绝交付建设工程？",
+    "category": "STARD·民法典",
+    "difficulty": "高",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "多法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：民法典第447条、民法典第807条"
+  },
+  {
+    "id": "stard-1008",
+    "question": "业主不可抗力遭受财产损害，物业公司可以免责吗？",
+    "category": "STARD·民法典",
+    "difficulty": "高",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "多法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：民法典第6条、民法典第942条、民法典第943条"
+  },
+  {
+    "id": "stard-475",
+    "question": "合伙必须要签订书面合同吗？",
+    "category": "STARD·民法典",
+    "difficulty": "高",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "多法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典",
+      "合伙企业法"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：民法典第967条、合伙企业法第4条"
+  },
+  {
+    "id": "stard-218",
+    "question": "供水公司因第三方的原因未在公告公示的期间内恢复供水，导致用户因为停水而不能正常营业，供水公司需要长达责任吗？",
+    "category": "STARD·民法典",
+    "difficulty": "高",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "多法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：民法典第593条、民法典第653条、民法典第656条"
+  },
+  {
+    "id": "stard-1352",
+    "question": "行政机关实施检验的大致程序是什么？是否需要当场作出检测结果？哪些许可需要行政机关进行检验检测？",
+    "category": "STARD·行政许可法",
+    "difficulty": "高",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "多法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "行政许可法"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：行政许可法第12条、行政许可法第55条"
+  },
+  {
+    "id": "stard-1174",
+    "question": "私生子（非婚生子女）有继承权吗？",
+    "category": "STARD·民法典",
+    "difficulty": "高",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "多法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：民法典第1071条、民法典第1127条"
+  },
+  {
+    "id": "stard-792",
+    "question": "公开的信息涉及商业秘密、个人隐私的政府信息，怎么办？",
+    "category": "STARD·政府信息公开条例",
+    "difficulty": "高",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "多法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "政府信息公开条例"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：政府信息公开条例第37条、政府信息公开条例第32条"
+  },
+  {
+    "id": "stard-649",
+    "question": "工程质量不符合约定，发包人可以以此为由要求减少支付工程价款吗？",
+    "category": "STARD·民法典",
+    "difficulty": "高",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "多法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典",
+      "最高人民法院关于审理建设工程施工合同纠纷案件适用法律问题的解释（一）"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：民法典第582条、最高人民法院关于审理建设工程施工合同纠纷案件适用法律问题的解释（一）第12条"
+  },
+  {
+    "id": "stard-749",
+    "question": "抵押的房屋被出租了，是否影响抵押权的实现？",
+    "category": "STARD·最高人民法院关于审理",
+    "difficulty": "高",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "多法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "最高人民法院关于审理城镇房屋租赁合同纠纷案件具体应用法律若干问题的解释",
+      "最高人民法院关于人民法院民事执行中拍卖、变卖财产的规定"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：最高人民法院关于审理城镇房屋租赁合同纠纷案件具体应用法律若干问题的解释第14条、最高人民法院关于人民法院民事执行中拍卖、变卖财产的规定第28条"
+  },
+  {
+    "id": "stard-201",
+    "question": "仓储物的损耗标准是什么？",
+    "category": "STARD·民法典",
+    "difficulty": "中",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "单法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：民法典第511条"
+  },
+  {
+    "id": "stard-369",
+    "question": "农民工与用人单位签订的劳务协议或劳务派遣协议，能否视为劳动合同？",
+    "category": "STARD·劳动合同法",
+    "difficulty": "中",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "单法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "劳动合同法"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：劳动合同法第7条"
+  },
+  {
+    "id": "stard-839",
+    "question": "旅游者可以单方解除合同吗？",
+    "category": "STARD·最高人民法院关于审理",
+    "difficulty": "中",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "单法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "最高人民法院关于审理旅游纠纷案件适用法律若干问题的规定"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：最高人民法院关于审理旅游纠纷案件适用法律若干问题的规定第12条"
+  },
+  {
+    "id": "stard-1224",
+    "question": "出借人可以将债权转移给平台以外的第三人吗？",
+    "category": "STARD·民法典",
+    "difficulty": "中",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "单法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：民法典第547条"
+  },
+  {
+    "id": "stard-947",
+    "question": "民间借贷合同中没有约定利息，借款人自愿支付，但借款人又以不当得利为由要求出借人返还已支付的利息，人民法院是否支持？",
+    "category": "STARD·民法典",
+    "difficulty": "中",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "单法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：民法典第122条"
+  },
+  {
+    "id": "stard-1183",
+    "question": "遗书/老人的日记可以作为遗嘱吗？/自书遗嘱需要满足哪些要求？",
+    "category": "STARD·民法典",
+    "difficulty": "中",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "单法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：民法典第1134条"
+  },
+  {
+    "id": "stard-1011",
+    "question": "解除物业服务合同的程序是什么？",
+    "category": "STARD·民法典",
+    "difficulty": "中",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "单法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：民法典第946条"
+  },
+  {
+    "id": "stard-1369",
+    "question": "房地产经纪公司未持有《房地产经纪机构批准书》即从事房地产经纪业务的，其与他人签订的行纪合同是否有效？",
+    "category": "STARD·民法典",
+    "difficulty": "中",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "单法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：民法典第951条"
+  },
+  {
+    "id": "stard-1342",
+    "question": "公民、法人或者其他组织如何提出行政许可申请？申请行政许可必须现场书面申请吗？行政许可有哪些申请方式？申请书有格式要求吗？",
+    "category": "STARD·行政许可法",
+    "difficulty": "中",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "单法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "行政许可法"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：行政许可法第29条"
+  },
+  {
+    "id": "stard-1367",
+    "question": "行纪合同是如何成立的？行纪合同什么时候生效？",
+    "category": "STARD·民法典",
+    "difficulty": "中",
+    "tags": [
+      "STARD",
+      "12348真实咨询",
+      "单法条"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 80,
+    "notes": "STARD 真实民众法律咨询基准；期望法条：民法典第951条"
+  }
+]

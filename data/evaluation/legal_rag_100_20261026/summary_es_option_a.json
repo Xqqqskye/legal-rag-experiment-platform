@@ -1,0 +1,41 @@
+{
+  "status": "completed",
+  "benchmark": "legal_rag_source_grounded_100",
+  "run_at": "2026-12-09T18:45:31+08:00",
+  "total_queries": 100,
+  "retrieval": {
+    "lexical": "elasticsearch (law_bm25_latest + case_bm25_latest)",
+    "dense": "qwen3.7-text-embedding",
+    "fusion": "RRF",
+    "reranker": "disabled (direct RRF)",
+    "law_rows": 30132,
+    "case_rows": 31795,
+    "degraded_queries": 0
+  },
+  "metrics": {
+    "law": {
+      "count": 70,
+      "hit_rate_at_1": 0.6857,
+      "hit_rate_at_5": 0.9714,
+      "hit_rate_at_10": 0.9857,
+      "mrr_at_10": 0.8075,
+      "not_found_top20": 0
+    },
+    "case": {
+      "count": 30,
+      "hit_rate_at_1": 0.4333,
+      "hit_rate_at_5": 0.8667,
+      "hit_rate_at_10": 0.9333,
+      "mrr_at_10": 0.6217,
+      "not_found_top20": 1
+    }
+  },
+  "latency_sec": {
+    "mean": 0.5128,
+    "median": 0.4676,
+    "p95": 0.7189,
+    "law_bm25_mean": 0.0959,
+    "case_bm25_mean": 0.1006,
+    "query_embedding_mean": 0.431
+  }
+}

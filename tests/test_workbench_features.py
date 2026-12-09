@@ -1,0 +1,512 @@
+"""Offline unit and integration tests for P0, P1, and P2 workbench capabilities."""
+
+from __future__ import annotations
+
+import io
+import unittest
+import zipfile
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from server import main
+from server.artifacts import ARTIFACT_TEMPLATES, generate_legal_docx, preview_legal_artifact
+from server.calculators import CALCULATOR_CATALOG, run_calculator
+from server.case_analysis import analyze_precedents
+from server.documents import compute_clause_diff, parse_evidence_document, review_contract
+from server.law_graph import LawReferenceGraph, extract_references, parse_article_number
+from server.pipeline import _JsonTextExtractor
+from server.privacy import ConsultationMask
+from server.query_router import route_legal_query
+from server.qwen37_retrieval import LocalBM25Index, retrieve_multiple_queries
+from server.reranker import rerank_with_backend
+
+
+class P0StreamingRerankAndRetrievalTests(unittest.TestCase):
+    def test_json_text_extractor_streams_readable_sections_without_braces(self):
+        extractor = _JsonTextExtractor()
+        chunks = [
+            '{"conclusion":{"text":"初步结论：用人单位违法解除',
+            '应支付赔偿金。","evidence_ids":[1]},"sections":[{"title":"行动建议",',
+            '"items":[{"text":"及时申请劳动仲裁。","evidence_ids":[1]}]}],',
+            '"evidence_matrix":[{"element":"劳动关系","fact":"已入职","status":"已陈述"}]}',
+        ]
+        streamed = "".join(extractor.feed(part) for part in chunks)
+        self.assertIn("初步结论：用人单位违法解除应支付赔偿金。", streamed)
+        self.assertIn("行动建议", streamed)
+        self.assertIn("及时申请劳动仲裁。", streamed)
+        self.assertNotIn("{", streamed)
+        self.assertNotIn("evidence_matrix", streamed)
+
+    def test_rerank_modes_and_fallback(self):
+        candidates = [
+            {"chunk_id": "c1", "title": "食品安全法第一百四十八条", "text": "生产不符合食品安全标准的食品十倍赔偿", "corpus": "law", "rrf": 0.03, "ranks": {"bm25": 1}},
+            {"chunk_id": "c2", "title": "劳动合同法第四十七条", "text": "经济补偿按劳动者在本单位工作的年限每满一年支付一个月工资", "corpus": "law", "rrf": 0.028, "ranks": {"bm25": 2, "qwen37": 1}},
+        ]
+        analysis = {"legal_issues": ["经济补偿", "劳动合同解除"]}
+        ranking, meta = rerank_with_backend("local_cross_encoder", "劳动合同法第四十七条 经济补偿", analysis, candidates, 2)
+        self.assertEqual(ranking[0]["title"], "劳动合同法第四十七条")
+        self.assertEqual(meta["mode"], "local_cross_encoder")
+
+        # DashScope rerank degrades cleanly when API key is absent/fails
+        with patch.dict("os.environ", {"DASHSCOPE_API_KEY": ""}, clear=False):
+            fallback_ranking, fallback_meta = rerank_with_backend("dashscope_rerank", "劳动合同法第四十七条", analysis, candidates, 2)
+        self.assertTrue(fallback_meta["degraded"])
+        self.assertEqual(len(fallback_ranking), 2)
+
+    def test_retrieval_branch_degrades_gracefully_on_dense_failure(self):
+        bm25 = LocalBM25Index([
+            {"chunk_id": "law-47", "title": "劳动合同法第四十七条", "text": "经济补偿按劳动者在本单位工作的年限计算"},
+            {"chunk_id": "law-87", "title": "劳动合同法第八十七条", "text": "用人单位违反本法规定解除劳动合同应当支付赔偿金"},
+        ])
+
+        def broken_encode(*_args, **_kwargs):
+            raise TimeoutError("embedding service timed out")
+
+        model = SimpleNamespace(local_bm25=bm25, encode=broken_encode, law_index=None, case_index=None)
+        law_bm25, law_dense, _, _, timings = retrieve_multiple_queries(
+            None, model, ["劳动合同 经济补偿", "违法解除 赔偿金"],
+            include_dense=True, include_bm25=True, include_cases=False,
+        )
+        self.assertGreaterEqual(len(law_bm25), 1)
+        self.assertEqual(law_dense, [])
+        self.assertIn("degraded_branches", timings)
+        self.assertIn("query_embedding", timings["degraded_branches"])
+
+
+class P0DeterministicCalculatorTests(unittest.TestCase):
+    def test_catalog_contains_four_calculators(self):
+        ids = {item["id"] for item in CALCULATOR_CATALOG}
+        self.assertEqual(ids, {"labor_severance", "limitation_period", "private_lending_interest", "litigation_fee"})
+
+    def test_labor_severance_n_2n_and_triple_cap(self):
+        # 2 years 7 months -> N=3.0; 2N with 10,000/mo -> 60,000
+        res = run_calculator("labor_severance", {
+            "monthly_wage": 10000,
+            "start_date": "2023-01-01",
+            "end_date": "2025-08-15",
+            "termination_type": "2N",
+        })
+        self.assertEqual(res["primary_result"], "¥60,000.00")
+
+        # 15 years, wage 50,000 > 3x local avg (10,000 * 3 = 30,000) -> capped at 30,000 * 12 = 360,000
+        capped = run_calculator("labor_severance", {
+            "monthly_wage": 50000,
+            "work_months": 180,
+            "termination_type": "N",
+            "local_avg_wage_monthly": 10000,
+        })
+        self.assertEqual(capped["primary_result"], "¥360,000.00")
+        self.assertTrue(capped["requires_manual_review"])
+
+    def test_limitation_period_and_manual_review_flags(self):
+        res = run_calculator("limitation_period", {
+            "dispute_type": "labor_arbitration",
+            "start_date": "2026-01-01",
+            "as_of_date": "2026-06-01",
+            "start_date_uncertain": True,
+            "has_suspension": True,
+        })
+        self.assertIn("2027-01-01", res["primary_result"])
+        self.assertTrue(res["requires_manual_review"])
+        self.assertTrue(any("人工核查" in w for w in res["warnings"]))
+
+    def test_private_lending_lpr_four_times_cap(self):
+        res = run_calculator("private_lending_interest", {
+            "principal": 100000,
+            "annual_rate_pct": 20.0,
+            "lpr_1y_pct": 3.1,
+            "days": 365,
+            "day_count_base": 365,
+        })
+        # 4 * 3.1% = 12.4% -> ¥12,400.00 protected
+        self.assertIn("¥12,400.00", res["primary_result"])
+        self.assertTrue(res["requires_manual_review"])
+
+    def test_litigation_fee_property_brackets_and_half_fee(self):
+        # 250,000: 50 + 90000*2.5% (2250) + 100000*2% (2000) + 50000*1.5% (750) = 5050
+        full = run_calculator("litigation_fee", {"case_type": "property", "claim_amount": 250000, "half_fee": False})
+        half = run_calculator("litigation_fee", {"case_type": "property", "claim_amount": 250000, "half_fee": True})
+        labor = run_calculator("litigation_fee", {"case_type": "labor"})
+        self.assertEqual(full["primary_result"], "¥5,050.00")
+        self.assertEqual(half["primary_result"], "¥2,525.00")
+        self.assertEqual(labor["primary_result"], "¥10.00")
+
+
+class P1DocumentsContractsAndArtifactsTests(unittest.TestCase):
+    def test_docx_generation_highlights_missing_fields_and_roundtrips_parser(self):
+        self.assertEqual(len(ARTIFACT_TEMPLATES), 4)
+        memory = {
+            "active_case_id": "case-1",
+            "cases": {
+                "case-1": {
+                    "facts": {"劳动者姓名": "王测试", "月工资": "12000 元", "入职时间": "2022-03-01"},
+                    "fact_provenance": {"劳动者姓名": {"source": "user_confirmed"}},
+                    "legal_issues": ["违法解除劳动合同"],
+                    "proof_gaps": ["离职前12个月工资流水"],
+                }
+            },
+        }
+        docx_bytes, model = generate_legal_docx("labor_arbitration", case_memory=memory)
+        self.assertIn("身份证号", model["missing_fields"])
+        self.assertEqual(model["filled_fields"]["月工资"], "12000 元")
+
+        with zipfile.ZipFile(io.BytesIO(docx_bytes)) as zf:
+            xml = zf.read("word/document.xml").decode("utf-8")
+        self.assertIn('<w:highlight w:val="yellow"/>', xml)
+        self.assertIn("王测试", xml)
+        self.assertIn("【待补：身份证号】", xml)
+
+        # Round-trip through our DOCX parser & heuristic extractor
+        parsed = parse_evidence_document(filename="申请书.docx", raw_bytes=docx_bytes, use_llm=False)
+        self.assertEqual(parsed["parser"], "docx_ooxml")
+        self.assertTrue(parsed["requires_user_confirmation"])
+        self.assertIn("劳动争议仲裁申请书", parsed["text_preview"])
+        self.assertTrue(any(f["field"] == "月工资" for f in parsed["proposed_facts"]))
+
+        # Verify all 4 templates preview cleanly
+        for tpl in ARTIFACT_TEMPLATES:
+            prev = preview_legal_artifact(tpl["id"], case_memory=memory)
+            self.assertTrue(prev["plain_text"])
+
+    def test_upload_validation_rejects_bad_ext_and_header(self):
+        with self.assertRaises(ValueError):
+            parse_evidence_document(filename="malware.exe", raw_bytes=b"MZ123", use_llm=False)
+        with self.assertRaises(ValueError):
+            parse_evidence_document(filename="fake.pdf", raw_bytes=b"not-a-pdf", use_llm=False)
+
+    def test_contract_review_flags_high_risks_and_produces_diff(self):
+        sample = (
+            "第一条 本合同期限二年，试用期为八个月，试用期不缴纳社保。\n"
+            "第二条 乙方自愿放弃社会保险，由甲方发放补贴代替。\n"
+            "第三条 甲方有权随时无条件解除合同且概不负责。"
+        )
+        review = review_contract(contract_text=sample, contract_type="劳动合同", use_llm=False)
+        self.assertEqual(review["overall_risk"], "high")
+        self.assertGreaterEqual(review["risk_counts"]["high"], 3)
+        first = review["clause_reviews"][0]
+        ops = {tok["op"] for tok in first["diff_tokens"]}
+        self.assertIn("delete", ops)
+        self.assertIn("insert", ops)
+        self.assertTrue(compute_clause_diff("原条款", "新条款"))
+
+    def test_irac_matrix_separates_stated_and_pending_with_valid_citations(self):
+        rows = [
+            {"element": "赡养义务主体", "fact": "用户陈述为成年子女", "status": "已陈述", "needed": "户口本/亲属关系证明", "evidence_ids": [1, 99]},
+            {"element": "无劳动能力或生活困难", "fact": "", "status": "缺失", "needed": "医疗诊断及收入证明", "evidence_ids": [1]},
+        ]
+        normalized = main._evidence_matrix(rows, {1}, set())
+        self.assertEqual(len(normalized), 2)
+        self.assertEqual(normalized[0]["status"], "已陈述")
+        self.assertEqual(normalized[0]["evidence_ids"], [1])  # invalid id 99 filtered out
+        self.assertEqual(normalized[1]["status"], "缺失")
+
+
+class P2GraphPrivacyAndPrecedentsTests(unittest.TestCase):
+    def test_law_graph_expands_intra_cross_and_previous_articles_with_hop_bound(self):
+        self.assertEqual(parse_article_number("第四十七条"), 47)
+        self.assertEqual(parse_article_number("第一千一百六十五条"), 1165)
+        docs = [
+            {"chunk_id": "lc-46", "law_name": "中华人民共和国劳动合同法", "title": "中华人民共和国劳动合同法 第四十六条", "article_number": 46, "text": "有下列情形之一的，用人单位应当向劳动者支付经济补偿。"},
+            {"chunk_id": "lc-47", "law_name": "中华人民共和国劳动合同法", "title": "中华人民共和国劳动合同法 第四十七条", "article_number": 47, "text": "经济补偿按劳动者在本单位工作的年限计算。"},
+            {"chunk_id": "lc-87", "law_name": "中华人民共和国劳动合同法", "title": "中华人民共和国劳动合同法 第八十七条", "article_number": 87, "text": "用人单位违反本法规定解除或者终止劳动合同的，应当依照本法第四十七条规定的经济补偿标准的二倍向劳动者支付赔偿金。"},
+            {"chunk_id": "cc-585", "law_name": "中华人民共和国民法典", "title": "中华人民共和国民法典 第五百八十五条", "article_number": 585, "text": "参照《中华人民共和国劳动合同法》第四十六条及前条规定处理。"},
+        ]
+        graph = LawReferenceGraph(docs)
+        refs = extract_references(docs[2])
+        self.assertTrue(any(r["target_article"] == 47 and r["relation_type"] == "同法引用" for r in refs))
+
+        added, edges = graph.expand([docs[2]], max_hops=1, max_added=3)
+        self.assertEqual(len(added), 1)
+        self.assertEqual(added[0]["chunk_id"], "lc-47")
+        self.assertEqual(edges[0]["relation_type"], "同法引用")
+
+        # Cross-law expansion from Civil Code 585 -> Labor Contract Law 46
+        added_cross, edges_cross = graph.expand([docs[3]], max_hops=1, max_added=3)
+        self.assertTrue(any(item["chunk_id"] == "lc-46" for item in added_cross))
+        self.assertTrue(any(edge["relation_type"] == "跨法引用" for edge in edges_cross))
+
+    def test_deep_pii_mask_and_local_restoration_roundtrip(self):
+        mask = ConsultationMask()
+        raw = (
+            "原告王建国与北京星辰示例科技有限公司发生劳动争议，房东李明也知情。"
+            "王建国手机号 13800138000，身份证号 110101199001011234，住址：北京市朝阳区建国路88号1栋101室。"
+            "原告应当依法举证。"
+        )
+        masked = mask.text(raw)
+        for secret in ("王建国", "北京星辰示例科技有限公司", "李明", "13800138000", "110101199001011234", "北京市朝阳区建国路88号1栋101室"):
+            self.assertNotIn(secret, masked)
+        # Stopword protection: legal verb after role must NOT be masked as a name
+        self.assertIn("原告应当", masked)
+        # Consistent placeholder reuse for repeated name "王建国"
+        first_token = mask.identifiers[("姓名", "王建国")]
+        self.assertEqual(masked.count(first_token), 2)
+        # Authorized local restoration recovers exact original string
+        self.assertEqual(mask.restore(masked), raw)
+
+    def test_precedent_analysis_extracts_stance_diff_and_jump_ids(self):
+        cases = [
+            {
+                "id": 3,
+                "corpus": "case",
+                "case_id": "guide-180",
+                "case_type": "指导性案例",
+                "title": "指导案例180号：某劳动争议案",
+                "text": "法院认为，用人单位单方解除劳动合同缺乏事实依据，应当支持劳动者关于违法解除赔偿金的请求。但劳动者主张未提供加班审批记录的加班费，缺乏依据，不予支持。",
+            }
+        ]
+        result = analyze_precedents(
+            question="公司违法辞退并拖欠加班费",
+            analysis={"legal_issues": ["违法解除赔偿金", "加班费"], "entities": {"月工资": "12000元"}},
+            case_contexts=cases,
+            use_llm=False,
+        )
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(result["sample_scope"]["case_count"], 1)
+        self.assertEqual(result["case_comparisons"][0]["evidence_id"], 3)
+        self.assertEqual(result["case_comparisons"][0]["court_stance"], "部分支持")
+        self.assertGreaterEqual(len(result["supported_points"]), 1)
+        self.assertGreaterEqual(len(result["unsupported_points"]), 1)
+
+    def test_query_router_selects_fast_dispute_and_precedent_profiles(self):
+        fast = route_legal_query(
+            "试用期最长几个月？",
+            {
+                "legal_issues": ["试用期期限", "合同期限对应上限", "违法约定赔偿"],
+                "entities": {"主体": "未提及", "法律关系": "劳动合同", "事项": "试用期"},
+                "urgency": "普通",
+            },
+            auto_route=True, requested_include_cases=True, requested_multi_query=True, requested_law_graph_hops=1,
+        )
+        self.assertEqual(fast["profile"], "simple_statute")
+        self.assertEqual(fast["max_queries"], 1)
+        self.assertFalse(fast["include_cases"])
+        self.assertEqual(fast["law_graph_hops"], 0)
+
+        dispute = route_legal_query(
+            "公司违法把我辞退了，我该怎么维权？",
+            {"legal_issues": ["违法解除", "赔偿金"], "entities": {"主体": "公司"}, "urgency": "普通"},
+            auto_route=True, requested_include_cases=True, requested_multi_query=True, requested_law_graph_hops=1,
+        )
+        self.assertEqual(dispute["profile"], "dispute_advice")
+        self.assertEqual(dispute["max_queries"], 2)
+        self.assertTrue(dispute["include_cases"])
+
+        precedent = route_legal_query(
+            "没签书面劳动合同，类似案例法院会怎么判？",
+            {"legal_issues": ["未签书面劳动合同"], "entities": {}, "urgency": "普通"},
+            auto_route=True, requested_include_cases=False, requested_multi_query=True, requested_law_graph_hops=1,
+        )
+        self.assertEqual(precedent["profile"], "precedent_or_complex")
+        self.assertEqual(precedent["max_queries"], 4)
+        self.assertTrue(precedent["include_cases"])
+
+    def test_guard_allows_grounded_answer_with_procedural_tip_but_blocks_uncited_conclusion(self):
+        raw_ok = {
+            "conclusion": {"text": "用人单位违法解除应支付赔偿金。", "evidence_ids": [1]},
+            "sections": [
+                {"title": "法律依据", "items": [{"text": "按经济补偿二倍支付。", "evidence_ids": [1]}]},
+                {"title": "证据建议", "items": [{"text": "注意保存工资流水和辞退通知截图。", "evidence_ids": []}]},
+            ],
+        }
+        struct_ok, text_ok = main._normalize_answer_result(raw_ok, {1}, set())
+        _, out_ok, guard_ok = main._guard_answer(struct_ok, text_ok, {"status": "disabled"}, {1}, set())
+        self.assertEqual(guard_ok["status"], "passed")
+        self.assertEqual(guard_ok["uncited_items_count"], 1)
+        self.assertIn("违法解除", out_ok)
+
+        raw_bad = {
+            "conclusion": {"text": "未引用的核心结论。", "evidence_ids": []},
+            "sections": [{"title": "依据", "items": [{"text": "某条规定。", "evidence_ids": [1]}]}],
+        }
+        struct_bad, text_bad = main._normalize_answer_result(raw_bad, {1}, set())
+        _, _, guard_bad = main._guard_answer(struct_bad, text_bad, {"status": "disabled"}, {1}, set())
+        self.assertEqual(guard_bad["status"], "qualified")
+        self.assertTrue(guard_bad["conclusion_uncited"])
+
+    def test_adaptive_weighted_rrf_favors_dense_colloquial_and_boosts_explicit_statutes(self):
+        from server.qwen37_retrieval import resolve_rrf_weights, rrf_candidates
+
+        w_lex_c, w_den_c = resolve_rrf_weights("公司没签合同辞退怎么赔")
+        w_lex_e, w_den_e = resolve_rrf_weights("《劳动合同法》第四十七条怎么规定")
+        self.assertLess(w_lex_c, 0.35)
+        self.assertEqual(w_den_c, 1.0)
+        self.assertGreaterEqual(w_lex_e, 0.8)
+
+        bm25 = [{"_id": "b1", "_source": {"chunk_id": "b1", "title": "噪声词面", "text": "x"}}]
+        dense = [{"_id": "d1", "_source": {"chunk_id": "d1", "title": "语义精准", "text": "y"}}]
+        fused = rrf_candidates(bm25, dense, [], 60, query="公司没签合同辞退怎么赔")
+        self.assertEqual(fused[0]["chunk_id"], "d1")
+
+    def test_incremental_statute_diff_enriches_and_soft_deprecates_without_hard_delete(self):
+        from scripts.update_statutes_incremental import apply_incremental_diff
+
+        existing = [
+            {
+                "chunk_id": "law-1",
+                "law_name": "中华人民共和国劳动合同法",
+                "law_group": "法律",
+                "article_number": 19,
+                "text": "《中华人民共和国劳动合同法》 第十九条 旧正文",
+                "body_text": "旧正文",
+                "status": "effective",
+            },
+            {
+                "chunk_id": "proc-1",
+                "law_name": "中华人民共和国民事诉讼法",
+                "law_group": "法律",
+                "article_number": 64,
+                "text": "《中华人民共和国民事诉讼法》 第六十四条 举证责任",
+                "body_text": "举证责任",
+                "status": "effective",
+            },
+        ]
+        incoming = [
+            {
+                "chunk_id": "law-1-v2",
+                "law_name": "中华人民共和国劳动合同法",
+                "law_group": "法律",
+                "article_number": 19,
+                "text": "《中华人民共和国劳动合同法》 第十九条 新修订正文",
+                "body_text": "新修订正文",
+                "effective_date": "2026-01-01",
+                "status": "effective",
+            },
+            {
+                "chunk_id": "interp-1",
+                "law_name": "最高人民法院关于适用《中华人民共和国民法典》有关担保制度的解释",
+                "law_group": "司法解释",
+                "article_number": 1,
+                "text": "司法解释第一条",
+                "body_text": "司法解释第一条",
+                "status": "effective",
+            },
+        ]
+        active, archive, stats = apply_incremental_diff(existing, incoming, verified_date="2026-12-09")
+        self.assertEqual(stats["updated"], 1)
+        self.assertEqual(stats["added"], 1)
+        # Old version is soft-deprecated in archive, NEVER physically deleted
+        self.assertEqual(len(archive), 4)
+        self.assertEqual(len(active), 3)
+        old_rec = next(r for r in archive if r["chunk_id"] == "law-1")
+        self.assertEqual(old_rec["status"], "amended")
+        self.assertEqual(old_rec["superseded_by"], "law-1-v2")
+        proc_rec = next(r for r in active if r["chunk_id"] == "proc-1")
+        self.assertTrue(proc_rec["is_procedural"])
+        interp_rec = next(r for r in active if r["chunk_id"] == "interp-1")
+        self.assertEqual(interp_rec["hierarchy_rank"], 4)
+
+    def test_case_ruling_graph_paths_and_anti_noise_redlines(self):
+        from server.case_graph import CaseRulingGraph
+
+        law_docs = [
+            {"chunk_id": "law-mfd-961", "law_name": "中华人民共和国民法典", "article_number": 961, "title": "民法典第961条", "text": "中介合同定义"},
+            {"chunk_id": "law-msf-64", "law_name": "中华人民共和国民事诉讼法", "article_number": 64, "title": "民事诉讼法第64条", "text": "举证责任"},
+        ]
+        law_graph = LawReferenceGraph(law_docs)
+        case_graph = CaseRulingGraph(
+            [
+                {
+                    "case_id": "g-1",
+                    "title": "中原物业诉陶德华居间合同纠纷案",
+                    "case_type": "guiding",
+                    "domain": "民事",
+                    "stance": "驳回/不予支持",
+                    "tags": ["民事", "居间合同", "二手房买卖", "跳单"],
+                    "ruling_rules": [{"rule_id": "r1", "text": "通过其他正当途径获知同一房源的，不构成跳单违约。", "chunk_id": "g-1#gist"}],
+                    "issues": [{"issue_name": "居间合同·二手房买卖", "stance": "驳回/不予支持", "key_facts_for": [], "key_facts_against": []}],
+                    "core_provisions": [
+                        {"law_key": "民法典", "article_number": 961, "source_section": "legacy_to_civil_code", "mapped_from_legacy": "合同法第424条"},
+                        {"law_key": "民事诉讼法", "article_number": 64, "source_section": "text_citation", "mapped_from_legacy": ""},
+                    ],
+                    "bound_chunks": {"summary": "g-1#summary"},
+                },
+                {
+                    "case_id": "g-2",
+                    "title": "某房产中介诉购房人跳单违约案",
+                    "case_type": "gazette",
+                    "domain": "民事",
+                    "stance": "支持/成立",
+                    "tags": ["民事", "居间合同", "跳单"],
+                    "ruling_rules": [{"rule_id": "r2", "text": "恶意利用独家房源绕开中介成交的，应当承担违约责任。", "chunk_id": "g-2#gist"}],
+                    "issues": [{"issue_name": "居间合同·跳单", "stance": "支持/成立", "key_facts_for": [], "key_facts_against": []}],
+                    "core_provisions": [{"law_key": "民法典", "article_number": 961, "source_section": "relatedLaws", "mapped_from_legacy": ""}],
+                    "bound_chunks": {"summary": "g-2#summary"},
+                },
+            ]
+        )
+
+        # Path 1: Case -> Core Provision (blocks procedural law 64, recovers mapped Civil Code 961)
+        added_p1, edges_p1 = case_graph.expand_candidates(
+            [{"chunk_id": "g-1#summary", "case_id": "g-1", "corpus": "case", "rrf": 0.02}],
+            question="二手房中介告我跳单违约",
+            law_graph=law_graph,
+            include_cases=True,
+        )
+        self.assertEqual(len(added_p1), 1)
+        self.assertEqual(added_p1[0]["chunk_id"], "law-mfd-961")
+        self.assertIn("新旧法映射", edges_p1[0]["relation_type"])
+
+        # Path 2: Provision + CauseTag gate -> RulingRule (blocked when tags don't overlap)
+        added_blocked, _ = case_graph.expand_candidates(
+            [{"chunk_id": "law-mfd-961", "law_name": "中华人民共和国民法典", "article_number": 961, "corpus": "law", "rrf": 0.02}],
+            question="离婚抚养权归谁",
+            law_graph=law_graph,
+            include_cases=True,
+        )
+        self.assertEqual(added_blocked, [])
+
+        added_matched, edges_p2 = case_graph.expand_candidates(
+            [{"chunk_id": "law-mfd-961", "law_name": "中华人民共和国民法典", "article_number": 961, "corpus": "law", "rrf": 0.02}],
+            question="二手房居间合同跳单怎么判",
+            law_graph=law_graph,
+            include_cases=True,
+        )
+        self.assertGreaterEqual(len(added_matched), 1)
+        self.assertEqual(edges_p2[0]["direction"], "law_to_ruling_rule")
+
+        # Path 3: Contrastive stance precedent discovery
+        contrastive = case_graph.find_contrastive_cases([{"case_id": "g-1"}])
+        self.assertEqual(len(contrastive), 1)
+        self.assertEqual(contrastive[0]["case_id"], "g-2")
+
+    def test_hierar_graph_rule_ontology_and_reverse_liability_expansion(self):
+        from scripts.build_hierar_legal_graph import (
+            classify_norm_type,
+            extract_domain,
+            extract_ontology_features,
+            extract_rule_logic,
+        )
+
+        body_obl = "用人单位应当按照劳动合同约定和国家规定，向劳动者及时足额支付劳动报酬。"
+        body_liab = "用人单位违反本法第三十条规定未及时足额支付劳动报酬的，由劳动行政部门责令限期支付，逾期不支付的，责令用人单位按应付金额百分之五十以上百分之一百以下的标准向劳动者加付赔偿金。"
+        self.assertEqual(classify_norm_type(body_obl, False), "义务性规范")
+        self.assertEqual(classify_norm_type(body_liab, False), "责任/罚则规范")
+        self.assertEqual(extract_domain("中华人民共和国劳动合同法", ["第三章"], body_obl), "劳动与社保")
+        ont = extract_ontology_features("中华人民共和国劳动合同法", [], body_liab)
+        self.assertIn("用人单位", ont["subject_role"])
+        self.assertIn("劳动补偿与二倍赔偿", ont["liability_remedy"])
+        cond, cons = extract_rule_logic(body_liab)
+        self.assertTrue(bool(cond) and bool(cons))
+
+        docs = [
+            {"chunk_id": "l-30", "law_name": "中华人民共和国劳动合同法", "article_number": 30, "title": "劳动合同法第30条", "text": body_obl},
+            {"chunk_id": "l-85", "law_name": "中华人民共和国劳动合同法", "article_number": 85, "title": "劳动合同法第85条", "text": body_liab},
+        ]
+        g = LawReferenceGraph(docs)
+        g.rule_nodes[("劳动合同法", 30)] = {"norm_type": "义务性规范"}
+        g.rule_nodes[("劳动合同法", 85)] = {"norm_type": "责任/罚则规范"}
+        g.inbound_by_key[("劳动合同法", 30)] = [("劳动合同法", 85, "同法引用")]
+
+        added, edges = g.expand(
+            [{"id": 1, "chunk_id": "l-30", "law_name": "中华人民共和国劳动合同法", "article_number": 30, "title": "劳动合同法第30条", "text": body_obl, "corpus": "law"}],
+            max_hops=1,
+            max_added=2,
+            question="公司拖欠工资怎么赔偿？",
+        )
+        self.assertEqual(len(added), 1)
+        self.assertEqual(added[0]["chunk_id"], "l-85")
+        self.assertIn("罚则反向补全", edges[0]["relation_type"])
+
+
+if __name__ == "__main__":
+    unittest.main()

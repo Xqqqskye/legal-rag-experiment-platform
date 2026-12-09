@@ -7,7 +7,9 @@ the browser can submit arbitrary questions instead of matching cached examples.
 from __future__ import annotations
 
 import asyncio
+import base64
 import hashlib
+import inspect
 import json
 import logging
 import math
@@ -18,12 +20,14 @@ import time
 import uuid
 import weakref
 from contextlib import asynccontextmanager
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
+from urllib.parse import quote
 
 from elasticsearch import Elasticsearch
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
@@ -35,10 +39,19 @@ from server.pipeline import (
     llm_client,
     rerank_candidates,
 )
-from server.qwen37_retrieval import Qwen37APIEmbedder, retrieve_evidence, rrf_candidates
+from server.qwen37_retrieval import Qwen37APIEmbedder, retrieve_multiple_queries, rrf_candidates
+from server.privacy import ConsultationMask
 from server.experiment_store import ExperimentStore
 from server.chat_store import ChatStore
-from server.online_legal_search import search_official_legal_sources
+from server.online_legal_search import search_official_legal_sources, verify_selected_articles
+from server.reranker import ALLOWED_RERANK_MODES, rerank_with_backend
+from server.calculators import CALCULATOR_CATALOG, run_calculator
+from server.documents import parse_evidence_document, review_contract
+from server.artifacts import ARTIFACT_TEMPLATES, preview_legal_artifact, generate_legal_docx
+from server.law_graph import LawReferenceGraph
+from server.case_graph import CaseRulingGraph
+from server.case_analysis import analyze_precedents
+from server.query_router import route_legal_query
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -120,8 +133,15 @@ class TextInputRequest(BaseModel):
 class LegalQueryRequest(TextInputRequest):
     question: str = Field(min_length=1, max_length=1200)
     use_rewrite: bool = True
+    multi_query: bool = False
+    auto_route: bool = False
+    evidence_guard: bool = False
+    corrective_rag: bool = False
+    law_graph_hops: int = Field(default=1, ge=0, le=2)
+    restore_pii_locally: bool = True
     include_cases: bool = True
     retrieval_mode: str = "BM25 + Qwen3.7 向量 + RRF"
+    rerank_mode: str | None = Field(default=None, max_length=40)
     final_top_k: int = Field(default=5, ge=1, le=5)
     run_evaluation: bool = True
     use_online_search: bool = False
@@ -141,11 +161,63 @@ class ChatSessionCreateRequest(BaseModel):
     title: str = Field(default="新的法律咨询", max_length=120)
 
 
+class CaseFactUpdate(BaseModel):
+    case_id: str = Field(min_length=1, max_length=64)
+    field: str = Field(min_length=1, max_length=80)
+    value: str | None = Field(default=None, max_length=500)
+
+
+class ConfirmFactsItem(BaseModel):
+    field: str = Field(min_length=1, max_length=80)
+    value: str = Field(min_length=1, max_length=500)
+
+
+class ConfirmFactsRequest(BaseModel):
+    case_id: str = Field(default="case-1", min_length=1, max_length=64)
+    facts: list[ConfirmFactsItem] = Field(min_length=1, max_length=30)
+    source: str = Field(default="document_confirmed", max_length=60)
+
+
+class CalculatorRunRequest(BaseModel):
+    calculator_id: str = Field(min_length=1, max_length=60)
+    params: dict[str, Any] = Field(default_factory=dict)
+
+
+class DocumentParseRequest(BaseModel):
+    filename: str = Field(min_length=1, max_length=200)
+    content_base64: str = Field(min_length=1)
+    use_llm: bool = True
+
+
+class ContractReviewRequest(BaseModel):
+    contract_text: str = Field(min_length=15, max_length=30000)
+    contract_type: str = Field(default="", max_length=60)
+    use_llm: bool = True
+    retrieve_laws: bool = True
+
+
+class ArtifactRequest(BaseModel):
+    template_id: str = Field(min_length=1, max_length=60)
+    session_id: str | None = Field(default=None, max_length=64)
+    case_memory: dict[str, Any] | None = None
+    overrides: dict[str, str] = Field(default_factory=dict)
+    evidence_matrix: list[dict[str, Any]] = Field(default_factory=list)
+    law_citations: list[str] = Field(default_factory=list)
+    confirmed_only: bool = False
+
+
 class ChatMessageRequest(TextInputRequest):
     message: str = Field(min_length=1, max_length=1200)
     use_rewrite: bool = True
+    multi_query: bool = True
+    auto_route: bool = True
+    evidence_guard: bool = True
+    corrective_rag: bool = True
+    law_graph_hops: int = Field(default=1, ge=0, le=2)
+    restore_pii_locally: bool = True
     include_cases: bool = True
     retrieval_mode: str = "BM25 + Qwen3.7 向量 + RRF"
+    rerank_mode: str = Field(default="direct_rrf", max_length=40)
     final_top_k: int = Field(default=5, ge=1, le=5)
     run_evaluation: bool = False
     use_online_search: bool = False
@@ -162,8 +234,15 @@ class ChatMessageRequest(TextInputRequest):
 class ExperimentPipelineConfig(BaseModel):
     label: str = Field(default="方案", min_length=1, max_length=30)
     use_rewrite: bool = True
+    multi_query: bool = False
+    auto_route: bool = False
+    evidence_guard: bool = False
+    corrective_rag: bool = False
+    law_graph_hops: int = Field(default=1, ge=0, le=2)
     include_cases: bool = True
     retrieval_mode: str = "BM25 + Qwen3.7 向量 + RRF"
+    rerank_mode: str | None = Field(default=None, max_length=40)
+    skip_rerank: bool = False
     final_top_k: int = Field(default=5, ge=1, le=5)
     run_evaluation: bool = True
     use_online_search: bool = False
@@ -209,6 +288,8 @@ class Runtime:
     def __init__(self) -> None:
         self.es: Elasticsearch | None = None
         self.embedder: Qwen37APIEmbedder | None = None
+        self.law_graph: LawReferenceGraph | None = None
+        self.case_graph: CaseRulingGraph | None = None
         self.client: Any = None
         self.provider = ""
         self.analysis_model = ""
@@ -217,7 +298,15 @@ class Runtime:
         self.evaluation_model = ""
         self.online_search_model = ""
         self.error = ""
-        self.semaphore = asyncio.Semaphore(max(1, int(os.getenv("DEMO_MAX_CONCURRENCY", "1"))))
+        # Separate interactive and batch queues so background batch runs cannot starve live chat.
+        interactive_cap = max(
+            1, int(os.getenv("DEMO_INTERACTIVE_CONCURRENCY", os.getenv("DEMO_MAX_CONCURRENCY", "3")))
+        )
+        batch_cap = max(1, int(os.getenv("DEMO_BATCH_CONCURRENCY", "1")))
+        self.interactive_concurrency = interactive_cap
+        self.batch_concurrency = batch_cap
+        self.semaphore = asyncio.Semaphore(interactive_cap)
+        self.batch_semaphore = asyncio.Semaphore(batch_cap)
 
     def initialize(self) -> None:
         self.es = Elasticsearch(os.getenv("ES_URL", "http://127.0.0.1:9200"), request_timeout=30)
@@ -230,11 +319,31 @@ class Runtime:
             self.es = None
 
         self.embedder = Qwen37APIEmbedder()
-        if self.es is None:
-            # Build once before serving requests instead of adding ~20 seconds
-            # to the first legal question. Subsequent lookups reuse these maps.
+        law_es_ok = False
+        case_es_ok = False
+        if self.es is not None:
+            try:
+                law_es_ok = bool(self.es.indices.exists(index=os.getenv("ES_BM25_INDEX", "law_bm25_latest")))
+                case_es_ok = bool(self.es.indices.exists(index=os.getenv("ES_CASE_BM25_INDEX", "case_bm25_latest")))
+            except Exception:
+                law_es_ok, case_es_ok = False, False
+        if not law_es_ok:
+            # Build once before serving requests instead of stalling the first legal question.
             self.embedder.local_bm25
+        if not case_es_ok:
             self.embedder.local_case_bm25
+        try:
+            hierar_dir = Path(self.embedder.law_index.directory).parent / "law_hierar_graph"
+            self.law_graph = LawReferenceGraph(self.embedder.law_index.metadata, hierar_dir=hierar_dir)
+        except Exception:
+            LOGGER.warning("法条引用图谱初始化失败，已降级关闭")
+            self.law_graph = None
+        try:
+            case_graph_path = Path(self.embedder.case_index.directory) / "case_graph.json"
+            self.case_graph = CaseRulingGraph.from_file(case_graph_path)
+        except Exception:
+            LOGGER.warning("案例裁判规则图谱初始化失败，已降级关闭")
+            self.case_graph = None
         self.client, default_model, self.provider = llm_client()
         if self.provider == "dashscope":
             self.analysis_model = os.getenv("DASHSCOPE_ANALYSIS_MODEL", "qwen3.8-flash")
@@ -346,13 +455,19 @@ app = FastAPI(
 )
 
 
-def _hit_view(hit: dict[str, Any], rank: int) -> dict[str, Any]:
+def _hit_view(hit: dict[str, Any], rank: int, corpus: str = "law") -> dict[str, Any]:
     source = hit.get("_source", {})
     return {
         "rank": rank,
         "chunk_id": source.get("chunk_id") or hit.get("_id", ""),
         "title": source.get("title", ""),
         "text": source.get("text", ""),
+        "corpus": source.get("corpus") or corpus,
+        "case_id": source.get("case_id", ""),
+        "parent_id": source.get("parent_id", ""),
+        "chunk_type": source.get("chunk_type", ""),
+        "section": source.get("section", ""),
+        "summary_type": source.get("summary_type", ""),
         "score": float(hit.get("_score") or 0.0),
     }
 
@@ -367,7 +482,12 @@ def _single_candidates(hits: list[dict[str, Any]], source_name: str) -> list[dic
                 "chunk_id": source.get("chunk_id") or hit.get("_id", ""),
                 "title": source.get("title", ""),
                 "text": source.get("text", ""),
-                "corpus": source.get("corpus", "law"),
+                "corpus": source.get("corpus") or ("case" if source_name.startswith("case_") else "law"),
+                "case_id": source.get("case_id", ""),
+                "parent_id": source.get("parent_id", ""),
+                "chunk_type": source.get("chunk_type", ""),
+                "section": source.get("section", ""),
+                "summary_type": source.get("summary_type", ""),
                 "ranks": {source_name: rank},
                 "rrf": 1.0 / (rrf_k + rank),
             }
@@ -385,6 +505,13 @@ def _direct_rrf_ranking(candidates: list[dict[str, Any]], final_top_k: int) -> l
                 "title": item.get("title", ""),
                 "text": item.get("text", ""),
                 "corpus": item.get("corpus", "law"),
+                "case_id": item.get("case_id", ""),
+                "parent_id": item.get("parent_id", ""),
+                "chunk_type": item.get("chunk_type", ""),
+                "section": item.get("section", ""),
+                "summary_type": item.get("summary_type", ""),
+                "law_name": item.get("law_name", ""),
+                "article_display": item.get("article_display", ""),
                 "retrieval_ranks": item.get("ranks", {}),
                 "score": round(float(item.get("rrf") or 0.0) * 100, 4),
                 "applicability": "直接 RRF 候选",
@@ -464,19 +591,35 @@ def _online_legal_search(
 def _merge_ranking(answer_result: dict[str, Any], final_top_k: int) -> list[dict[str, Any]]:
     packed = answer_result.get("candidates") or []
     merged = []
+    seen_candidate_ids: set[int] = set()
+    seen_case_ids: set[str] = set()
     for item in answer_result.get("ranking") or []:
         try:
             candidate_id = int(item.get("id"))
         except (TypeError, ValueError):
             continue
-        if not 1 <= candidate_id <= len(packed):
+        if not 1 <= candidate_id <= len(packed) or candidate_id in seen_candidate_ids:
             continue
         candidate = packed[candidate_id - 1]
+        seen_candidate_ids.add(candidate_id)
+        if candidate.get("corpus") == "case":
+            case_key = str(candidate.get("parent_id") or candidate.get("case_id") or candidate.get("title") or candidate_id)
+            if case_key in seen_case_ids:
+                continue
+            seen_case_ids.add(case_key)
         merged.append(
             {
                 "id": candidate_id,
                 "title": candidate.get("title", ""),
                 "text": candidate.get("text", ""),
+                "corpus": candidate.get("corpus", "law"),
+                "case_id": candidate.get("case_id", ""),
+                "parent_id": candidate.get("parent_id", ""),
+                "chunk_type": candidate.get("chunk_type", ""),
+                "section": candidate.get("section", ""),
+                "summary_type": candidate.get("summary_type", ""),
+                "law_name": candidate.get("law_name", ""),
+                "article_display": candidate.get("article_display", ""),
                 "retrieval_ranks": candidate.get("retrieval_ranks", {}),
                 "score": float(item.get("score") or 0.0),
                 "applicability": item.get("applicability", ""),
@@ -486,6 +629,24 @@ def _merge_ranking(answer_result: dict[str, Any], final_top_k: int) -> list[dict
             }
         )
     return merged[:final_top_k]
+
+
+def _dedupe_case_candidates(candidates: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Keep the best matching chunk per case while preserving all statute chunks."""
+    seen_cases: set[str] = set()
+    deduped: list[dict[str, Any]] = []
+    for candidate in candidates:
+        if candidate.get("corpus") != "case":
+            deduped.append(candidate)
+            continue
+        case_key = str(candidate.get("parent_id") or candidate.get("case_id") or candidate.get("title") or candidate.get("chunk_id") or "").strip()
+        if not case_key:
+            case_key = str(candidate.get("chunk_id") or id(candidate))
+        if case_key in seen_cases:
+            continue
+        seen_cases.add(case_key)
+        deduped.append(candidate)
+    return deduped
 
 
 def _citation_ids(values: Any, allowed: set[int]) -> list[int]:
@@ -566,6 +727,56 @@ def _citation_audit(answer: str, candidate_count: int, selected_ids: set[int], o
         "invalid_online_ids": invalid_online_ids,
         "selected_context_ids": sorted(selected_ids),
     }
+
+
+def _evidence_matrix(rows, selected_ids, online_ids):
+    if not isinstance(rows, list):
+        return []
+    return [
+        {"element": row["element"].strip()[:180], "fact": str(row.get("fact") or "")[:300],
+         "status": row.get("status") if row.get("status") in ("已陈述", "缺失", "待证") else "待证",
+         "needed": str(row.get("needed") or "")[:240],
+         "evidence_ids": _citation_ids(row.get("evidence_ids"), selected_ids),
+         "online_evidence_ids": _citation_ids(row.get("online_evidence_ids"), online_ids)}
+        for row in rows[:8]
+        if isinstance(row, dict) and isinstance(row.get("element"), str) and row["element"].strip()
+    ]
+
+
+def _guard_answer(structured, rendered, evaluation, selected_ids, online_ids):
+    conclusion = structured["conclusion"]
+    entries = [conclusion, *(item for section in structured["sections"] for item in section["items"])]
+    non_empty = [entry for entry in entries if entry.get("text")]
+    cited_entries = [entry for entry in non_empty if (entry.get("evidence_ids") or entry.get("online_evidence_ids"))]
+    uncited_count = len(non_empty) - len(cited_entries)
+    conclusion_uncited = bool(conclusion.get("text")) and not (conclusion.get("evidence_ids") or conclusion.get("online_evidence_ids"))
+    # Core conclusion must be grounded and at least half of non-empty items must carry citations;
+    # procedural/evidence-gathering tips without a statute number should not nuke an otherwise grounded answer.
+    insufficient_grounding = conclusion_uncited or (len(non_empty) > 0 and (len(cited_entries) / len(non_empty)) < 0.5)
+    audit = _citation_audit(rendered, max(selected_ids, default=0), selected_ids, max(online_ids, default=0))
+    valid_online = set(audit["online_ids"]) <= online_ids
+    unsupported = any(
+        str(item.get("support") or "").lower() in ("unsupported", "contradicted")
+        for item in evaluation.get("claim_checks", []) if isinstance(item, dict)
+    )
+    if rendered and non_empty and audit["valid"] and valid_online and not insufficient_grounding and not unsupported:
+        return structured, rendered, {
+            "status": "passed",
+            "semantic_reviewed": evaluation.get("status") == "completed",
+            "uncited_items_count": uncited_count,
+        }
+    fallback = "现有材料不足以支持可靠的法律结论。你可以查看下方候选法条与案例，并补充关键事实后重新分析。"
+    return (
+        {"conclusion": {"text": fallback, "evidence_ids": [], "online_evidence_ids": []},
+         "sections": [], "uncertainties": []},
+        fallback,
+        {
+            "status": "qualified",
+            "unsupported_claims_detected": unsupported,
+            "conclusion_uncited": conclusion_uncited,
+            "uncited_items_count": uncited_count,
+        },
+    )
 
 
 def _evaluate_answer(
@@ -733,11 +944,121 @@ def _clarification_result(
     }
 
 
-def _run_query(payload: LegalQueryRequest) -> dict[str, Any]:
+def _retrieval_queries(primary: str, supplied: Any, enabled: bool) -> list[str]:
+    queries = [primary]
+    seen = {re.sub(r"\s+", "", primary)}
+    if enabled and isinstance(supplied, list):
+        for value in supplied[:12]:
+            if not isinstance(value, str):
+                continue
+            candidate = value.strip()[:400]
+            key = re.sub(r"\s+", "", candidate)
+            if key and key not in seen:
+                queries.append(candidate)
+                seen.add(key)
+            if len(queries) == 4:
+                break
+    return queries
+
+
+def _resolve_rerank_mode(payload: LegalQueryRequest) -> str:
+    requested = str(payload.rerank_mode or "").strip().lower()
+    if requested in ALLOWED_RERANK_MODES:
+        return requested
+    return "direct_rrf" if payload.skip_rerank else "llm_rerank"
+
+
+def _expand_with_law_graph(
+    ranking: list[dict[str, Any]],
+    *,
+    max_hops: int,
+    max_added: int = 3,
+    question: str = "",
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    if max_hops <= 0 or runtime.law_graph is None or not ranking:
+        return ranking, []
+    added, edges = runtime.law_graph.expand(ranking, max_hops=max_hops, max_added=max_added, question=question)
+    if not added:
+        return ranking, []
+    next_id = max((int(item.get("id") or 0) for item in ranking), default=0) + 1
+    expanded = list(ranking)
+    for item in added:
+        expanded.append(
+            {
+                "id": next_id,
+                "title": item.get("title", ""),
+                "text": item.get("text", ""),
+                "corpus": "law",
+                "case_id": "",
+                "parent_id": item.get("parent_id", ""),
+                "chunk_type": item.get("chunk_type", ""),
+                "section": item.get("section", ""),
+                "summary_type": item.get("summary_type", ""),
+                "law_name": item.get("law_name", ""),
+                "article_display": item.get("article_display", ""),
+                "expanded_from": item.get("expanded_from", ""),
+                "relation_type": item.get("relation_type", ""),
+                "hop": item.get("hop", 1),
+                "retrieval_ranks": item.get("ranks") or {"law_graph": 1},
+                "score": 82.0,
+                "applicability": f"法条图谱扩展({item.get('relation_type', '引用')})",
+                "reason": f"由「{item.get('expanded_from', '')}」通过「{item.get('raw_ref', '')}」自动关联（第 {item.get('hop', 1)} 跳）",
+                "supports": [],
+                "limitations": [],
+            }
+        )
+        next_id += 1
+    return expanded, edges
+
+
+def _supplementary_queries_from_gaps(
+    analysis: dict[str, Any],
+    rerank_result: dict[str, Any],
+    evaluation: dict[str, Any],
+    existing_queries: list[str],
+) -> list[str]:
+    seen = {re.sub(r"\s+", "", q) for q in existing_queries}
+    pool: list[str] = []
+    for item in rerank_result.get("missing_evidence") or []:
+        if isinstance(item, str) and item.strip():
+            pool.append(item.strip())
+    for item in evaluation.get("unsupported_claims") or []:
+        if isinstance(item, str) and item.strip():
+            pool.append(item.strip())
+    for row in evaluation.get("claim_checks") or []:
+        if isinstance(row, dict) and str(row.get("support") or "").lower() in {"unsupported", "contradicted"}:
+            claim = str(row.get("claim") or "").strip()
+            if claim:
+                pool.append(claim)
+    for gap in analysis.get("proof_gaps") or []:
+        if isinstance(gap, str) and gap.strip():
+            pool.append(gap.strip())
+
+    out: list[str] = []
+    base_issue = " ".join(str(x) for x in (analysis.get("legal_issues") or [])[:2]).strip()
+    for text in pool:
+        candidate = (f"{base_issue} {text}".strip() if base_issue and len(text) < 18 else text)[:200]
+        key = re.sub(r"\s+", "", candidate)
+        if key and key not in seen:
+            seen.add(key)
+            out.append(candidate)
+        if len(out) >= 2:
+            break
+    return out
+
+
+def _run_query(
+    payload: LegalQueryRequest,
+    progress: Callable[..., None] | None = None,
+    on_event: Callable[[str, dict[str, Any]], None] | None = None,
+) -> dict[str, Any]:
+    emit = progress or (lambda *_: None)
+    emit_event = on_event or (lambda *_: None)
     if not runtime.ready:
         raise RuntimeError(runtime.error or "实时检索服务尚未就绪")
     if payload.retrieval_mode not in ALLOWED_MODES:
         raise ValueError("不支持的检索策略")
+    effective_rerank_mode = _resolve_rerank_mode(payload)
 
     analysis_model = _resolve_model(payload.analysis_model, "analysis")
     rerank_model = _resolve_model(payload.rerank_model, "rerank")
@@ -748,38 +1069,55 @@ def _run_query(payload: LegalQueryRequest) -> dict[str, Any]:
     prompt_trace = _prompt_trace(prompts, payload.prompt_overrides, payload.prompt_profile)
 
     started = time.perf_counter()
-    effective_question = _contextual_question(payload)
+    mask = ConsultationMask()
+    masked_memory = mask.data(payload.case_memory)
+    masked_question = mask.text(payload.question)
+    effective_question = _contextual_question(payload.model_copy(update={
+        "question": masked_question,
+        "conversation_history": mask.data(payload.conversation_history),
+        "case_memory": masked_memory,
+    }))
+    emit("analysis", "案情拆解中：识别意图、法律关系与核心争点")
     analysis = analyze_query(runtime.client, analysis_model, effective_question, prompts["analysis"])
     analysis_usage = _usage_view(analysis.pop("_usage", None))
+    analysis = mask.data(analysis)
     after_analysis = time.perf_counter()
     intent = _canonical_intent(analysis.get("intent"))
 
     # The model must first decide whether the current utterance is complete.
     # Only unresolved incompleteness should stop the retrieval chain; ordinary
     # legal questions may still omit details that can be requested after retrieval.
-    needs_context = bool(analysis.get("needs_context"))
+    needs_context = analysis.get("needs_context") is True
     context_resolution = str(analysis.get("context_resolution") or "").strip().lower()
     if intent == "ambiguous" or (needs_context and context_resolution not in {"resolved", "已补全", "resolved_context"}):
-        return _clarification_result(
+        res = _clarification_result(
             analysis,
-            payload.question,
+            masked_question,
             {"analysis": analysis_model, "rerank": rerank_model, "answer": answer_model, "evaluation": evaluation_model, "online": online_search_model},
             prompt_trace,
             started,
             _estimated_cost(analysis_model, analysis_usage),
         )
+        if payload.restore_pii_locally:
+            res["answer"] = mask.restore(res["answer"])
+            res["analysis"] = mask.restore_data(res["analysis"])
+        res["privacy"] = mask.audit_summary(restored_locally=payload.restore_pii_locally)
+        return res
 
     if intent != "legal_consultation":
+        direct_text = (
+            "我不能协助实施伤害、违法行为或规避追查。你可以说明希望解决的纠纷，我可以帮助寻找合法、安全的处理方式。"
+            if intent == "harmful_request" else str(analysis.get("direct_response") or "你好，我可以帮助你了解法律问题；也可以继续聊你关心的事情。")
+        )
+        if payload.restore_pii_locally:
+            direct_text = mask.restore(direct_text)
         return {
             "mode": "live",
             "intent": intent,
-            "analysis": analysis,
+            "analysis": mask.restore_data(analysis) if payload.restore_pii_locally else analysis,
             "models": {"analysis": analysis_model, "rerank": rerank_model, "answer": answer_model, "evaluation": evaluation_model, "online": online_search_model},
             "prompt_trace": prompt_trace,
-            "answer": (
-                "我不能协助实施伤害、违法行为或规避追查。你可以说明希望解决的纠纷，我可以帮助寻找合法、安全的处理方式。"
-                if intent == "harmful_request" else str(analysis.get("direct_response") or "你好，我可以帮助你了解法律问题；也可以继续聊你关心的事情。")
-            ),
+            "answer": direct_text,
             "retrieval": {"bm25": [], "qwen37": [], "cases_bm25": [], "cases_qwen37": [], "fusion": []},
             "ranking": [],
             "contexts": [],
@@ -787,17 +1125,37 @@ def _run_query(payload: LegalQueryRequest) -> dict[str, Any]:
             "risk_notice": "",
             "evaluation": {"status": "not_applicable"},
             "online_verification": {"status": "not_applicable", "sources": []},
+            "privacy": mask.audit_summary(restored_locally=payload.restore_pii_locally),
             "cost": _cost_summary({"analysis": _estimated_cost(analysis_model, analysis_usage)}),
             "timings_sec": {"analysis": round(after_analysis - started, 3), "total": round(after_analysis - started, 3)},
             "corpus_cutoff": os.getenv("CORPUS_CUTOFF", "2022-06-24"),
         }
 
     rewrite = str(analysis.get("rewrite_query") or "").strip()
-    retrieval_query = rewrite if payload.use_rewrite and rewrite else payload.question
+    retrieval_query = rewrite if payload.use_rewrite and rewrite else masked_question
+    query_route = route_legal_query(
+        masked_question,
+        analysis,
+        auto_route=payload.auto_route,
+        requested_include_cases=payload.include_cases,
+        requested_multi_query=payload.multi_query and payload.use_rewrite,
+        requested_law_graph_hops=payload.law_graph_hops,
+    )
+    effective_include_cases = bool(query_route["include_cases"])
+    effective_graph_hops = int(query_route["law_graph_hops"])
+    queries = _retrieval_queries(
+        retrieval_query,
+        analysis.get("retrieval_queries"),
+        query_route["max_queries"] > 1,
+    )[: int(query_route["max_queries"])]
+    issue_count = len([x for x in (analysis.get("legal_issues") or []) if str(x).strip()])
+    emit("analysis_done", f"案情拆解完成：识别 {issue_count or 1} 个争点 · {query_route['label']}（{len(queries)} 条查询）")
+
     use_dense = payload.retrieval_mode != "仅 BM25"
-    bm25_hits, dense_hits, case_bm25_hits, case_dense_hits, retrieval_timings = retrieve_evidence(
-        runtime.es, runtime.embedder, retrieval_query, include_dense=use_dense,
-        include_bm25=payload.retrieval_mode != "仅 Qwen3.7 向量", include_cases=payload.include_cases,
+    emit("retrieval", f"多子查询并发召回中（{len(queries)} 条查询{'，含类案' if effective_include_cases else '，直出法条'}）")
+    bm25_hits, dense_hits, case_bm25_hits, case_dense_hits, retrieval_timings = retrieve_multiple_queries(
+        runtime.es, runtime.embedder, queries, include_dense=use_dense,
+        include_bm25=payload.retrieval_mode != "仅 Qwen3.7 向量", include_cases=effective_include_cases,
     )
     after_retrieval = time.perf_counter()
 
@@ -807,37 +1165,116 @@ def _run_query(payload: LegalQueryRequest) -> dict[str, Any]:
         case_dense_hits,
         int(os.getenv("RRF_K", "60")),
         case_bm25=case_bm25_hits,
+        query=retrieval_query,
     )
+    candidates = _dedupe_case_candidates(candidates)
     candidates = candidates[: int(os.getenv("RRF_TOPK", "20"))]
+    case_graph_edges: list[dict[str, Any]] = []
+    if runtime.case_graph is not None and effective_graph_hops > 0:
+        cg_added, case_graph_edges = runtime.case_graph.expand_candidates(
+            candidates,
+            question=masked_question,
+            analysis=analysis,
+            law_graph=runtime.law_graph,
+            include_cases=effective_include_cases,
+            max_laws_from_cases=3,
+            max_rules_from_laws=2,
+        )
+        if cg_added:
+            candidates = (candidates + cg_added)[: int(os.getenv("RRF_TOPK", "20")) + len(cg_added)]
     after_fusion = time.perf_counter()
 
-    if payload.use_online_search:
-        online_verification = _online_legal_search(payload.question, analysis, online_search_model, prompts["online"])
+    law_cand_count = sum(1 for item in candidates if item.get("corpus", "law") != "case")
+    case_cand_count = sum(1 for item in candidates if item.get("corpus") == "case")
+    degraded_note = "（部分检索分支已超时降级）" if retrieval_timings.get("degraded_branches") else ""
+    cg_note = f" · 裁判规则图谱补全 {len(case_graph_edges)} 条关联" if case_graph_edges else ""
+    emit("retrieval_done", f"并发召回完成：命中法条 {law_cand_count} 条、类案 {case_cand_count} 条{cg_note}{degraded_note}")
+
+    rerank_labels = {
+        "direct_rrf": "直接 RRF",
+        "dashscope_rerank": "专业 Rerank (gte-rerank)",
+        "local_cross_encoder": "轻量 Cross-Encoder 重排",
+        "llm_rerank": "LLM 适用性重排",
+    }
+    emit("sources", f"正在执行{rerank_labels.get(effective_rerank_mode, effective_rerank_mode)}" + (" 与官方法源联网核验" if payload.use_online_search else ""))
+
+    def check_online():
+        stage_started = time.perf_counter()
+        if payload.use_online_search:
+            law_names = list(dict.fromkeys(
+                str(item.get("law_name") or item.get("title") or "") for item in candidates
+                if item.get("corpus") != "case"
+            ))[:5]
+            result = _online_legal_search(
+                masked_question, {**analysis, "retrieved_law_names": law_names}, online_search_model, prompts["online"],
+            )
+        else:
+            result = {"status": "disabled", "model": online_search_model, "sources": [], "official_sources": []}
+        return result, time.perf_counter() - stage_started
+
+    def select_ranking():
+        stage_started = time.perf_counter()
+        if effective_rerank_mode == "llm_rerank":
+            result = rerank_candidates(
+                runtime.client, rerank_model, effective_question, analysis, candidates, prompts["rerank"],
+            )
+            selected = _merge_ranking(result, payload.final_top_k)
+            meta = {"mode": "llm_rerank", "backend": f"llm:{rerank_model}", "degraded": False, "elapsed_sec": round(time.perf_counter() - stage_started, 3)}
+        else:
+            selected, meta = rerank_with_backend(
+                effective_rerank_mode,
+                retrieval_query,
+                analysis,
+                candidates,
+                payload.final_top_k,
+                rerank_model=rerank_model,
+            )
+            result = {"candidates": [], "ranking": [], "rerank_meta": meta}
+        return result, selected, meta, time.perf_counter() - stage_started
+
+    if payload.use_online_search and effective_rerank_mode != "direct_rrf":
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            online_job = pool.submit(check_online)
+            rerank_result, ranking, rerank_meta, rerank_elapsed = select_ranking()
+            online_verification, online_elapsed = online_job.result()
     else:
-        online_verification = {"status": "disabled", "model": online_search_model, "sources": [], "official_sources": []}
-    after_online = time.perf_counter()
+        rerank_result, ranking, rerank_meta, rerank_elapsed = select_ranking()
+        online_verification, online_elapsed = check_online()
+    rerank_usage = _usage_view(rerank_result.pop("_usage", None))
+
+    # P2.7: Law Reference Graph + HierarGraph Rule-Layer bounded expansion
+    ranking, graph_edges = _expand_with_law_graph(
+        ranking, max_hops=effective_graph_hops, max_added=3, question=masked_question
+    )
+    if graph_edges:
+        emit("graph", f"法条引用图谱自动扩展了 {len(graph_edges)} 条关联条文（{effective_graph_hops} 跳上限）")
+
+    if payload.use_online_search:
+        article_started = time.perf_counter()
+        online_verification["article_checks"] = verify_selected_articles(
+            ranking, online_verification.get("official_sources") or [], online_verification.get("checked_official_sources") or [],
+        )
+        online_verification["checked_on"] = time.strftime("%Y-%m-%d")
+        online_elapsed += time.perf_counter() - article_started
+        official_cnt = len(online_verification.get("official_sources") or [])
+        emit("online_done", f"法源时效核验完成：确认 {official_cnt} 条官方法源记录")
     online_for_answer = {
         "status": online_verification.get("status"),
         "summary": online_verification.get("summary", "") if online_verification.get("official_sources") else "未完成权威核验。",
         "official_sources": online_verification.get("official_sources") or [],
+        "article_checks": online_verification.get("article_checks") or [],
     }
 
-    if payload.skip_rerank:
-        rerank_result = {"candidates": [], "ranking": []}
-        rerank_usage = _usage_view(None)
-        ranking = _direct_rrf_ranking(candidates, payload.final_top_k)
-    else:
-        rerank_result = rerank_candidates(
-            runtime.client,
-            rerank_model,
-            effective_question,
-            analysis,
-            candidates,
-            prompts["rerank"],
-        )
-        rerank_usage = _usage_view(rerank_result.pop("_usage", None))
-        ranking = _merge_ranking(rerank_result, payload.final_top_k)
     after_rerank = time.perf_counter()
+
+    emit("answer", f"正在依据 {len(ranking)} 条入选材料流式生成草稿")
+    emit_event("status", {"state": "drafting", "label": f"正在依据 {len(ranking)} 条证据生成回答草稿…"})
+
+    def _stream_delta(chunk: str) -> None:
+        if not chunk:
+            return
+        display_chunk = mask.restore(chunk) if payload.restore_pii_locally else chunk
+        emit_event("draft_delta", {"delta": display_chunk, "state": "draft"})
 
     answer_result = generate_answer(
         runtime.client,
@@ -847,22 +1284,25 @@ def _run_query(payload: LegalQueryRequest) -> dict[str, Any]:
         ranking,
         online_for_answer,
         prompts["answer"],
+        on_delta=_stream_delta if on_event is not None else None,
+        max_tokens=int(query_route.get("answer_max_tokens") or 2400),
     )
     answer_usage = _usage_view(answer_result.pop("_usage", None))
-    answer_structured, rendered_answer = _normalize_answer_result(
-        answer_result,
-        {int(item["id"]) for item in ranking},
-        {int(item["id"]) for item in online_for_answer.get("official_sources") or []},
-    )
+    selected_ids = {int(item["id"]) for item in ranking}
+    online_ids = {int(item["id"]) for item in online_for_answer["official_sources"]}
+    answer_structured, rendered_answer = _normalize_answer_result(answer_result, selected_ids, online_ids)
     after_answer = time.perf_counter()
     corpus_cutoff = os.getenv("CORPUS_CUTOFF", "2022-06-24")
+
+    emit_event("status", {"state": "verifying", "label": "草稿已生成，正在校验引用与证据闭环…"})
     if payload.run_evaluation:
+        emit("evaluation", "正在核验回答与引用闭环")
         evaluation = _evaluate_answer(
             effective_question,
             rendered_answer,
             analysis,
             ranking,
-            len(rerank_result.get("candidates") or candidates),
+            len(rerank_result.get("candidates") or candidates) + len(graph_edges),
             corpus_cutoff,
             evaluation_model,
             online_for_answer,
@@ -871,7 +1311,133 @@ def _run_query(payload: LegalQueryRequest) -> dict[str, Any]:
     else:
         evaluation = {"status": "disabled"}
     evaluation_usage = _usage_view(evaluation.pop("_usage", None))
+    evidence_matrix = _evidence_matrix(answer_result.get("evidence_matrix"), selected_ids, online_ids)
+
+    correction: dict[str, Any] = {"status": "disabled", "corrective_attempts": 0, "supplementary_queries": [], "added_evidence_count": 0}
+    disputed_ids = {
+        row["evidence_id"] for row in online_for_answer["article_checks"]
+        if row["status"].startswith(("条文文本有差异", "法源状态："))
+    }
+    guarded_ids = selected_ids - disputed_ids
+
+    if payload.evidence_guard or payload.corrective_rag:
+        guarded_struct, guarded_text, first_guard = _guard_answer(
+            answer_structured, rendered_answer, evaluation, guarded_ids, online_ids,
+        )
+        correction = {**first_guard, "corrective_attempts": 0, "supplementary_queries": [], "added_evidence_count": 0}
+
+        # P2.7: Corrective RAG closed loop — if guard/evaluation failed, run 1 bounded re-retrieval + regeneration round
+        if payload.corrective_rag and first_guard["status"] == "qualified":
+            supp_queries = _supplementary_queries_from_gaps(analysis, rerank_result, evaluation, queries)
+            if supp_queries:
+                emit("corrective", f"证据校验未通过，正在执行二轮补检（{len(supp_queries)} 条补检查询）")
+                emit_event("status", {"state": "verifying", "label": "检测到证据缺口，正在执行二轮补检与重写复核…"})
+                try:
+                    s_bm25, s_dense, s_cbm25, s_cdense, _ = retrieve_multiple_queries(
+                        runtime.es, runtime.embedder, supp_queries,
+                        include_dense=use_dense,
+                        include_bm25=payload.retrieval_mode != "仅 Qwen3.7 向量",
+                        include_cases=payload.include_cases,
+                    )
+                    s_candidates = _dedupe_case_candidates(
+                        rrf_candidates(s_bm25, s_dense, s_cdense, int(os.getenv("RRF_K", "60")), case_bm25=s_cbm25)
+                    )
+                    existing_chunks = {str(item.get("chunk_id") or item.get("title") or "") for item in ranking}
+                    next_id = max(selected_ids, default=0) + 1
+                    added_count = 0
+                    for cand in s_candidates[:6]:
+                        ckey = str(cand.get("chunk_id") or cand.get("title") or "")
+                        if ckey and ckey in existing_chunks:
+                            continue
+                        existing_chunks.add(ckey)
+                        ranking.append(
+                            {
+                                "id": next_id,
+                                "title": cand.get("title", ""),
+                                "text": cand.get("text", ""),
+                                "corpus": cand.get("corpus", "law"),
+                                "case_id": cand.get("case_id", ""),
+                                "parent_id": cand.get("parent_id", ""),
+                                "chunk_type": cand.get("chunk_type", ""),
+                                "section": cand.get("section", ""),
+                                "summary_type": cand.get("summary_type", ""),
+                                "law_name": cand.get("law_name", ""),
+                                "article_display": cand.get("article_display", ""),
+                                "retrieval_ranks": cand.get("ranks") or {},
+                                "score": round(float(cand.get("rrf") or 0.0) * 1000, 2),
+                                "applicability": "Corrective RAG 二轮补检",
+                                "reason": "首轮证据缺口触发的补充召回",
+                                "supports": [],
+                                "limitations": [],
+                            }
+                        )
+                        next_id += 1
+                        added_count += 1
+                        if added_count >= 3:
+                            break
+                    if added_count > 0:
+                        ranking, extra_edges = _expand_with_law_graph(ranking, max_hops=min(1, payload.law_graph_hops), max_added=2)
+                        graph_edges.extend(extra_edges)
+                        selected_ids = {int(item["id"]) for item in ranking}
+                        guarded_ids = selected_ids - disputed_ids
+                        retry_answer = generate_answer(
+                            runtime.client, answer_model, effective_question, analysis, ranking, online_for_answer, prompts["answer"],
+                        )
+                        retry_usage = _usage_view(retry_answer.pop("_usage", None))
+                        for k in ("input_tokens", "output_tokens", "total_tokens"):
+                            answer_usage[k] += retry_usage[k]
+                        retry_struct, retry_text = _normalize_answer_result(retry_answer, selected_ids, online_ids)
+                        if payload.run_evaluation:
+                            evaluation = _evaluate_answer(
+                                effective_question, retry_text, analysis, ranking,
+                                len(rerank_result.get("candidates") or candidates) + len(graph_edges) + added_count,
+                                corpus_cutoff, evaluation_model, online_for_answer, prompts["evaluation"],
+                            )
+                            retry_eval_usage = _usage_view(evaluation.pop("_usage", None))
+                            for k in ("input_tokens", "output_tokens", "total_tokens"):
+                                evaluation_usage[k] += retry_eval_usage[k]
+                        guarded_struct, guarded_text, second_guard = _guard_answer(
+                            retry_struct, retry_text, evaluation, guarded_ids, online_ids,
+                        )
+                        answer_result = retry_answer
+                        answer_structured = retry_struct
+                        rendered_answer = retry_text
+                        evidence_matrix = _evidence_matrix(retry_answer.get("evidence_matrix"), selected_ids, online_ids)
+                        correction = {
+                            **second_guard,
+                            "corrective_attempts": 1,
+                            "before_status": first_guard["status"],
+                            "after_status": second_guard["status"],
+                            "supplementary_queries": supp_queries,
+                            "added_evidence_count": added_count,
+                        }
+                        queries = list(dict.fromkeys([*queries, *supp_queries]))
+                except Exception:
+                    LOGGER.warning("Corrective RAG retry failed; falling back to first-pass guard")
+
+        if payload.evidence_guard and correction["status"] == "qualified":
+            answer_structured, rendered_answer = guarded_struct, guarded_text
+            evidence_matrix = []
+            emit_event("draft_withheld", {"reason": "证据或引用闭环校验未通过，草稿已拦截并降级提示。", "fallback_answer": rendered_answer})
+            if evaluation.get("status") == "completed":
+                evaluation["draft_overall_score"] = evaluation.pop("overall_score", None)
+                evaluation["status"] = "draft_withheld"
     after_evaluation = time.perf_counter()
+
+    # P2.8: Case Precedent Comparative Analysis
+    case_analysis = analyze_precedents(
+        question=masked_question,
+        analysis=analysis,
+        case_contexts=ranking,
+        case_memory=masked_memory,
+        client=runtime.client,
+        model=answer_model,
+        use_llm=payload.run_evaluation,
+    )
+    if runtime.case_graph is not None and isinstance(case_analysis, dict):
+        contrastive = runtime.case_graph.find_contrastive_cases(ranking, max_extra=2)
+        if contrastive:
+            case_analysis["contrastive_cases"] = contrastive
 
     cost_stages = {
         "analysis": _estimated_cost(analysis_model, analysis_usage),
@@ -887,22 +1453,42 @@ def _run_query(payload: LegalQueryRequest) -> dict[str, Any]:
     if payload.run_evaluation:
         cost_stages["evaluation"] = _estimated_cost(evaluation_model, evaluation_usage)
 
+    final_analysis = mask.restore_data(analysis) if payload.restore_pii_locally else analysis
+    final_answer = mask.restore(rendered_answer) if payload.restore_pii_locally else rendered_answer
+    final_structured = mask.restore_data(answer_structured) if payload.restore_pii_locally else answer_structured
+    final_matrix = mask.restore_data(evidence_matrix) if payload.restore_pii_locally else evidence_matrix
+    final_case_analysis = mask.restore_data(case_analysis) if payload.restore_pii_locally else case_analysis
+    final_followups = (
+        mask.restore_data(answer_result.get("follow_up_questions") or [])
+        if payload.restore_pii_locally
+        else (answer_result.get("follow_up_questions") or [])
+    ) if correction["status"] != "qualified" else []
+    final_risk_notice = (
+        mask.restore(str(answer_result.get("risk_notice") or ""))
+        if payload.restore_pii_locally
+        else str(answer_result.get("risk_notice") or "")
+    ) if correction["status"] != "qualified" else ""
+
     return {
         "mode": "live",
         "intent": intent,
-        "analysis": analysis,
+        "analysis": final_analysis,
         "retrieval_query": retrieval_query,
+        "retrieval_queries": queries,
         "use_rewrite": payload.use_rewrite,
         "retrieval_mode": payload.retrieval_mode,
-        "include_cases": payload.include_cases,
-        "rerank_skipped": payload.skip_rerank,
+        "query_route": query_route,
+        "rerank_mode": effective_rerank_mode,
+        "rerank_meta": rerank_meta,
+        "include_cases": effective_include_cases,
+        "rerank_skipped": effective_rerank_mode == "direct_rrf",
         "models": {"analysis": analysis_model, "rerank": rerank_model, "answer": answer_model, "evaluation": evaluation_model, "online": online_search_model},
         "prompt_trace": prompt_trace,
         "retrieval": {
             "bm25": [_hit_view(hit, rank) for rank, hit in enumerate(bm25_hits, start=1)],
             "qwen37": [_hit_view(hit, rank) for rank, hit in enumerate(dense_hits, start=1)],
-            "cases_bm25": [_hit_view(hit, rank) for rank, hit in enumerate(case_bm25_hits, start=1)],
-            "cases_qwen37": [_hit_view(hit, rank) for rank, hit in enumerate(case_dense_hits, start=1)],
+            "cases_bm25": [_hit_view(hit, rank, "case") for rank, hit in enumerate(case_bm25_hits, start=1)],
+            "cases_qwen37": [_hit_view(hit, rank, "case") for rank, hit in enumerate(case_dense_hits, start=1)],
             "fusion": [
                 {
                     "rank": rank,
@@ -918,13 +1504,25 @@ def _run_query(payload: LegalQueryRequest) -> dict[str, Any]:
         },
         "ranking": ranking,
         "contexts": [
-            {"id": item["id"], "title": item["title"], "text": item["text"], "corpus": item.get("corpus", "law")}
+            {
+                "id": item["id"], "title": item["title"], "text": item["text"],
+                "corpus": item.get("corpus", "law"), "case_id": item.get("case_id", ""),
+                "parent_id": item.get("parent_id", ""), "chunk_type": item.get("chunk_type", ""),
+                "section": item.get("section", ""), "summary_type": item.get("summary_type", ""),
+                "expanded_from": item.get("expanded_from", ""), "relation_type": item.get("relation_type", ""),
+            }
             for item in ranking
         ],
-        "answer": rendered_answer,
-        "answer_structured": answer_structured,
-        "follow_up_questions": answer_result.get("follow_up_questions") or [],
-        "risk_notice": answer_result.get("risk_notice", ""),
+        "law_graph": {"hops": payload.law_graph_hops, "expanded_count": len(graph_edges), "edges": graph_edges},
+        "case_graph": {"expanded_count": len(case_graph_edges), "edges": case_graph_edges},
+        "case_analysis": final_case_analysis,
+        "answer": final_answer,
+        "answer_structured": final_structured,
+        "evidence_matrix": final_matrix,
+        "correction": correction,
+        "privacy": mask.audit_summary(restored_locally=payload.restore_pii_locally),
+        "follow_up_questions": final_followups,
+        "risk_notice": final_risk_notice,
         "evaluation": evaluation,
         "online_verification": online_verification,
         "cost": _cost_summary(cost_stages),
@@ -933,10 +1531,10 @@ def _run_query(payload: LegalQueryRequest) -> dict[str, Any]:
             "retrieval": round(after_retrieval - after_analysis, 3),
             "retrieval_breakdown": retrieval_timings,
             "fusion": round(after_fusion - after_retrieval, 3),
-            "online_search": round(after_online - after_fusion, 3),
-            "rerank": round(after_rerank - after_online, 3),
+            "online_search": round(online_elapsed, 3),
+            "rerank": round(rerank_elapsed, 3),
             "answer": round(after_answer - after_rerank, 3),
-            "rerank_and_answer": round(after_answer - after_online, 3),
+            "rerank_and_answer": round(rerank_elapsed + after_answer - after_rerank, 3),
             "evaluation": round(after_evaluation - after_answer, 3),
             "total": round(after_evaluation - started, 3),
         },
@@ -987,7 +1585,10 @@ def _contextual_question(payload: LegalQueryRequest) -> str:
         cases = memory.get("cases") if isinstance(memory.get("cases"), dict) else {}
         active = cases.get(active_id) if active_id else None
         if isinstance(active, dict):
-            lines.append("当前案件记忆：" + json.dumps(active, ensure_ascii=False)[:5000])
+            case_context = {key: active[key] for key in (
+                "case_id", "facts", "deleted_facts", "legal_issues", "proof_gaps", "missing_facts", "summary",
+            ) if key in active}
+            lines.append("当前案件记忆（用户编辑后的字段优先于历史消息）：" + json.dumps(case_context, ensure_ascii=False)[:5000])
             other_cases = [
                 {"case_id": key, "summary": value.get("summary", ""), "updated_at": value.get("updated_at", "")}
                 for key, value in cases.items()
@@ -1018,7 +1619,7 @@ def _merge_case_memory(previous: dict[str, Any], analysis: dict[str, Any], user_
     now = time.strftime("%Y-%m-%dT%H:%M:%S%z")
     memory = json.loads(json.dumps(previous or {}, ensure_ascii=False))
     intent = _canonical_intent(analysis.get("intent"))
-    if intent != "legal_consultation" or analysis.get("needs_context") is True:
+    if intent != "legal_consultation" or (analysis.get("needs_context") is True and analysis.get("context_resolution") not in {"resolved", "已补全", "resolved_context"}):
         memory["last_route"] = {"intent": intent, "needs_context": analysis.get("needs_context") is True, "updated_at": now}
         return memory
     memory["schema_version"] = 2
@@ -1052,22 +1653,23 @@ def _merge_case_memory(previous: dict[str, Any], analysis: dict[str, Any], user_
         active_id = f"case-{next_number}"
         active = {"case_id": active_id, "facts": {}, "legal_issues": [], "proof_gaps": [], "corrections": []}
 
-    facts = dict(active.get("facts") or active.get("entities") or {})
-    provenance = dict(active.get("fact_provenance") or {})
+    facts = _normalize_facts(active.get("facts") or active.get("entities"))
+    provenance = _normalize_facts(active.get("fact_provenance"))
     conflicts = list(memory.get("conflicts") or [])
     correction_history = list(active.get("corrections") or [])
-    corrections = analysis.get("corrections") if isinstance(analysis.get("corrections"), dict) else {}
+    corrections = _normalize_facts(analysis.get("corrections"))
     entities = analysis.get("entities")
+    protected = set(active.get("deleted_facts") or [])
     if isinstance(entities, dict):
-        for key, value in entities.items():
-            key = str(key)
-            if key in corrections:
+        for key, value in _normalize_facts(entities).items():
+            if key in corrections or key in protected or (provenance.get(key) or {}).get("source") == "user_confirmed":
                 continue
             if value in (None, "", [], {}):
                 continue
             old_value = facts.get(key)
             if old_value not in (None, "", [], {}) and old_value != value:
-                conflicts.append({"case_id": active_id, "field": key, "old": old_value, "new": value, "resolved_at": now})
+                conflicts.append({"case_id": active_id, "field": key, "old": old_value, "new": value, "status": "待确认", "updated_at": now})
+                continue
             facts[key] = value
             provenance[key] = {"source": "model_extracted_user_statement", "user_text": user_text[:1200], "updated_at": now}
 
@@ -1082,12 +1684,14 @@ def _merge_case_memory(previous: dict[str, Any], analysis: dict[str, Any], user_
                 conflicts.append(entry)
                 correction_history.append(entry)
             facts[key] = value
+            protected.discard(key)
             provenance[key] = {"source": "user_correction", "user_text": user_text[:1200], "updated_at": now}
 
     active["case_id"] = active_id
     active["facts"] = facts
     active["entities"] = facts  # compatibility with the existing memory panel
     active["fact_provenance"] = provenance
+    active["deleted_facts"] = sorted(protected)
     active["corrections"] = correction_history[-20:]
     for key in ("legal_issues", "proof_gaps", "missing_facts"):
         values = analysis.get(key)
@@ -1099,7 +1703,7 @@ def _merge_case_memory(previous: dict[str, Any], analysis: dict[str, Any], user_
     active["context_resolution"] = str(analysis.get("context_resolution") or "not_needed")
     if analysis.get("rewrite_query"):
         active["last_rewrite_query"] = str(analysis["rewrite_query"])[:600]
-    active["summary"] = str(analysis.get("case_summary") or "; ".join(f"{key}：{value}" for key, value in facts.items()) or active.get("summary") or "")[:600]
+    active["summary"] = "；".join(f"{key}：{value}" for key, value in facts.items())[:600]
     active["updated_at"] = now
     cases[active_id] = active
 
@@ -1116,14 +1720,85 @@ def _merge_case_memory(previous: dict[str, Any], analysis: dict[str, Any], user_
     return memory
 
 
+_FACT_ALIASES = {
+    "月薪": "月工资", "工资": "月工资", "每月工资": "月工资",
+    "是否签订劳动合同": "劳动合同", "是否签合同": "劳动合同", "合同情况": "劳动合同",
+    "入职日期": "入职时间", "离职日期": "离职时间", "辞退时间": "离职时间",
+    "辞退原因": "解除理由", "解除原因": "解除理由",
+    "辞退方式": "解除方式", "工作城市": "工作地点",
+}
+
+
+def _normalize_facts(values):
+    if not isinstance(values, dict):
+        return {}
+    return {_FACT_ALIASES.get(str(key).strip(), str(key).strip()): value for key, value in values.items() if str(key).strip()}
+
+
+@app.patch("/api/chat/sessions/{session_id}/facts")
+async def update_case_fact(session_id: str, payload: CaseFactUpdate):
+    lock = chat_locks.setdefault(session_id, asyncio.Lock())
+    async with lock:
+        session = await asyncio.to_thread(chat_store.get_session, session_id)
+        if session is None:
+            raise HTTPException(status_code=404, detail="会话不存在")
+        memory = session["case_memory"]
+        if not memory.get("cases") and memory.get("entities") and payload.case_id == "case-1":
+            memory = _merge_case_memory(memory, {"intent": "legal_consultation"})
+        case = (memory.get("cases") or {}).get(payload.case_id)
+        if not case:
+            raise HTTPException(status_code=404, detail="案件不存在")
+        field = payload.field.strip()
+        if not field:
+            raise HTTPException(status_code=422, detail="请输入事实名称。")
+        field = _FACT_ALIASES.get(field, field)
+        value = payload.value.strip() if payload.value is not None else None
+        if value == "":
+            raise HTTPException(status_code=422, detail="请输入事实内容。")
+        facts = _normalize_facts(case.get("facts") or case.get("entities"))
+        old_value = facts.get(field)
+        deleted = set(case.get("deleted_facts") or [])
+        provenance = _normalize_facts(case.get("fact_provenance"))
+        now = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+        if value is None:
+            facts.pop(field, None)
+            provenance.pop(field, None)
+            deleted.add(field)
+        else:
+            facts[field] = value
+            deleted.discard(field)
+            provenance[field] = {"source": "user_confirmed", "updated_at": now}
+        history = list(case.get("corrections") or [])
+        if old_value != value:
+            history.append({"field": field, "old": old_value, "new": value, "type": "user_confirmed", "resolved_at": now})
+        case.update(facts=facts, entities=facts, fact_provenance=provenance,
+                    deleted_facts=sorted(deleted), corrections=history[-20:], updated_at=now,
+                    summary="；".join(f"{key}：{item}" for key, item in facts.items())[:600])
+        if memory.get("active_case_id") == payload.case_id:
+            memory["entities"] = facts
+        memory["conflicts"] = [
+            item for item in memory.get("conflicts") or []
+            if item.get("case_id") != payload.case_id or _FACT_ALIASES.get(item.get("field"), item.get("field")) != field
+        ]
+        memory["updated_at"] = now
+        await asyncio.to_thread(chat_store.update_memory, session_id, memory)
+        return {"case_memory": memory}
+
+
 def _run_comparison(payload: CompareRequest) -> dict[str, Any]:
     configs = [payload.pipeline_a, payload.pipeline_b]
     runs = [_run_query(_pipeline_request(payload.question, config)) for config in configs]
     comparable_fields = (
         "use_rewrite",
+        "multi_query",
+        "auto_route",
+        "evidence_guard",
+        "corrective_rag",
+        "law_graph_hops",
         "include_cases",
         "run_evaluation",
         "retrieval_mode",
+        "rerank_mode",
         "final_top_k",
         "use_online_search",
         "analysis_model",
@@ -1150,9 +1825,15 @@ def _run_comparison(payload: CompareRequest) -> dict[str, Any]:
         cost_delta = round(float(cost_b.get("estimated_cny") or 0) - float(cost_a.get("estimated_cny") or 0), 6)
     field_names = {
         "use_rewrite": "Query 改写",
+        "multi_query": "多子查询检索",
+        "auto_route": "动态查询路由",
+        "evidence_guard": "证据不足时降级",
+        "corrective_rag": "Corrective RAG 反思补检",
+        "law_graph_hops": "法条引用图谱扩展",
         "include_cases": "案例检索",
         "run_evaluation": "质量评估",
         "retrieval_mode": "检索策略",
+        "rerank_mode": "重排策略",
         "final_top_k": "上下文数量",
         "use_online_search": "联网核验",
         "analysis_model": "分析模型",
@@ -1323,7 +2004,7 @@ def _batch_summary(experiment: dict[str, Any]) -> dict[str, Any]:
     if pipeline_a["average_quality"] is not None and pipeline_b["average_quality"] is not None:
         quality_delta = round(pipeline_b["average_quality"] - pipeline_a["average_quality"], 2)
     changed_fields = []
-    for field in ("use_rewrite", "include_cases", "retrieval_mode", "final_top_k", "use_online_search", "analysis_model", "rerank_model", "answer_model", "evaluation_model", "online_search_model", "run_evaluation", "prompt_overrides"):
+    for field in ("use_rewrite", "multi_query", "evidence_guard", "include_cases", "retrieval_mode", "final_top_k", "use_online_search", "analysis_model", "rerank_model", "answer_model", "evaluation_model", "online_search_model", "run_evaluation", "prompt_overrides"):
         if experiment["pipeline_a"].get(field) != experiment["pipeline_b"].get(field):
             changed_fields.append(field)
     if len(changed_fields) == 1:
@@ -1366,7 +2047,7 @@ async def _execute_batch_experiment(experiment_id: str) -> None:
         for case in experiment["dataset_snapshot"]:
             try:
                 payload = CompareRequest(question=case["question"], pipeline_a=config_a, pipeline_b=config_b)
-                async with runtime.semaphore:
+                async with runtime.batch_semaphore:
                     result = await asyncio.to_thread(_run_comparison, payload)
                 result = _augment_case_comparison(case, result)
             except asyncio.CancelledError:
@@ -1413,6 +2094,16 @@ async def healthz() -> JSONResponse:
             "evaluation_model": runtime.evaluation_model or None,
             "online_search_model": runtime.online_search_model or None,
             "online_verification": "dashscope_search_info+national_law_database_exact_match+http_fetch",
+            "rerank_modes": list(ALLOWED_RERANK_MODES),
+            "law_graph_loaded": runtime.law_graph is not None,
+            "hierar_graph_loaded": bool(runtime.law_graph is not None and runtime.law_graph.hierar_loaded),
+            "hierar_rule_nodes": len(runtime.law_graph.rule_nodes) if runtime.law_graph is not None else 0,
+            "case_graph_loaded": runtime.case_graph is not None,
+            "case_graph_cases": len(runtime.case_graph.cases) if runtime.case_graph is not None else 0,
+            "interactive_concurrency": runtime.interactive_concurrency,
+            "batch_concurrency": runtime.batch_concurrency,
+            "calculators_count": len(CALCULATOR_CATALOG),
+            "artifact_templates_count": len(ARTIFACT_TEMPLATES),
             "model_options": _model_options(),
             "pricing_date": MODEL_PRICING_SNAPSHOT_DATE,
             "corpus_cutoff": os.getenv("CORPUS_CUTOFF", "2022-06-24"),
@@ -1489,7 +2180,61 @@ async def send_chat_message(session_id: str, payload: ChatMessageRequest, reques
             return await _send_chat_message(session_id, payload, request)
 
 
-async def _send_chat_message(session_id: str, payload: ChatMessageRequest, request: Request) -> dict[str, Any]:
+@app.post("/api/chat/sessions/{session_id}/messages/stream")
+async def stream_chat_message(session_id: str, payload: ChatMessageRequest, request: Request):
+    async def events():
+        queue = asyncio.Queue()
+        loop = asyncio.get_running_loop()
+
+        def progress(stage, label):
+            loop.call_soon_threadsafe(queue.put_nowait, ("progress", {"stage": stage, "label": label}))
+
+        def on_event(event_name, event_payload):
+            loop.call_soon_threadsafe(queue.put_nowait, (event_name, event_payload))
+
+        async def run():
+            try:
+                lock = chat_locks.setdefault(session_id, asyncio.Lock())
+                async with lock, runtime.semaphore:
+                    result = await _send_chat_message(session_id, payload, request, progress, on_event)
+                queue.put_nowait(("result", result))
+            except HTTPException as exc:
+                queue.put_nowait(("error", {"detail": exc.detail}))
+            except Exception:
+                LOGGER.exception("Streaming chat failed")
+                queue.put_nowait(("error", {"detail": "本轮处理失败，请重新加载会话检查保存状态。"}))
+
+        task = asyncio.create_task(run())
+        try:
+            while True:
+                try:
+                    name, data = await asyncio.wait_for(queue.get(), timeout=12)
+                except TimeoutError:
+                    yield ": heartbeat\n\n"
+                    continue
+                yield f"event: {name}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
+                if name in {"result", "error"}:
+                    break
+        finally:
+            # A disconnected client can recover the completed turn from SQLite.
+            # Uvicorn keeps serving other requests while the worker finishes.
+            try:
+                await asyncio.shield(task)
+            except asyncio.CancelledError:
+                pass
+
+    return StreamingResponse(events(), media_type="text/event-stream", headers={
+        "Cache-Control": "no-cache", "X-Accel-Buffering": "no",
+    })
+
+
+async def _send_chat_message(
+    session_id: str,
+    payload: ChatMessageRequest,
+    request: Request,
+    progress=None,
+    on_event=None,
+) -> dict[str, Any]:
     if not runtime.ready:
         raise HTTPException(status_code=503, detail=runtime.error or "实时检索服务尚未就绪")
     session = await asyncio.to_thread(chat_store.get_session, session_id)
@@ -1505,8 +2250,15 @@ async def _send_chat_message(session_id: str, payload: ChatMessageRequest, reque
     query = LegalQueryRequest(
         question=payload.message.strip(),
         use_rewrite=payload.use_rewrite,
+        multi_query=payload.multi_query,
+        auto_route=payload.auto_route,
+        evidence_guard=payload.evidence_guard,
+        corrective_rag=payload.corrective_rag,
+        law_graph_hops=payload.law_graph_hops,
+        restore_pii_locally=payload.restore_pii_locally,
         include_cases=payload.include_cases,
         retrieval_mode=payload.retrieval_mode,
+        rerank_mode=payload.rerank_mode,
         final_top_k=payload.final_top_k,
         run_evaluation=payload.run_evaluation,
         use_online_search=payload.use_online_search,
@@ -1521,10 +2273,19 @@ async def _send_chat_message(session_id: str, payload: ChatMessageRequest, reque
         prompt_overrides=payload.prompt_overrides,
         conversation_history=previous_messages,
         case_memory=session.get("case_memory") or {},
-        skip_rerank=payload.skip_rerank,
+        skip_rerank=payload.skip_rerank if payload.rerank_mode == "direct_rrf" else False,
     )
     try:
-        result = await asyncio.to_thread(_run_query, query)
+        kwargs: dict[str, Any] = {}
+        try:
+            sig_params = inspect.signature(_run_query).parameters
+        except (TypeError, ValueError):
+            sig_params = {}
+        if progress is not None and ("progress" in sig_params or any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig_params.values())):
+            kwargs["progress"] = progress
+        if on_event is not None and ("on_event" in sig_params or any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig_params.values())):
+            kwargs["on_event"] = on_event
+        result = await asyncio.to_thread(_run_query, query, **kwargs) if kwargs else await asyncio.to_thread(_run_query, query)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
@@ -1541,6 +2302,16 @@ async def _send_chat_message(session_id: str, payload: ChatMessageRequest, reque
         "follow_up_questions": result.get("follow_up_questions") or [],
         "risk_notice": result.get("risk_notice") or "",
         "timings_sec": result.get("timings_sec") or {},
+        "retrieval_queries": result.get("retrieval_queries") or [],
+        "evidence_matrix": result.get("evidence_matrix") or [],
+        "correction": result.get("correction") or {},
+        "rerank_mode": result.get("rerank_mode") or "direct_rrf",
+        "rerank_meta": result.get("rerank_meta") or {},
+        "query_route": result.get("query_route") or {},
+        "law_graph": result.get("law_graph") or {},
+        "case_analysis": result.get("case_analysis") or {},
+        "privacy": result.get("privacy") or {},
+        "article_verification": (result.get("online_verification") or {}).get("article_checks") or [],
     }
     assistant_message = await asyncio.to_thread(
         chat_store.append_turn,
@@ -1553,6 +2324,184 @@ async def _send_chat_message(session_id: str, payload: ChatMessageRequest, reque
     )
     updated_session = await asyncio.to_thread(chat_store.get_session, session_id)
     return {"session": updated_session, "message": assistant_message, "result": result, "case_memory": case_memory}
+
+
+@app.post("/api/chat/sessions/{session_id}/facts/confirm")
+async def confirm_case_facts(session_id: str, payload: ConfirmFactsRequest) -> dict[str, Any]:
+    """Commit user-confirmed facts (e.g. from OCR/document upload) into case_memory."""
+    lock = chat_locks.setdefault(session_id, asyncio.Lock())
+    async with lock:
+        session = await asyncio.to_thread(chat_store.get_session, session_id)
+        if session is None:
+            raise HTTPException(status_code=404, detail="会话不存在")
+        memory = json.loads(json.dumps(session.get("case_memory") or {}, ensure_ascii=False))
+        cases = dict(memory.get("cases") or {})
+        case_id = payload.case_id or str(memory.get("active_case_id") or "case-1")
+        case = dict(cases.get(case_id) or {"case_id": case_id, "facts": {}, "legal_issues": [], "proof_gaps": [], "corrections": []})
+        facts = _normalize_facts(case.get("facts") or case.get("entities"))
+        provenance = _normalize_facts(case.get("fact_provenance"))
+        deleted = set(case.get("deleted_facts") or [])
+        now = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+        confirmed_fields: list[str] = []
+        for item in payload.facts:
+            field = _FACT_ALIASES.get(item.field.strip(), item.field.strip())
+            val = item.value.strip()
+            if not field or not val:
+                continue
+            facts[field] = val
+            deleted.discard(field)
+            provenance[field] = {"source": "user_confirmed", "origin": payload.source, "updated_at": now}
+            confirmed_fields.append(field)
+        case.update(
+            case_id=case_id,
+            facts=facts,
+            entities=facts,
+            fact_provenance=provenance,
+            deleted_facts=sorted(deleted),
+            updated_at=now,
+            summary="；".join(f"{k}：{v}" for k, v in facts.items())[:600],
+        )
+        cases[case_id] = case
+        memory["schema_version"] = 2
+        memory["active_case_id"] = case_id
+        memory["cases"] = cases
+        memory["entities"] = facts
+        memory["updated_at"] = now
+        await asyncio.to_thread(chat_store.update_memory, session_id, memory)
+        return {"case_memory": memory, "confirmed_fields": confirmed_fields}
+
+
+@app.get("/api/calculators")
+async def list_calculators() -> dict[str, Any]:
+    return {"calculators": CALCULATOR_CATALOG}
+
+
+@app.post("/api/calculators/run")
+async def execute_calculator(payload: CalculatorRunRequest) -> dict[str, Any]:
+    try:
+        return run_calculator(payload.calculator_id, payload.params)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/documents/parse")
+async def parse_uploaded_document(payload: DocumentParseRequest) -> dict[str, Any]:
+    try:
+        raw_b64 = payload.content_base64.split(",", 1)[-1].strip()
+        raw_bytes = base64.b64decode(raw_b64, validate=True)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail="上传文件编码无效") from exc
+    try:
+        extract_model = runtime.analysis_model or None
+        return await asyncio.to_thread(
+            parse_evidence_document,
+            filename=payload.filename,
+            raw_bytes=raw_bytes,
+            client=runtime.client if payload.use_llm else None,
+            extract_model=extract_model,
+            use_llm=payload.use_llm and runtime.client is not None,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        LOGGER.exception("Document parsing failed")
+        raise HTTPException(status_code=502, detail=f"证据材料解析失败：{exc}") from exc
+
+
+@app.post("/api/contracts/review")
+async def review_contract_endpoint(payload: ContractReviewRequest) -> dict[str, Any]:
+    reference_laws: list[dict[str, Any]] = []
+    if payload.retrieve_laws and runtime.embedder is not None:
+        try:
+            q_sample = payload.contract_type or payload.contract_text[:240]
+            bm25_hits, dense_hits, _, _, _ = await asyncio.to_thread(
+                retrieve_multiple_queries,
+                runtime.es,
+                runtime.embedder,
+                [q_sample],
+                include_dense=False,
+                include_bm25=True,
+                include_cases=False,
+            )
+            reference_laws = [
+                {"title": (h.get("_source") or {}).get("title", ""), "text": (h.get("_source") or {}).get("text", "")}
+                for h in (bm25_hits or dense_hits)[:6]
+            ]
+        except Exception:
+            reference_laws = []
+    try:
+        return await asyncio.to_thread(
+            review_contract,
+            contract_text=payload.contract_text,
+            contract_type=payload.contract_type,
+            client=runtime.client if payload.use_llm else None,
+            review_model=runtime.answer_model or runtime.analysis_model or None,
+            reference_laws=reference_laws,
+            use_llm=payload.use_llm and runtime.client is not None,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        LOGGER.exception("Contract review failed")
+        raise HTTPException(status_code=502, detail=f"合同审阅失败：{exc}") from exc
+
+
+@app.get("/api/artifacts/templates")
+async def list_artifact_templates() -> dict[str, Any]:
+    return {"templates": ARTIFACT_TEMPLATES}
+
+
+async def _resolve_artifact_memory(payload: ArtifactRequest) -> dict[str, Any]:
+    if payload.case_memory is not None:
+        return payload.case_memory
+    if payload.session_id:
+        session = await asyncio.to_thread(chat_store.get_session, payload.session_id)
+        if session is not None:
+            return session.get("case_memory") or {}
+    return {}
+
+
+@app.post("/api/artifacts/preview")
+async def preview_artifact_endpoint(payload: ArtifactRequest) -> dict[str, Any]:
+    memory = await _resolve_artifact_memory(payload)
+    try:
+        return await asyncio.to_thread(
+            preview_legal_artifact,
+            payload.template_id,
+            case_memory=memory,
+            overrides=payload.overrides,
+            evidence_matrix=payload.evidence_matrix,
+            law_citations=payload.law_citations,
+            confirmed_only=payload.confirmed_only,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/artifacts/generate")
+async def generate_artifact_endpoint(payload: ArtifactRequest) -> Response:
+    memory = await _resolve_artifact_memory(payload)
+    try:
+        docx_bytes, model = await asyncio.to_thread(
+            generate_legal_docx,
+            payload.template_id,
+            case_memory=memory,
+            overrides=payload.overrides,
+            evidence_matrix=payload.evidence_matrix,
+            law_citations=payload.law_citations,
+            confirmed_only=payload.confirmed_only,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    encoded_name = quote(model["filename"])
+    return Response(
+        content=docx_bytes,
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers={
+            "Content-Disposition": f"attachment; filename=\"legal_artifact.docx\"; filename*=UTF-8''{encoded_name}",
+            "X-Missing-Fields-Count": str(len(model["missing_fields"])),
+        },
+    )
 
 
 @app.post("/api/compare")

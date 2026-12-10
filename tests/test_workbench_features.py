@@ -507,6 +507,161 @@ class P2GraphPrivacyAndPrecedentsTests(unittest.TestCase):
         self.assertEqual(added[0]["chunk_id"], "l-85")
         self.assertIn("罚则反向补全", edges[0]["relation_type"])
 
+    def test_rewrite_drift_overreach_and_cosine_gate(self):
+        from types import SimpleNamespace
+        from server.qwen37_retrieval import filter_overreach_queries, retrieve_multiple_queries
+
+        # Overreach guard blocks hallucinated marriage/DV on plain boyfriend assault
+        kept, blocked = filter_overreach_queries(
+            "我男朋友把我打了，我该如何索赔？",
+            [
+                "一般人身侵权 故意伤害 医疗费赔偿",
+                "婚姻关系 家庭暴力 反家庭暴力法 人身安全保护令",
+                "夫妻共同财产 离婚赔偿标准",
+            ],
+        )
+        self.assertEqual(len(kept), 1)
+        self.assertEqual(len(blocked), 2)
+        self.assertIn("一般人身侵权", kept[0])
+
+        # Explicitly mentioning marriage/cohabitation allows DV query through
+        kept_ok, blocked_ok = filter_overreach_queries(
+            "我和老公结婚三年，他多次家暴殴打我怎么办",
+            ["家庭暴力 反家庭暴力法 人身安全保护令"],
+        )
+        self.assertEqual(len(kept_ok), 1)
+        self.assertEqual(blocked_ok, [])
+
+        # Cosine drift gate drops orthogonal/low-similarity expansion (<0.55) and weights anchor > expansion
+        class FakeIndex:
+            def search(self, vector, k):
+                if vector[0] > 0.9:
+                    return [{"_id": "anchor-law", "_source": {"chunk_id": "anchor-law", "corpus": "law"}}]
+                if vector[1] > 0.9:
+                    return [{"_id": "drifted-law", "_source": {"chunk_id": "drifted-law", "corpus": "law"}}]
+                return [{"_id": "aligned-law", "_source": {"chunk_id": "aligned-law", "corpus": "law"}}]
+
+        # vec0=[1,0] anchor; vec1=[0.8,0.6] cos=0.8 (kept, weight 0.45); vec2=[0,1] cos=0.0 (dropped!)
+        model = SimpleNamespace(
+            encode=lambda qs, normalize_embeddings=True: [[1.0, 0.0], [0.8, 0.6], [0.0, 1.0]],
+            law_index=FakeIndex(),
+        )
+        _, dense, _, _, timings = retrieve_multiple_queries(
+            None,
+            model,
+            ["原问", "贴题扩写", "跑偏扩写"],
+            include_dense=True,
+            include_bm25=False,
+            include_cases=False,
+            query_weights=[1.0, 0.45, 0.45],
+            drift_threshold=0.55,
+        )
+        ids = [row["_id"] for row in dense]
+        self.assertEqual(ids[0], "anchor-law")
+        self.assertIn("aligned-law", ids)
+        self.assertNotIn("drifted-law", ids)
+        self.assertEqual(len(timings.get("drift_filtered") or []), 1)
+
+    def test_sat_temporal_graph_interprets_supersedes_and_diversity_cap(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from server.law_graph import LawReferenceGraph, extract_fact_date
+        from server.qwen37_retrieval import apply_hierarchy_diversity_cap
+
+        # 1. Fact date extraction extracts real event dates and ignores statute enactment dates
+        self.assertEqual(extract_fact_date("我在2019年签订的借款担保合同，没约定保证方式"), "2019-06-30")
+        self.assertEqual(extract_fact_date("2022年5月设立的有限责任公司，注册资本未实缴"), "2022-05-01")
+        self.assertIsNone(extract_fact_date("依据2023年修订的公司法，注册资本几年缴足？"))
+
+        # 2. Judicial interpretation diversity cap protects Basic Law from being crowded out of Top-5
+        ji_name = "最高人民法院关于适用《中华人民共和国民法典》婚姻家庭编的解释（二）"
+        cands = [
+            {"chunk_id": "ji-1", "corpus": "law", "law_name": ji_name, "hierarchy_rank": 4, "rrf": 0.05},
+            {"chunk_id": "ji-2", "corpus": "law", "law_name": ji_name, "hierarchy_rank": 4, "rrf": 0.049},
+            {"chunk_id": "ji-3", "corpus": "law", "law_name": ji_name, "hierarchy_rank": 4, "rrf": 0.048},
+            {"chunk_id": "ji-4", "corpus": "law", "law_name": ji_name, "hierarchy_rank": 4, "rrf": 0.047},
+            {"chunk_id": "ji-5", "corpus": "law", "law_name": ji_name, "hierarchy_rank": 4, "rrf": 0.046},
+            {"chunk_id": "cc-1087", "corpus": "law", "law_name": "中华人民共和国民法典", "hierarchy_rank": 2, "rrf": 0.045},
+            {"chunk_id": "cc-1062", "corpus": "law", "law_name": "中华人民共和国民法典", "hierarchy_rank": 2, "rrf": 0.044},
+            {"chunk_id": "cc-1092", "corpus": "law", "law_name": "中华人民共和国民法典", "hierarchy_rank": 2, "rrf": 0.043},
+        ]
+        capped = apply_hierarchy_diversity_cap(cands, query="离婚分割财产法院考虑什么因素", max_per_ji=2, top_window=5)
+        top5_ids = [c["chunk_id"] for c in capped[:5]]
+        self.assertIn("cc-1087", top5_ids)
+        self.assertEqual(capped[2]["chunk_id"], "cc-1087")
+        self.assertEqual(sum(1 for c in capped[:5] if c["law_name"] == ji_name), 2)
+        self.assertEqual(len(capped), 8)  # deferred, never deleted
+
+        # 3. SAT-Graph INTERPRETS parent-pull + SUPERSEDES cross-period transitional rule expansion
+        docs = [
+            {"chunk_id": "ji-8", "law_name": ji_name, "title": f"{ji_name} 第八条", "article_number": 8, "effective_date": "2025-02-01", "text": "父母为子女出资购房离婚分割规则。"},
+            {"chunk_id": "cc-1087", "law_name": "中华人民共和国民法典", "title": "中华人民共和国民法典 第一千零八十七条", "article_number": 1087, "effective_date": "2021-01-01", "text": "离婚时，夫妻的共同财产由双方协议处理。"},
+            {"chunk_id": "cc-686", "law_name": "中华人民共和国民法典", "title": "中华人民共和国民法典 第六百八十六条", "article_number": 686, "effective_date": "2021-01-01", "text": "当事人在保证合同中对保证方式没有约定或者约定不明确的，按照一般保证承担保证责任。"},
+            {"chunk_id": "te-2", "law_name": "最高人民法院关于适用《中华人民共和国民法典》时间效力的若干规定", "title": "最高人民法院关于适用《中华人民共和国民法典》时间效力的若干规定 第二条", "article_number": 2, "effective_date": "2021-01-01", "text": "民法典施行前的法律事实引起的民事纠纷案件，当时的法律、司法解释有规定，适用当时的法律、司法解释的规定。"},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            hdir = Path(tmp)
+            (hdir / "rule_nodes.jsonl").write_text(
+                "\n".join([
+                    json.dumps({"law_key": "民法典", "article_number": 686, "valid_from": "2021-01-01", "norm_type": "一般条款规范", "inbound_refs": []}, ensure_ascii=False),
+                    json.dumps({"law_key": "民法典", "article_number": 1087, "valid_from": "2021-01-01", "norm_type": "一般条款规范", "inbound_refs": []}, ensure_ascii=False),
+                ]),
+                encoding="utf-8",
+            )
+            (hdir / "temporal_graph.json").write_text(
+                json.dumps(
+                    {
+                        "interprets_map": {
+                            "最高人民法院关于适用《民法典》婚姻家庭编的解释（二）:8": [
+                                {"parent_law": "民法典", "parent_article": 1087, "source": "topic_alignment"}
+                            ]
+                        },
+                        "supersedes_by_modern": {
+                            "民法典:686": [
+                                {
+                                    "modern_law": "民法典",
+                                    "modern_article": 686,
+                                    "legacy_law": "担保法",
+                                    "legacy_article": 19,
+                                    "effective_date": "2021-01-01",
+                                    "change_summary": "未约定保证方式由连带改为一般保证",
+                                    "transitional_law": "最高人民法院关于适用《民法典》时间效力的若干规定",
+                                    "transitional_article": 2,
+                                }
+                            ]
+                        },
+                        "supersedes_by_legacy": {},
+                        "transitional_rules_by_law": {
+                            "民法典": {
+                                "effective_date": "2021-01-01",
+                                "transitional_law": "最高人民法院关于适用《民法典》时间效力的若干规定",
+                                "default_articles": [1, 2],
+                            }
+                        },
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            graph = LawReferenceGraph(docs, hierar_dir=hdir)
+            self.assertTrue(graph.temporal_loaded)
+
+            # INTERPRETS parent-pull: seed JI-8 -> pulls Civil Code 1087
+            added_i, edges_i = graph.expand([docs[0]], max_hops=1, max_added=3, question="离婚财产分割")
+            self.assertTrue(any(x["chunk_id"] == "cc-1087" for x in added_i))
+            self.assertTrue(any("INTERPRETS" in e["relation_type"] for e in edges_i))
+
+            # Cross-period SUPERSEDES alert + transitional rule expansion for 2019 guarantee contract
+            q_2019 = "我2019年给朋友签了保证合同没写保证方式，算连带还是一般保证？"
+            tcheck = graph.check_temporal_applicability([docs[2]], question=q_2019)
+            self.assertTrue(tcheck["has_cross_period_risk"])
+            self.assertEqual(tcheck["fact_date"], "2019-06-30")
+            self.assertEqual(tcheck["alerts"][0]["superseded_legacy"][0]["legacy_law"], "担保法")
+            added_t, edges_t = graph.expand([docs[2]], max_hops=1, max_added=3, question=q_2019)
+            self.assertTrue(any(x["chunk_id"] == "te-2" for x in added_t))
+            self.assertTrue(any("SUPERSEDES" in e["relation_type"] for e in edges_t))
+
 
 if __name__ == "__main__":
     unittest.main()

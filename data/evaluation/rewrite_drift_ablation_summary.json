@@ -1,0 +1,160 @@
+{
+  "run_at": "2026-12-10T18:50:03+08:00",
+  "elapsed_sec": 191.68,
+  "analysis_model": "qwen3.8-flash",
+  "stard_50": {
+    "group": "STARD_50_real_12348",
+    "count": 50,
+    "analysis_model": "qwen3.8-flash",
+    "A_no_rewrite_baseline": {
+      "count": 50,
+      "hit1": 0.54,
+      "hit5": 0.82,
+      "hit10": 0.82,
+      "recall5": 0.68,
+      "recall10": 0.71,
+      "mrr10": 0.6517,
+      "ndcg10": 0.616
+    },
+    "B_old_rewrite_replace": {
+      "count": 50,
+      "hit1": 0.62,
+      "hit5": 0.76,
+      "hit10": 0.82,
+      "recall5": 0.6433,
+      "recall10": 0.7267,
+      "mrr10": 0.686,
+      "ndcg10": 0.6356,
+      "neg_drift_count_at_5": 4,
+      "neg_drift_rate_at_5": 0.0976,
+      "pos_rescue_count_at_5": 1,
+      "pos_rescue_rate_at_5": 0.1111,
+      "net_hit5_gain": -3
+    },
+    "C_anchor_plus_drift_guard": {
+      "count": 50,
+      "hit1": 0.56,
+      "hit5": 0.74,
+      "hit10": 0.84,
+      "recall5": 0.6133,
+      "recall10": 0.7367,
+      "mrr10": 0.6494,
+      "ndcg10": 0.6195,
+      "neg_drift_count_at_5": 5,
+      "neg_drift_rate_at_5": 0.122,
+      "pos_rescue_count_at_5": 1,
+      "pos_rescue_rate_at_5": 0.1111,
+      "net_hit5_gain": -4
+    },
+    "overreach_blocked_total": 0,
+    "cosine_filtered_total": 0,
+    "saved_from_drift_count": 0,
+    "examples": {
+      "overreach_blocked": [],
+      "cosine_filtered": [],
+      "saved_by_anchor_vs_old_rewrite": []
+    }
+  },
+  "lexrag_50_followups": {
+    "group": "LexRAG_50_followup_turns_2_to_5",
+    "count": 50,
+    "analysis_model": "qwen3.8-flash",
+    "A_no_rewrite_baseline": {
+      "count": 50,
+      "hit1": 0.14,
+      "hit5": 0.4,
+      "hit10": 0.52,
+      "recall5": 0.38,
+      "recall10": 0.5,
+      "mrr10": 0.2507,
+      "ndcg10": 0.3025
+    },
+    "B_old_rewrite_replace": {
+      "count": 50,
+      "hit1": 0.32,
+      "hit5": 0.4,
+      "hit10": 0.46,
+      "recall5": 0.38,
+      "recall10": 0.44,
+      "mrr10": 0.3562,
+      "ndcg10": 0.3694,
+      "neg_drift_count_at_5": 7,
+      "neg_drift_rate_at_5": 0.35,
+      "pos_rescue_count_at_5": 7,
+      "pos_rescue_rate_at_5": 0.2333,
+      "net_hit5_gain": 0
+    },
+    "C_anchor_plus_drift_guard": {
+      "count": 50,
+      "hit1": 0.26,
+      "hit5": 0.38,
+      "hit10": 0.48,
+      "recall5": 0.36,
+      "recall10": 0.46,
+      "mrr10": 0.3297,
+      "ndcg10": 0.3528,
+      "neg_drift_count_at_5": 8,
+      "neg_drift_rate_at_5": 0.4,
+      "pos_rescue_count_at_5": 7,
+      "pos_rescue_rate_at_5": 0.2333,
+      "net_hit5_gain": -1
+    },
+    "overreach_blocked_total": 0,
+    "cosine_filtered_total": 4,
+    "saved_from_drift_count": 0,
+    "examples": {
+      "overreach_blocked": [],
+      "cosine_filtered": [
+        {
+          "id": "lexrag-11-t5",
+          "question": "如何防止银行卡再次被错误冻结",
+          "filtered": [
+            {
+              "query": "个人如何避免在不知情的情况下成为担保人",
+              "cosine": 0.4807,
+              "threshold": 0.55,
+              "action": "dropped"
+            }
+          ]
+        },
+        {
+          "id": "lexrag-389-t2",
+          "question": "但是他不同意，不能协议离婚怎么办？",
+          "filtered": [
+            {
+              "query": "民法典规定哪些情形视为夫妻感情确已破裂",
+              "cosine": 0.5402,
+              "threshold": 0.55,
+              "action": "dropped"
+            }
+          ]
+        },
+        {
+          "id": "lexrag-539-t2",
+          "question": "他不给钱，我也怀疑他会跑怎么办？",
+          "filtered": [
+            {
+              "query": "没有劳动合同如何证明事实劳动关系追讨工资",
+              "cosine": 0.5453,
+              "threshold": 0.55,
+              "action": "dropped"
+            }
+          ]
+        },
+        {
+          "id": "lexrag-666-t4",
+          "question": "如果对方家长不愿协商怎么办？",
+          "filtered": [
+            {
+              "query": "民法典关于监护人承担侵权责任的法律规定",
+              "cosine": 0.5114,
+              "threshold": 0.55,
+              "action": "dropped"
+            }
+          ]
+        }
+      ],
+      "saved_by_anchor_vs_old_rewrite": []
+    }
+  }
+}

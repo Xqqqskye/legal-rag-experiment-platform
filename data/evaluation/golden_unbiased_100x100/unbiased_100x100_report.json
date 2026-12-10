@@ -1,0 +1,1283 @@
+{
+  "benchmark": "golden_unbiased_100x100 (100% Retriever-Blind Dual-Judge)",
+  "built_at": "2026-12-10T20:28:20+08:00",
+  "elapsed_sec": 442.86,
+  "stage1_judge": "qwen3.8-max",
+  "stage2_cross_family_judge": "deepseek-chat (api.deepseek.com)",
+  "analysis_rewrite_model": "qwen3.8-flash",
+  "single_100_audit": {
+    "group": "UNBIASED_SINGLE_100",
+    "mode": "100%_retriever_blind",
+    "dual_golden_count": 100,
+    "audited_candidates": 200,
+    "stage1_qwen_passed": 112,
+    "stage1_pass_rate": 0.56,
+    "stage2_deepseek_reviewed": 101,
+    "stage2_deepseek_confirmed": 100,
+    "stage2_deepseek_vetoed": 1,
+    "cross_family_agreement_rate": 0.9901,
+    "overall_dual_keep_rate": 0.5,
+    "stage1_verdict_breakdown": {
+      "KEEP_GOLDEN": 112,
+      "DROP_INCOMPLETE": 57,
+      "DROP_MISLABELED": 31
+    },
+    "stage2_verdict_breakdown": {
+      "KEEP_GOLDEN": 100,
+      "DROP_MISLABELED": 1
+    },
+    "turn_distribution": null
+  },
+  "multiturn_100_audit": {
+    "group": "UNBIASED_MULTITURN_100",
+    "mode": "100%_retriever_blind",
+    "dual_golden_count": 100,
+    "audited_candidates": 275,
+    "stage1_qwen_passed": 118,
+    "stage1_pass_rate": 0.4291,
+    "stage2_deepseek_reviewed": 107,
+    "stage2_deepseek_confirmed": 100,
+    "stage2_deepseek_vetoed": 7,
+    "cross_family_agreement_rate": 0.9346,
+    "overall_dual_keep_rate": 0.3636,
+    "stage1_verdict_breakdown": {
+      "KEEP_GOLDEN": 118,
+      "DROP_MISLABELED": 94,
+      "DROP_INCOMPLETE": 60,
+      "DROP_AMBIGUOUS": 3
+    },
+    "stage2_verdict_breakdown": {
+      "KEEP_GOLDEN": 100,
+      "DROP_INCOMPLETE": 4,
+      "DROP_AMBIGUOUS": 3
+    },
+    "turn_distribution": {
+      "Turn-2": 16,
+      "Turn-3": 30,
+      "Turn-4": 26,
+      "Turn-5": 28
+    }
+  },
+  "post_freeze_bias_check": {
+    "single_100": {
+      "audited_pool_size": 189,
+      "raw_pool_baseline": {
+        "count": 189,
+        "hit1": 0.4444,
+        "hit5": 0.7513,
+        "hit10": 0.8095,
+        "recall5": 0.6066,
+        "recall10": 0.6882,
+        "mrr10": 0.574,
+        "ndcg10": 0.5605
+      },
+      "blind_golden_baseline": {
+        "count": 100,
+        "hit1": 0.63,
+        "hit5": 0.97,
+        "hit10": 0.99,
+        "recall5": 0.8145,
+        "recall10": 0.8784,
+        "mrr10": 0.7704,
+        "ndcg10": 0.7531
+      },
+      "kept_when_retriever_hit5": "97/142 (68.3%)",
+      "kept_when_retriever_miss5": "3/47 (6.4%)",
+      "bias_ratio": 10.7
+    },
+    "multiturn_100": {
+      "audited_pool_size": 264,
+      "raw_pool_baseline": {
+        "count": 264,
+        "hit1": 0.1856,
+        "hit5": 0.4318,
+        "hit10": 0.5341,
+        "recall5": 0.4148,
+        "recall10": 0.5208,
+        "mrr10": 0.2859,
+        "ndcg10": 0.3374
+      },
+      "blind_golden_baseline": {
+        "count": 100,
+        "hit1": 0.42,
+        "hit5": 0.76,
+        "hit10": 0.85,
+        "recall5": 0.745,
+        "recall10": 0.845,
+        "mrr10": 0.5543,
+        "ndcg10": 0.6213
+      },
+      "kept_when_retriever_hit5": "76/114 (66.7%)",
+      "kept_when_retriever_miss5": "24/150 (16.0%)",
+      "bias_ratio": 4.17
+    }
+  },
+  "ablation_single_100": {
+    "group": "UNBIASED_SINGLE_100",
+    "count": 100,
+    "unique_queries_encoded": 400,
+    "arm_A_no_rewrite": {
+      "arm": "A_no_rewrite",
+      "metrics": {
+        "count": 100,
+        "hit1": 0.63,
+        "hit5": 0.97,
+        "hit10": 0.99,
+        "recall5": 0.8145,
+        "recall10": 0.8784,
+        "mrr10": 0.7704,
+        "ndcg10": 0.7531
+      }
+    },
+    "arm_B_legacy_rewrite_only": {
+      "arm": "B_legacy_rewrite_only",
+      "metrics": {
+        "count": 100,
+        "hit1": 0.7,
+        "hit5": 0.93,
+        "hit10": 0.98,
+        "recall5": 0.806,
+        "recall10": 0.8747,
+        "mrr10": 0.8019,
+        "ndcg10": 0.7632
+      },
+      "drift_vs_no_rewrite": {
+        "hit1": {
+          "base_hits": 63,
+          "negative_drift_count": 3,
+          "negative_drift_rate": 0.0476,
+          "positive_rescue_count": 10,
+          "positive_rescue_rate": 0.2703,
+          "net_gain": 7
+        },
+        "hit5": {
+          "base_hits": 97,
+          "negative_drift_count": 4,
+          "negative_drift_rate": 0.0412,
+          "positive_rescue_count": 0,
+          "positive_rescue_rate": 0.0,
+          "net_gain": -4
+        }
+      }
+    },
+    "arm_C_anchor_only_no_gate": {
+      "aux_0.4": {
+        "arm": "C_anchor1.0_aux0.4_no_gate",
+        "metrics": {
+          "count": 100,
+          "hit1": 0.7,
+          "hit5": 0.95,
+          "hit10": 0.99,
+          "recall5": 0.8226,
+          "recall10": 0.8797,
+          "mrr10": 0.8054,
+          "ndcg10": 0.7702
+        },
+        "drift_vs_no_rewrite": {
+          "hit1": {
+            "base_hits": 63,
+            "negative_drift_count": 2,
+            "negative_drift_rate": 0.0317,
+            "positive_rescue_count": 9,
+            "positive_rescue_rate": 0.2432,
+            "net_gain": 7
+          },
+          "hit5": {
+            "base_hits": 97,
+            "negative_drift_count": 2,
+            "negative_drift_rate": 0.0206,
+            "positive_rescue_count": 0,
+            "positive_rescue_rate": 0.0,
+            "net_gain": -2
+          }
+        }
+      },
+      "aux_0.5": {
+        "arm": "C_anchor1.0_aux0.5_no_gate",
+        "metrics": {
+          "count": 100,
+          "hit1": 0.7,
+          "hit5": 0.94,
+          "hit10": 0.99,
+          "recall5": 0.8126,
+          "recall10": 0.8797,
+          "mrr10": 0.8042,
+          "ndcg10": 0.7672
+        },
+        "drift_vs_no_rewrite": {
+          "hit1": {
+            "base_hits": 63,
+            "negative_drift_count": 2,
+            "negative_drift_rate": 0.0317,
+            "positive_rescue_count": 9,
+            "positive_rescue_rate": 0.2432,
+            "net_gain": 7
+          },
+          "hit5": {
+            "base_hits": 97,
+            "negative_drift_count": 3,
+            "negative_drift_rate": 0.0309,
+            "positive_rescue_count": 0,
+            "positive_rescue_rate": 0.0,
+            "net_gain": -3
+          }
+        }
+      },
+      "aux_0.6": {
+        "arm": "C_anchor1.0_aux0.6_no_gate",
+        "metrics": {
+          "count": 100,
+          "hit1": 0.7,
+          "hit5": 0.94,
+          "hit10": 0.99,
+          "recall5": 0.8076,
+          "recall10": 0.8797,
+          "mrr10": 0.8025,
+          "ndcg10": 0.7659
+        },
+        "drift_vs_no_rewrite": {
+          "hit1": {
+            "base_hits": 63,
+            "negative_drift_count": 2,
+            "negative_drift_rate": 0.0317,
+            "positive_rescue_count": 9,
+            "positive_rescue_rate": 0.2432,
+            "net_gain": 7
+          },
+          "hit5": {
+            "base_hits": 97,
+            "negative_drift_count": 3,
+            "negative_drift_rate": 0.0309,
+            "positive_rescue_count": 0,
+            "positive_rescue_rate": 0.0,
+            "net_gain": -3
+          }
+        }
+      }
+    },
+    "arm_D_anchor_plus_drift_gate": {
+      "aux_0.4_cos_0.45": {
+        "arm": "D_anchor1.0_aux0.4_gate0.45",
+        "metrics": {
+          "count": 100,
+          "hit1": 0.7,
+          "hit5": 0.95,
+          "hit10": 0.99,
+          "recall5": 0.8226,
+          "recall10": 0.8797,
+          "mrr10": 0.8054,
+          "ndcg10": 0.7702
+        },
+        "gate_stats": {
+          "cos_threshold": 0.45,
+          "overreach_blocked_count": 0,
+          "cosine_dropped_count": 0,
+          "overreach_examples": [],
+          "cosine_dropped_examples": []
+        },
+        "drift_vs_no_rewrite": {
+          "hit1": {
+            "base_hits": 63,
+            "negative_drift_count": 2,
+            "negative_drift_rate": 0.0317,
+            "positive_rescue_count": 9,
+            "positive_rescue_rate": 0.2432,
+            "net_gain": 7
+          },
+          "hit5": {
+            "base_hits": 97,
+            "negative_drift_count": 2,
+            "negative_drift_rate": 0.0206,
+            "positive_rescue_count": 0,
+            "positive_rescue_rate": 0.0,
+            "net_gain": -2
+          }
+        }
+      },
+      "aux_0.4_cos_0.55": {
+        "arm": "D_anchor1.0_aux0.4_gate0.55",
+        "metrics": {
+          "count": 100,
+          "hit1": 0.7,
+          "hit5": 0.95,
+          "hit10": 0.99,
+          "recall5": 0.8176,
+          "recall10": 0.8797,
+          "mrr10": 0.8029,
+          "ndcg10": 0.7678
+        },
+        "gate_stats": {
+          "cos_threshold": 0.55,
+          "overreach_blocked_count": 0,
+          "cosine_dropped_count": 4,
+          "overreach_examples": [],
+          "cosine_dropped_examples": [
+            {
+              "id": "stard-1153",
+              "anchor": "租房期间房东把房卖了，新买房的人让我马上搬出去，我该怎么办？",
+              "dropped": "未办理租赁备案登记对买卖不破租赁效力的影响",
+              "cosine": 0.5141
+            },
+            {
+              "id": "stard-1444",
+              "anchor": "寄东西给朋友，但是快递公司把东西搞丢了，可以要求快递公司赔偿吗？",
+              "dropped": "快递服务合同 格式条款 无效情形",
+              "cosine": 0.4943
+            },
+            {
+              "id": "stard-100",
+              "anchor": "我可以以名人的名字作为网站域名吗？",
+              "dropped": "中国互联网络信息中心域名争议解决办法中关于恶意的认定",
+              "cosine": 0.4938
+            },
+            {
+              "id": "stard-628",
+              "anchor": "发包人未取得建设工程规划许可证等规划审批手续，建设工程施工合同是否有效？",
+              "dropped": "民法典 第一百五十三条 违反法律、行政法规的强制性规定 民事法律行为无效",
+              "cosine": 0.5187
+            }
+          ]
+        },
+        "drift_vs_no_rewrite": {
+          "hit1": {
+            "base_hits": 63,
+            "negative_drift_count": 2,
+            "negative_drift_rate": 0.0317,
+            "positive_rescue_count": 9,
+            "positive_rescue_rate": 0.2432,
+            "net_gain": 7
+          },
+          "hit5": {
+            "base_hits": 97,
+            "negative_drift_count": 2,
+            "negative_drift_rate": 0.0206,
+            "positive_rescue_count": 0,
+            "positive_rescue_rate": 0.0,
+            "net_gain": -2
+          }
+        }
+      },
+      "aux_0.5_cos_0.45": {
+        "arm": "D_anchor1.0_aux0.5_gate0.45",
+        "metrics": {
+          "count": 100,
+          "hit1": 0.7,
+          "hit5": 0.94,
+          "hit10": 0.99,
+          "recall5": 0.8126,
+          "recall10": 0.8797,
+          "mrr10": 0.8042,
+          "ndcg10": 0.7672
+        },
+        "gate_stats": {
+          "cos_threshold": 0.45,
+          "overreach_blocked_count": 0,
+          "cosine_dropped_count": 0,
+          "overreach_examples": [],
+          "cosine_dropped_examples": []
+        },
+        "drift_vs_no_rewrite": {
+          "hit1": {
+            "base_hits": 63,
+            "negative_drift_count": 2,
+            "negative_drift_rate": 0.0317,
+            "positive_rescue_count": 9,
+            "positive_rescue_rate": 0.2432,
+            "net_gain": 7
+          },
+          "hit5": {
+            "base_hits": 97,
+            "negative_drift_count": 3,
+            "negative_drift_rate": 0.0309,
+            "positive_rescue_count": 0,
+            "positive_rescue_rate": 0.0,
+            "net_gain": -3
+          }
+        }
+      },
+      "aux_0.5_cos_0.55": {
+        "arm": "D_anchor1.0_aux0.5_gate0.55",
+        "metrics": {
+          "count": 100,
+          "hit1": 0.7,
+          "hit5": 0.94,
+          "hit10": 0.99,
+          "recall5": 0.8076,
+          "recall10": 0.8797,
+          "mrr10": 0.8034,
+          "ndcg10": 0.7661
+        },
+        "gate_stats": {
+          "cos_threshold": 0.55,
+          "overreach_blocked_count": 0,
+          "cosine_dropped_count": 4,
+          "overreach_examples": [],
+          "cosine_dropped_examples": [
+            {
+              "id": "stard-1153",
+              "anchor": "租房期间房东把房卖了，新买房的人让我马上搬出去，我该怎么办？",
+              "dropped": "未办理租赁备案登记对买卖不破租赁效力的影响",
+              "cosine": 0.5141
+            },
+            {
+              "id": "stard-1444",
+              "anchor": "寄东西给朋友，但是快递公司把东西搞丢了，可以要求快递公司赔偿吗？",
+              "dropped": "快递服务合同 格式条款 无效情形",
+              "cosine": 0.4943
+            },
+            {
+              "id": "stard-100",
+              "anchor": "我可以以名人的名字作为网站域名吗？",
+              "dropped": "中国互联网络信息中心域名争议解决办法中关于恶意的认定",
+              "cosine": 0.4938
+            },
+            {
+              "id": "stard-628",
+              "anchor": "发包人未取得建设工程规划许可证等规划审批手续，建设工程施工合同是否有效？",
+              "dropped": "民法典 第一百五十三条 违反法律、行政法规的强制性规定 民事法律行为无效",
+              "cosine": 0.5187
+            }
+          ]
+        },
+        "drift_vs_no_rewrite": {
+          "hit1": {
+            "base_hits": 63,
+            "negative_drift_count": 2,
+            "negative_drift_rate": 0.0317,
+            "positive_rescue_count": 9,
+            "positive_rescue_rate": 0.2432,
+            "net_gain": 7
+          },
+          "hit5": {
+            "base_hits": 97,
+            "negative_drift_count": 3,
+            "negative_drift_rate": 0.0309,
+            "positive_rescue_count": 0,
+            "positive_rescue_rate": 0.0,
+            "net_gain": -3
+          }
+        }
+      },
+      "aux_0.6_cos_0.45": {
+        "arm": "D_anchor1.0_aux0.6_gate0.45",
+        "metrics": {
+          "count": 100,
+          "hit1": 0.7,
+          "hit5": 0.94,
+          "hit10": 0.99,
+          "recall5": 0.8076,
+          "recall10": 0.8797,
+          "mrr10": 0.8025,
+          "ndcg10": 0.7659
+        },
+        "gate_stats": {
+          "cos_threshold": 0.45,
+          "overreach_blocked_count": 0,
+          "cosine_dropped_count": 0,
+          "overreach_examples": [],
+          "cosine_dropped_examples": []
+        },
+        "drift_vs_no_rewrite": {
+          "hit1": {
+            "base_hits": 63,
+            "negative_drift_count": 2,
+            "negative_drift_rate": 0.0317,
+            "positive_rescue_count": 9,
+            "positive_rescue_rate": 0.2432,
+            "net_gain": 7
+          },
+          "hit5": {
+            "base_hits": 97,
+            "negative_drift_count": 3,
+            "negative_drift_rate": 0.0309,
+            "positive_rescue_count": 0,
+            "positive_rescue_rate": 0.0,
+            "net_gain": -3
+          }
+        }
+      },
+      "aux_0.6_cos_0.55": {
+        "arm": "D_anchor1.0_aux0.6_gate0.55",
+        "metrics": {
+          "count": 100,
+          "hit1": 0.7,
+          "hit5": 0.94,
+          "hit10": 0.99,
+          "recall5": 0.8026,
+          "recall10": 0.8797,
+          "mrr10": 0.8017,
+          "ndcg10": 0.7649
+        },
+        "gate_stats": {
+          "cos_threshold": 0.55,
+          "overreach_blocked_count": 0,
+          "cosine_dropped_count": 4,
+          "overreach_examples": [],
+          "cosine_dropped_examples": [
+            {
+              "id": "stard-1153",
+              "anchor": "租房期间房东把房卖了，新买房的人让我马上搬出去，我该怎么办？",
+              "dropped": "未办理租赁备案登记对买卖不破租赁效力的影响",
+              "cosine": 0.5141
+            },
+            {
+              "id": "stard-1444",
+              "anchor": "寄东西给朋友，但是快递公司把东西搞丢了，可以要求快递公司赔偿吗？",
+              "dropped": "快递服务合同 格式条款 无效情形",
+              "cosine": 0.4943
+            },
+            {
+              "id": "stard-100",
+              "anchor": "我可以以名人的名字作为网站域名吗？",
+              "dropped": "中国互联网络信息中心域名争议解决办法中关于恶意的认定",
+              "cosine": 0.4938
+            },
+            {
+              "id": "stard-628",
+              "anchor": "发包人未取得建设工程规划许可证等规划审批手续，建设工程施工合同是否有效？",
+              "dropped": "民法典 第一百五十三条 违反法律、行政法规的强制性规定 民事法律行为无效",
+              "cosine": 0.5187
+            }
+          ]
+        },
+        "drift_vs_no_rewrite": {
+          "hit1": {
+            "base_hits": 63,
+            "negative_drift_count": 2,
+            "negative_drift_rate": 0.0317,
+            "positive_rescue_count": 9,
+            "positive_rescue_rate": 0.2432,
+            "net_gain": 7
+          },
+          "hit5": {
+            "base_hits": 97,
+            "negative_drift_count": 3,
+            "negative_drift_rate": 0.0309,
+            "positive_rescue_count": 0,
+            "positive_rescue_rate": 0.0,
+            "net_gain": -3
+          }
+        }
+      }
+    }
+  },
+  "ablation_multiturn_100": {
+    "group": "UNBIASED_MULTITURN_100",
+    "count": 100,
+    "unique_queries_encoded": 496,
+    "arm_A_no_rewrite": {
+      "arm": "A_no_rewrite",
+      "metrics": {
+        "count": 100,
+        "hit1": 0.42,
+        "hit5": 0.76,
+        "hit10": 0.85,
+        "recall5": 0.745,
+        "recall10": 0.845,
+        "mrr10": 0.5543,
+        "ndcg10": 0.6213
+      }
+    },
+    "arm_B_legacy_rewrite_only": {
+      "arm": "B_legacy_rewrite_only",
+      "metrics": {
+        "count": 100,
+        "hit1": 0.43,
+        "hit5": 0.84,
+        "hit10": 0.9,
+        "recall5": 0.83,
+        "recall10": 0.9,
+        "mrr10": 0.6003,
+        "ndcg10": 0.6729
+      },
+      "drift_vs_no_rewrite": {
+        "hit1": {
+          "base_hits": 42,
+          "negative_drift_count": 16,
+          "negative_drift_rate": 0.381,
+          "positive_rescue_count": 17,
+          "positive_rescue_rate": 0.2931,
+          "net_gain": 1
+        },
+        "hit5": {
+          "base_hits": 76,
+          "negative_drift_count": 6,
+          "negative_drift_rate": 0.0789,
+          "positive_rescue_count": 14,
+          "positive_rescue_rate": 0.5833,
+          "net_gain": 8
+        }
+      }
+    },
+    "arm_C_anchor_only_no_gate": {
+      "aux_0.4": {
+        "arm": "C_anchor1.0_aux0.4_no_gate",
+        "metrics": {
+          "count": 100,
+          "hit1": 0.48,
+          "hit5": 0.86,
+          "hit10": 0.9,
+          "recall5": 0.845,
+          "recall10": 0.895,
+          "mrr10": 0.6295,
+          "ndcg10": 0.6922
+        },
+        "drift_vs_no_rewrite": {
+          "hit1": {
+            "base_hits": 42,
+            "negative_drift_count": 12,
+            "negative_drift_rate": 0.2857,
+            "positive_rescue_count": 18,
+            "positive_rescue_rate": 0.3103,
+            "net_gain": 6
+          },
+          "hit5": {
+            "base_hits": 76,
+            "negative_drift_count": 4,
+            "negative_drift_rate": 0.0526,
+            "positive_rescue_count": 14,
+            "positive_rescue_rate": 0.5833,
+            "net_gain": 10
+          }
+        }
+      },
+      "aux_0.5": {
+        "arm": "C_anchor1.0_aux0.5_no_gate",
+        "metrics": {
+          "count": 100,
+          "hit1": 0.47,
+          "hit5": 0.86,
+          "hit10": 0.9,
+          "recall5": 0.845,
+          "recall10": 0.895,
+          "mrr10": 0.6203,
+          "ndcg10": 0.686
+        },
+        "drift_vs_no_rewrite": {
+          "hit1": {
+            "base_hits": 42,
+            "negative_drift_count": 13,
+            "negative_drift_rate": 0.3095,
+            "positive_rescue_count": 18,
+            "positive_rescue_rate": 0.3103,
+            "net_gain": 5
+          },
+          "hit5": {
+            "base_hits": 76,
+            "negative_drift_count": 4,
+            "negative_drift_rate": 0.0526,
+            "positive_rescue_count": 14,
+            "positive_rescue_rate": 0.5833,
+            "net_gain": 10
+          }
+        }
+      },
+      "aux_0.6": {
+        "arm": "C_anchor1.0_aux0.6_no_gate",
+        "metrics": {
+          "count": 100,
+          "hit1": 0.46,
+          "hit5": 0.86,
+          "hit10": 0.9,
+          "recall5": 0.845,
+          "recall10": 0.895,
+          "mrr10": 0.6104,
+          "ndcg10": 0.6784
+        },
+        "drift_vs_no_rewrite": {
+          "hit1": {
+            "base_hits": 42,
+            "negative_drift_count": 14,
+            "negative_drift_rate": 0.3333,
+            "positive_rescue_count": 18,
+            "positive_rescue_rate": 0.3103,
+            "net_gain": 4
+          },
+          "hit5": {
+            "base_hits": 76,
+            "negative_drift_count": 4,
+            "negative_drift_rate": 0.0526,
+            "positive_rescue_count": 14,
+            "positive_rescue_rate": 0.5833,
+            "net_gain": 10
+          }
+        }
+      }
+    },
+    "arm_D_anchor_plus_drift_gate": {
+      "aux_0.4_cos_0.45": {
+        "arm": "D_anchor1.0_aux0.4_gate0.45",
+        "metrics": {
+          "count": 100,
+          "hit1": 0.48,
+          "hit5": 0.85,
+          "hit10": 0.89,
+          "recall5": 0.835,
+          "recall10": 0.885,
+          "mrr10": 0.627,
+          "ndcg10": 0.6879
+        },
+        "gate_stats": {
+          "cos_threshold": 0.45,
+          "overreach_blocked_count": 0,
+          "cosine_dropped_count": 1,
+          "overreach_examples": [],
+          "cosine_dropped_examples": [
+            {
+              "id": "lexrag-702-t4",
+              "anchor": "在足疗店工作中因过失导致客人受伤需承担赔偿责任的情况下，应采取何种合法合规的方式支付赔偿费用？",
+              "dropped": "民事侵权赔偿分期履行协议效力",
+              "cosine": 0.4499
+            }
+          ]
+        },
+        "drift_vs_no_rewrite": {
+          "hit1": {
+            "base_hits": 42,
+            "negative_drift_count": 12,
+            "negative_drift_rate": 0.2857,
+            "positive_rescue_count": 18,
+            "positive_rescue_rate": 0.3103,
+            "net_gain": 6
+          },
+          "hit5": {
+            "base_hits": 76,
+            "negative_drift_count": 5,
+            "negative_drift_rate": 0.0658,
+            "positive_rescue_count": 14,
+            "positive_rescue_rate": 0.5833,
+            "net_gain": 9
+          }
+        }
+      },
+      "aux_0.4_cos_0.55": {
+        "arm": "D_anchor1.0_aux0.4_gate0.55",
+        "metrics": {
+          "count": 100,
+          "hit1": 0.49,
+          "hit5": 0.83,
+          "hit10": 0.88,
+          "recall5": 0.815,
+          "recall10": 0.875,
+          "mrr10": 0.628,
+          "ndcg10": 0.6861
+        },
+        "gate_stats": {
+          "cos_threshold": 0.55,
+          "overreach_blocked_count": 0,
+          "cosine_dropped_count": 13,
+          "overreach_examples": [],
+          "cosine_dropped_examples": [
+            {
+              "id": "lexrag-3-t2",
+              "anchor": "民间借贷纠纷中，录音和转账记录是否可以作为有效证据？",
+              "dropped": "民事诉讼法电子数据证据规定",
+              "cosine": 0.5302
+            },
+            {
+              "id": "lexrag-884-t3",
+              "anchor": "如果对方请法官吃饭，违法吗？",
+              "dropped": "民事诉讼法中关于审判人员私自会见当事人及其代理人申请回避的规定",
+              "cosine": 0.5244
+            },
+            {
+              "id": "lexrag-480-t3",
+              "anchor": "配偶在服刑期间同意离婚但中途反悔，法院会如何判决？",
+              "dropped": "民法典婚姻家庭编离婚感情破裂认定情形",
+              "cosine": 0.4531
+            },
+            {
+              "id": "lexrag-469-t4",
+              "anchor": "如果小区全体业主都同意，私自安装电梯刷卡器并捆绑物业费的行为是否合法？",
+              "dropped": "民法典 业主共同决定事项 全体同意 效力",
+              "cosine": 0.5429
+            },
+            {
+              "id": "lexrag-469-t4",
+              "anchor": "如果小区全体业主都同意，私自安装电梯刷卡器并捆绑物业费的行为是否合法？",
+              "dropped": "建筑物区分所有权 共有部分 改变用途 表决规则",
+              "cosine": 0.5113
+            },
+            {
+              "id": "lexrag-471-t5",
+              "anchor": "在劳动纠纷中，如果用人单位超过规定期限仍未支付工资或赔偿金，劳动者应当采取什么法律措施？",
+              "dropped": "法院判决后被告逾期不履行给付义务的申请执行流程",
+              "cosine": 0.5093
+            },
+            {
+              "id": "lexrag-675-t2",
+              "anchor": "在小额贷款本金1000元、实放款650元、周息350元的背景下，若借款人选择提前还款，利息应如何计算？",
+              "dropped": "高利贷案件中法院支持的实际出借金额作为本金的判例",
+              "cosine": 0.5247
+            },
+            {
+              "id": "lexrag-702-t4",
+              "anchor": "在足疗店工作中因过失导致客人受伤需承担赔偿责任的情况下，应采取何种合法合规的方式支付赔偿费用？",
+              "dropped": "民事侵权赔偿分期履行协议效力",
+              "cosine": 0.4499
+            },
+            {
+              "id": "lexrag-739-t3",
+              "anchor": "如果单位违法解除劳动合同，劳动者可以采取哪些法律救济措施？",
+              "dropped": "赔偿金2N与经济补偿金N的区别及适用条件",
+              "cosine": 0.5271
+            },
+            {
+              "id": "lexrag-595-t3",
+              "anchor": "在出租车遗失手机且怀疑司机涉案的情况下，我的近亲属是否可以代为向法院提起告诉或申请调取证据？",
+              "dropped": "法院 调查取证 申请 条件 民事案件",
+              "cosine": 0.5479
+            }
+          ]
+        },
+        "drift_vs_no_rewrite": {
+          "hit1": {
+            "base_hits": 42,
+            "negative_drift_count": 12,
+            "negative_drift_rate": 0.2857,
+            "positive_rescue_count": 19,
+            "positive_rescue_rate": 0.3276,
+            "net_gain": 7
+          },
+          "hit5": {
+            "base_hits": 76,
+            "negative_drift_count": 7,
+            "negative_drift_rate": 0.0921,
+            "positive_rescue_count": 14,
+            "positive_rescue_rate": 0.5833,
+            "net_gain": 7
+          }
+        }
+      },
+      "aux_0.5_cos_0.45": {
+        "arm": "D_anchor1.0_aux0.5_gate0.45",
+        "metrics": {
+          "count": 100,
+          "hit1": 0.47,
+          "hit5": 0.85,
+          "hit10": 0.89,
+          "recall5": 0.835,
+          "recall10": 0.885,
+          "mrr10": 0.6153,
+          "ndcg10": 0.6796
+        },
+        "gate_stats": {
+          "cos_threshold": 0.45,
+          "overreach_blocked_count": 0,
+          "cosine_dropped_count": 1,
+          "overreach_examples": [],
+          "cosine_dropped_examples": [
+            {
+              "id": "lexrag-702-t4",
+              "anchor": "在足疗店工作中因过失导致客人受伤需承担赔偿责任的情况下，应采取何种合法合规的方式支付赔偿费用？",
+              "dropped": "民事侵权赔偿分期履行协议效力",
+              "cosine": 0.4499
+            }
+          ]
+        },
+        "drift_vs_no_rewrite": {
+          "hit1": {
+            "base_hits": 42,
+            "negative_drift_count": 13,
+            "negative_drift_rate": 0.3095,
+            "positive_rescue_count": 18,
+            "positive_rescue_rate": 0.3103,
+            "net_gain": 5
+          },
+          "hit5": {
+            "base_hits": 76,
+            "negative_drift_count": 5,
+            "negative_drift_rate": 0.0658,
+            "positive_rescue_count": 14,
+            "positive_rescue_rate": 0.5833,
+            "net_gain": 9
+          }
+        }
+      },
+      "aux_0.5_cos_0.55": {
+        "arm": "D_anchor1.0_aux0.5_gate0.55",
+        "metrics": {
+          "count": 100,
+          "hit1": 0.47,
+          "hit5": 0.83,
+          "hit10": 0.88,
+          "recall5": 0.815,
+          "recall10": 0.875,
+          "mrr10": 0.6147,
+          "ndcg10": 0.6768
+        },
+        "gate_stats": {
+          "cos_threshold": 0.55,
+          "overreach_blocked_count": 0,
+          "cosine_dropped_count": 13,
+          "overreach_examples": [],
+          "cosine_dropped_examples": [
+            {
+              "id": "lexrag-3-t2",
+              "anchor": "民间借贷纠纷中，录音和转账记录是否可以作为有效证据？",
+              "dropped": "民事诉讼法电子数据证据规定",
+              "cosine": 0.5302
+            },
+            {
+              "id": "lexrag-884-t3",
+              "anchor": "如果对方请法官吃饭，违法吗？",
+              "dropped": "民事诉讼法中关于审判人员私自会见当事人及其代理人申请回避的规定",
+              "cosine": 0.5244
+            },
+            {
+              "id": "lexrag-480-t3",
+              "anchor": "配偶在服刑期间同意离婚但中途反悔，法院会如何判决？",
+              "dropped": "民法典婚姻家庭编离婚感情破裂认定情形",
+              "cosine": 0.4531
+            },
+            {
+              "id": "lexrag-469-t4",
+              "anchor": "如果小区全体业主都同意，私自安装电梯刷卡器并捆绑物业费的行为是否合法？",
+              "dropped": "民法典 业主共同决定事项 全体同意 效力",
+              "cosine": 0.5429
+            },
+            {
+              "id": "lexrag-469-t4",
+              "anchor": "如果小区全体业主都同意，私自安装电梯刷卡器并捆绑物业费的行为是否合法？",
+              "dropped": "建筑物区分所有权 共有部分 改变用途 表决规则",
+              "cosine": 0.5113
+            },
+            {
+              "id": "lexrag-471-t5",
+              "anchor": "在劳动纠纷中，如果用人单位超过规定期限仍未支付工资或赔偿金，劳动者应当采取什么法律措施？",
+              "dropped": "法院判决后被告逾期不履行给付义务的申请执行流程",
+              "cosine": 0.5093
+            },
+            {
+              "id": "lexrag-675-t2",
+              "anchor": "在小额贷款本金1000元、实放款650元、周息350元的背景下，若借款人选择提前还款，利息应如何计算？",
+              "dropped": "高利贷案件中法院支持的实际出借金额作为本金的判例",
+              "cosine": 0.5247
+            },
+            {
+              "id": "lexrag-702-t4",
+              "anchor": "在足疗店工作中因过失导致客人受伤需承担赔偿责任的情况下，应采取何种合法合规的方式支付赔偿费用？",
+              "dropped": "民事侵权赔偿分期履行协议效力",
+              "cosine": 0.4499
+            },
+            {
+              "id": "lexrag-739-t3",
+              "anchor": "如果单位违法解除劳动合同，劳动者可以采取哪些法律救济措施？",
+              "dropped": "赔偿金2N与经济补偿金N的区别及适用条件",
+              "cosine": 0.5271
+            },
+            {
+              "id": "lexrag-595-t3",
+              "anchor": "在出租车遗失手机且怀疑司机涉案的情况下，我的近亲属是否可以代为向法院提起告诉或申请调取证据？",
+              "dropped": "法院 调查取证 申请 条件 民事案件",
+              "cosine": 0.5479
+            }
+          ]
+        },
+        "drift_vs_no_rewrite": {
+          "hit1": {
+            "base_hits": 42,
+            "negative_drift_count": 13,
+            "negative_drift_rate": 0.3095,
+            "positive_rescue_count": 18,
+            "positive_rescue_rate": 0.3103,
+            "net_gain": 5
+          },
+          "hit5": {
+            "base_hits": 76,
+            "negative_drift_count": 7,
+            "negative_drift_rate": 0.0921,
+            "positive_rescue_count": 14,
+            "positive_rescue_rate": 0.5833,
+            "net_gain": 7
+          }
+        }
+      },
+      "aux_0.6_cos_0.45": {
+        "arm": "D_anchor1.0_aux0.6_gate0.45",
+        "metrics": {
+          "count": 100,
+          "hit1": 0.46,
+          "hit5": 0.85,
+          "hit10": 0.89,
+          "recall5": 0.835,
+          "recall10": 0.885,
+          "mrr10": 0.6054,
+          "ndcg10": 0.6721
+        },
+        "gate_stats": {
+          "cos_threshold": 0.45,
+          "overreach_blocked_count": 0,
+          "cosine_dropped_count": 1,
+          "overreach_examples": [],
+          "cosine_dropped_examples": [
+            {
+              "id": "lexrag-702-t4",
+              "anchor": "在足疗店工作中因过失导致客人受伤需承担赔偿责任的情况下，应采取何种合法合规的方式支付赔偿费用？",
+              "dropped": "民事侵权赔偿分期履行协议效力",
+              "cosine": 0.4499
+            }
+          ]
+        },
+        "drift_vs_no_rewrite": {
+          "hit1": {
+            "base_hits": 42,
+            "negative_drift_count": 14,
+            "negative_drift_rate": 0.3333,
+            "positive_rescue_count": 18,
+            "positive_rescue_rate": 0.3103,
+            "net_gain": 4
+          },
+          "hit5": {
+            "base_hits": 76,
+            "negative_drift_count": 5,
+            "negative_drift_rate": 0.0658,
+            "positive_rescue_count": 14,
+            "positive_rescue_rate": 0.5833,
+            "net_gain": 9
+          }
+        }
+      },
+      "aux_0.6_cos_0.55": {
+        "arm": "D_anchor1.0_aux0.6_gate0.55",
+        "metrics": {
+          "count": 100,
+          "hit1": 0.46,
+          "hit5": 0.83,
+          "hit10": 0.88,
+          "recall5": 0.815,
+          "recall10": 0.875,
+          "mrr10": 0.6049,
+          "ndcg10": 0.6693
+        },
+        "gate_stats": {
+          "cos_threshold": 0.55,
+          "overreach_blocked_count": 0,
+          "cosine_dropped_count": 13,
+          "overreach_examples": [],
+          "cosine_dropped_examples": [
+            {
+              "id": "lexrag-3-t2",
+              "anchor": "民间借贷纠纷中，录音和转账记录是否可以作为有效证据？",
+              "dropped": "民事诉讼法电子数据证据规定",
+              "cosine": 0.5302
+            },
+            {
+              "id": "lexrag-884-t3",
+              "anchor": "如果对方请法官吃饭，违法吗？",
+              "dropped": "民事诉讼法中关于审判人员私自会见当事人及其代理人申请回避的规定",
+              "cosine": 0.5244
+            },
+            {
+              "id": "lexrag-480-t3",
+              "anchor": "配偶在服刑期间同意离婚但中途反悔，法院会如何判决？",
+              "dropped": "民法典婚姻家庭编离婚感情破裂认定情形",
+              "cosine": 0.4531
+            },
+            {
+              "id": "lexrag-469-t4",
+              "anchor": "如果小区全体业主都同意，私自安装电梯刷卡器并捆绑物业费的行为是否合法？",
+              "dropped": "民法典 业主共同决定事项 全体同意 效力",
+              "cosine": 0.5429
+            },
+            {
+              "id": "lexrag-469-t4",
+              "anchor": "如果小区全体业主都同意，私自安装电梯刷卡器并捆绑物业费的行为是否合法？",
+              "dropped": "建筑物区分所有权 共有部分 改变用途 表决规则",
+              "cosine": 0.5113
+            },
+            {
+              "id": "lexrag-471-t5",
+              "anchor": "在劳动纠纷中，如果用人单位超过规定期限仍未支付工资或赔偿金，劳动者应当采取什么法律措施？",
+              "dropped": "法院判决后被告逾期不履行给付义务的申请执行流程",
+              "cosine": 0.5093
+            },
+            {
+              "id": "lexrag-675-t2",
+              "anchor": "在小额贷款本金1000元、实放款650元、周息350元的背景下，若借款人选择提前还款，利息应如何计算？",
+              "dropped": "高利贷案件中法院支持的实际出借金额作为本金的判例",
+              "cosine": 0.5247
+            },
+            {
+              "id": "lexrag-702-t4",
+              "anchor": "在足疗店工作中因过失导致客人受伤需承担赔偿责任的情况下，应采取何种合法合规的方式支付赔偿费用？",
+              "dropped": "民事侵权赔偿分期履行协议效力",
+              "cosine": 0.4499
+            },
+            {
+              "id": "lexrag-739-t3",
+              "anchor": "如果单位违法解除劳动合同，劳动者可以采取哪些法律救济措施？",
+              "dropped": "赔偿金2N与经济补偿金N的区别及适用条件",
+              "cosine": 0.5271
+            },
+            {
+              "id": "lexrag-595-t3",
+              "anchor": "在出租车遗失手机且怀疑司机涉案的情况下，我的近亲属是否可以代为向法院提起告诉或申请调取证据？",
+              "dropped": "法院 调查取证 申请 条件 民事案件",
+              "cosine": 0.5479
+            }
+          ]
+        },
+        "drift_vs_no_rewrite": {
+          "hit1": {
+            "base_hits": 42,
+            "negative_drift_count": 14,
+            "negative_drift_rate": 0.3333,
+            "positive_rescue_count": 18,
+            "positive_rescue_rate": 0.3103,
+            "net_gain": 4
+          },
+          "hit5": {
+            "base_hits": 76,
+            "negative_drift_count": 7,
+            "negative_drift_rate": 0.0921,
+            "positive_rescue_count": 14,
+            "positive_rescue_rate": 0.5833,
+            "net_gain": 7
+          }
+        }
+      }
+    }
+  },
+  "temporal_suite_10": {
+    "count": 10,
+    "fact_date_accuracy": 1.0,
+    "cross_period_detection_accuracy": 1.0,
+    "transitional_rule_attachment_rate": 1.0,
+    "baseline_rrf_no_cap": {
+      "count": 10,
+      "hit1": 0.5,
+      "hit5": 0.6,
+      "hit10": 0.7,
+      "recall5": 0.55,
+      "recall10": 0.65,
+      "mrr10": 0.5667,
+      "ndcg10": 0.56
+    },
+    "sat_temporal_graph_upgraded": {
+      "count": 10,
+      "hit1": 0.5,
+      "hit5": 0.8,
+      "hit10": 0.8,
+      "recall5": 0.75,
+      "recall10": 0.75,
+      "mrr10": 0.6,
+      "ndcg10": 0.6203
+    },
+    "details": [
+      {
+        "id": "temporal-01",
+        "fact_date": "2019-06-30",
+        "cross_period_detected": true,
+        "transitional_attached": true,
+        "base_hit5": 1.0,
+        "sat_graph_hit5": 1.0,
+        "graph_edges": [
+          "跨期时间效力衔接(SUPERSEDES) -> 最高人民法院关于适用《中华人民共和国民法典》时间效力的若干规定"
+        ]
+      },
+      {
+        "id": "temporal-02",
+        "fact_date": "2022-05-01",
+        "cross_period_detected": true,
+        "transitional_attached": true,
+        "base_hit5": 1.0,
+        "sat_graph_hit5": 1.0,
+        "graph_edges": [
+          "跨期时间效力衔接(SUPERSEDES) -> 最高人民法院关于适用《中华人民共和国公司法》时间效力的若干规定",
+          "前条/前款扩展 -> 中华人民共和国公司法"
+        ]
+      },
+      {
+        "id": "temporal-03",
+        "fact_date": "2023-03-01",
+        "cross_period_detected": true,
+        "transitional_attached": true,
+        "base_hit5": 1.0,
+        "sat_graph_hit5": 1.0,
+        "graph_edges": [
+          "跨期时间效力衔接(SUPERSEDES) -> 最高人民法院关于适用《中华人民共和国公司法》时间效力的若干规定",
+          "司法解释→母法回挂(INTERPRETS) -> 中华人民共和国公司法"
+        ]
+      },
+      {
+        "id": "temporal-04",
+        "fact_date": "2018-06-01",
+        "cross_period_detected": true,
+        "transitional_attached": true,
+        "base_hit5": 0.0,
+        "sat_graph_hit5": 0.0,
+        "graph_edges": []
+      },
+      {
+        "id": "temporal-05",
+        "fact_date": "2020-08-01",
+        "cross_period_detected": true,
+        "transitional_attached": true,
+        "base_hit5": 0.0,
+        "sat_graph_hit5": 0.0,
+        "graph_edges": []
+      },
+      {
+        "id": "temporal-06",
+        "fact_date": "2019-10-01",
+        "cross_period_detected": true,
+        "transitional_attached": true,
+        "base_hit5": 1.0,
+        "sat_graph_hit5": 1.0,
+        "graph_edges": [
+          "跨期时间效力衔接(SUPERSEDES) -> 最高人民法院关于适用《中华人民共和国民法典》时间效力的若干规定",
+          "司法解释→母法回挂(INTERPRETS) -> 中华人民共和国民法典"
+        ]
+      },
+      {
+        "id": "temporal-07",
+        "fact_date": "2021-06-30",
+        "cross_period_detected": true,
+        "transitional_attached": true,
+        "base_hit5": 1.0,
+        "sat_graph_hit5": 1.0,
+        "graph_edges": [
+          "跨期时间效力衔接(SUPERSEDES) -> 最高人民法院关于适用《中华人民共和国公司法》时间效力的若干规定",
+          "司法解释→母法回挂(INTERPRETS) -> 中华人民共和国公司法"
+        ]
+      },
+      {
+        "id": "temporal-08",
+        "fact_date": null,
+        "cross_period_detected": false,
+        "transitional_attached": false,
+        "base_hit5": 0.0,
+        "sat_graph_hit5": 1.0,
+        "graph_edges": [
+          "司法解释→母法回挂(INTERPRETS) -> 中华人民共和国民法典",
+          "司法解释→母法回挂(INTERPRETS) -> 中华人民共和国民法典"
+        ]
+      },
+      {
+        "id": "temporal-09",
+        "fact_date": null,
+        "cross_period_detected": false,
+        "transitional_attached": false,
+        "base_hit5": 0.0,
+        "sat_graph_hit5": 1.0,
+        "graph_edges": [
+          "司法解释→母法回挂(INTERPRETS) -> 中华人民共和国民法典",
+          "司法解释→母法回挂(INTERPRETS) -> 中华人民共和国民法典"
+        ]
+      },
+      {
+        "id": "temporal-10",
+        "fact_date": "2025-10-01",
+        "cross_period_detected": false,
+        "transitional_attached": false,
+        "base_hit5": 1.0,
+        "sat_graph_hit5": 1.0,
+        "graph_edges": [
+          "司法解释→母法回挂(INTERPRETS) -> 中华人民共和国劳动合同法",
+          "司法解释→母法回挂(INTERPRETS) -> 中华人民共和国劳动合同法"
+        ]
+      }
+    ]
+  }
+}

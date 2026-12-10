@@ -1,0 +1,3815 @@
+[
+  {
+    "id": "unbiased100-stard-303",
+    "question": "同一债务上有多个保证人，履行保证义务的保证人是否可以向其他未履行保证义务的保证人追偿？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "最高人民法院关于适用《民法典》有关担保制度的解释"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：最高人民法院关于适用《民法典》有关担保制度的解释第13条"
+  },
+  {
+    "id": "unbiased100-stard-209",
+    "question": "大风吹断电线，但是电力公司延误抢修，造成生产损失，可否要求承担责任？（其他意外事件造成供电、水、气、热力的线路管道故障，延误抢修造成损失，可不可以要求赔偿）",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第653条、民法典第656条"
+  },
+  {
+    "id": "unbiased100-stard-450",
+    "question": "虽不构成医疗事故，但医务人员存在医疗过错，能否要求医院承担民事赔偿?",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典",
+      "医疗事故处理条例"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1218条、民法典第1002条、医疗事故处理条例第2条"
+  },
+  {
+    "id": "unbiased100-stard-1056",
+    "question": "同一动产上同时存在抵押权、留置权，应当如何处理？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第456条"
+  },
+  {
+    "id": "unbiased100-stard-1174",
+    "question": "私生子（非婚生子女）有继承权吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1071条、民法典第1127条"
+  },
+  {
+    "id": "unbiased100-stard-296",
+    "question": "在保证合同保证期间，债权人和债务人未经保证人同意变更主合同，保证人可以免责吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第695条"
+  },
+  {
+    "id": "unbiased100-stard-307",
+    "question": "购买了保险后，因为居家隔离等原因，未获得书面保单，保险合同是否成立/有效？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "保险法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：保险法第13条"
+  },
+  {
+    "id": "unbiased100-stard-229",
+    "question": "虚构应收账款中，如何判断保理人是否明知？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第763条"
+  },
+  {
+    "id": "unbiased100-stard-479",
+    "question": "合伙人在执行合伙事务时，可以请求合伙对其另行支付报酬吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典",
+      "合伙企业法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第971条、合伙企业法第67条"
+  },
+  {
+    "id": "unbiased100-stard-1380",
+    "question": "签订合同时一方提供了不实的、虚假的信息是否可以认定合同诈骗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "刑法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：刑法第224条"
+  },
+  {
+    "id": "unbiased100-stard-1107",
+    "question": "盗刷他人信用卡构成犯罪吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "刑法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：刑法第196条"
+  },
+  {
+    "id": "unbiased100-stard-1153",
+    "question": "租房期间房东把房卖了，新买房的人让我马上搬出去，我该怎么办？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第725条"
+  },
+  {
+    "id": "unbiased100-stard-278",
+    "question": "保证合同必须签单独的保证协议吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第681条、民法典第685条"
+  },
+  {
+    "id": "unbiased100-stard-989",
+    "question": "业主受前期服务合同约束吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "物业管理条例",
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：物业管理条例第21条、物业管理条例第25条、物业管理条例第26条、民法典第939条"
+  },
+  {
+    "id": "unbiased100-stard-342",
+    "question": "民事公益诉讼和行政公益诉讼有什么异同？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "行政诉讼法",
+      "民事诉讼法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：行政诉讼法第25条、民事诉讼法第58条"
+  },
+  {
+    "id": "unbiased100-stard-832",
+    "question": "旅游经营者已投保责任险，旅游者因保险责任事故仅起诉旅游经营者的，保险公司承担什么责任？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "最高人民法院关于审理旅游纠纷案件适用法律若干问题的规定"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：最高人民法院关于审理旅游纠纷案件适用法律若干问题的规定第5条"
+  },
+  {
+    "id": "unbiased100-stard-70",
+    "question": "企业质量体系认证制度的规定是什么？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "产品质量法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：产品质量法第14条"
+  },
+  {
+    "id": "unbiased100-stard-1081",
+    "question": "对于具有健全的辨识能力，可独立进行民事活动的成年人，能否自主选择在自己丧失全部或部分民事行为能力时的监护人？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第33条"
+  },
+  {
+    "id": "unbiased100-stard-155",
+    "question": "人格权可以许可他人进行利用吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第990条、民法典第992条、民法典第993条"
+  },
+  {
+    "id": "unbiased100-stard-1444",
+    "question": "寄东西给朋友，但是快递公司把东西搞丢了，可以要求快递公司赔偿吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第832条"
+  },
+  {
+    "id": "unbiased100-stard-884",
+    "question": "法院审判未成年人时候会有别人旁听吗，社会上会不会有人知道",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "刑事诉讼法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：刑事诉讼法第285条"
+  },
+  {
+    "id": "unbiased100-stard-1419",
+    "question": "诈骗亲属财物，是否构成诈骗罪？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "最高人民法院、最高人民检察院关于办理诈骗刑事案件具体应用法律若干问题的解释"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：最高人民法院、最高人民检察院关于办理诈骗刑事案件具体应用法律若干问题的解释第4条"
+  },
+  {
+    "id": "unbiased100-stard-520",
+    "question": "实际使用的商标与注册商标有差异，可以被认定为商标使用吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "商标法",
+      "最高人民法院关于审理商标授权确权行政案件若干问题的规定"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：商标法第49条、商标法第56条、最高人民法院关于审理商标授权确权行政案件若干问题的规定第26条"
+  },
+  {
+    "id": "unbiased100-stard-1275",
+    "question": "电视台播放电影、电视剧可以适用法定许可吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "著作权法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：著作权法第46条、著作权法第48条"
+  },
+  {
+    "id": "unbiased100-stard-90",
+    "question": "超市检查搜身，我能否要求超市赔偿？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1003条、民法典第1011条、民法典第1182条、民法典第1183条"
+  },
+  {
+    "id": "unbiased100-stard-71",
+    "question": "产品质量监督检查制度如何规定？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "产品质量法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：产品质量法第15条"
+  },
+  {
+    "id": "unbiased100-stard-243",
+    "question": "在保理合同中，应收账款需要实际转让吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第545条、民法典第546条、民法典第548条、民法典第761条"
+  },
+  {
+    "id": "unbiased100-stard-1327",
+    "question": "多个行政机关均有管辖权的案件，应当如何确定由谁管辖？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "行政处罚法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：行政处罚法第25条"
+  },
+  {
+    "id": "unbiased100-stard-646",
+    "question": "实际施工人能否直接起诉发包人要求发包人向其支付工程款？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典",
+      "最高人民法院关于审理建设工程施工合同纠纷案件适用法律问题的解释（一）"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第535条、最高人民法院关于审理建设工程施工合同纠纷案件适用法律问题的解释（一）第43条、最高人民法院关于审理建设工程施工合同纠纷案件适用法律问题的解释（一）第44条"
+  },
+  {
+    "id": "unbiased100-stard-1311",
+    "question": "承租人拒绝受领租赁物，未及时通知出租人，或者无正当理由拒绝受领租赁物，出租人怎么办？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "最高人民法院关于审理融资租赁合同纠纷案件适用法律问题的解释"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：最高人民法院关于审理融资租赁合同纠纷案件适用法律问题的解释第3条"
+  },
+  {
+    "id": "unbiased100-stard-940",
+    "question": "如果没有书面借款合同、聊天记录、借据等凭证，仅有转账记录，要求对方还钱的主张可以得到法院支持吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "最高人民法院关于审理民间借贷案件适用法律若干问题的规定",
+      "最高人民法院关于适用《民事诉讼法》的解释",
+      "最高人民法院关于民事诉讼证据的若干规定"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：最高人民法院关于审理民间借贷案件适用法律若干问题的规定第2条、最高人民法院关于审理民间借贷案件适用法律若干问题的规定第16条、最高人民法院关于适用《民事诉讼法》的解释第91条、最高人民法院关于民事诉讼证据的若干规定第3条"
+  },
+  {
+    "id": "unbiased100-stard-1336",
+    "question": "行政许可证可以转让吗？行政许可可以转让吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "行政许可法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：行政许可法第9条"
+  },
+  {
+    "id": "unbiased100-stard-776",
+    "question": "应收账款出质后，还可以转让吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第445条"
+  },
+  {
+    "id": "unbiased100-stard-208",
+    "question": "供电/供热/供气公司线路故障造成火灾，可以请求供电公司赔钱吗？\n供水公司管道故障造成大范围漏水，造成损失，可以要求赔钱吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第651条、民法典第656条"
+  },
+  {
+    "id": "unbiased100-stard-657",
+    "question": "政府可以为建商品房、高尔夫球场等以商业营利为目的场所而征地吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "土地管理法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：土地管理法第2条、土地管理法第45条"
+  },
+  {
+    "id": "unbiased100-stard-477",
+    "question": "什么时候可以分割合伙财产？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典",
+      "合伙企业法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第969条、合伙企业法第21条"
+  },
+  {
+    "id": "unbiased100-stard-1061",
+    "question": "留置权人有财产变价权吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第447条、民法典第453条"
+  },
+  {
+    "id": "unbiased100-stard-512",
+    "question": "什么是驰名商标？怎么认定驰名商标？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "商标法",
+      "最高人民法院关于审理涉及驰名商标保护的民事纠纷案件应用法律若干问题的解释"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：商标法第14条、商标法第53条、最高人民法院关于审理涉及驰名商标保护的民事纠纷案件应用法律若干问题的解释第1条、最高人民法院关于审理涉及驰名商标保护的民事纠纷案件应用法律若干问题的解释第2条、最高人民法院关于审理涉及驰名商标保护的民事纠纷案件应用法律若干问题的解释第3条"
+  },
+  {
+    "id": "unbiased100-stard-196",
+    "question": "仓储服务属于港口作业内容之一的，如何确定管辖？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民事诉讼法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民事诉讼法第34条"
+  },
+  {
+    "id": "unbiased100-stard-1152",
+    "question": "我可以把房屋转租出去吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第716条、民法典第717条、民法典第718条"
+  },
+  {
+    "id": "unbiased100-stard-534",
+    "question": "什么情况下注册商标会被宣告无效？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "商标法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：商标法第44条、商标法第45条"
+  },
+  {
+    "id": "unbiased100-stard-482",
+    "question": "我可以转让合伙份额吗？/合伙份额怎么转让？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典",
+      "合伙企业法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第974条、合伙企业法第22条、合伙企业法第23条、合伙企业法第73条"
+  },
+  {
+    "id": "unbiased100-stard-1411",
+    "question": "受雇用参加电信诈骗团伙的成员能否认定为从犯？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "刑法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：刑法第266条、刑法第26条、刑法第27条、刑法第28条"
+  },
+  {
+    "id": "unbiased100-stard-100",
+    "question": "我可以以名人的名字作为网站域名吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1014条、民法典第1017条"
+  },
+  {
+    "id": "unbiased100-stard-178",
+    "question": "仓储物毁损、灭失，谁承担责任？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第917条"
+  },
+  {
+    "id": "unbiased100-stard-588",
+    "question": "居住权可以有偿设立吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第368条"
+  },
+  {
+    "id": "unbiased100-stard-60",
+    "question": "易碎、易燃、易爆、有毒、有腐蚀性、有放射性等危险物品包装有哪些注意事项？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "产品质量法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：产品质量法第28条"
+  },
+  {
+    "id": "unbiased100-stard-1509",
+    "question": "借款人提前还款，利息如何计算？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第677条"
+  },
+  {
+    "id": "unbiased100-stard-231",
+    "question": "保理合同与融资租赁合同的区别？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第735条、民法典第757条、民法典第761条"
+  },
+  {
+    "id": "unbiased100-stard-967",
+    "question": "进行民间借贷虚假诉讼会有什么后果？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "最高人民法院关于审理民间借贷案件适用法律若干问题的规定",
+      "民事诉讼法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：最高人民法院关于审理民间借贷案件适用法律若干问题的规定第19条、民事诉讼法第115条、民事诉讼法第116条"
+  },
+  {
+    "id": "unbiased100-stard-122",
+    "question": "在微信群中辱骂别人，是否侵犯对方的名誉权？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1024条"
+  },
+  {
+    "id": "unbiased100-stard-194",
+    "question": "仓储合同纠纷管辖如何确定？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民事诉讼法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民事诉讼法第22条、民事诉讼法第24条"
+  },
+  {
+    "id": "unbiased100-stard-1300",
+    "question": "什么情形下，承租人有权请求出租人赔偿损失？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第748条"
+  },
+  {
+    "id": "unbiased100-stard-529",
+    "question": "商标权的保护期是多久？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "商标法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：商标法第39条、商标法第40条"
+  },
+  {
+    "id": "unbiased100-stard-1510",
+    "question": "金融借款合同对利息约定不明确如何处理？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第680条"
+  },
+  {
+    "id": "unbiased100-stard-928",
+    "question": "金融机构发放的贷款利率是否适用《民间借贷司法解释》关于民间借贷LPR4倍利率保护上限的规定？/民间借贷是什么？/《民间借贷司法解释》的适用范围是什么？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "最高人民法院关于审理民间借贷案件适用法律若干问题的规定"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：最高人民法院关于审理民间借贷案件适用法律若干问题的规定第1条"
+  },
+  {
+    "id": "unbiased100-stard-1001",
+    "question": "业主拒交物业费，物业服务人可以采取哪些救济措施？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第944条"
+  },
+  {
+    "id": "unbiased100-stard-154",
+    "question": "侵害他人人格权，不赔礼道歉、执行判决的，如何处理？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第995条、民法典第1000条"
+  },
+  {
+    "id": "unbiased100-stard-748",
+    "question": "租赁的房屋被抵押了，还能继续承租吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第405条、民法典第725条"
+  },
+  {
+    "id": "unbiased100-stard-492",
+    "question": "申请注册的标识需要满足什么条件才能获得注册？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "商标法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：商标法第8条、商标法第9条、商标法第10条、商标法第11条、商标法第12条"
+  },
+  {
+    "id": "unbiased100-stard-1244",
+    "question": "有一定功能与造型的儿童椅可以得到著作权法保护吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "著作权法",
+      "著作权法实施条例"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：著作权法第3条、著作权法实施条例第4条"
+  },
+  {
+    "id": "unbiased100-stard-46",
+    "question": "农村集体经济组织内村民互换承包地行为是否合法？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第333条、民法典第334条"
+  },
+  {
+    "id": "unbiased100-stard-400",
+    "question": "劳动合同无效后，劳动者能否要求损害赔偿",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "最高人民法院关于审理劳动争议案件适用法律问题的解释（一）"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：最高人民法院关于审理劳动争议案件适用法律问题的解释（一）第41条"
+  },
+  {
+    "id": "unbiased100-stard-174",
+    "question": "10、保管人发现入库仓储物有变质或者其他损坏，可以作出相应处置吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第913条"
+  },
+  {
+    "id": "unbiased100-stard-312",
+    "question": "单位和劳动者关于不缴纳社保的书面约定是否有效？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "社会保险法",
+      "劳动法",
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：社会保险法第60条、社会保险法第63条、劳动法第72条、民法典第153条"
+  },
+  {
+    "id": "unbiased100-stard-2",
+    "question": "经营者的个人财产与其个体工商户财产混同影响个体工商户的债务承担吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第56条"
+  },
+  {
+    "id": "unbiased100-stard-1027",
+    "question": "环境污染侵权案件是否意味着免除受害方举证责任？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1230条、民法典第1229条"
+  },
+  {
+    "id": "unbiased100-stard-932",
+    "question": "双方签订买卖合同作为民间借贷合同的担保，发生争议后是作为买卖合同纠纷审理还是作为民间借贷纠纷审理呢？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "最高人民法院关于审理民间借贷案件适用法律若干问题的规定"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：最高人民法院关于审理民间借贷案件适用法律若干问题的规定第23条"
+  },
+  {
+    "id": "unbiased100-stard-436",
+    "question": "用人单位辞退员工未通知工会是否属于违法解除？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "劳动合同法",
+      "最高人民法院关于审理劳动争议案件适用法律问题的解释（一）"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：劳动合同法第43条、最高人民法院关于审理劳动争议案件适用法律问题的解释（一）第47条"
+  },
+  {
+    "id": "unbiased100-stard-1358",
+    "question": "燃气经营者是否可以根据实际情况停业歇业？取得燃气经营许可的经营者擅自歇业是否会受到处罚？直接关系公共利益的特定行业的经营者能否自由决定停业歇业？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "行政许可法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：行政许可法第67条"
+  },
+  {
+    "id": "unbiased100-stard-1084",
+    "question": "偷了别人东西会被抓起来判刑吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "刑法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：刑法第264条"
+  },
+  {
+    "id": "unbiased100-stard-11",
+    "question": "家庭承包经营户成员死亡后，该成员拥有的土地承包份额谁来继承？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "农村土地承包法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：农村土地承包法第16条、农村土地承包法第32条"
+  },
+  {
+    "id": "unbiased100-stard-328",
+    "question": "交通事故私了后，还可以要求商业保险的保险公司还要理赔吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "保险法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：保险法第60条、保险法第61条"
+  },
+  {
+    "id": "unbiased100-stard-633",
+    "question": "建设工程施工合同约定了计价方式或计价标准，能否对工程款结算再进行司法鉴定？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "最高人民法院关于审理建设工程施工合同纠纷案件适用法律问题的解释（一）"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：最高人民法院关于审理建设工程施工合同纠纷案件适用法律问题的解释（一）第19条"
+  },
+  {
+    "id": "unbiased100-stard-1284",
+    "question": "承租人将自有物卖给出租人，可以构成融资租赁法律关系吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典",
+      "最高人民法院关于审理融资租赁合同纠纷案件适用法律问题的解释"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第735条、最高人民法院关于审理融资租赁合同纠纷案件适用法律问题的解释第2条"
+  },
+  {
+    "id": "unbiased100-stard-857",
+    "question": "旅行过程中遭遇不可抗力导致旅行无法继续的，应如何解决？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "旅游法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：旅游法第67条"
+  },
+  {
+    "id": "unbiased100-stard-806",
+    "question": "不属于本机关公开范围，但能确定由哪一主体负责公开的，行政机关告知不属于本机关公开范围是否合法？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "政府信息公开条例"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：政府信息公开条例第36条"
+  },
+  {
+    "id": "unbiased100-stard-1343",
+    "question": "行政许可审查期间，利害关系人是否知情和申辩的权利？申请人能否做出解释？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "行政许可法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：行政许可法第36条"
+  },
+  {
+    "id": "unbiased100-stard-1227",
+    "question": "作品需得登记才能被法律保护吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "著作权法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：著作权法第2条"
+  },
+  {
+    "id": "unbiased100-stard-148",
+    "question": "什么是精神性人格权？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第990条"
+  },
+  {
+    "id": "unbiased100-stard-628",
+    "question": "发包人未取得建设工程规划许可证等规划审批手续，建设工程施工合同是否有效？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "最高人民法院关于审理建设工程施工合同纠纷案件适用法律问题的解释（一）"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：最高人民法院关于审理建设工程施工合同纠纷案件适用法律问题的解释（一）第3条"
+  },
+  {
+    "id": "unbiased100-stard-1060",
+    "question": "留置权人有什么权利？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第447条、民法典第452条、民法典第453条"
+  },
+  {
+    "id": "unbiased100-stard-736",
+    "question": "担保合同无效后，承担了赔偿责任的担保人能不能向反担保人追偿？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "最高人民法院关于适用《民法典》有关担保制度的解释"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：最高人民法院关于适用《民法典》有关担保制度的解释第19条"
+  },
+  {
+    "id": "unbiased100-stard-1516",
+    "question": "委托贷款合同纠纷中，委托贷款人是否具有适格的原告资格？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第926条"
+  },
+  {
+    "id": "unbiased100-stard-173",
+    "question": "保管人发现入库仓储物有变质或者其他损坏，应如何处理？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第912条"
+  },
+  {
+    "id": "unbiased100-stard-179",
+    "question": "保管人可以改变保管场所或者方法吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第892条、民法典第918条"
+  },
+  {
+    "id": "unbiased100-stard-433",
+    "question": "劳动者能否口头辞职？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "劳动合同法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：劳动合同法第37条"
+  },
+  {
+    "id": "unbiased100-stard-226",
+    "question": "保理合同可以口头订立吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第135条、民法典第762条"
+  },
+  {
+    "id": "unbiased100-stard-1233",
+    "question": "文字作品有长度要求吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "著作权法",
+      "著作权法实施条例"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：著作权法第3条、著作权法实施条例第4条"
+  },
+  {
+    "id": "unbiased100-stard-533",
+    "question": "商标变为商品通用名称会被撤销吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "商标法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：商标法第49条"
+  },
+  {
+    "id": "unbiased100-stard-746",
+    "question": "抵押人将抵押动产转让，是否影响抵押权人行使抵押权？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典",
+      "最高人民法院关于适用《民法典》有关担保制度的解释"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第403条、民法典第404条、民法典第406条、最高人民法院关于适用《民法典》有关担保制度的解释第54条、最高人民法院关于适用《民法典》有关担保制度的解释第56条"
+  },
+  {
+    "id": "unbiased100-stard-1332",
+    "question": "什么是行政许可？行政许可的定义是什么？只有发放许可证才是行政许可吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "行政许可法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：行政许可法第2条"
+  },
+  {
+    "id": "unbiased100-stard-475",
+    "question": "合伙必须要签订书面合同吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典",
+      "合伙企业法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第967条、合伙企业法第4条"
+  },
+  {
+    "id": "unbiased100-stard-702",
+    "question": "一份技术合同需要体现哪些内容？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第845条、民法典第843条"
+  },
+  {
+    "id": "unbiased100-stard-300",
+    "question": "同一债务上有多个保证人时，保证人如何承担保证责任？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典",
+      "最高人民法院关于适用《民法典》有关担保制度的解释"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第699条、最高人民法院关于适用《民法典》有关担保制度的解释第13条"
+  },
+  {
+    "id": "unbiased100-stard-98",
+    "question": "我的笔名、艺名、网名可以任意变更吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1012条、民法典第1017条"
+  },
+  {
+    "id": "unbiased100-stard-32",
+    "question": "土地承包期内，承包地可以被收回吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典",
+      "农村土地承包法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第337条、农村土地承包法第27条"
+  },
+  {
+    "id": "unbiased100-stard-996",
+    "question": "房子没入住，要交物业费吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "物业管理条例",
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：物业管理条例第41条、民法典第944条"
+  },
+  {
+    "id": "unbiased100-stard-1189",
+    "question": "继承什么时候开始？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1121条"
+  },
+  {
+    "id": "unbiased100-stard-778",
+    "question": "已质押的股权，可以转让吗？",
+    "category": "无偏双盲黄金集·STARD",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "STARD"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第443条"
+  },
+  {
+    "id": "unbiased100-lexrag-684-t5",
+    "question": "前情咨询：如果老师因为学生不参加补课而对其有偏见，是否违反法律？；如果老师除了要求补课费，还强制学生购买指定的课外辅导材料，是否违反法律？；如果老师要求补课、购买指定课外辅导材料的行为，是学校决定的，学校需承担什么责任？\n当前追问：如果老师强制补课、购买指定教材，学生应如何维权？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "教育法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：教育法第43条"
+  },
+  {
+    "id": "unbiased100-lexrag-109-t4",
+    "question": "前情咨询：手机分期未及时还款4017元，被告上法庭会不会坐牢，怎么处理？；如果我与债权人协商不成，法院会如何判决分期还款的问题？；如果我愿意分期还款，法院会怎么做？\n当前追问：如果对方在调解书送达之前反悔，法院会怎么做？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民事诉讼法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民事诉讼法第102条"
+  },
+  {
+    "id": "unbiased100-lexrag-228-t5",
+    "question": "前情咨询：我可以用一个合同委托他们关于卖房子的所有相关程序吗？；我委托的人如果不给我钱怎么办？；我的代理人把我的房子价格卖低了，可以追责吗？\n当前追问：委托人再帮我卖房子的过程中被我的房门砸到了住医院，我可以不负责任吗？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第930条"
+  },
+  {
+    "id": "unbiased100-lexrag-366-t3",
+    "question": "前情咨询：单位集资房交易合同签证能否到共证处共证?；公证合同的作用是什么\n当前追问：法庭上用处会更大？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "公证法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：公证法第36条"
+  },
+  {
+    "id": "unbiased100-lexrag-592-t5",
+    "question": "前情咨询：劳动能力鉴定后，对评定的伤残等级有异议的怎么办？；多少日内可以申请再次鉴定？；我申请劳动能力鉴定，鉴定结果多久内作出？\n当前追问：鉴定后，我的伤残情况发生了变化，是否可以申请鉴定？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "工伤保险条例"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：工伤保险条例第28条"
+  },
+  {
+    "id": "unbiased100-lexrag-993-t4",
+    "question": "前情咨询：已交物业费，再收物业维修管理费是否合理。；他没明确说；那我可以直接不给吗？\n当前追问：他威胁我要断水断电怎么办？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第944条"
+  },
+  {
+    "id": "unbiased100-lexrag-669-t5",
+    "question": "前情咨询：如果单位没有给我缴纳工伤保险，医药费由谁承担？；如果单位支付医药费后，拒绝给我缴纳之后的工伤保险，怎么办？；向劳动行政部门投诉后，单位需要承担什么责任？\n当前追问：如果单位无理阻挠劳动行政部门、有关部门及其工作人员行使监督检查权，要承担什么责任？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "劳动法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：劳动法第101条"
+  },
+  {
+    "id": "unbiased100-lexrag-80-t4",
+    "question": "前情咨询：购买不动产，已按规定完成过户手续，拿证交纳税费有规定期限吗。；这个契税的是怎么计算的啊？；请问我去申请不动产登记，需要带哪些资料呢？\n当前追问：不动产登记机构工作人员疏忽给我登记错误了咋办？能改正吗？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第220条"
+  },
+  {
+    "id": "unbiased100-lexrag-3-t2",
+    "question": "前情咨询：借钱 给朋友，朋友不还怎么办？有录音和转账记录。\n当前追问：录音和转账记录是否可以作为有效证据",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民事诉讼法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民事诉讼法第66条"
+  },
+  {
+    "id": "unbiased100-lexrag-464-t4",
+    "question": "前情咨询：您好，咨询一下，公安局发批捕令，会不会发短信通知。；逮捕后 那会告诉我吗？；他没通知我，是不是他肯定有问题？\n当前追问：如果他们行为我觉得有问题可以举报吗？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "人民警察法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：人民警察法第46条"
+  },
+  {
+    "id": "unbiased100-lexrag-612-t5",
+    "question": "前情咨询：到期未还款我是否可以主张逾期利息？；利息高于法律规定利息，是否合法？；是否可以申请借款展期\n当前追问：借款人提前还款，利息如何计算？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第677条"
+  },
+  {
+    "id": "unbiased100-lexrag-872-t3",
+    "question": "前情咨询：我的土地将被征收，问我个人能拿多少征用费？(包括青苗作物)。；土地是承包地，是否可以得到额外补偿？\n当前追问：征收土地需要履行公告程序吗？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "土地管理法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：土地管理法第47条"
+  },
+  {
+    "id": "unbiased100-lexrag-210-t3",
+    "question": "前情咨询：你好:请问立房产遗嘱时土地是否列入继承范围之内？；那如果是农村的地也不行吗？\n当前追问：农村集体所有的动产和不动产包括哪些？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第260条"
+  },
+  {
+    "id": "unbiased100-lexrag-884-t3",
+    "question": "前情咨询：他家关系好。我不知道这个官司可以打吗？。；申请回避的理由有哪些？\n当前追问：如果对方请法官吃饭，违法吗？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民事诉讼法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民事诉讼法第47条"
+  },
+  {
+    "id": "unbiased100-lexrag-710-t5",
+    "question": "前情咨询：如果我被退回劳务公司，我应要求哪一方承担工伤赔偿和解除劳动合同的赔偿？；按照我的伤残程度，可以要求获得什么工伤保险待遇？；若劳务派遣公司未按照法律规定给予工伤赔偿和解除合同的补偿，应如何维权？\n当前追问：如果工伤是由于用工单位的安全设施存在问题而导致的，是否可以要求用工单位承担责任？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "劳动合同法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：劳动合同法第92条"
+  },
+  {
+    "id": "unbiased100-lexrag-480-t3",
+    "question": "前情咨询：我老公在坐牢，他同意离婚，我该怎样写起诉书。；法院会直接同意吗？\n当前追问：他在中途后悔了怎么办？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1079条"
+  },
+  {
+    "id": "unbiased100-lexrag-293-t3",
+    "question": "前情咨询：民间房屋抵押合法吗?利息最多为多少才合适?；利息超过了国家规定的限制，抵押合同是否有效吗？\n当前追问：提前还清借款，利息会怎么计算？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第677条"
+  },
+  {
+    "id": "unbiased100-lexrag-686-t3",
+    "question": "前情咨询：女儿生下就扔给妈妈，至今20岁爸爸没给女儿一分钱。现在女儿把妈妈和继父出家门，强占继父的房子.该怎么办?；如果继父去世，女儿是否有权利继承房产？\n当前追问：如果继父和女儿之间没有形成扶养关系，女儿是否有继承权？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1127条"
+  },
+  {
+    "id": "unbiased100-lexrag-319-t5",
+    "question": "前情咨询：如果我没找到银行，还款超期了咋办？；会成为失信被执行人吗？；如果我真评上了有啥后果？\n当前追问：我还能取消这个吗？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "最高人民法院关于公布失信被执行人名单信息的若干规定"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：最高人民法院关于公布失信被执行人名单信息的若干规定第2条、最高人民法院关于公布失信被执行人名单信息的若干规定第10条"
+  },
+  {
+    "id": "unbiased100-lexrag-771-t3",
+    "question": "前情咨询：我现在想离婚，需要什么条件。；离婚时如何确定分割的财产范围？\n当前追问：如何证明财产是个人财产而非夫妻共同财产？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1063条"
+  },
+  {
+    "id": "unbiased100-lexrag-469-t4",
+    "question": "前情咨询：我们小区私自安装电梯刷卡器，捆绑物业费，怎么办?；那公共设施可以修改吗？；如果他不改怎么办？\n当前追问：如果所有人都同意，这可以吗？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第278条"
+  },
+  {
+    "id": "unbiased100-lexrag-1005-t3",
+    "question": "前情咨询：我的个人隐私视频被发到微信群里，怎么办。；本人同意是否可以发布视频？\n当前追问：权利人是否可以撤回同意？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "个人信息保护法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：个人信息保护法第15条"
+  },
+  {
+    "id": "unbiased100-lexrag-594-t5",
+    "question": "前情咨询：拆迁是否可以获得补偿？；可以获得哪些补偿？；政府要求先搬迁再给予补偿，是否合法？\n当前追问：以停电、水的方式比我搬迁，是否合法？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "国有土地上房屋征收与补偿条例"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：国有土地上房屋征收与补偿条例第27条"
+  },
+  {
+    "id": "unbiased100-lexrag-195-t2",
+    "question": "前情咨询：银行因自身原因延期行使抵押权有哪些法律风险?\n当前追问：银行可以和债务人协商取得抵押物权利或者折价吗？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第410条"
+  },
+  {
+    "id": "unbiased100-lexrag-607-t2",
+    "question": "前情咨询：支书村委会非法强行占村民的承包责任田，他们付什么责住。\n当前追问：村委会是否可以将承包地用于非农建设？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第334条"
+  },
+  {
+    "id": "unbiased100-lexrag-585-t3",
+    "question": "前情咨询：你好！我在饭店打工老板不干了也不给钱，也没有签合同我怎么办。；未签劳动合同是否可以主张二倍工资？\n当前追问：公司要求签合同，我拒绝签的，有什么后果？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "劳动合同法实施条例"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：劳动合同法实施条例第5条"
+  },
+  {
+    "id": "unbiased100-lexrag-256-t3",
+    "question": "前情咨询：安置房超期未交付，除过渡费外，可以要求赔付违约金吗?；如果安置房超期未交付，违约金的具体计算方式是怎样的？\n当前追问：如果我要求的违约金高于实际损失，法院会如何处理？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第585条"
+  },
+  {
+    "id": "unbiased100-lexrag-1008-t4",
+    "question": "前情咨询：手机钢化膜买了7，回到家意识到应买7p，原包装没拆能换吗？，小票掉了。；商家不同意更换，怎么办？；商家没有给我小票怎么办？\n当前追问：我投诉后是否有权知道处理结果？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "消费者权益保护法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：消费者权益保护法第46条"
+  },
+  {
+    "id": "unbiased100-lexrag-542-t3",
+    "question": "前情咨询：入职一年五个月了，被用工单位无故辞退，可以要求裁决几个月的社保费用。；我还有年假怎么算？\n当前追问：补偿金可以要几个月的？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "劳动合同法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：劳动合同法第47条"
+  },
+  {
+    "id": "unbiased100-lexrag-721-t2",
+    "question": "前情咨询：用xxid贷款合法吗？贷800到手640.到期了没接他电话跑我家去了。\n当前追问：这种贷款行为合法吗？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典",
+      "最高人民法院关于审理民间借贷案件适用法律若干问题的规定"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第680条、最高人民法院关于审理民间借贷案件适用法律若干问题的规定第26条"
+  },
+  {
+    "id": "unbiased100-lexrag-515-t5",
+    "question": "前情咨询：如果这个公司让我还钱怎么办？；如果美容公司和贷款公司串通的怎么办？；我来证明这些内容吗？\n当前追问：如果合同是假的，我可以怎么样？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第146条"
+  },
+  {
+    "id": "unbiased100-lexrag-790-t3",
+    "question": "前情咨询：我网购一支精密管做弹弓枪，没做成扔了犯法吗。；如何确定网购的精密管是否符合枪支零部件的特征？\n当前追问：可能构成刑事犯罪吗？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "刑法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：刑法第125条"
+  },
+  {
+    "id": "unbiased100-lexrag-737-t5",
+    "question": "前情咨询：工伤认定和伤残等级如何评定？；工伤赔偿标准是什么？；如果不认可伤残等级结果怎么办？\n当前追问：医疗费用的报销标准是什么？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "工伤保险条例"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：工伤保险条例第30条"
+  },
+  {
+    "id": "unbiased100-lexrag-557-t3",
+    "question": "前情咨询：帮助别人开放黑彩，我只从中抽取提成，抽取的数额不到1000块。；数额较小是否可以免于刑事处罚？\n当前追问：如果主动投案可以减轻处罚吗？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "刑法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：刑法第67条"
+  },
+  {
+    "id": "unbiased100-lexrag-593-t4",
+    "question": "前情咨询：请问您!共一本土地证有二户二本房产证该土地证算钱时因该怎么计算呀。；共有人可否转让份额？；其他共有人是否有优先购买权？\n当前追问：多个共有人主张优先购买权的，如何处理？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第306条"
+  },
+  {
+    "id": "unbiased100-lexrag-3-t3",
+    "question": "前情咨询：借钱 给朋友，朋友不还怎么办？有录音和转账记录。；录音和转账记录是否可以作为有效证据\n当前追问：诉讼时效是多少年",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第188条"
+  },
+  {
+    "id": "unbiased100-lexrag-219-t5",
+    "question": "前情咨询：具体的赔偿数额怎么定？；有人对我们公司散布不实言论，是否可以对其要求精神损害赔偿？；有人对我们家里已经去世的老人说闲话，可否申请其赔偿我们的精神损失？\n当前追问：我家有一个表弟童年时候被拐卖了，后面找到他了，可以向人贩子要求精神损害赔偿吗？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "最高人民法院关于确定民事侵权精神损害赔偿责任若干问题的解释"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：最高人民法院关于确定民事侵权精神损害赔偿责任若干问题的解释第2条"
+  },
+  {
+    "id": "unbiased100-lexrag-929-t4",
+    "question": "前情咨询：合川、纯阳锦绣苑小区私搭乱建严重，物管没用，谁来管?非得上诉才行吗?(小区业主)??；举报几天后会有结果？；那如果不做出决定呢？\n当前追问：那会做出什么处罚呢？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "城乡规划法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：城乡规划法第64条"
+  },
+  {
+    "id": "unbiased100-lexrag-908-t4",
+    "question": "前情咨询：请问80岁的老人安保险，这大概能赔偿多少钱。；向保险公司要求赔偿后，大概多久能拿到钱？；需要提交什么材料？\n当前追问：但我提交了，保险公司一直要我补充材料。",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "保险法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：保险法第22条、保险法第23条"
+  },
+  {
+    "id": "unbiased100-lexrag-869-t3",
+    "question": "前情咨询：中指无名指各断了半节应该是几级伤残？老板说不关他事，他买了保险。；治疗工伤产生的费用由谁承担？\n当前追问：什么情况下不可以享受工伤保险待遇？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "工伤保险条例"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：工伤保险条例第16条"
+  },
+  {
+    "id": "unbiased100-lexrag-471-t5",
+    "question": "前情咨询：如果没有合同，是不是肯定输了？；一般要多久时间才能解决？；如果单位不执行怎么办？\n当前追问：如果超期不给钱怎么办？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "劳动合同法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：劳动合同法第85条"
+  },
+  {
+    "id": "unbiased100-lexrag-363-t3",
+    "question": "前情咨询：单位被城市棚户区改造整体征收达不到退休年龄的在职职工怎么办。；单位整体征收后，职工是否有失业保险保障\n当前追问：征收导致的合同解除是否需要提前通知",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "劳动合同法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：劳动合同法第40条"
+  },
+  {
+    "id": "unbiased100-lexrag-675-t2",
+    "question": "前情咨询：小额贷款1000元，一星期350元利息，实放款650元，合法吗？\n当前追问：如果我提前还款，利息如何计算？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第677条"
+  },
+  {
+    "id": "unbiased100-lexrag-460-t4",
+    "question": "前情咨询：如何强行要抚养费，怎么做，如果强行依然不给怎么办。；如果他还是强硬地不给怎么办？；他说最多按照协议来，不可能多给一分，这合理吗\n当前追问：抚养费一般给多少事合理的？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "最高人民法院关于适用《民法典》婚姻家庭编的解释（一）"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：最高人民法院关于适用《民法典》婚姻家庭编的解释（一）第49条"
+  },
+  {
+    "id": "unbiased100-lexrag-549-t4",
+    "question": "前情咨询：我在公安阶段聘请了现在在检察院阶段了，是不是自动跟那解除了。；如果不想用原来的律师怎么办？；如果律师在检察院阶段没有履行职责怎么办？\n当前追问：如果在检察院阶段想继续聘请原律师怎么办？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "刑事诉讼法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：刑事诉讼法第34条"
+  },
+  {
+    "id": "unbiased100-lexrag-278-t5",
+    "question": "前情咨询：如果我和他有共同债务，离婚时应该如何处理？；如果我因为照顾家庭和孩子，牺牲了个人职业发展，离婚时我能要求补偿吗？；如果我和他有共同财产，比如房子，离婚时应该如何分割？\n当前追问：如果我和他有共同债务，离婚时他是否有义务先偿还债务再进行财产分割？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1089条"
+  },
+  {
+    "id": "unbiased100-lexrag-210-t4",
+    "question": "前情咨询：你好:请问立房产遗嘱时土地是否列入继承范围之内？；那如果是农村的地也不行吗？；农村集体所有的动产和不动产包括哪些？\n当前追问：我们村有个人就通过关系占了土地，大家伙可以去法院告他吗？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第265条"
+  },
+  {
+    "id": "unbiased100-lexrag-894-t3",
+    "question": "前情咨询：入院诊断：1，右侧髂骨骨折2,右腰部软组织挫伤。；对评定的伤残等级有异议的怎么办？\n当前追问：再次鉴定结果还是不满意，是否可以申请再次鉴定？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "工伤保险条例"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：工伤保险条例第26条"
+  },
+  {
+    "id": "unbiased100-lexrag-672-t5",
+    "question": "前情咨询：如果双方对于财产分配达不成协议怎么办？；如果房子是男方父母出资购买，但登记在他名下，离婚时我还能获得部分房产吗？；如果婚内对方与我口头约定了其父母出资的房产为夫妻共同所有，我是否能在离婚时得到部分房产？\n当前追问：如果约定了孩子抚养权归我，我是否多分割一部分共同财产？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1087条"
+  },
+  {
+    "id": "unbiased100-lexrag-114-t4",
+    "question": "前情咨询：低保户，且是残疾人，驾驶三轮车将人撞伤后不赔偿怎么办？；如果他还是拒绝赔偿，法院会怎么处理？；如果法院强制执行，他的低保和残疾补助会不会被冻结？\n当前追问：如果他在国外有财产，法院怎么执行赔偿？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民事诉讼法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民事诉讼法第297条"
+  },
+  {
+    "id": "unbiased100-lexrag-702-t4",
+    "question": "前情咨询：我在足疗店上班不小心导致客人严重烫伤，客人在医院治疗我需要承担责任吗?；如果客人在治疗过程中有不当行为导致烫伤加重，我还需要承担责任吗？；我需要赔偿该客人多少钱？\n当前追问：我需要采取何种方式支付上述赔偿费用？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1187条"
+  },
+  {
+    "id": "unbiased100-lexrag-739-t3",
+    "question": "前情咨询：我在单位工作十年。老板叫我回家。我能拿到什么。；经济补偿金如何计算？\n当前追问：如果单位违法解除劳动合同，怎么办？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "劳动合同法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：劳动合同法第48条"
+  },
+  {
+    "id": "unbiased100-lexrag-685-t2",
+    "question": "前情咨询：后期治疗费用是保险公司承担还是车主承担？\n当前追问：如果车主没有投保机动车商业保险的，强制保险不足以覆盖全部治疗费用的，后期治疗费用由谁承担？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1213条"
+  },
+  {
+    "id": "unbiased100-lexrag-891-t5",
+    "question": "前情咨询：格式合同中的不公平条款未明确说明，是否可以主张条款无效？；对格式条款有争议怎么办？；美容过程中造成我损伤的，我向谁主张赔偿？\n当前追问：办卡后没给我收据怎么办？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "消费者权益保护法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：消费者权益保护法第22条"
+  },
+  {
+    "id": "unbiased100-lexrag-940-t4",
+    "question": "前情咨询：同一件土地证明与证言那个比较有法律力度。；那证书一定要是原件吗？；那开庭的时候，证人要去吗？\n当前追问：证人出庭费用怎么办？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民事诉讼法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民事诉讼法第77条"
+  },
+  {
+    "id": "unbiased100-lexrag-947-t5",
+    "question": "前情咨询：如果第一继承人放弃继承，第二继承人需要承担被继承人的债务吗？；继承是不是有什么特殊保留的份额之类的东西？；如果前面的人说自己放弃继承了是不是就有效？\n当前追问：那我继承他的钱，是不是他的所有债我也要管？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1161条"
+  },
+  {
+    "id": "unbiased100-lexrag-294-t2",
+    "question": "前情咨询：夫妻双方都同意离婚，但男方有病，这样的可以离婚嘛?\n当前追问：申请离婚登记的三十天内可以撤销申请吗？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1077条"
+  },
+  {
+    "id": "unbiased100-lexrag-462-t2",
+    "question": "前情咨询：一个多月前从xx快递向郑州寄东西未填写保价，到转运中心后东西没了下落。\n当前追问：我的损失怎么算？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第833条"
+  },
+  {
+    "id": "unbiased100-lexrag-967-t2",
+    "question": "前情咨询：股权转让本人不到场签字，工商局授理了，合法吗?\n当前追问：股权转让未办理股权变更登记手续，如何处理？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "公司法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：公司法第86条"
+  },
+  {
+    "id": "unbiased100-lexrag-772-t5",
+    "question": "前情咨询：在什么情况下我会失去继承权？；遗嘱见证人的资格和义务是怎样的？；遗嘱见证人承担哪些法律责任？\n当前追问：遗嘱无效之后怎么办？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1154条"
+  },
+  {
+    "id": "unbiased100-lexrag-797-t4",
+    "question": "前情咨询：离婚协议要如何写，一个女儿，没有财产。；如果我和他协议不成，法院会如何判断女儿的抚养权？；如果我抚养女儿，对方会给多少钱？\n当前追问：抚养费会给多久？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "最高人民法院关于适用《民法典》婚姻家庭编的解释（一）"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：最高人民法院关于适用《民法典》婚姻家庭编的解释（一）第53条"
+  },
+  {
+    "id": "unbiased100-lexrag-594-t4",
+    "question": "前情咨询：遇拆迁，拆迁人应向被拆迁人提供哪些资料才是合法拆迁啊。；拆迁是否可以获得补偿？；可以获得哪些补偿？\n当前追问：政府要求先搬迁再给予补偿，是否合法？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "国有土地上房屋征收与补偿条例"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：国有土地上房屋征收与补偿条例第27条"
+  },
+  {
+    "id": "unbiased100-lexrag-865-t3",
+    "question": "前情咨询：我是XX公司的，在单位出的工伤，还没有工伤鉴定，工资应该怎样发放。；工伤休息期间是否有权要求单位支付工资？\n当前追问：休息期间能够正常领取工资的期间多长？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "工伤保险条例"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：工伤保险条例第33条"
+  },
+  {
+    "id": "unbiased100-lexrag-729-t2",
+    "question": "前情咨询：遗嘱人不能以自书、录音、口头遗嘱撤销或变更公证遗嘱。\n当前追问：如何变公证遗嘱？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1142条"
+  },
+  {
+    "id": "unbiased100-lexrag-730-t4",
+    "question": "前情咨询：在不知情的情况下为其做了担保人，可是已经过了4个月，该怎么处理。；如何解除担保责任？；担保人承担哪些法律责任？\n当前追问：可以撤销担保合同吗？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第148条"
+  },
+  {
+    "id": "unbiased100-lexrag-711-t4",
+    "question": "前情咨询：给私人老板做工没有合同，老板以种种理由挑剔不发工资并赖账怎么办？；如果对仲裁结果不满意，向法院起诉，需要准备哪些具体的证据来证明我和老板之间存在劳动关系？；如果不仅未签订书面劳动合同，也没有约定每月工资，应如何计算需追偿的工资？\n当前追问：经济困难，是否可以请家人或朋友作为我的诉讼代理人？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民事诉讼法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民事诉讼法第61条"
+  },
+  {
+    "id": "unbiased100-lexrag-595-t5",
+    "question": "前情咨询：我是否可以请人民法院帮调取证据？；我的近亲属是否可以代为告诉？；是否有权要求返还手机？\n当前追问：司机归还手机和解的，是否可以撤回告诉？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "最高人民法院关于适用《刑事诉讼法》的解释"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：最高人民法院关于适用《刑事诉讼法》的解释第329条"
+  },
+  {
+    "id": "unbiased100-lexrag-841-t4",
+    "question": "前情咨询：母亲单位的房改房，是否有权遗嘱给三个子女中的一人。；其他子女是否有权利对遗嘱提出异议？；遗嘱必须经过公证吗？\n当前追问：如果没有立遗嘱，房产如何分配？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1127条"
+  },
+  {
+    "id": "unbiased100-lexrag-308-t3",
+    "question": "前情咨询：建筑法中, 房屋的主体结构工程包括哪些?；承包人将主体结构工程转包给其他人的后果？\n当前追问：主体结构工程存在质量问题的责任承担？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第801条"
+  },
+  {
+    "id": "unbiased100-lexrag-237-t5",
+    "question": "前情咨询：如果单位不承认属于工伤，我该怎么办？；如果单位拒绝支付工伤医疗费，我是否可以申请先予执行？；如果单位对工伤鉴定结果有异议，我该如何维护自己的权益？\n当前追问：我是否可以直接向人民法院提起诉讼？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "劳动争议调解仲裁法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：劳动争议调解仲裁法第5条"
+  },
+  {
+    "id": "unbiased100-lexrag-595-t3",
+    "question": "前情咨询：苹果8p手机在出租车上丢失。现在一些证据指向司机才是最大嫌疑人。；我是否可以请人民法院帮调取证据？\n当前追问：我的近亲属是否可以代为告诉？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "最高人民法院关于适用《刑事诉讼法》的解释"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：最高人民法院关于适用《刑事诉讼法》的解释第317条"
+  },
+  {
+    "id": "unbiased100-lexrag-867-t2",
+    "question": "前情咨询：15年的营业执照注消，需要办国税地税证明吗？当初就沒办过这些。\n当前追问：未按期限解缴税款会有什么后果？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "税收征收管理法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：税收征收管理法第32条"
+  },
+  {
+    "id": "unbiased100-lexrag-195-t4",
+    "question": "前情咨询：银行因自身原因延期行使抵押权有哪些法律风险?；银行可以和债务人协商取得抵押物权利或者折价吗？；银行可以协商改变抵押顺位或者放弃抵押吗？\n当前追问：又有抵押权又有质权的财产，清场次序是什么样的？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第415条"
+  },
+  {
+    "id": "unbiased100-lexrag-478-t4",
+    "question": "前情咨询：就是我想问一下啊，我们这条街是有物业管理的。；服务很垃圾，我可以不给钱吗？；我可以告他们吗？\n当前追问：可以换他们吗？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第278条"
+  },
+  {
+    "id": "unbiased100-lexrag-863-t3",
+    "question": "前情咨询：给浙江的一个老板干工地。现在要工资他就是一天一天的拖。；因拖欠工资，我解除劳动合同可以主张经济补偿吗？\n当前追问：经济补偿如何计算？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "劳动合同法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：劳动合同法第47条"
+  },
+  {
+    "id": "unbiased100-lexrag-289-t3",
+    "question": "前情咨询：你好，双方想离婚，男方骗女方叫代款做生意，双方离婚了，贷款钱可以由男方还不?；除个人债务外，是否需要对其他共同债务承担责任？\n当前追问：离婚协议中是否可以对共同债务的承担责任进行协商？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1089条"
+  },
+  {
+    "id": "unbiased100-lexrag-30-t3",
+    "question": "前情咨询：因为犯了妨碍公务行为罪。别抓了。可以取保候审吗。；妨碍公务罪的取保候审有哪些限制\n当前追问：妨碍公务罪的量刑标准是什么",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "刑法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：刑法第277条"
+  },
+  {
+    "id": "unbiased100-lexrag-363-t2",
+    "question": "前情咨询：单位被城市棚户区改造整体征收达不到退休年龄的在职职工怎么办。\n当前追问：单位整体征收后，职工是否有失业保险保障",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "社会保险法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：社会保险法第45条"
+  },
+  {
+    "id": "unbiased100-lexrag-473-t5",
+    "question": "前情咨询：那我是不是什么都可以委托给他？；他要经常汇报吗？；可以随时撤销吗？\n当前追问：那什么时候终结呀？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第173条"
+  },
+  {
+    "id": "unbiased100-lexrag-834-t5",
+    "question": "前情咨询：哪些途径维护自己的合法权益？；补偿标准不合理怎么办？；征收过程中，哪些权利应得到保障？\n当前追问：如果协商不成功，我可以提起什么诉讼？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "行政诉讼法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：行政诉讼法第12条"
+  },
+  {
+    "id": "unbiased100-lexrag-759-t4",
+    "question": "前情咨询：骗三千、然后有返一千因该什么定罪法、会判什么罪?；返还部分钱是否会减轻处罚？；如果对方认罪，是否会影响判刑？\n当前追问：取得原谅呢？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "最高人民法院、最高人民检察院关于办理诈骗刑事案件具体应用法律若干问题的解释"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：最高人民法院、最高人民检察院关于办理诈骗刑事案件具体应用法律若干问题的解释第3条"
+  },
+  {
+    "id": "unbiased100-lexrag-683-t5",
+    "question": "前情咨询：如果我已经进入新单位，而新单位没有给我缴纳社保费用怎么办？；如果我此次属于工伤，那么新单位是否需要承担我的医药费？；如果社会保险关系转移已经完成，而我现在无业，是否还能享受之前的社保？\n当前追问：我自己是否能缴纳社保费用？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "社会保险法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：社会保险法第58条"
+  },
+  {
+    "id": "unbiased100-lexrag-945-t4",
+    "question": "前情咨询：女儿在不知情跟人家怀孕生了个孩子，户口怎么报。；如果孩子的父亲不愿意提供身份证明，影响户口登记吗？；如果孩子的父亲是外国人，户口登记需要额外提供什么材料？\n当前追问：非婚的孩子是不是和婚内生的不一样？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1071条"
+  },
+  {
+    "id": "unbiased100-lexrag-698-t3",
+    "question": "前情咨询：我爸在下班的路上被车撞了，到现在还在住院，对方未支付任何费用，怎么办？；该情况下，对方应该承担哪些法律责任？\n当前追问：如果对方驾驶的车辆是向他人借用的，那么车主是否需要承担责任？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1209条"
+  },
+  {
+    "id": "unbiased100-lexrag-928-t3",
+    "question": "前情咨询：在律师事务所做的公证遗嘱是否在产生继承2个月内办继承公证。；遗嘱一定要指定遗嘱执行人吗？\n当前追问：那没有怎么办呢？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1145条"
+  },
+  {
+    "id": "unbiased100-lexrag-899-t3",
+    "question": "前情咨询：朋友欠了50000没还。有借条。不知道还能不能要回来。；超过三年了，怎么办？\n当前追问：我已经起诉了，法院没说有这事啊？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第193条"
+  },
+  {
+    "id": "unbiased100-lexrag-600-t4",
+    "question": "前情咨询：我们刚离婚了，惊人说和有想复婚，听说要罚款是真的吗？复婚要什么手续。；如何办理变更婚姻状态登记？；婚前有重大疾病而隐瞒的，如何处理？\n当前追问：申请离婚登记的三十天内可以撤销申请吗？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1077条"
+  },
+  {
+    "id": "unbiased100-lexrag-888-t2",
+    "question": "前情咨询：打算离婚，男方要求净身出户，那男方的保险是归男方，还是女方。\n当前追问：如果在离婚后发现他隐藏了财产信息，我该怎么办？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1092条"
+  },
+  {
+    "id": "unbiased100-lexrag-502-t5",
+    "question": "前情咨询：谁都要交税吗？；那是我直接叫吗？；那我自己申报吗？\n当前追问：企业没按时交怎么办？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "税收征收管理法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：税收征收管理法第32条"
+  },
+  {
+    "id": "unbiased100-lexrag-792-t5",
+    "question": "前情咨询：如果违反了取保候审的规定，保证金会被没收吗？；什么情况可以取保候审？；如果没有违反取保候审的规定，保证金会在什么时候退还？\n当前追问：提供保证人需要符合哪些条件？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "刑事诉讼法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：刑事诉讼法第69条"
+  },
+  {
+    "id": "unbiased100-lexrag-539-t2",
+    "question": "前情咨询：我和几位工友在郑州市，跟滑县的小老板C干了￣年的外墙保温的工程。\n当前追问：他不给钱，我也怀疑他会跑怎么办？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民事诉讼法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民事诉讼法第103条"
+  },
+  {
+    "id": "unbiased100-lexrag-582-t2",
+    "question": "前情咨询：你好，请问孩子四个月想离婚，孩子判给谁？孩子喝母乳，妈妈没有在上班。\n当前追问：如果我和他离婚，孩子的抚养费怎么计算？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1085条"
+  },
+  {
+    "id": "unbiased100-lexrag-264-t3",
+    "question": "前情咨询：你好我想咨询离婚的问题。；我需要提供哪些证据来证明我们感情确已破裂？\n当前追问：他在离婚前有隐藏或转移共同财产的行为，我应该如何应对？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第1092条"
+  },
+  {
+    "id": "unbiased100-lexrag-890-t2",
+    "question": "前情咨询：请问工会经费发福利不足，行政可以给予补助吗？工会从其他应付款列支。\n当前追问：工会经费来源哪里？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "工会法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：工会法第43条"
+  },
+  {
+    "id": "unbiased100-lexrag-291-t4",
+    "question": "前情咨询：请问别人向我借钱是打借条还是欠条，哪种受法律保护。；未写明还款日期，是否可以在任何时候要求还款？；借款人拖延还款，如何救济？\n当前追问：是否可以申请借款展期",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第678条"
+  },
+  {
+    "id": "unbiased100-lexrag-585-t5",
+    "question": "前情咨询：未签劳动合同是否可以主张二倍工资？；公司要求签合同，我拒绝签的，有什么后果？；超过一年未订立书面劳动合同是否可以要求签订无固定期限劳动合同？\n当前追问：我提前劳动仲裁的时效是多长？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "劳动争议调解仲裁法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：劳动争议调解仲裁法第27条"
+  },
+  {
+    "id": "unbiased100-lexrag-454-t5",
+    "question": "前情咨询：如果他说只是借，不是给，怎么办？；他说他后悔了可以不？；游戏装备和实际财产是一样的吗？\n当前追问：那他是不是只要说给我，就必须给我？不管东西在没在我手里",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第658条"
+  },
+  {
+    "id": "unbiased100-lexrag-878-t5",
+    "question": "前情咨询：物业可以停止供电、供水催交物业费吗？；物业费的收取与服务内容不相符，怎么办？；我不享受物业服务可以不交物业费吗？\n当前追问：物业服务期满后未续订的，怎么办？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第948条"
+  },
+  {
+    "id": "unbiased100-lexrag-34-t5",
+    "question": "前情咨询：如果村书记违法卖地应承担什么责任；如何追回非法出售的宅基地；外村人是否有权购买宅基地\n当前追问：没有刑事责任吗？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "刑法"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：刑法第228条"
+  },
+  {
+    "id": "unbiased100-lexrag-780-t3",
+    "question": "前情咨询：我给网友买了一台电脑显示屏，价值一千多，可以要回来吗？；如果我和网友约定了条件但没有达成，我能否要求他退还电脑显示屏的钱？\n当前追问：如果存在误解才赠与，可以要求退还吗？",
+    "category": "无偏双盲黄金集·LexRAG",
+    "difficulty": "高",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "LexRAG"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条：民法典第147条"
+  },
+  {
+    "id": "unbiased100-temporal-01",
+    "question": "我在2019年给朋友借款签了保证合同，但合同里没有约定保证方式，现在债权人起诉我，我是承担一般保证还是连带责任保证？",
+    "category": "无偏双盲黄金集·TemporalGold",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "TemporalGold"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典",
+      "最高人民法院关于适用《中华人民共和国民法典》时间效力的若干规定"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条："
+  },
+  {
+    "id": "unbiased100-temporal-02",
+    "question": "我们公司是2022年5月设立的有限责任公司，章程约定2040年实缴注册资本，现在新公司法生效了，我们必须5年内缴足吗？",
+    "category": "无偏双盲黄金集·TemporalGold",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "TemporalGold"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "公司法",
+      "最高人民法院关于适用《中华人民共和国公司法》时间效力的若干规定"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条："
+  },
+  {
+    "id": "unbiased100-temporal-03",
+    "question": "我在2023年3月把未届出资期限的股权转让给了别人，现在公司欠债还不上，债权人能按新公司法要求我承担补充责任吗？",
+    "category": "无偏双盲黄金集·TemporalGold",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "TemporalGold"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "公司法",
+      "最高人民法院关于适用《中华人民共和国公司法》时间效力的若干规定"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条："
+  },
+  {
+    "id": "unbiased100-temporal-04",
+    "question": "我在2018年6月签订的房屋租赁合同发生违约纠纷，一直持续到2022年才起诉，应当适用旧合同法还是民法典？",
+    "category": "无偏双盲黄金集·TemporalGold",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "TemporalGold"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典",
+      "最高人民法院关于适用《中华人民共和国民法典》时间效力的若干规定"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条："
+  },
+  {
+    "id": "unbiased100-temporal-05",
+    "question": "我2020年8月在某工厂发生侵权人身损害，当时还没施行民法典，现在起诉索赔适用什么法律？",
+    "category": "无偏双盲黄金集·TemporalGold",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "TemporalGold"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典",
+      "最高人民法院关于适用《中华人民共和国民法典》时间效力的若干规定"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条："
+  },
+  {
+    "id": "unbiased100-temporal-06",
+    "question": "2019年10月夫妻双方签了离婚协议约定财产分割，现在一方反悔起诉，离婚财产分割应照顾无过错方权益吗？",
+    "category": "无偏双盲黄金集·TemporalGold",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "TemporalGold"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典",
+      "最高人民法院关于适用《中华人民共和国民法典》时间效力的若干规定"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条："
+  },
+  {
+    "id": "unbiased100-temporal-07",
+    "question": "我们公司2021年成立，注册资本认缴期限到2035年，现在公司欠债无力偿还但还没破产，债权人能否要求股东出资加速到期？",
+    "category": "无偏双盲黄金集·TemporalGold",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "TemporalGold"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "公司法",
+      "最高人民法院关于适用《中华人民共和国公司法》时间效力的若干规定"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条："
+  },
+  {
+    "id": "unbiased100-temporal-08",
+    "question": "前情咨询：你好，律师我问一下对方走了一个月不想离婚还要个过个的咋办呢。\n当前追问：法院在分割财产时会考虑什么因素？",
+    "category": "无偏双盲黄金集·TemporalGold",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "TemporalGold"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条："
+  },
+  {
+    "id": "unbiased100-temporal-09",
+    "question": "父母在婚后全款出资给子女买房并登记在自己子女名下，离婚时这套房子法院怎么分割？",
+    "category": "无偏双盲黄金集·TemporalGold",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "TemporalGold"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "民法典",
+      "最高人民法院关于适用《中华人民共和国民法典》婚姻家庭编的解释（二）"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条："
+  },
+  {
+    "id": "unbiased100-temporal-10",
+    "question": "2025年10月入职的公司和员工口头约定不缴社保改为每月发社保补贴，员工离职后可以要求公司支付经济补偿吗？",
+    "category": "无偏双盲黄金集·TemporalGold",
+    "difficulty": "中",
+    "tags": [
+      "无偏黄金集100x100",
+      "检索器盲审",
+      "Qwen+DeepSeek双审",
+      "TemporalGold"
+    ],
+    "expected_intent": "法律咨询",
+    "expected_laws": [
+      "劳动合同法",
+      "最高人民法院关于审理劳动争议案件适用法律问题的解释（二）"
+    ],
+    "quality_threshold": 82,
+    "notes": "100% 检索器盲审 + qwen3.8-max/deepseek-chat 跨厂商双盲复核；期望法条："
+  }
+]

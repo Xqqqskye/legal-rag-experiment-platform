@@ -1,7 +1,7 @@
 {
-  "schema_version": "legal_hierar_graph_v1 (LegalGraphRAG 3-Layer)",
-  "built_at": "2026-12-09T22:08:45+08:00",
-  "elapsed_sec": 19.468,
+  "schema_version": "legal_hierar_graph_v2 (LegalGraphRAG 3-Layer + SAT-Graph Temporal)",
+  "built_at": "2026-12-10T19:32:01+08:00",
+  "elapsed_sec": 15.114,
   "output_dir": "E:\\LLMall\\数据集+代码\\data\\indexes\\law_hierar_graph",
   "rule_layer": {
     "unique_laws": 502,
@@ -68,6 +68,18 @@
         "art:香港特别行政区维护国家安全法:55",
         5
       ]
+    ]
+  },
+  "temporal_layer": {
+    "norm_slots": 29854,
+    "has_version_edges": 29854,
+    "interprets_edges": 932,
+    "ji_clauses_linked_to_parent": 730,
+    "supersedes_edges": 44,
+    "amends_transitional_edges": 36,
+    "laws_with_transitional_rules": [
+      "民法典",
+      "公司法"
     ]
   },
   "ontology_layer": {
@@ -157,6 +169,6 @@
     "case_to_article_edges": 1319,
     "articles_linked_to_cases": 673
   },
-  "total_typed_edges": 106276,
+  "total_typed_edges": 137142,
   "meta_jsonl_enriched_rows": 30109
 }

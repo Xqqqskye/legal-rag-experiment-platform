@@ -413,6 +413,47 @@ def resolve_rrf_weights(
     return lexical_w, float(dense_weight)
 
 
+def apply_hierarchy_diversity_cap(
+    candidates: list[dict],
+    *,
+    query: str = "",
+    max_per_ji: int = 2,
+    top_window: int = 5,
+) -> list[dict]:
+    """Prevent any single judicial interpretation (hierarchy_rank >= 4) from crowding out
+    parent Basic Laws within the Top-K ranking window unless explicitly named in the query.
+
+    Deferred 3rd+ clauses from the same judicial interpretation are placed cleanly right
+    after ``top_window`` (never deleted), preserving Top-10 recall while protecting Top-5.
+    """
+    if max_per_ji <= 0 or top_window <= 0 or len(candidates) <= max_per_ji:
+        return candidates
+    clean_q = re.sub(r"\s+", "", str(query or ""))
+    head: list[dict] = []
+    deferred: list[dict] = []
+    ji_counts: dict[str, int] = {}
+    idx = 0
+    while idx < len(candidates) and len(head) < top_window:
+        item = candidates[idx]
+        idx += 1
+        corpus = str(item.get("corpus") or "law")
+        law_name = str(item.get("law_name") or "").strip()
+        try:
+            hr = int(item.get("hierarchy_rank") or 0)
+        except (TypeError, ValueError):
+            hr = 0
+        is_ji = corpus == "law" and (hr >= 4 or "解释" in law_name or "若干规定" in law_name)
+        explicitly_asked = bool(law_name) and (law_name in clean_q or (len(law_name) >= 6 and law_name[-6:] in clean_q))
+        if is_ji and law_name and not explicitly_asked:
+            cnt = ji_counts.get(law_name, 0)
+            if cnt >= max_per_ji:
+                deferred.append(item)
+                continue
+            ji_counts[law_name] = cnt + 1
+        head.append(item)
+    return head + deferred + candidates[idx:]
+
+
 def rrf_candidates(
     bm25: list[dict],
     dense: list[dict],
@@ -423,6 +464,7 @@ def rrf_candidates(
     query: str = "",
     bm25_weight: float | None = None,
     dense_weight: float = 1.0,
+    max_per_ji: int | None = None,
 ) -> list[dict]:
     combined: dict[str, dict] = {}
     lexical_w, semantic_w = resolve_rrf_weights(query, bm25_weight=bm25_weight, dense_weight=dense_weight)
@@ -457,6 +499,7 @@ def rrf_candidates(
                 "parent_id", "article_ids", "article_number", "article_display",
                 "law_id", "law_name", "law_group", "rel_path", "path", "status",
                 "hierarchy_rank", "effective_date", "expiry_date", "is_procedural",
+                "norm_slot_id", "version_id", "temporal_status", "parent_law_key",
                 "case_id", "section_parent_id", "chunk_type", "case_type",
                 "section", "summary_type", "source",
             ):
@@ -465,11 +508,75 @@ def rrf_candidates(
                     item.setdefault(field, value)
             if source_name.startswith("case_"):
                 item["corpus"] = "case"
-    return sorted(combined.values(), key=lambda item: item["rrf"], reverse=True)
+    ranked = sorted(combined.values(), key=lambda item: item["rrf"], reverse=True)
+    cap = int(os.getenv("RRF_MAX_PER_JI", "2")) if max_per_ji is None else int(max_per_ji)
+    if cap > 0:
+        ranked = apply_hierarchy_diversity_cap(ranked, query=query, max_per_ji=cap, top_window=5)
+    return ranked
 
 
-def retrieve_multiple_queries(es, model, queries, *, include_dense, include_bm25, include_cases):
-    """Batch dense encoding and fuse each retrieval branch across query ranks."""
+_OVERREACH_RELATION_RULES: tuple[tuple[str, re.Pattern[str], re.Pattern[str]], ...] = (
+    (
+        "婚姻关系越界",
+        re.compile(r"(?:婚姻关系|夫妻共同财产|夫妻共同债务|离婚财产|离婚纠纷|协议离婚|诉讼离婚)"),
+        re.compile(r"(?:结婚|配偶|老公|老婆|丈夫|妻子|夫妻|离婚|婚姻|彩礼|婚前|婚后)"),
+    ),
+    (
+        "家庭暴力越界",
+        re.compile(r"(?:家庭暴力|反家庭暴力法|家暴)"),
+        re.compile(r"(?:结婚|配偶|老公|老婆|丈夫|妻子|夫妻|家庭成员|共同生活|同居|父母|子女|家暴|家庭暴力)"),
+    ),
+    (
+        "刑事定性越界",
+        re.compile(r"(?:故意杀人罪|抢劫罪|强奸罪|合同诈骗罪|集资诈骗罪|职务侵占罪|挪用资金罪|刑事犯罪|追究刑事责任)"),
+        re.compile(r"(?:犯罪|刑法|判刑|坐牢|刑事|立案|警察|报警|公安|持刀|杀|抢劫|强奸|诈骗|盗窃|重伤|轻伤|伤残|殴打|打了我|骗)"),
+    ),
+    (
+        "破产与股东责任越界",
+        re.compile(r"(?:破产清算|股东连带责任|刺破公司面纱|抽逃出资)"),
+        re.compile(r"(?:公司|股东|破产|清算|法人|注册资本|出资|股权|实控人|老板跑路)"),
+    ),
+)
+
+
+def filter_overreach_queries(
+    anchor_query: str,
+    sub_queries: list[str],
+    *,
+    context_text: str = "",
+) -> tuple[list[str], list[dict[str, str]]]:
+    """Block rewritten sub-queries that hallucinate high-stakes legal relations absent from source."""
+    source_scope = f"{anchor_query} {context_text}"
+    kept: list[str] = []
+    blocked: list[dict[str, str]] = []
+    for raw in sub_queries:
+        cand = str(raw or "").strip()
+        if not cand:
+            continue
+        violated_rule = ""
+        for rule_name, overreach_re, prerequisite_re in _OVERREACH_RELATION_RULES:
+            if overreach_re.search(cand) and not prerequisite_re.search(source_scope):
+                violated_rule = rule_name
+                break
+        if violated_rule:
+            blocked.append({"query": cand, "reason": violated_rule})
+        else:
+            kept.append(cand)
+    return kept, blocked
+
+
+def retrieve_multiple_queries(
+    es,
+    model,
+    queries,
+    *,
+    include_dense,
+    include_bm25,
+    include_cases,
+    query_weights: list[float] | None = None,
+    drift_threshold: float | None = None,
+):
+    """Batch dense encoding and fuse each retrieval branch across query ranks with anchor weighting and cosine drift gating."""
     if len(queries) == 1:
         return retrieve_evidence(
             es, model, queries[0], include_dense=include_dense,
@@ -484,23 +591,38 @@ def retrieve_multiple_queries(es, model, queries, *, include_dense, include_bm25
     degraded: dict[str, str] = {}
     lexical_timeout = float(os.getenv("LEXICAL_TIMEOUT_SECONDS", "8"))
     dense_timeout = float(os.getenv("DENSE_TIMEOUT_SECONDS", "15"))
-    branches = {name: [] for name in ("law_bm25", "law_dense", "case_bm25", "case_dense")}
+    default_exp_weight = float(os.getenv("MULTI_QUERY_EXPANSION_WEIGHT", "0.40"))
+    eff_threshold = (
+        float(drift_threshold)
+        if drift_threshold is not None
+        else float(os.getenv("REWRITE_DRIFT_COS_THRESHOLD", "0.35"))
+    )
+    if query_weights is not None and len(query_weights) == len(queries):
+        effective_weights = [max(0.0, float(w)) for w in query_weights]
+    else:
+        effective_weights = [1.0] + [default_exp_weight] * (len(queries) - 1)
+
+    branches: dict[str, list[tuple[int, list[dict]]]] = {
+        name: [] for name in ("law_bm25", "law_dense", "case_bm25", "case_dense")
+    }
+    drift_filtered: list[dict[str, Any]] = []
+    query_cosines: list[float] = [1.0] + [1.0] * (len(queries) - 1)
     had_timeout = False
     pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="query-retrieval")
     try:
         encoding = pool.submit(measured, lambda: model.encode(queries, normalize_embeddings=True)) if include_dense else None
         lexical_jobs = []
         if include_bm25:
-            for query in queries:
-                lexical_jobs.append(("law_bm25", pool.submit(
+            for q_idx, query in enumerate(queries):
+                lexical_jobs.append((q_idx, "law_bm25", pool.submit(
                     measured, lambda query=query: retrieve(es, model, query, include_dense=False)[0]
                 )))
                 if include_cases:
-                    lexical_jobs.append(("case_bm25", pool.submit(measured, lambda query=query: retrieve_case_bm25(es, model, query))))
-        for name, job in lexical_jobs:
+                    lexical_jobs.append((q_idx, "case_bm25", pool.submit(measured, lambda query=query: retrieve_case_bm25(es, model, query))))
+        for q_idx, name, job in lexical_jobs:
             try:
                 hits, duration = job.result(timeout=lexical_timeout)
-                branches[name].append(hits)
+                branches[name].append((q_idx, hits))
                 timings[name] = round(timings.get(name, 0) + duration, 4)
             except FutureTimeoutError:
                 had_timeout = True
@@ -510,12 +632,34 @@ def retrieve_multiple_queries(es, model, queries, *, include_dense, include_bm25
         if encoding is not None:
             try:
                 vectors, timings["query_embedding"] = encoding.result(timeout=dense_timeout)
+                # Semantic cosine drift gate against index-0 anchor query (0ms, 0 extra API calls)
+                if eff_threshold > 0 and len(vectors) == len(queries):
+                    anchor_vec = np.asarray(vectors[0], dtype=np.float32).reshape(-1)
+                    anchor_norm = float(np.linalg.norm(anchor_vec))
+                    if anchor_norm > 0:
+                        for q_idx in range(1, len(queries)):
+                            sub_vec = np.asarray(vectors[q_idx], dtype=np.float32).reshape(-1)
+                            sub_norm = float(np.linalg.norm(sub_vec))
+                            sim = float(np.dot(anchor_vec, sub_vec) / (anchor_norm * sub_norm)) if sub_norm > 0 else 0.0
+                            query_cosines[q_idx] = round(sim, 4)
+                            if sim < eff_threshold:
+                                effective_weights[q_idx] = 0.0
+                                drift_filtered.append(
+                                    {"query": queries[q_idx], "cosine": round(sim, 4), "threshold": eff_threshold, "action": "dropped"}
+                                )
                 indexes = [("law_dense", model.law_index, int(os.getenv("QWEN37_LAW_TOPK", "10")))]
                 if include_cases:
                     indexes.append(("case_dense", model.case_index, int(os.getenv("QWEN37_CASE_TOPK", "8"))))
                 for name, index, top_k in indexes:
                     try:
-                        branches[name], timings[name] = measured(lambda index=index, top_k=top_k: [index.search(vector, top_k) for vector in vectors])
+                        def _search_active(index=index, top_k=top_k):
+                            out = []
+                            for q_idx, vector in enumerate(vectors):
+                                if effective_weights[q_idx] <= 0:
+                                    continue
+                                out.append((q_idx, index.search(vector, top_k)))
+                            return out
+                        branches[name], timings[name] = measured(_search_active)
                     except Exception as exc:
                         degraded[name] = str(exc)[:180]
             except FutureTimeoutError:
@@ -527,12 +671,18 @@ def retrieve_multiple_queries(es, model, queries, *, include_dense, include_bm25
         pool.shutdown(wait=not had_timeout, cancel_futures=had_timeout)
     if degraded:
         timings["degraded_branches"] = degraded
+    if drift_filtered:
+        timings["drift_filtered"] = drift_filtered
+    timings["query_cosines"] = query_cosines
 
     rrf_k = max(1, int(os.getenv("RRF_K", "60")))
 
-    def merge(lists):
+    def merge(indexed_lists):
         combined = {}
-        for hits in lists:
+        for q_idx, hits in indexed_lists:
+            w = effective_weights[q_idx] if 0 <= q_idx < len(effective_weights) else 1.0
+            if w <= 0:
+                continue
             seen = set()
             for rank, hit in enumerate(hits, start=1):
                 key = (hit.get("_source") or {}).get("chunk_id") or hit.get("_id")
@@ -540,7 +690,7 @@ def retrieve_multiple_queries(es, model, queries, *, include_dense, include_bm25
                     continue
                 seen.add(key)
                 entry, score = combined.get(key, (hit, 0.0))
-                combined[key] = (entry, score + 1 / (rrf_k + rank))
+                combined[key] = (entry, score + w / (rrf_k + rank))
         return [dict(hit, _score=score) for hit, score in sorted(combined.values(), key=lambda entry: -entry[1])]
 
     law, dense, cases, case_dense = (merge(lists) for lists in branches.values())

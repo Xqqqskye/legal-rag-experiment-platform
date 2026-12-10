@@ -39,6 +39,236 @@ sys.path.insert(0, str(ROOT))
 from server.law_graph import extract_references, normalize_law_key, parse_article_number
 
 # ---------------------------------------------------------------------------
+# SAT-Graph Temporal Versioning & Norm-Evolution Mapping Rules
+# ---------------------------------------------------------------------------
+
+# Judicial Interpretation title -> Parent Basic Law key
+_JI_PARENT_LAW_RE = re.compile(
+    r"(?:关于适用|关于审理|关于办理).*?《(?:中华人民共和国)?([^《》]{2,24}?(?:法典|法))》"
+)
+_JI_TOPIC_PARENT_HINTS: tuple[tuple[str, str], ...] = (
+    ("劳动争议", "劳动合同法"),
+    ("民间借贷", "民法典"),
+    ("买卖合同", "民法典"),
+    ("建设工程施工合同", "民法典"),
+    ("城镇房屋租赁合同", "民法典"),
+    ("人身损害赔偿", "民法典"),
+    ("旅游纠纷", "民法典"),
+    ("食品药品纠纷", "食品安全法"),
+    ("网络消费纠纷", "消费者权益保护法"),
+    ("预付式消费", "消费者权益保护法"),
+    ("商品房买卖合同", "民法典"),
+    ("婚姻家庭编", "民法典"),
+    ("合同编通则", "民法典"),
+    ("侵权责任编", "民法典"),
+    ("物权编", "民法典"),
+    ("担保制度", "民法典"),
+    ("时间效力", "民法典"),
+)
+
+# High-value topic-level INTERPRETS links when a judicial interpretation details a core parent article
+# without quoting the article number verbatim in the clause text.
+_JI_SEMANTIC_PARENT_ARTICLES: tuple[tuple[str, str, tuple[str, ...], int], ...] = (
+    # 婚姻家庭编司法解释（一/二） -> 民法典婚姻家庭编核心母法
+    ("婚姻家庭编", "民法典", ("分割", "共同财产", "房产", "房屋", "出资", "股权", "增值", "给予", "赠与"), 1087),
+    ("婚姻家庭编", "民法典", ("夫妻共同财产", "婚姻关系存续期间", "收益", "投资"), 1062),
+    ("婚姻家庭编", "民法典", ("抚养权", "抚养费", "直接抚养", "子女", "探望"), 1084),
+    ("婚姻家庭编", "民法典", ("共同债务", "共签", "日常生活需要"), 1064),
+    ("婚姻家庭编", "民法典", ("重婚", "同居", "家暴", "家庭暴力", "过错", "损害赔偿"), 1091),
+    ("婚姻家庭编", "民法典", ("彩礼", "返还", "缔结婚姻"), 1042),
+    ("婚姻家庭编", "民法典", ("离婚协议", "撤销", "隐藏", "转移", "变卖"), 1092),
+    # 合同编通则司法解释 -> 民法典合同编核心母法
+    ("合同编通则", "民法典", ("格式条款", "提示", "说明义务"), 496),
+    ("合同编通则", "民法典", ("违约金", "过分高于", "适当减少", "调整"), 585),
+    ("合同编通则", "民法典", ("解除", "合同目的不能实现", "根本违约"), 563),
+    ("合同编通则", "民法典", ("情势变更", "重新协商"), 533),
+    ("合同编通则", "民法典", ("代位权", "怠于行使"), 535),
+    ("合同编通则", "民法典", ("撤销权", "明显不合理低价", "无偿"), 538),
+    # 劳动争议司法解释（一/二） -> 劳动合同法核心母法
+    ("劳动争议", "劳动合同法", ("未订立书面劳动合同", "二倍工资", "双倍工资"), 82),
+    ("劳动争议", "劳动合同法", ("竞业限制", "经济补偿", "保密"), 23),
+    ("劳动争议", "劳动合同法", ("无固定期限", "连续订立二次"), 14),
+    ("劳动争议", "劳动合同法", ("社会保险", "不缴纳", "经济补偿"), 38),
+    ("劳动争议", "劳动合同法", ("违法解除", "赔偿金", "继续履行"), 48),
+    ("劳动争议", "劳动合同法", ("加班", "劳动报酬", "工资"), 30),
+    # 担保制度司法解释 -> 民法典担保核心母法
+    ("担保制度", "民法典", ("一般保证", "连带责任保证", "没有约定"), 686),
+    ("担保制度", "民法典", ("从属性", "主合同无效", "担保合同无效"), 682),
+    ("担保制度", "民法典", ("越权担保", "法定代表人", "决议"), 504),
+    # 民间借贷司法解释 -> 民法典借款合同核心母法
+    ("民间借贷", "民法典", ("利率", "利息", "LPR", "四倍", "高利"), 680),
+    ("民间借贷", "民法典", ("提前还款", "实际借款期间"), 677),
+)
+
+# Curated major Chinese statutory revision SUPERSEDES edges (in addition to 208 case-graph legacy edges)
+_CURATED_SUPERSEDES_EDGES: tuple[dict[str, Any], ...] = (
+    {
+        "modern_law": "公司法",
+        "modern_article": 47,
+        "legacy_law": "公司法（2018修正）",
+        "legacy_article": 28,
+        "effective_date": "2024-07-01",
+        "change_summary": "2023新公司法改完全认缴为5年内缴足出资（旧法第28条无5年上限）",
+        "transitional_law": "最高人民法院关于适用《中华人民共和国公司法》时间效力的若干规定",
+        "transitional_article": 1,
+    },
+    {
+        "modern_law": "公司法",
+        "modern_article": 54,
+        "legacy_law": "公司法（2018修正）",
+        "legacy_article": 28,
+        "effective_date": "2024-07-01",
+        "change_summary": "2023新公司法确立非破产情形下的股东出资加速到期规则",
+        "transitional_law": "最高人民法院关于适用《中华人民共和国公司法》时间效力的若干规定",
+        "transitional_article": 4,
+    },
+    {
+        "modern_law": "公司法",
+        "modern_article": 88,
+        "legacy_law": "公司法（2018修正）",
+        "legacy_article": 71,
+        "effective_date": "2024-07-01",
+        "change_summary": "2023新公司法新增未届出资期限股权转让后原股东补充责任规则（注意2024年底全国人大法工委批复不溯及既往）",
+        "transitional_law": "最高人民法院关于适用《中华人民共和国公司法》时间效力的若干规定",
+        "transitional_article": 4,
+    },
+    {
+        "modern_law": "公司法",
+        "modern_article": 23,
+        "legacy_law": "公司法（2018修正）",
+        "legacy_article": 20,
+        "effective_date": "2024-07-01",
+        "change_summary": "2023新公司法新增横向法人人格否认（关联公司连带责任）",
+        "transitional_law": "最高人民法院关于适用《中华人民共和国公司法》时间效力的若干规定",
+        "transitional_article": 1,
+    },
+    {
+        "modern_law": "民法典",
+        "modern_article": 1087,
+        "legacy_law": "婚姻法",
+        "legacy_article": 39,
+        "effective_date": "2021-01-01",
+        "change_summary": "民法典离婚财产分割新增照顾无过错方权益原则（旧婚姻法39条仅列子女和女方）",
+        "transitional_law": "最高人民法院关于适用《中华人民共和国民法典》时间效力的若干规定",
+        "transitional_article": 1,
+    },
+    {
+        "modern_law": "民法典",
+        "modern_article": 686,
+        "legacy_law": "担保法",
+        "legacy_article": 19,
+        "effective_date": "2021-01-01",
+        "change_summary": "重大反转：民法典将未约定保证方式由旧担保法第19条的连带责任保证改为一般保证",
+        "transitional_law": "最高人民法院关于适用《中华人民共和国民法典》时间效力的若干规定",
+        "transitional_article": 2,
+    },
+    {
+        "modern_law": "民法典",
+        "modern_article": 580,
+        "legacy_law": "合同法",
+        "legacy_article": 110,
+        "effective_date": "2021-01-01",
+        "change_summary": "民法典新增合同僵局下的违约方申请终止合同权利",
+        "transitional_law": "最高人民法院关于适用《中华人民共和国民法典》时间效力的若干规定",
+        "transitional_article": 1,
+    },
+    {
+        "modern_law": "民法典",
+        "modern_article": 1077,
+        "legacy_law": "婚姻法",
+        "legacy_article": 31,
+        "effective_date": "2021-01-01",
+        "change_summary": "民法典新增协议离婚三十日冷静期制度",
+        "transitional_law": "最高人民法院关于适用《中华人民共和国民法典》时间效力的若干规定",
+        "transitional_article": 1,
+    },
+)
+
+_TRANSITIONAL_RULES_BY_LAW: dict[str, dict[str, Any]] = {
+    "民法典": {
+        "effective_date": "2021-01-01",
+        "transitional_law": "最高人民法院关于适用《中华人民共和国民法典》时间效力的若干规定",
+        "default_articles": [1, 2, 3],
+        "legacy_laws": ["合同法", "物权法", "侵权责任法", "婚姻法", "继承法", "担保法", "民法总则", "民法通则", "收养法"],
+    },
+    "公司法": {
+        "effective_date": "2024-07-01",
+        "transitional_law": "最高人民法院关于适用《中华人民共和国公司法》时间效力的若干规定",
+        "default_articles": [1, 4],
+        "legacy_laws": ["公司法（2018修正）"],
+    },
+}
+
+
+def infer_ji_parent_law(law_name: str, hierarchy_rank: int) -> str:
+    """Infer the parent statute key for a judicial interpretation (hierarchy_rank >= 4)."""
+    name = str(law_name or "")
+    if hierarchy_rank < 4 and "解释" not in name and "若干规定" not in name:
+        return ""
+    m = _JI_PARENT_LAW_RE.search(name)
+    if m:
+        return normalize_law_key(m.group(1))
+    for kw, parent_lk in _JI_TOPIC_PARENT_HINTS:
+        if kw in name:
+            return parent_lk
+    return ""
+
+
+def infer_interprets_targets(
+    law_name: str,
+    body: str,
+    hierarchy_rank: int,
+    outbound_refs: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Build INTERPRETS links from a judicial interpretation clause to its parent statute article(s).
+
+    Captures:
+    1. Bracketed explicit citations (`《民法典》第X条`)
+    2. Unbracketed statutory citations common in SPC judicial interpretations
+       (e.g. `民法典第一千零五十一条`, `民事诉讼法第十九条`, chained `、第四百六十六条`)
+    3. Topic-level parent article alignment for major judicial interpretations
+    """
+    parent_law = infer_ji_parent_law(law_name, hierarchy_rank)
+    if not parent_law:
+        return []
+    targets: list[dict[str, Any]] = []
+    seen: set[tuple[str, int]] = set()
+
+    def _add(plk: str, pan: int | None, src: str) -> None:
+        if not plk or not pan or pan <= 0:
+            return
+        if (plk, pan) not in seen:
+            seen.add((plk, pan))
+            targets.append({"parent_law": plk, "parent_article": pan, "source": src})
+
+    # 1. Explicit bracketed citations
+    for ref in outbound_refs:
+        tlk = normalize_law_key(ref.get("target_law") or "")
+        tan = parse_article_number(ref.get("target_article"))
+        if tlk and tan and (tlk == parent_law or tlk.endswith(parent_law) or parent_law.endswith(tlk)):
+            _add(parent_law, tan, "explicit_citation")
+
+    # 2. Unbracketed SPC style citations: "民法典第一百四十二条第一款、第四百六十六条"
+    unbracketed_re = re.compile(
+        rf"{re.escape(parent_law)}第([零〇一二两三四五六七八九十百千0-9]+)条"
+        r"((?:第[一二三四五六七八九十]+款)?(?:第[一二三四五六七八九十]+项)?(?:(?:、|或者|和|及)第[零〇一二两三四五六七八九十百千0-9]+条(?:第[一二三四五六七八九十]+款)?)*)"
+    )
+    chained_re = re.compile(r"(?:、|或者|和|及)第([零〇一二两三四五六七八九十百千0-9]+)条")
+    for m in unbracketed_re.finditer(body):
+        _add(parent_law, parse_article_number(m.group(1)), "explicit_citation")
+        for cm in chained_re.finditer(m.group(2) or ""):
+            _add(parent_law, parse_article_number(cm.group(1)), "explicit_citation")
+
+    # 3. Topic-level parent article links for major judicial interpretations
+    if not targets:
+        for kw, target_law, terms, target_art in _JI_SEMANTIC_PARENT_ARTICLES:
+            if kw in law_name and target_law == parent_law:
+                hits = sum(1 for t in terms if t in body)
+                if hits >= 2 or (hits >= 1 and len(terms) <= 3):
+                    _add(target_law, target_art, "topic_alignment")
+    return targets[:4]
+
+# ---------------------------------------------------------------------------
 # Standardized Chinese Legal Ontology (5 Dimensions matching LegalGraphRAG)
 # ---------------------------------------------------------------------------
 
@@ -239,19 +469,35 @@ def build_hierar_graph(
                 feature_counter[fk] += 1
                 articles_by_feature[fk].append(article_id)
 
+        eff_date = str(primary.get("effective_date") or "")
+        exp_date = str(primary.get("expiry_date") or "")
+        hier_rank = int(primary.get("hierarchy_rank") or 4)
+        status_str = str(primary.get("status") or "effective")
+        temporal_status = "superseded" if status_str in {"superseded", "repealed", "amended_out"} or exp_date else "active"
+        parent_law_key = infer_ji_parent_law(law_name, hier_rank)
+        interprets_targets = infer_interprets_targets(law_name, body, hier_rank, refs)
+
         rule_nodes[(lk, an)] = {
             "article_id": article_id,
+            # SAT-Graph Temporal Slot + Version Identity
+            "norm_slot_id": f"slot:{lk}:{an}",
+            "version_id": f"ver:{lk}:{an}:{eff_date or 'current'}",
+            "valid_from": eff_date,
+            "valid_to": exp_date,
+            "temporal_status": temporal_status,
+            "parent_law_key": parent_law_key,
+            "interprets_articles": interprets_targets,
             "law_key": lk,
             "law_name": law_name,
             "law_id": str(primary.get("law_id") or ""),
             "law_group": str(primary.get("law_group") or ""),
-            "hierarchy_rank": int(primary.get("hierarchy_rank") or 4),
+            "hierarchy_rank": hier_rank,
             "article_number": an,
             "article_display": str(primary.get("article_display") or f"第{an}条"),
             "hierarchy_path": path,
-            "status": str(primary.get("status") or "effective"),
-            "effective_date": str(primary.get("effective_date") or ""),
-            "expiry_date": str(primary.get("expiry_date") or ""),
+            "status": status_str,
+            "effective_date": eff_date,
+            "expiry_date": exp_date,
             "is_procedural": is_proc,
             # LegalGraphRAG Rule-Layer fields
             "domain": domain,
@@ -343,6 +589,70 @@ def build_hierar_graph(
             )
             resolved_ref_edges += 1
 
+    # SAT-Graph Temporal Layer edges: HAS_VERSION, INTERPRETS (JI -> Parent Statute), AMENDS, SUPERSEDES
+    has_version_edges = 0
+    interprets_edges = 0
+    amends_edges = 0
+    interprets_map: dict[str, list[dict[str, Any]]] = {}
+    for (lk, an), node in rule_nodes.items():
+        # 1. Slot -> Version identity edge
+        edges.append(
+            {
+                "head": node["norm_slot_id"],
+                "relation": "HAS_VERSION",
+                "tail": node["version_id"],
+                "layer": "temporal",
+                "valid_from": node["valid_from"],
+                "valid_to": node["valid_to"],
+                "temporal_status": node["temporal_status"],
+            }
+        )
+        has_version_edges += 1
+
+        # 2. INTERPRETS edges (Judicial Interpretation -> Parent Basic Law Article)
+        resolved_interp: list[dict[str, Any]] = []
+        for tgt in node.get("interprets_articles") or []:
+            t_ka = resolve_ka(tgt["parent_law"], int(tgt["parent_article"]))
+            if t_ka is None or t_ka == (lk, an):
+                continue
+            t_node = rule_nodes[t_ka]
+            resolved_interp.append(
+                {
+                    "parent_law": t_ka[0],
+                    "parent_article": t_ka[1],
+                    "parent_article_id": t_node["article_id"],
+                    "source": tgt.get("source", "explicit_citation"),
+                }
+            )
+            edges.append(
+                {
+                    "head": node["article_id"],
+                    "relation": "INTERPRETS",
+                    "tail": t_node["article_id"],
+                    "layer": "temporal",
+                    "source": tgt.get("source", "explicit_citation"),
+                    "effective_date": node["valid_from"],
+                }
+            )
+            interprets_edges += 1
+        if resolved_interp:
+            node["interprets_articles"] = resolved_interp
+            interprets_map[f"{lk}:{an}"] = resolved_interp
+
+        # 3. AMENDS / transitional rule links (时间效力规定 -> 母法)
+        if "时间效力" in node["law_name"] and node["parent_law_key"]:
+            edges.append(
+                {
+                    "head": node["article_id"],
+                    "relation": "AMENDS",
+                    "tail": f"law:{node['parent_law_key']}",
+                    "layer": "temporal",
+                    "effective_date": node["valid_from"],
+                    "relation_type": "时间效力衔接规范",
+                }
+            )
+            amends_edges += 1
+
     # Ontology HAS_FEATURE edges for statutes
     statute_ont_edges = 0
     for node in rule_nodes.values():
@@ -351,10 +661,88 @@ def build_hierar_graph(
             statute_ont_edges += 1
 
     # Layer 3 (Fact Graph): link 723 cases into BOTH shared Ontology Features and Rule Articles
+    # Plus extract verified legacy -> modern SUPERSEDES edges!
     cases_by_feature: dict[str, list[str]] = defaultdict(list)
     case_ont_edges = 0
     case_art_edges = 0
     total_cases_linked = 0
+    supersedes_records: list[dict[str, Any]] = []
+    seen_supersedes: set[tuple[str, int, str, int]] = set()
+    _legacy_ref_re = re.compile(r"([^\s第]{2,20})第([0-9一二三四五六七八九十百千]+)条")
+
+    def _add_supersedes(
+        modern_law: str,
+        modern_art: int,
+        legacy_law: str,
+        legacy_art: int,
+        *,
+        effective_date: str,
+        change_summary: str,
+        transitional_law: str,
+        transitional_article: int,
+        source: str,
+    ) -> None:
+        m_lk = normalize_law_key(modern_law)
+        l_lk = normalize_law_key(legacy_law)
+        dedup_k = (m_lk, int(modern_art), l_lk, int(legacy_art))
+        if not m_lk or not l_lk or dedup_k in seen_supersedes:
+            return
+        seen_supersedes.add(dedup_k)
+        rec = {
+            "modern_law": m_lk,
+            "modern_article": int(modern_art),
+            "legacy_law": l_lk,
+            "legacy_article": int(legacy_art),
+            "effective_date": effective_date,
+            "change_summary": change_summary,
+            "transitional_law": normalize_law_key(transitional_law),
+            "transitional_article": int(transitional_article),
+            "source": source,
+        }
+        supersedes_records.append(rec)
+        edges.append(
+            {
+                "head": f"art:{m_lk}:{modern_art}",
+                "relation": "SUPERSEDES",
+                "tail": f"legacy:{l_lk}:{legacy_art}",
+                "layer": "temporal",
+                "effective_date": effective_date,
+                "change_summary": change_summary,
+                "transitional_law": rec["transitional_law"],
+                "transitional_article": int(transitional_article),
+            }
+        )
+
+    for cur in _CURATED_SUPERSEDES_EDGES:
+        _add_supersedes(
+            cur["modern_law"],
+            cur["modern_article"],
+            cur["legacy_law"],
+            cur["legacy_article"],
+            effective_date=cur["effective_date"],
+            change_summary=cur["change_summary"],
+            transitional_law=cur["transitional_law"],
+            transitional_article=cur["transitional_article"],
+            source="curated_statutory_revision",
+        )
+    # Also ingest all verified LEGACY_TO_CIVIL_CODE mappings from build_case_graph
+    try:
+        from scripts.build_case_graph import LEGACY_TO_CIVIL_CODE
+        for (leg_law, leg_art), (mod_law, mod_art) in LEGACY_TO_CIVIL_CODE.items():
+            _add_supersedes(
+                mod_law,
+                mod_art,
+                leg_law,
+                leg_art,
+                effective_date="2021-01-01",
+                change_summary=f"民法典编纂整合原《{leg_law}》第{leg_art}条",
+                transitional_law="最高人民法院关于适用《中华人民共和国民法典》时间效力的若干规定",
+                transitional_article=1,
+                source="verified_civil_code_table",
+            )
+    except Exception:
+        pass
+
     if case_graph_path.exists():
         cg_data = json.loads(case_graph_path.read_text(encoding="utf-8"))
         for case in cg_data.get("cases") or []:
@@ -381,16 +769,34 @@ def build_hierar_graph(
                     t_node = rule_nodes[target_ka]
                     if cid not in t_node["linked_case_ids"]:
                         t_node["linked_case_ids"].append(cid)
+                    legacy_ref = str(prov.get("mapped_from_legacy") or "")
                     edges.append(
                         {
                             "head": f"case:{cid}",
                             "relation": "CASE_INTERPRETS_ARTICLE",
                             "tail": t_node["article_id"],
                             "layer": "fact_to_rule",
-                            "legacy_ref": str(prov.get("mapped_from_legacy") or ""),
+                            "legacy_ref": legacy_ref,
                         }
                     )
                     case_art_edges += 1
+                    if legacy_ref:
+                        m_leg = _legacy_ref_re.search(legacy_ref)
+                        if m_leg:
+                            leg_law = m_leg.group(1)
+                            leg_art = parse_article_number(m_leg.group(2))
+                            if leg_art:
+                                _add_supersedes(
+                                    target_ka[0],
+                                    target_ka[1],
+                                    leg_law,
+                                    leg_art,
+                                    effective_date="2021-01-01" if target_ka[0] == "民法典" else t_node["valid_from"],
+                                    change_summary=f"民法典编纂整合原《{leg_law}》第{leg_art}条",
+                                    transitional_law="最高人民法院关于适用《中华人民共和国民法典》时间效力的若干规定",
+                                    transitional_article=1,
+                                    source="case_graph_verified_legacy_map",
+                                )
 
     # Write restructured Rule Graph dataset (rule_nodes.jsonl)
     rule_nodes_path = out_dir / "rule_nodes.jsonl"
@@ -398,9 +804,27 @@ def build_hierar_graph(
         for node in rule_nodes.values():
             f.write(json.dumps(node, ensure_ascii=False) + "\n")
 
+    # Write SAT-Graph Temporal Index (temporal_graph.json) for O(1) online lookup
+    supersedes_by_modern: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    supersedes_by_legacy: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for rec in supersedes_records:
+        supersedes_by_modern[f"{rec['modern_law']}:{rec['modern_article']}"].append(rec)
+        supersedes_by_legacy[f"{rec['legacy_law']}:{rec['legacy_article']}"].append(rec)
+    temporal_payload = {
+        "schema_version": "sat_temporal_legal_graph_v2",
+        "built_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
+        "interprets_map": interprets_map,
+        "supersedes_by_modern": dict(supersedes_by_modern),
+        "supersedes_by_legacy": dict(supersedes_by_legacy),
+        "transitional_rules_by_law": _TRANSITIONAL_RULES_BY_LAW,
+    }
+    (out_dir / "temporal_graph.json").write_text(
+        json.dumps(temporal_payload, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+
     # Write Ontology Graph (ontology_graph.json)
     ontology_payload = {
-        "schema_version": "legal_hierar_ontology_v1",
+        "schema_version": "legal_hierar_ontology_v2",
         "built_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
         "dimensions": ["domain"] + list(ONTOLOGY_TAXONOMY.keys()),
         "feature_counts": dict(feature_counter.most_common()),
@@ -428,6 +852,10 @@ def build_hierar_graph(
                 rn = rule_nodes[ka]
                 ch = {
                     **ch,
+                    "norm_slot_id": rn["norm_slot_id"],
+                    "version_id": rn["version_id"],
+                    "temporal_status": rn["temporal_status"],
+                    "parent_law_key": rn["parent_law_key"],
                     "domain": rn["domain"],
                     "norm_type": rn["norm_type"],
                     "condition_text": rn["condition_text"],
@@ -449,7 +877,7 @@ def build_hierar_graph(
     )[:12]
 
     stats = {
-        "schema_version": "legal_hierar_graph_v1 (LegalGraphRAG 3-Layer)",
+        "schema_version": "legal_hierar_graph_v2 (LegalGraphRAG 3-Layer + SAT-Graph Temporal)",
         "built_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
         "elapsed_sec": round(time.perf_counter() - t0, 3),
         "output_dir": str(out_dir),
@@ -462,6 +890,15 @@ def build_hierar_graph(
             "articles_with_consequence_logic": sum(1 for n in rule_nodes.values() if n["consequence_text"]),
             "norm_type_distribution": dict(norm_type_counter.most_common()),
             "top_inbound_cited_articles": most_cited,
+        },
+        "temporal_layer": {
+            "norm_slots": len(rule_nodes),
+            "has_version_edges": has_version_edges,
+            "interprets_edges": interprets_edges,
+            "ji_clauses_linked_to_parent": len(interprets_map),
+            "supersedes_edges": len(supersedes_records),
+            "amends_transitional_edges": amends_edges,
+            "laws_with_transitional_rules": list(_TRANSITIONAL_RULES_BY_LAW.keys()),
         },
         "ontology_layer": {
             "unique_feature_nodes": len(feature_counter),

@@ -29,6 +29,11 @@ data/generated/
 data/full/
 data/evaluation/external/
 data/evaluation/**/full_covered*.jsonl
+data/evaluation/**/cache_*.jsonl
+data/evaluation/**/rewrite_cache_*.jsonl
+data/evaluation/golden_legal_rag_v1/
+data/evaluation/golden_legal_rag_v2/
+data/evaluation/golden_legal_rag_100x100/
 docs/ANTIGRAVITY_HANDOFF.md
 output/private/
 output/evaluation/

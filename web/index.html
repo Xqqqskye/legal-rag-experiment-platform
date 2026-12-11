@@ -642,10 +642,39 @@ function evidenceMatrix(rows, prefix, kinds) {
   return `<details class="turn-details"><summary>IRAC 要件与证据对照表（${rows.length} 项 · “已陈述”不等同于证据充分）</summary>
     <table class="matrix-table"><thead><tr><th>法条构成要件</th><th>当事人陈述事实</th><th>状态（陈述/举证分离）</th><th>待补证据与依据引用</th></tr></thead><tbody>${trs}</tbody></table></details>`;
 }
+function temporalAlertBlock(temporal) {
+  const alerts = temporal?.alerts || [];
+  if (!temporal?.has_cross_period_risk || !alerts.length) return "";
+  const cards = alerts.map(a => {
+    const legacy = (a.superseded_legacy || []).map(x => `《${x.legacy_law}》第${x.legacy_article}条${x.change_summary ? `（${x.change_summary}）` : ""}`).join("；");
+    const trans = a.transitional_law ? `已自动挂载《${a.transitional_law}》第${a.transitional_article}条` : "";
+    return `<div class="temporal-alert-item">
+      <div class="temporal-alert-head">
+        <span class="mini-badge warn">跨期时间效力预警</span>
+        <strong>行为时间 ${escapeHtml(a.fact_date || "")} ＜ 《${escapeHtml(a.law_key || "")}》第${Number(a.article_number || 0)}条施行日 ${escapeHtml(a.modern_effective_date || "")}</strong>
+      </div>
+      <p class="temporal-alert-text">${escapeHtml(a.warning || "")}</p>
+      ${legacy ? `<p class="note"><strong>对应旧法变迁：</strong>${escapeHtml(legacy)}</p>` : ""}
+      ${trans ? `<p class="note"><strong>图谱衔接规则：</strong>${escapeHtml(trans)}</p>` : ""}
+    </div>`;
+  }).join("");
+  return `<div class="temporal-alert-box">${cards}</div>`;
+}
+function driftGuardBlock(guard) {
+  if (!guard || (!guard.anchor_query && !(guard.overreach_blocked || []).length && !(guard.cosine_filtered || []).length)) return "";
+  const blocked = (guard.overreach_blocked || []).map(x => `<li><span class="mini-badge warn">越界拦截</span> ${escapeHtml(x.query || "")} <span class="note">（${escapeHtml(x.reason || "")}）</span></li>`).join("");
+  const cosDropped = (guard.cosine_filtered || []).map(x => `<li><span class="mini-badge warn">余弦漂移 ${Number(x.cosine || 0).toFixed(2)}</span> ${escapeHtml(x.query || "")}</li>`).join("");
+  const weights = (guard.query_weights || []).map((w, i) => `Q${i + 1}:${Number(w).toFixed(2)}`).join(" · ");
+  const totalBlocked = (guard.overreach_blocked || []).length + (guard.cosine_filtered || []).length;
+  return `<details class="turn-details"><summary>改写防漂移轨迹（锚点权重 ${escapeHtml(weights || "1.00")}${totalBlocked ? ` · 拦截 ${totalBlocked} 条` : " · 无漂移拦截"}）</summary>
+    <p class="note" style="margin-top:6px"><strong>保真锚点 Query：</strong>${escapeHtml(guard.anchor_query || "—")}</p>
+    ${(blocked || cosDropped) ? `<ul style="margin-top:6px">${blocked}${cosDropped}</ul>` : '<p class="note" style="margin-top:4px">本轮所有辅助改写子查询均通过法律关系越界词校验与余弦相似度护栏。</p>'}
+  </details>`;
+}
 function lawGraphBlock(graph) {
   const edges = graph?.edges || [];
   if (!edges.length) return "";
-  return `<details class="turn-details"><summary>法条引用图谱扩展（+${edges.length} 条 · ${Number(graph.hops || 1)} 跳上限）</summary>
+  return `<details class="turn-details"><summary>SAT 时态与法条图谱扩展（+${edges.length} 条 · ${Number(graph.hops || 1)} 跳上限）</summary>
     <div class="graph-edge-list">${edges.map(edge => `<div class="graph-edge"><strong>${escapeHtml(edge.from_title)}</strong> → <span class="mini-badge">${escapeHtml(edge.relation_type || "引用")}</span> <strong>${escapeHtml(edge.to_title)}</strong> <span class="note">（依据：${escapeHtml(edge.raw_ref || "")} · 第 ${Number(edge.hop || 1)} 跳）</span></div>`).join("")}</div></details>`;
 }
 function caseAnalysisBlock(analysis, prefix = "source") {
@@ -674,7 +703,8 @@ function turnMetaBadges(result) {
   if (result.query_route?.label) badges.push(`<span class="mini-badge teal">路由：${escapeHtml(result.query_route.label)}</span>`);
   const rrLabels = { direct_rrf: "直接 RRF", local_cross_encoder: "轻量 Cross-Encoder", dashscope_rerank: "专业 Rerank", llm_rerank: "LLM 重排" };
   if (result.rerank_mode) badges.push(`<span class="mini-badge">重排：${escapeHtml(rrLabels[result.rerank_mode] || result.rerank_mode)}</span>`);
-  if ((result.law_graph?.expanded_count || 0) > 0) badges.push(`<span class="mini-badge teal">法条图谱 +${Number(result.law_graph.expanded_count)}</span>`);
+  if (result.law_graph?.temporal?.has_cross_period_risk) badges.push(`<span class="mini-badge warn">跨期时间效力风险 · ${escapeHtml(result.law_graph.temporal.fact_date || "")}</span>`);
+  if ((result.law_graph?.expanded_count || 0) > 0) badges.push(`<span class="mini-badge teal">时态法条图谱 +${Number(result.law_graph.expanded_count)}</span>`);
   if ((result.correction?.corrective_attempts || 0) > 0) badges.push(`<span class="mini-badge warn">Corrective RAG 补检 +${Number(result.correction.added_evidence_count || 0)} 证据</span>`);
   if ((result.privacy?.masked_identifiers || 0) > 0) badges.push(`<span class="mini-badge teal">PII 脱敏 ${Number(result.privacy.masked_identifiers)} 项${result.privacy.restored_locally ? " · 已本地还原" : ""}</span>`);
   return badges.length ? `<div class="turn-badges">${badges.join("")}</div>` : "";
@@ -807,7 +837,7 @@ async function runInteractive() {
     document.querySelectorAll(".chain-step").forEach((step, index) => step.classList.toggle("done", index < 8 || evaluation.status === "completed"));
     const t = data.timings_sec;
     const kinds = sourceTypeMap(data.contexts || []);
-    document.getElementById("answerSection").insertAdjacentHTML("beforeend", turnMetaBadges(data) + evidenceMatrix(data.evidence_matrix, "source", kinds) + lawGraphBlock(data.law_graph) + caseAnalysisBlock(data.case_analysis, "source"));
+    document.getElementById("answerSection").insertAdjacentHTML("beforeend", turnMetaBadges(data) + temporalAlertBlock(data.law_graph?.temporal) + evidenceMatrix(data.evidence_matrix, "source", kinds) + lawGraphBlock(data.law_graph) + driftGuardBlock(data.rewrite_drift_guard) + caseAnalysisBlock(data.case_analysis, "source"));
     document.getElementById("onlineSection").insertAdjacentHTML("beforeend", articleChecks(online.article_checks));
     const cost = data.cost || {};
     document.getElementById("latency").textContent = `真实耗时：分析 ${Number(t.analysis).toFixed(2)}s · 检索 ${Number(t.retrieval).toFixed(2)}s · 联网 ${Number(t.online_search || 0).toFixed(2)}s · 重排 ${Number(t.rerank || 0).toFixed(2)}s · 回答 ${Number(t.answer || 0).toFixed(2)}s · 评估 ${Number(t.evaluation || 0).toFixed(2)}s · 总计 ${Number(t.total).toFixed(2)}s · ${Number(cost.total_tokens || 0)} tokens · 估算 ¥${Number(cost.estimated_cny || 0).toFixed(4)}`;
@@ -965,7 +995,7 @@ function renderChatSession(session) {
     const queries = result.retrieval_queries?.length ? '<details class="turn-details"><summary>检索查询（' + result.retrieval_queries.length + ' 条）</summary><ul>' + result.retrieval_queries.map(query => '<li>' + escapeHtml(query) + '</li>').join('') + '</ul></details>' : '';
     const gaps = [...new Set([...(result.follow_up_questions || []), ...(Array.isArray(result.analysis?.missing_facts) ? result.analysis.missing_facts : [])].filter(value => typeof value === 'string' && value.trim()))].slice(0, 4);
     const intake = index === messages.length - 1 && gaps.length ? '<div class="turn-intake"><strong>补充关键信息</strong>' + gaps.map(gap => '<button type="button" class="secondary-btn" data-intake="' + escapeHtml(gap) + '">' + escapeHtml(gap) + '</button>').join('') + '</div>' : '';
-    return `<div class="chat-message assistant">${linkifyCitations(item.content || "", prefix, kinds)}${turnMetaBadges(result)}${guard}${intake}${evidenceMatrix(result.evidence_matrix, prefix, kinds)}${lawGraphBlock(result.law_graph)}${caseAnalysisBlock(result.case_analysis, prefix)}${articleChecks(result.article_verification)}${queries}${evidenceHtml}<span class="chat-meta">${escapeHtml([timeText, intent].filter(Boolean).join(" · "))}</span></div>`;
+    return `<div class="chat-message assistant">${linkifyCitations(item.content || "", prefix, kinds)}${turnMetaBadges(result)}${temporalAlertBlock(result.law_graph?.temporal)}${guard}${intake}${evidenceMatrix(result.evidence_matrix, prefix, kinds)}${lawGraphBlock(result.law_graph)}${driftGuardBlock(result.rewrite_drift_guard)}${caseAnalysisBlock(result.case_analysis, prefix)}${articleChecks(result.article_verification)}${queries}${evidenceHtml}<span class="chat-meta">${escapeHtml([timeText, intent].filter(Boolean).join(" · "))}</span></div>`;
   }).join("") || `<p class="note">新建会话后开始多轮法律咨询。</p>`;
   const box = document.getElementById("chatMessages");
   box.scrollTop = box.scrollHeight;

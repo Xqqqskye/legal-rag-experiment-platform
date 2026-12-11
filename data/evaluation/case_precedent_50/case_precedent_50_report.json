@@ -1,0 +1,31 @@
+{
+  "benchmark": "case_precedent_50 (723 SPC Guiding & Gazette Cases / 31,795 Chunks)",
+  "built_at": "2026-12-11T16:00:13+08:00",
+  "elapsed_sec": 60.66,
+  "paraphrase_model": "deepseek-chat",
+  "graph_triggered_queries": 3,
+  "arm_1_dense_only": {
+    "count": 50,
+    "hit1": 0.82,
+    "hit3": 0.92,
+    "hit5": 0.92,
+    "hit10": 0.92,
+    "mrr10": 0.8667
+  },
+  "arm_2_hybrid_es_plus_dense": {
+    "count": 50,
+    "hit1": 0.78,
+    "hit3": 0.92,
+    "hit5": 0.92,
+    "hit10": 0.92,
+    "mrr10": 0.8467
+  },
+  "arm_3_hybrid_plus_case_ruling_graph": {
+    "count": 50,
+    "hit1": 0.78,
+    "hit3": 0.92,
+    "hit5": 0.92,
+    "hit10": 0.92,
+    "mrr10": 0.8467
+  }
+}

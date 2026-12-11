@@ -2372,6 +2372,8 @@ async def _send_chat_message(
         "rerank_meta": result.get("rerank_meta") or {},
         "query_route": result.get("query_route") or {},
         "law_graph": result.get("law_graph") or {},
+        "case_graph": result.get("case_graph") or {},
+        "rewrite_drift_guard": result.get("rewrite_drift_guard") or {},
         "case_analysis": result.get("case_analysis") or {},
         "privacy": result.get("privacy") or {},
         "article_verification": (result.get("online_verification") or {}).get("article_checks") or [],

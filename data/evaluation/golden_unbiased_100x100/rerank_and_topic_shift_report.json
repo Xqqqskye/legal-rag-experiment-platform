@@ -1,0 +1,277 @@
+{
+  "benchmark": "unbiased_100x100_topic_shift_and_gte_rerank_v2",
+  "built_at": "2026-12-11T16:03:08+08:00",
+  "elapsed_sec": 353.77,
+  "single_100": {
+    "group": "UNBIASED_SINGLE_100",
+    "count": 100,
+    "topic_shift_distribution": null,
+    "rerank_model": "gte-rerank-v2",
+    "rerank_errors": 0,
+    "rerank_latency_sec": {
+      "p50": 1.713,
+      "p95": 3.374,
+      "mean": 1.932
+    },
+    "arm_1_no_rewrite": {
+      "count": 100,
+      "hit1": 0.63,
+      "hit5": 0.94,
+      "hit10": 0.99,
+      "recall5": 0.7847,
+      "recall10": 0.8775,
+      "mrr10": 0.7595,
+      "ndcg10": 0.7417
+    },
+    "arm_2_old_anchor_rrf": {
+      "metrics": {
+        "count": 100,
+        "hit1": 0.65,
+        "hit5": 0.93,
+        "hit10": 1.0,
+        "recall5": 0.7888,
+        "recall10": 0.8975,
+        "mrr10": 0.78,
+        "ndcg10": 0.7604
+      },
+      "drift_vs_no_rewrite": {
+        "hit1": {
+          "base_hits": 63,
+          "negative_drift_count": 6,
+          "negative_drift_rate": 0.0952,
+          "positive_rescue_count": 8,
+          "net_gain": 2
+        },
+        "hit5": {
+          "base_hits": 94,
+          "negative_drift_count": 2,
+          "negative_drift_rate": 0.0213,
+          "positive_rescue_count": 1,
+          "net_gain": -1
+        }
+      }
+    },
+    "arm_3_topic_shift_anchor_rrf": {
+      "metrics": {
+        "count": 100,
+        "hit1": 0.65,
+        "hit5": 0.93,
+        "hit10": 1.0,
+        "recall5": 0.7888,
+        "recall10": 0.8975,
+        "mrr10": 0.78,
+        "ndcg10": 0.7604
+      },
+      "drift_vs_no_rewrite": {
+        "hit1": {
+          "base_hits": 63,
+          "negative_drift_count": 6,
+          "negative_drift_rate": 0.0952,
+          "positive_rescue_count": 8,
+          "net_gain": 2
+        },
+        "hit5": {
+          "base_hits": 94,
+          "negative_drift_count": 2,
+          "negative_drift_rate": 0.0213,
+          "positive_rescue_count": 1,
+          "net_gain": -1
+        }
+      }
+    },
+    "arm_4_gte_rerank_v2_pure": {
+      "metrics": {
+        "count": 100,
+        "hit1": 0.75,
+        "hit5": 0.97,
+        "hit10": 0.99,
+        "recall5": 0.851,
+        "recall10": 0.899,
+        "mrr10": 0.8396,
+        "ndcg10": 0.8022
+      },
+      "drift_vs_no_rewrite": {
+        "hit1": {
+          "base_hits": 63,
+          "negative_drift_count": 5,
+          "negative_drift_rate": 0.0794,
+          "positive_rescue_count": 17,
+          "net_gain": 12
+        },
+        "hit5": {
+          "base_hits": 94,
+          "negative_drift_count": 2,
+          "negative_drift_rate": 0.0213,
+          "positive_rescue_count": 5,
+          "net_gain": 3
+        }
+      }
+    },
+    "arm_5_gte_rerank_v2_plus_ji_cap": {
+      "metrics": {
+        "count": 100,
+        "hit1": 0.75,
+        "hit5": 0.97,
+        "hit10": 0.99,
+        "recall5": 0.851,
+        "recall10": 0.899,
+        "mrr10": 0.8392,
+        "ndcg10": 0.8018
+      },
+      "drift_vs_no_rewrite": {
+        "hit1": {
+          "base_hits": 63,
+          "negative_drift_count": 5,
+          "negative_drift_rate": 0.0794,
+          "positive_rescue_count": 17,
+          "net_gain": 12
+        },
+        "hit5": {
+          "base_hits": 94,
+          "negative_drift_count": 2,
+          "negative_drift_rate": 0.0213,
+          "positive_rescue_count": 5,
+          "net_gain": 3
+        }
+      }
+    }
+  },
+  "multiturn_100": {
+    "group": "UNBIASED_MULTITURN_100",
+    "count": 100,
+    "topic_shift_distribution": {
+      "subtopic_shift": 96,
+      "continue": 2,
+      "new_topic": 2
+    },
+    "rerank_model": "gte-rerank-v2",
+    "rerank_errors": 2,
+    "rerank_latency_sec": {
+      "p50": 1.453,
+      "p95": 2.523,
+      "mean": 1.648
+    },
+    "arm_1_no_rewrite": {
+      "count": 100,
+      "hit1": 0.42,
+      "hit5": 0.72,
+      "hit10": 0.84,
+      "recall5": 0.705,
+      "recall10": 0.835,
+      "mrr10": 0.5457,
+      "ndcg10": 0.6118
+    },
+    "arm_2_old_anchor_rrf": {
+      "metrics": {
+        "count": 100,
+        "hit1": 0.55,
+        "hit5": 0.84,
+        "hit10": 0.91,
+        "recall5": 0.835,
+        "recall10": 0.91,
+        "mrr10": 0.6652,
+        "ndcg10": 0.7213
+      },
+      "drift_vs_no_rewrite": {
+        "hit1": {
+          "base_hits": 42,
+          "negative_drift_count": 11,
+          "negative_drift_rate": 0.2619,
+          "positive_rescue_count": 24,
+          "net_gain": 13
+        },
+        "hit5": {
+          "base_hits": 72,
+          "negative_drift_count": 5,
+          "negative_drift_rate": 0.0694,
+          "positive_rescue_count": 17,
+          "net_gain": 12
+        }
+      }
+    },
+    "arm_3_topic_shift_anchor_rrf": {
+      "metrics": {
+        "count": 100,
+        "hit1": 0.53,
+        "hit5": 0.8,
+        "hit10": 0.91,
+        "recall5": 0.795,
+        "recall10": 0.91,
+        "mrr10": 0.648,
+        "ndcg10": 0.712
+      },
+      "drift_vs_no_rewrite": {
+        "hit1": {
+          "base_hits": 42,
+          "negative_drift_count": 9,
+          "negative_drift_rate": 0.2143,
+          "positive_rescue_count": 20,
+          "net_gain": 11
+        },
+        "hit5": {
+          "base_hits": 72,
+          "negative_drift_count": 8,
+          "negative_drift_rate": 0.1111,
+          "positive_rescue_count": 16,
+          "net_gain": 8
+        }
+      }
+    },
+    "arm_4_gte_rerank_v2_pure": {
+      "metrics": {
+        "count": 100,
+        "hit1": 0.44,
+        "hit5": 0.79,
+        "hit10": 0.9,
+        "recall5": 0.78,
+        "recall10": 0.9,
+        "mrr10": 0.5889,
+        "ndcg10": 0.6581
+      },
+      "drift_vs_no_rewrite": {
+        "hit1": {
+          "base_hits": 42,
+          "negative_drift_count": 14,
+          "negative_drift_rate": 0.3333,
+          "positive_rescue_count": 16,
+          "net_gain": 2
+        },
+        "hit5": {
+          "base_hits": 72,
+          "negative_drift_count": 4,
+          "negative_drift_rate": 0.0556,
+          "positive_rescue_count": 11,
+          "net_gain": 7
+        }
+      }
+    },
+    "arm_5_gte_rerank_v2_plus_ji_cap": {
+      "metrics": {
+        "count": 100,
+        "hit1": 0.44,
+        "hit5": 0.79,
+        "hit10": 0.9,
+        "recall5": 0.78,
+        "recall10": 0.9,
+        "mrr10": 0.5889,
+        "ndcg10": 0.6585
+      },
+      "drift_vs_no_rewrite": {
+        "hit1": {
+          "base_hits": 42,
+          "negative_drift_count": 14,
+          "negative_drift_rate": 0.3333,
+          "positive_rescue_count": 16,
+          "net_gain": 2
+        },
+        "hit5": {
+          "base_hits": 72,
+          "negative_drift_count": 4,
+          "negative_drift_rate": 0.0556,
+          "positive_rescue_count": 11,
+          "net_gain": 7
+        }
+      }
+    }
+  }
+}

@@ -448,6 +448,10 @@ td.num { font-variant-numeric: tabular-nums; }
 .status-chip.missing { background: #fee2e2; color: #991b1b; }
 .graph-edge-list { display: grid; gap: 6px; margin-top: 8px; }
 .graph-edge { padding: 7px 10px; border-radius: 8px; background: #f8fafd; border: 1px solid #dde6f2; font-size: 12px; }
+.temporal-alert-box { margin-top: 10px; display: grid; gap: 8px; }
+.temporal-alert-item { padding: 11px 13px; border-radius: 10px; background: #fffbeb; border: 1px solid #fcd34d; border-left: 4px solid #d97706; font-size: 12px; line-height: 1.7; }
+.temporal-alert-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; color: #92400e; }
+.temporal-alert-text { color: #78350f; margin: 2px 0 4px; }
 .case-analysis-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
 .case-col { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: #fff; }
 .case-col.support { border-left: 3px solid var(--teal); }

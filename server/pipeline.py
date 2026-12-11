@@ -33,7 +33,8 @@ missing_facts（仍需用户补充的关键事实数组）、case_action（conti
 target_case_id（切回已有案件时填记忆中的 case_id，否则为空）、case_summary（当前案件的简短事实摘要）、
 corrections（本轮用户明确纠正的事实键值对象，否则为空对象）、
 direct_response（non_legal 时给一句简短自然的回应，最多80字；其他情况为空）、
-standalone_query（严格保真的去语境化原问：仅补全多轮指代/省略使其独立可读，严禁新增用户未提及的事实或法律定性；单轮清晰问题直接保留原问）、
+topic_shift（continue=延续同一争点追问 / subtopic_shift=同一案件内切换到新子争点 / new_topic=完全新话题，用于追踪但不丢弃关键案情）、
+standalone_query（严格保真的去语境化原问：补全多轮指代/省略及必要的核心案情前提使其独立可读，严禁新增用户未提及的事实或法律定性；单轮清晰问题直接保留原问）、
 rewrite_query、legal_issues（字符串数组）、
 entities（仅提取用户明确提供的主体关系、行为、损害、时间地点等事实；不可保存助手推测或法律结论）、urgency（普通/紧急）、
 proof_gaps（仍需证明的关键事实数组）、retrieval_queries（最多4个检索子问题数组）。

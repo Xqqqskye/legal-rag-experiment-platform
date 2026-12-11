@@ -1,199 +1,163 @@
-# LegalRAG Lab：中文法律 RAG 对照实验平台
+# LegalRAG Lab：中文法律时态图谱 RAG 与智能办案工作台
 
-> 面向法律问答研发的可观测 RAG 实验平台：支持单轮问答、多轮案件对话、法条/案例混合检索、证据引用、联网法源核验、批量评测和 Prompt/模型 A/B 实验。
+> 面向真实法律咨询与办案场景的生产级可观测 RAG 平台：融合 **SAT-Graph 时态三层法律知识图谱（137,142 条有向边）**、**自适应加权双域混合检索**、**原问保真锚定防漂移链路**、**跨期时间效力预警**、**法律计算器 / 合同风控审阅 / DOCX 文书交付**，以及 **100% 检索器盲审 × 跨厂商双模型（Qwen3.8-max + DeepSeek）无偏黄金评测体系**。
 
-本项目不是“输入问题后直接让大模型回答”的聊天页面，而是一条可检查、可对比、可评估的 RAG 链路。页面会展示每一步的输入、Prompt、模型、候选证据、耗时和结果。
+> 法律声明：本项目仅用于检索、图谱与评测技术研发演示，不构成正式法律意见。面向公众上线前应补充鉴权、限流、审计日志脱敏与执业律师人工复核机制。
 
-你可以用它完成：
+---
 
-- **法律问答**：输入问题，得到带证据和引用的结构化回答；
-- **多轮案件咨询**：持续补充事实，系统维护会话上下文和结构化案件记忆；
-- **检索实验**：对比 BM25、向量检索、RRF 和 LLM 重排的效果与延迟；
-- **法源核验**：对候选法规进行官方来源和时效核验；
-- **质量评估**：检查主张是否有证据支持，记录引用闭环、Bad Case、成本和 P95 延迟；
-- **工程调试**：查看意图识别、Query 改写、召回、融合、回答和评估的逐步输入输出。
+## 核心架构（3-Layer LegalGraphRAG + SAT-Graph Temporal Layer）
 
-> 法律声明：本项目仅用于检索与评测技术演示，不构成法律意见。上线公开服务前还应增加鉴权、限流、日志脱敏和人工复核机制。
+```mermaid
+flowchart TB
+    U["用户咨询 / 多轮案件追问 / 证据文件上传"] --> PII["深度 PII 隐私脱敏网关<br/>(姓名/公司/身份证/手机/住址 · 本地还原)"]
+    PII --> QU["Query Understanding (qwen3.8-flash)<br/>意图路由 · 案件记忆融合 · topic_shift 追踪<br/>保真锚点 standalone_query (w=1.0) + 法言扩写 (w=0.40)"]
+    QU --> Guard["防漂移门禁<br/>法律关系越界词拦截 + 保守余弦护栏 (0.35)"]
 
-## 核心能力
+    Guard --> Ret{"双域四路并发召回 (30,177 法条块 + 31,795 案例块)"}
+    Ret --> LawES["法条 ES BM25<br/>(law_bm25_latest)"]
+    Ret --> LawVec["法条 Qwen3.7 FAISS<br/>(1024-dim)"]
+    Ret --> CaseES["案例 ES BM25<br/>(case_bm25_latest)"]
+    Ret --> CaseVec["案例 Qwen3.7 FAISS<br/>(723 指导性/公报案例)"]
 
-- 意图识别与 Query 改写：保留主体关系、争点和待证明事实，避免把假设写成结论。
-- 混合召回：法条与案例分别建立 BM25 词法索引；同时并行召回 Qwen3.7 法条 Dense Top 10、案例 Dense Top 8，并通过 RRF 融合不同证据域。
-- 候选融合：RRF 去重融合，默认保留 Top 20 进入重排。
-- 法律适用性重排：LLM 根据主体、构成要件、请求权和程序筛选最终 Top 5。
-- 联网法源核验：搜索候选法源，并对全国人大国家法律法规数据库做精确名称匹配；只有通过官方数据库精确核验的记录进入 `official_sources`。
-- 受约束回答：每项结论绑定本地证据或联网证据，证据不足时输出不确定性。
-- 质量评估：逐主张检查引用支持度，并记录综合评分、成本、延迟和 Bad Case。
-- Prompt 与模型对比：五个阶段的 Prompt 可见、可修改；同一问题可做 A/B 对照。
-- 批量实验：内置评测样例，实验配置和逐题结果持久化到本地 SQLite。
-- 多轮法律对话：会话、消息和版本化的多案件记忆持久化到 `output/evaluation/chat.sqlite3`，服务重启后可恢复；当前问题先做语义完整性判断，不完整时查询当前案件上下文，仍无法补全则返回 `needs_context=true` 并追问。
-- 低延迟对话路径：多轮对话默认使用法条/案例 BM25 + Qwen3.7 向量的 RRF 直接排序，不调用 LLM 重排；单次问答页可通过“直接 RRF”开关选择同一策略。
-- 可选案例检索：多轮、单次、A/B 与批量页面均可通过“检索参考案例”开关选择是否召回案例；关闭后不运行案例 BM25/向量分支。
-- 检索延迟观测：查询向量只编码一次，BM25 与查询编码并行；返回分支耗时，区分首次索引构建、查询编码、法条/案例检索和回答生成。没有 Elasticsearch 时，启动阶段预热本地 BM25。
+    LawES & LawVec & CaseES & CaseVec --> RRF["自适应加权 RRF + 司法解释单法限额 (Top-5 ≤ 2)<br/>口语 0.20:1.0 / 显式法条名 0.85:1.0"]
+    RRF --> CG["723 案例裁判规则图谱<br/>(案由闸门 + 裁判要点 + 208 旧法映射)"]
+    CG --> RR["可插拔重排层<br/>单轮推荐 gte-rerank-v2 (+10% Hit@1) / 多轮默认直出 RRF"]
 
-页面中的成本是按代码内价格快照计算的估算值，不是供应商账单；发布前应根据控制台价格更新费率和 `MODEL_PRICING_SNAPSHOT_DATE`。
+    RR --> SAT["SAT-Graph 时态法条图谱 (29,854 槽位 / 137,142 条边)<br/>1. extract_fact_date 抽取案发时间<br/>2. SUPERSEDES 跨期预警 + 自动挂载《时间效力规定》<br/>3. INTERPRETS (932 边) 司法解释 → 母法回挂<br/>4. 显式引用 + HierarGraph 责任/罚则反向补全"]
 
-## 多轮记忆设计
-
-多轮链路把“对话记录”和“案件记忆”分开处理，避免把整段历史直接拼进 Prompt：
-
-| 层级 | 内容 | 用途与边界 |
-|---|---|---|
-| 会话消息 | `chat_messages` 中的用户/助手消息、时间和本轮结果 JSON | 服务重启后恢复 UI；每轮只取最近 12 条参与上下文分析，避免上下文无限增长 |
-| 案件记忆 | `chat_sessions.case_memory_json` 中按 `active_case_id` 管理的案件集合；每个案件保存事实、来源、纠正记录、冲突、法律争点、证据缺口、最近意图和改写 Query | 处理“那笔押金”“他后来又打我”等指代、省略和事实补充；支持新案件切换与用户纠正，记录事实来源，不把模型回答当作事实真相 |
-| 当前输入 | 本轮用户消息单独标记为 `当前问题` | 优先级高于历史内容；历史消息只提供语境，不能覆盖本轮纠正或新案件切换 |
-
-每轮请求的顺序是：读取当前会话 → 取最近消息和当前案件记忆 → 判断当前句是否完整 → 完整句进入 `legal_consultation / harmful_request / non_legal` 路由，不完整句先尝试上下文补全 → 仍不完整则返回 `needs_context=true` 并追问 → 已补全的法律问题生成改写 Query → 分别检索法条/案例 BM25 与 Qwen3.7 向量 → RRF/重排 → 生成回答 → 持久化本轮消息和案件记忆。记忆只保存在本机 SQLite（`output/evaluation/chat.sqlite3`），不同会话相互隔离，不会自动上传到 GitHub，也没有跨用户长期画像。用户删除会话时，消息和对应案件记忆一并删除。
-
-## 链路
-
-```text
-用户问题
-  -> 语义完整性判断 + 意图识别 / Query 改写
-  -> 法条 BM25 Top 10 + 案例 BM25 Top 10
-  -> Qwen3.7 法条 Top 10 + Qwen3.7 案例 Top 8
-  -> RRF 去重融合 Top 20
-  -> LLM 法律适用性重排 Top 5
-  -> 官方法源联网核验（可选）
-  -> 证据约束回答
-  -> LLM-as-a-Judge + 规则检查
-  -> A/B 实验记录与 Bad Case
+    SAT --> Ans["SSE 流式受约束生成 + Evidence Guard<br/>IRAC 要件证据对照表 · 跨期时间效力预警卡 · Corrective RAG 闭环"]
 ```
 
-## 当前模型配置
+---
 
-默认值只是实验配置，实际可用模型以你的 API 账号、区域和供应商控制台为准，均可通过 `.env` 和前端下拉框替换。
+## 核心功能模块（P0 → P2 全链路落地）
 
-| 阶段 | 默认模型 | 选择理由 |
-|---|---|---|
-| 意图识别、改写 | `qwen3.8-flash` | 结构化任务优先低延迟与成本 |
-| 法条重排 | `qwen3.7-plus` | 需要更强的法律适用性判断 |
-| 最终回答 | `qwen3.8-flash` | 默认低延迟回答；可在前端切换到更强但更慢的模型 |
-| 质量评估 | `qwen3.8-max` | Judge 应尽量强于生成模型，减少漏判 |
-| 联网搜索 | `qwen-flash` | 搜索阶段以检索覆盖与响应速度为主 |
-| 向量模型 | `qwen3.7-text-embedding` | 查询通过同一 DashScope API 编码，法条和案例使用对应的 1024 维本地 FAISS 索引 |
+| 阶段 | 核心能力 | 实现亮点 |
+| :--- | :--- | :--- |
+| **P0 · 体验与内核** | **SSE 流式轨迹 + 可插拔重排 + 确定性计算器** | 阶段胶囊实时推送（拆解 → 召回 → 图谱/时态核验 → 流式草稿 → 校验态切换）；支持 `direct_rrf` / `dashscope_rerank (gte-rerank-v2)` / `local_cross_encoder` / `llm_rerank`；内置 4 个确定性法律计算器（劳动经济补偿/赔偿 N/N+1/2N、诉讼/仲裁时效、民间借贷 LPR 利息、诉讼费），输出完整公式与法源版本。 |
+| **P1 · 办案工作台** | **IRAC 要件矩阵 + 多模态证据/合同审阅 + DOCX 交付** | 回答区内置可折叠 **IRAC 构成要件与证据对照表**（严格区分“当事人已陈述”与“证据充分”）；支持 PDF/DOCX/图片上传抽取事实确认入案；合同审阅支持左右分栏高亮（红/黄/绿风险点）与条款修订 Diff；基于已确认案情一键导出标黄缺项的 `.docx` 交付物（证据清单、劳动仲裁申请书、民事起诉状、律师函）。 |
+| **P2 · 架构护城河** | **SAT 时态三层图谱 + Corrective RAG + 深度脱敏 + 类案尺度** | 29,854 法条重构为 **Rule 规则层 + Temporal 时态演化层 + Ontology 本体特征层（56 节点）+ Fact 723 案例关联层**（总计 **137,142 条有向边**）；评估器发现缺证/引用不实自动触发二轮补检；请求外部 LLM 前自动替换隐私实体并本地授权还原；类案检索输出支持/不支持裁判要点对照与原文跳转；前端实时渲染**跨期法律适用预警卡**与**改写防漂移轨迹**。 |
 
-## 快速启动真实链路
+---
 
-环境建议：Python 3.11、Docker Desktop、至少 8 GB 内存。CPU 可以运行公开样例，首次下载向量模型需要联网。
+## 真实无偏评测结果（全部实机可复现）
 
-### 1. 安装依赖
+为彻底消除“同源模型裁判偏倚”与“检索器幸存者偏倚”，本项目构建了 **100% 检索器盲审 × 跨厂商双模型（`qwen3.8-max` + 官方 `deepseek-chat`）全票通过的 100 单轮 + 100 多轮无偏黄金集**（[`data/evaluation/golden_unbiased_100x100/`](data/evaluation/golden_unbiased_100x100)），审题阶段完全不加载 FAISS/ES。
 
-```bash
-git clone https://github.com/Xqqqskye/legal-rag-experiment-platform.git
-cd legal-rag-experiment-platform
-python -m venv .venv
-```
+### 1. 端到端生成对比：裸问 Qwen3.8 vs. LegalRAG + SAT 时态图谱（DeepSeek 独立盲审，0 报错）
 
-Windows PowerShell：
+在 **30 道测试题（10 道跨期/2025 新法专项 + 10 道无偏单轮 + 10 道无偏多轮）** 上，用更轻便宜的 **`qwen3.8-flash` + LegalRAG** 对比裸问 `qwen3.8-flash` 与裸问旗舰 **`qwen3.8-max`**（报告：[`e2e_rag_vs_norag_report.json`](data/evaluation/e2e_rag_vs_norag_30/e2e_rag_vs_norag_report.json)）：
+
+| 测试集 | 端到端系统 | 精确原标条号命中率 | DeepSeek 盲审引用正确率 | **法条编造/幻觉率** | **跨期与时效准确率** | **盲审综合分** |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **全量 30 题** | 裸问 `qwen3.8-flash` (No-RAG) | 30.0% | 80.0% | 16.7% | 93.3% | 84.43 |
+| | 裸问 `qwen3.8-max` (旗舰 No-RAG) | 40.0% | 86.7% | 10.0% | 93.3% | 84.87 |
+| | **LegalRAG (`qwen3.8-flash` + SAT 时态图谱)** | **46.7%** | **90.0%** | **6.7%** (-60% vs flash) | **96.7%** | **87.23** |
+| **跨期 & 2025 新法 10 题** | 裸问 `qwen3.8-flash` | 30.0% | 90.0% | 10.0% | 90.0% | 86.80 |
+| | 裸问 `qwen3.8-max` (旗舰) | 20.0% | 80.0% | 10.0% | 80.0% | 76.50 |
+| | **LegalRAG (`qwen3.8-flash` + SAT 时态图谱)** | **60.0%** | **100.0%** | **0.0%** | **100.0%** | **89.60** (+13.10 vs max) |
+| **单轮无偏 10 题** | 裸问 `qwen3.8-flash` / `qwen3.8-max` | 30% / 50% | 90% / 90% | 10.0% / 10.0% | 100% / 100% | 88.80 / 89.60 |
+| | **LegalRAG (`qwen3.8-flash` + gte-rerank-v2)** | 40.0% | **100.0%** | **0.0%** | **100.0%** | **91.70** |
+
+### 2. 无偏 100+100 黄金集：原问保真锚定（Anchor 1.0 + Aux 0.4）防漂移消融
+
+报告：[`unbiased_100x100_report.json`](data/evaluation/golden_unbiased_100x100/unbiased_100x100_report.json)
+
+| 黄金测试集 | 检索策略 | Hit@1 | **Hit@5** | **Recall@5** | **MRR@10** | **NDCG@10** | 负向漂移率 @1 / @5 |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **多轮无偏 100（LexRAG）** | A. 不改写（原问+历史） | 42.0% | 76.0% | 74.5% | 0.5543 | 0.6213 | — |
+| | B. 旧版纯改写（无锚点） | 43.0% | 84.0% | 83.0% | 0.6003 | 0.6729 | 38.1% / 7.9% |
+| | **C. 原问锚点(1.0) + 辅助改写(0.40)** | **48.0%** (+6.0%) | **86.0%** (+10.0%) | **84.5%** (+10.0%) | **0.6295** | **0.6922** | **28.6% / 5.3%** |
+| **单轮无偏 100（STARD）** | A. 不改写（纯原问） | 63.0% | 97.0% | 81.5% | 0.7704 | 0.7531 | — |
+| | B. 旧版纯改写（无锚点） | 70.0% | 93.0% (-4.0%) | 80.6% | 0.8019 | 0.7632 | 4.8% / 4.1% |
+| | **C. 原问锚点(1.0) + 辅助改写(0.40)** | **70.0%** (+7.0%) | **95.0%** | **82.3%** | **0.8054** | **0.7702** | **3.2% / 2.1%** |
+
+*(实验发现：在已有 `Anchor(1.0)+Aux(0.40)` 软降权后，过高余弦硬截断阈值 `0.55` 会误杀合法的“口语→法言法语”翻译；线上采用保守余弦护栏 `0.35` + 零误杀法律关系越界词校验。)*
+
+### 3. 专业重排消融（DashScope `gte-rerank-v2`，Top-20 → Top-10）
+
+报告：[`rerank_and_topic_shift_report.json`](data/evaluation/golden_unbiased_100x100/rerank_and_topic_shift_report.json)
+
+| 场景（无偏 100 题） | 方案 | **Hit@1** | **Hit@5** | **Recall@5** | **MRR@10** | **NDCG@10** | 重排 P50 / P95 延迟 |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **单轮无偏 100** | Anchor(1.0)+Aux(0.4) Direct RRF | 65.0% | 93.0% | 78.9% | 0.7800 | 0.7604 | 0.00s |
+| | **+ `gte-rerank-v2` (Top-20 → Top-10)** | **75.0%** (**+10.0%**) | **97.0%** (+4.0%) | **85.1%** (+6.2%) | **0.8396** | **0.8022** | 1.71s / 3.37s |
+| **多轮无偏 100** | **Anchor(1.0)+`rewrite_query`/Aux(0.4) Direct RRF** | **55.0%** (+13.0%) | **84.0%** (+12.0%) | **83.5%** | **0.6652** | **0.7213** | 0.00s |
+| | 仅单锚点句 `gte-rerank-v2` | 44.0% | 79.0% | 78.0% | 0.5889 | 0.6585 | 1.45s / 2.52s |
+
+> **工程定案**：单轮深度查询推荐开启 `gte-rerank-v2` 冲击 Top-1（**+10.0% Hit@1**），多轮对话保持 `Anchor(1.0)+Aux(0.40)` 直接 RRF（保留多查询共识，又快 1.5s 又高 11% Hit@1）。
+
+### 4. SAT-Graph 时态专项（10 题）与 723 类案反泄露评测（50 题）
+
+- **跨期时态专项 10 题**（[`golden_temporal_10.jsonl`](data/evaluation/golden_unbiased_100x100/golden_temporal_10.jsonl)）：
+  - 案发时间抽取准确率 **100%（10/10）** · 跨期风险识别率 **100%（10/10）** · 《时间效力规定》自动挂载率 **100%（7/7）** · 检索 `Hit@5` 由 **60.0% → 80.0%（+20.0%）**。
+- **723 份指导性/公报案例反泄露召回 50 题**（DeepSeek 跨厂商口语化改写，禁原案号/原词，[`case_precedent_50_report.json`](data/evaluation/case_precedent_50/case_precedent_50_report.json)）：
+  - `Qwen3.7 Case FAISS (31,795 块)`：**`Hit@1 = 82.0%` · `Hit@3/5 = 92.0%` · `MRR@10 = 0.8667`**；
+  - `ES case_bm25_latest + Dense Hybrid RRF`：**`Hit@1 = 78.0%` · `Hit@3/5 = 92.0%` · `MRR@10 = 0.8467`**。
+
+---
+
+## 快速启动与回归测试
+
+### 1. 安装依赖与配置环境变量
 
 ```powershell
-.\.venv\Scripts\Activate.ps1
+git clone https://github.com/Xqqqskye/legal-rag-experiment-platform.git
+cd legal-rag-experiment-platform
 pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
-macOS / Linux：
+在 `.env` 中配置 `DASHSCOPE_API_KEY`（用于 Qwen 模型与 `qwen3.7-text-embedding` / `gte-rerank-v2`）；如需跑跨厂商盲审评测，可额外配置 `DEEPSEEK_API_KEY`。请勿将 `.env` 与本地 SQLite 会话库提交到 Git。
 
-```bash
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-```
+### 2. 启动 Elasticsearch 与服务
 
-在 `.env` 中填写你自己的 `DASHSCOPE_API_KEY`，或把 `LLM_PROVIDER` 改为 `openai` 并填写对应密钥。不要把 `.env` 提交到 Git。
-
-### 2. 启动 Elasticsearch 并建立公开样例索引
-
-```bash
+```powershell
+# 启动公开样例索引（或使用 scripts/index_bm25.py 导入完整法条/案例语料）
 docker compose -f docker-compose.es.yml up -d
 python scripts/index_sample.py
+
+# 启动 Web 工作台（默认 http://127.0.0.1:8008）
+python -m server.main
 ```
 
-仓库只包含 5 条公开演示样例，用于验证端到端代码。完整实验需要自行准备来源明确、授权允许的法律语料并按相同字段建立索引。
+健康检查：<http://127.0.0.1:8008/api/healthz> · OpenAPI 文档：<http://127.0.0.1:8008/docs>
 
-如果已经有按 chunk 生成的完整法条/案例 JSON 或 JSONL 元数据，可分别建立词法索引：
+### 3. 离线图谱构建与自动化回归测试
 
 ```powershell
-python scripts/index_bm25.py --corpus law --input E:\path\to\law_chunks.jsonl
-python scripts/index_bm25.py --corpus case --input E:\path\to\case_chunks.jsonl
-```
+# 重建三层 LegalGraphRAG + SAT-Graph 时态图谱（输出 rule_nodes.jsonl / temporal_graph.json / hierar_edges.jsonl）
+python scripts/build_hierar_legal_graph.py
 
-脚本只写入 Elasticsearch 的倒排字段；案例 BM25 与案例 Qwen3.7 向量索引在运行时按 `chunk_id` 进入同一套 RRF，不会把案例误当作法条，也不会要求重新生成向量。
+# 构建 723 案例裁判规则图谱
+python scripts/build_case_graph.py
 
-### 数据来源与引用
+# 增量更新法条（软废止归档 + 零重编码复用已有 FAISS 向量）
+python scripts/update_statutes_incremental.py --dry-run
 
-演示法条片段的来源、适用范围和再分发注意事项见 [`data/samples/SOURCES.md`](data/samples/SOURCES.md)。完整法条与案例均来自 GitHub 上游 [`lttxzmj/chinese-law-corpus`](https://github.com/lttxzmj/chinese-law-corpus)。已核对的语料版本、上游 commit、记录数量和索引模型见公开的[数据版本与索引清单](data/samples/dataset_manifest.json)；完整原始语料和向量索引不随 GitHub 仓库发布。核心法源核验入口是[全国人大国家法律法规数据库](https://flk.npc.gov.cn/)，回答中应保留法源名称、条号和核验日期。`legal_eval_sample.jsonl` 是项目自编测试样例，不是真实用户数据或第三方数据集。
-
-本地完整 Demo 使用法条与案例各自的 Qwen3.7 FAISS 索引，以及 BM25 词法召回。完整 FAISS 索引（约 31k 法条块与 31k 案例块）不随 GitHub 仓库提交：除体积外，原始语料和派生索引的再分发许可仍需逐项确认。运行完整 Demo 时，将 `law_qwen37_api_latest/` 与 `cases_qwen37_api_latest/` 放入工作区 `data/indexes/`，并在 `.env` 配置 DashScope API Key。仓库中的 `scripts/index_sample.py` 用于对 5 条公开法条样例建立 Elasticsearch BM25 和 BGE 对照索引；完整法条/案例的 BM25 索引可使用 `scripts/index_bm25.py` 生成。没有 Elasticsearch 时，服务会从对应 Dense 索引的元数据在本机建立 BM25 回退索引。
-
-### 3. 启动 Demo
-
-Windows：
-
-```powershell
-.\scripts\start_demo.ps1
-```
-
-macOS / Linux：
-
-```bash
-./scripts/start_demo.sh
-```
-
-打开 <http://127.0.0.1:8008>。健康检查地址为 <http://127.0.0.1:8008/api/healthz>。
-
-进入页面的“多轮对话”标签即可新建或恢复会话。每轮会把最近消息和案情记忆交给意图分析、检索和回答阶段；会话记录保存在本机，不会自动上传到 GitHub。
-
-## 配置说明
-
-关键检索参数位于 `.env`：
-
-```dotenv
-BM25_TOPK=10
-CASE_BM25_TOPK=10
-QWEN37_LAW_TOPK=10
-QWEN37_CASE_TOPK=8
-RRF_TOPK=20
-RRF_K=60
-RERANK_TOPK_FINAL=5
-```
-
-这里的含义是法条 BM25 召回 10 条、案例 BM25 召回 10 条、Qwen3.7 法条向量召回 10 条、案例向量召回 8 条；RRF 按 `chunk_id` 去重后排序；LLM 最终选出不超过 5 条证据。法条和案例使用各自的 BM25 语料域；Dense 查询和离线索引必须使用同一套 Qwen3.7 Embedding，不与 BGE 或 Qwen3-Embedding-8B 向量混用。
-
-## 训练代码状态
-
-`training/` 提供 QLoRA 配置、数据清洗和启动脚本，便于复现实验设计；公开仓库没有训练后的 Adapter、checkpoint 或真实训练日志，也不声称当前 API 模型经过本项目 LoRA。Demo 当前使用供应商 API 模型完成分析、重排、生成和评估。
-
-在执行训练前，请先核对模型标识、LLaMA-Factory 模板、显卡显存和训练数据许可证。真实训练结果应至少报告独立测试集、随机种子、数据版本、Prompt 版本、专家抽检、成本和延迟。
-
-## 目录
-
-```text
-server/                 真实 FastAPI/RAG 后端
-web/                    当前单页实验台（含单轮、多轮和实验页面）
-scripts/index_sample.py 公开样例索引脚本
-data/samples/           可公开的小样本
-tests/                  不联网单元测试
-training/               QLoRA 实验配置与数据处理脚本
-artifacts/              标明来源的历史实验快照
-docs/                   评测、模型与发布安全说明
-```
-
-## 哪些内容不能上传
-
-API 接入代码和空白配置模板可以公开；密钥、令牌、私有端点和调用数据不能公开。完整清单见 [GitHub 发布与敏感信息清单](docs/GITHUB_PUBLISHING.md)。仓库的 `.gitignore` 已默认排除 `.env`、模型权重、缓存、私有数据、SQLite 实验库和 Elasticsearch 数据卷，但推送前仍必须做人工复核。
-
-## 测试
-
-2026-10-24 的修复范围、实际计时和复测边界见 [Demo 检查记录](docs/DEMO_AUDIT_20261024.md)。
-
-```bash
-python -m compileall -q app server scripts training tests
+# 全量单元测试（47 项 Python + 3 项 Node）
 python -m unittest discover -s tests -v
-python training/train.py --dry-run
+node --test tests/test_api_client.cjs
 ```
 
-## 许可证
+---
 
-代码使用 MIT License。法律文本、训练数据、第三方模型和 API 输出分别受其来源许可证与服务条款约束，MIT License 不自动授予这些内容的再分发权。
+## 仓库结构速览
+
+| 目录 / 文件 | 职责 |
+| :--- | :--- |
+| `server/main.py` | FastAPI 服务、SSE 流式编排、多轮案件记忆、Corrective RAG 与工作台接口 |
+| `server/qwen37_retrieval.py` | Qwen3.7 向量与 ES BM25 并发召回、自适应加权 RRF、司法解释限额与越界/余弦防漂移 |
+| `server/law_graph.py` | SAT-Graph 时态法条图谱（`INTERPRETS` 母法回挂、`SUPERSEDES` 跨期衔接、案发时间抽取与罚则反查） |
+| `server/case_graph.py` | 723 份指导性/公报案例裁判规则图谱与对比式类案发现 |
+| `server/reranker.py` | 多后端重排器（`direct_rrf` / `dashscope_rerank (gte-rerank-v2)` / `local_cross_encoder`） |
+| `server/calculators.py` / `documents.py` / `artifacts.py` / `privacy.py` | 4 大确定性法律计算器、PDF/DOCX/图片解析与合同风控审阅、DOCX 交付物生成、深度 PII 脱敏网关 |
+| `web/index.html` / `styles.css` / `api-client.js` | 多轮对话与办案工作台、跨期预警卡、IRAC 矩阵、改写防漂移轨迹与 A/B 实验台 |
+| `scripts/` | 图谱构建、增量法规更新、无偏双盲黄金集构建、Rerank/漂移/端到端/类案全套评测脚本 |
+| `data/evaluation/` | 100+100 无偏双盲黄金集、30 题端到端盲审报告、50 题类案评测集与图谱统计 |
+| `tests/` | 47 项 Python 回归测试 + 3 项前端 API 客户端 Node 测试 |
+
+### 数据来源说明
+
+完整法条与案例底座源自上游 [`lttxzmj/chinese-law-corpus`](https://github.com/lttxzmj/chinese-law-corpus)（详见 [`data/samples/dataset_manifest.json`](data/samples/dataset_manifest.json) 与 [`data/samples/SOURCES.md`](data/samples/SOURCES.md)），完整向量索引不随仓库分发。外部真实评测基准参考 GitHub 开源项目 `oneal2000/STARD` 与 `CSHaitao/LexRAG`，并经本仓库 100% 检索器盲审与跨厂商双模型复核去噪。

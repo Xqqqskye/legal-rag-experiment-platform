@@ -136,6 +136,7 @@
           <button type="button" class="wb-tab" data-wb-tab="evidence">证据 / OCR</button>
           <button type="button" class="wb-tab" data-wb-tab="contract">合同体检</button>
           <button type="button" class="wb-tab" data-wb-tab="artifact">生成文书</button>
+          <button type="button" class="wb-tab" data-wb-tab="tools">15 工具箱</button>
         </div>
         <div class="case-dock-body">
           <!-- 0. Case Memory (always synced with current session) -->
@@ -225,6 +226,31 @@
             </div>
             <div id="artifactMissingList" class="turn-badges" style="margin:6px 0 8px"></div>
             <div class="artifact-preview-box" id="artifactPreviewBox" style="max-height:320px">选择模板并点击“刷新预览”查看标黄待补项。</div>
+          </div>
+
+          <!-- 5. LawThinker 15 Specialized Legal Tools -->
+          <div class="wb-panel hidden" id="wbPanelTools">
+            <div class="flow-head" style="margin-bottom:6px">
+              <div><div class="section-kicker">LawThinker · 15 Legal Tools</div><h3>15 个专职法律工具箱</h3></div>
+              <span class="mini-badge teal" id="toolCountBadge">探索 7 · 核验 6 · 记忆 2</span>
+            </div>
+            <p class="note" style="margin-top:0">对标 LawThinker-agent 全部 15 个专职工具，底层接入 SAT-Graph 时态图谱与 Qwen3.5 路由，可直接单步调试并与本案记忆联动。</p>
+            <div class="wb-subnav" id="toolCategoryTabs" style="margin:8px 0 6px;gap:6px">
+              <button type="button" class="wb-tab active" data-tool-cat="all">全部 (15)</button>
+              <button type="button" class="wb-tab" data-tool-cat="explore">探索 Explore (7)</button>
+              <button type="button" class="wb-tab" data-tool-cat="verify">核验 Verify (6)</button>
+              <button type="button" class="wb-tab" data-tool-cat="memorize">记忆 Memorize (2)</button>
+            </div>
+            <div class="wb-subnav" id="toolSelectChips" style="margin:6px 0 8px;gap:6px;flex-wrap:wrap"></div>
+            <p class="note" id="activeToolDesc" style="margin:4px 0 8px"></p>
+            <form id="legalToolForm">
+              <div class="wb-form-grid" id="legalToolFields"></div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">
+                <button type="submit" class="run-btn" id="runLegalToolBtn">执行工具</button>
+                <span class="note" id="legalToolStatus" style="margin:0"></span>
+              </div>
+            </form>
+            <div id="legalToolResultArea" style="margin-top:10px"><p class="note">选择任意工具并填写参数，点击“执行工具”查看结构化返回。</p></div>
           </div>
         </div>
       </aside>
@@ -722,8 +748,9 @@ function deepResearchBlock(dr) {
   const hops = (dr.hops || []).map(h => `<li><strong>Hop ${Number(h.hop)}</strong>（相关性 ${Number(h.relevance_score || 0)}/100 · 放行 ${Number(h.verified_count || 0)} / 拦截 ${Number(h.rejected_count || 0)}）：${escapeHtml(h.verdict || h.query || "")}</li>`).join("");
   const proc = (dr.procedural_notes || []).length ? `<p class="note" style="margin-top:6px"><strong>程序合规提醒：</strong>${dr.procedural_notes.map(x => escapeHtml(x)).join("；")}</p>` : "";
   const crimes = (dr.crime_guard_checks || []).length ? `<p class="note" style="margin-top:4px"><strong>罪名-条号硬校验：</strong>${dr.crime_guard_checks.map(c => `${escapeHtml(c.charge)} → ${escapeHtml(c.expected_article)}`).join("；")}</p>` : "";
+  const toolsHtml = (dr.tools_invoked || []).length ? `<div class="turn-badges" style="margin:6px 0">${dr.tools_invoked.map(t => `<span class="mini-badge">工具：${escapeHtml(t)}</span>`).join("")}</div>` : "";
   const toolsMeta = `模型 ${escapeHtml(dr.verifier_model || "qwen3.5-27b")} · 精确法条直查 +${Number(dr.exact_statutes_injected || 0)} · 邻条扩展 +${Number(dr.neighbor_articles_injected || 0)} · 耗时 ${Number(dr.elapsed_sec || 0).toFixed(2)}s`;
-  return `<details class="turn-details"><summary>LawThinker 深度核验闭环（放行 ${Number(dr.verified_law_count || 0)} 条${dr.re_explored ? " · 已触发 Hop-2 补检" : ""}）</summary><p class="note">${toolsMeta}</p>${hops ? `<ul>${hops}</ul>` : ""}${crimes}${proc}</details>`;
+  return `<details class="turn-details"><summary>LawThinker 深度核验闭环（放行 ${Number(dr.verified_law_count || 0)} 条${dr.re_explored ? " · 已触发 Hop-2 补检" : ""}）</summary><p class="note">${toolsMeta}</p>${toolsHtml}${hops ? `<ul>${hops}</ul>` : ""}${crimes}${proc}</details>`;
 }
 function articleChecks(rows) {
   if (!rows?.length) return "";
@@ -1631,6 +1658,9 @@ let activeCalcId = "labor_severance";
 let artifactTemplates = [];
 let activeArtifactId = "labor_arbitration";
 let lastParsedDoc = null;
+let legalToolCatalog = [];
+let activeToolCategory = "all";
+let activeToolId = "law_check";
 
 function setWorkbenchTab(tab) {
   const layout = document.getElementById("chatWorkspaceLayout");
@@ -1640,12 +1670,13 @@ function setWorkbenchTab(tab) {
     if (btn) { btn.setAttribute("aria-expanded", "true"); btn.textContent = "收起工作台"; }
   }
   document.querySelectorAll("[data-wb-tab]").forEach(btn => btn.classList.toggle("active", btn.dataset.wbTab === tab));
-  ["memory", "calc", "evidence", "contract", "artifact"].forEach(name => {
+  ["memory", "calc", "evidence", "contract", "artifact", "tools"].forEach(name => {
     const id = "wbPanel" + name[0].toUpperCase() + name.slice(1);
     const el = document.getElementById(id);
     if (el) el.classList.toggle("hidden", name !== tab);
   });
   if (tab === "artifact" && artifactTemplates.length) renderArtifactTabs();
+  if (tab === "tools" && legalToolCatalog.length) renderLegalToolsPanel();
 }
 function syncDockWithSession(memory) {
   const facts = memory?.entities || {};
@@ -1666,17 +1697,99 @@ async function initWorkbench() {
   if (wbInitialized) return;
   wbInitialized = true;
   try {
-    const [calcRes, tplRes] = await Promise.all([apiFetch("/api/calculators"), apiFetch("/api/artifacts/templates")]);
+    const [calcRes, tplRes, toolRes] = await Promise.all([
+      apiFetch("/api/calculators"),
+      apiFetch("/api/artifacts/templates"),
+      apiFetch("/api/tools"),
+    ]);
     const calcData = await calcRes.json();
     const tplData = await tplRes.json();
+    const toolData = await toolRes.json();
     calculatorCatalog = calcData.calculators || [];
     artifactTemplates = tplData.templates || [];
+    legalToolCatalog = toolData.tools || [];
     renderCalculatorTabs();
     renderArtifactTabs();
+    renderLegalToolsPanel();
   } catch (err) {
     document.getElementById("calcStatus").textContent = `工作台初始化失败：${err.message}`;
   }
 }
+
+function renderLegalToolsPanel() {
+  const list = activeToolCategory === "all"
+    ? legalToolCatalog
+    : legalToolCatalog.filter(t => t.category === activeToolCategory);
+  if (!list.some(t => t.id === activeToolId) && list.length) activeToolId = list[0].id;
+  document.querySelectorAll("[data-tool-cat]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.toolCat === activeToolCategory);
+  });
+  const chips = document.getElementById("toolSelectChips");
+  if (!chips) return;
+  chips.innerHTML = list.map(t =>
+    `<button type="button" class="wb-tab ${t.id === activeToolId ? "active" : ""}" data-tool-id="${escapeHtml(t.id)}" title="${escapeHtml(t.id)}">${escapeHtml(t.name)}</button>`
+  ).join("");
+  chips.querySelectorAll("[data-tool-id]").forEach(btn => btn.addEventListener("click", () => {
+    activeToolId = btn.dataset.toolId;
+    renderLegalToolsPanel();
+  }));
+  const current = list.find(t => t.id === activeToolId) || list[0];
+  if (!current) return;
+  document.getElementById("activeToolDesc").innerHTML = `<strong>${escapeHtml(current.name)}</strong> (<code>${escapeHtml(current.id)}</code> · ${escapeHtml(current.category_label)})：${escapeHtml(current.description)}`;
+  document.getElementById("legalToolFields").innerHTML = (current.params || []).map(p => {
+    if (p.type === "select") {
+      return `<label class="full">${escapeHtml(p.label)}<select name="${escapeHtml(p.name)}">${(p.options || []).map(opt => `<option value="${escapeHtml(opt)}" ${opt === p.default ? "selected" : ""}>${escapeHtml(opt)}</option>`).join("")}</select></label>`;
+    }
+    if (p.type === "textarea") {
+      return `<label class="full">${escapeHtml(p.label)}<textarea name="${escapeHtml(p.name)}" rows="3" ${p.required ? "required" : ""} placeholder="${escapeHtml(p.placeholder || "")}"></textarea></label>`;
+    }
+    return `<label class="full">${escapeHtml(p.label)}<input type="${escapeHtml(p.type || "text")}" name="${escapeHtml(p.name)}" ${p.required ? "required" : ""} placeholder="${escapeHtml(p.placeholder || "")}" value="${escapeHtml(p.default ?? "")}"></label>`;
+  }).join("");
+}
+
+document.querySelectorAll("[data-tool-cat]").forEach(btn => btn.addEventListener("click", () => {
+  activeToolCategory = btn.dataset.toolCat;
+  renderLegalToolsPanel();
+}));
+
+document.getElementById("legalToolForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const form = event.target;
+  const args = {};
+  for (const el of form.elements) {
+    if (!el.name) continue;
+    if (el.value !== "") args[el.name] = el.type === "number" ? Number(el.value) : el.value;
+  }
+  const statusEl = document.getElementById("legalToolStatus");
+  const outEl = document.getElementById("legalToolResultArea");
+  statusEl.textContent = "工具执行中…";
+  try {
+    const res = await apiFetch("/api/tools/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        tool_name: activeToolId,
+        arguments: args,
+        session_id: activeChatSession?.id || null,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "工具调用失败");
+    statusEl.textContent = `执行完成 · ${Number(data.elapsed_sec || 0).toFixed(2)}s`;
+    if (data.case_memory && activeChatSession) {
+      activeChatSession.case_memory = data.case_memory;
+      renderCaseMemory(data.case_memory);
+      syncDockWithSession(data.case_memory);
+    }
+    const pretty = JSON.stringify(data.result, null, 2);
+    outEl.innerHTML = `<div class="calc-card"><div class="turn-badges"><span class="mini-badge teal">${escapeHtml(activeToolId)}</span><span class="mini-badge">耗时 ${Number(data.elapsed_sec || 0).toFixed(2)}s</span></div><pre style="white-space:pre-wrap;word-break:break-word;font-size:12px;margin:8px 0 0;max-height:320px;overflow:auto">${escapeHtml(pretty)}</pre><div style="margin-top:8px"><button type="button" class="secondary-btn" id="sendToolResToChatBtn">将工具结果带入对话追问</button></div></div>`;
+    document.getElementById("sendToolResToChatBtn")?.addEventListener("click", () => {
+      sendNoteToChatInput(`结合刚才工具「${activeToolId}」的核查结果：${pretty.slice(0, 260)}，请进一步帮我分析本案。`);
+    });
+  } catch (err) {
+    statusEl.textContent = `调用失败：${err.message}`;
+  }
+});
 
 function renderCalculatorTabs() {
   const wrap = document.getElementById("calcTypeTabs");

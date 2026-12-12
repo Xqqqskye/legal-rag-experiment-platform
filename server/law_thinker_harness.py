@@ -611,9 +611,29 @@ class LawThinkerHarness:
                 item["deep_verified"] = not abstained
             refined.append(item)
 
+        tools_invoked: list[str] = ["law_retrieval"]
+        if case_items:
+            tools_invoked.append("case_retrieval")
+        if exact_injected:
+            tools_invoked.append("law_check")
+        if neighbor_injected or (self.law_graph is not None and len(augmented_laws) > 0):
+            tools_invoked.append("law_recommendation")
+        if crime_checks:
+            tools_invoked.append("crime_law_consistency_check")
+        tools_invoked.append("fact_law_relevance_check")
+        if re_explored:
+            tools_invoked.append("law_query_rewrite")
+        if procedural_notes:
+            tools_invoked.append("procedure_check")
+        if memory_text:
+            tools_invoked.append("memory_fetch")
+        if verified_laws:
+            tools_invoked.append("memory_store")
+
         trace_info = {
             "enabled": True,
             "verifier_model": self.verifier_model,
+            "tools_invoked": tools_invoked,
             "exact_statutes_injected": exact_injected,
             "neighbor_articles_injected": neighbor_injected,
             "crime_guard_checks": crime_checks,

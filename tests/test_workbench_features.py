@@ -788,6 +788,80 @@ class P2GraphPrivacyAndPrecedentsTests(unittest.TestCase):
         self.assertEqual(trace["rejected_law_count"], 1)
         self.assertEqual(refined[0]["article_number"], "264")
         self.assertEqual(trace["crime_guard_checks"][0]["expected_article"], "刑法第264条")
+        self.assertIn("crime_law_consistency_check", trace["tools_invoked"])
+
+    def test_all_15_lawthinker_legal_tools_catalog_and_execution(self):
+        from fastapi.testclient import TestClient
+        from server.law_thinker_harness import CrimeLawGuard, ExactStatuteIndex
+        from server.legal_tools import LEGAL_TOOL_CATALOG, LegalToolExecutor
+        from server.main import app
+
+        self.assertEqual(len(LEGAL_TOOL_CATALOG), 15)
+        cats = [t["category"] for t in LEGAL_TOOL_CATALOG]
+        self.assertEqual(cats.count("explore"), 7)
+        self.assertEqual(cats.count("verify"), 6)
+        self.assertEqual(cats.count("memorize"), 2)
+
+        meta = [
+            {"chunk_id": "x264", "law_name": "中华人民共和国刑法", "normalized_law_key": "刑法", "article_number": "264", "article_display": "第二百六十四条", "temporal_status": "current", "text": "【盗窃罪】盗窃公私财物，数额较大的，处三年以下有期徒刑。"},
+            {"chunk_id": "m1084", "law_name": "中华人民共和国民法典", "normalized_law_key": "民法典", "article_number": "1084", "article_display": "第一千零八十四条", "temporal_status": "current", "text": "父母与子女间的关系，不因父母离婚而消除。"},
+        ]
+        idx = ExactStatuteIndex(meta)
+        ex = LegalToolExecutor(exact_index=idx, crime_guard=CrimeLawGuard(idx))
+
+        # 4. charge_expansion
+        r_ch = ex.execute("charge_expansion", {"charges": "盗窃罪"})
+        self.assertTrue(r_ch["ok"])
+        self.assertEqual(r_ch["result"]["expanded"][0]["input_article"], "刑法第264条")
+        self.assertTrue(len(r_ch["result"]["expanded"][0]["cross_chapter_confusable"]) >= 2)
+
+        # 5 & 12. procedure_retrieval & procedure_check
+        r_pr = ex.execute("procedure_retrieval", {"court_type": "劳动仲裁", "stage": 0})
+        self.assertTrue(r_pr["ok"])
+        self.assertEqual(len(r_pr["result"]["stages"]), 4)
+        r_pc = ex.execute("procedure_check", {"court_type": "民事法庭", "transcript": "法官核实身份并告知申请回避，随后组织原告陈述与举证质证。"})
+        self.assertTrue(r_pc["ok"])
+        self.assertFalse(r_pc["result"]["compliant"])
+        self.assertTrue(len(r_pc["result"]["missing_stages"]) >= 2)
+
+        # 6, 7 & 13. template_retrieval, plan_generation, document_format_check
+        r_tpl = ex.execute("template_retrieval", {"template_type": "起诉状"})
+        self.assertTrue(r_tpl["ok"])
+        self.assertIn("民事起诉状", r_tpl["result"]["template"])
+        r_plan = ex.execute("plan_generation", {"document_type": "起诉状"}, case_memory={"entities": {"原告姓名": "张三"}})
+        self.assertTrue(r_plan["ok"])
+        self.assertEqual(r_plan["result"]["known_facts_count"], 1)
+        valid_pleading = (
+            "民事起诉状\n原告：张三，男，1990年1月1日生，汉族，住北京市。\n"
+            "被告：李四，男，1988年2月2日生，汉族，住北京市。\n"
+            "诉讼请求：判令被告返还借款10万元。\n"
+            "事实和理由：2023年借款未还。\n"
+            "证据和证据来源，证人姓名和住所：借条原件。\n此致\n北京市朝阳区人民法院"
+        )
+        r_fmt_ok = ex.execute("document_format_check", {"document_type": "起诉状", "document": valid_pleading})
+        self.assertTrue(r_fmt_ok["ok"])
+        self.assertTrue(r_fmt_ok["result"]["passed"])
+
+        # 8 & 10. law_check & crime_law_consistency_check
+        r_lc = ex.execute("law_check", {"law_name": "民法典第1084条"})
+        self.assertTrue(r_lc["ok"] and r_lc["result"]["found"])
+        r_cc_bad = ex.execute("crime_law_consistency_check", {"crime": "盗窃罪", "law": "第266条"})
+        self.assertTrue(r_cc_bad["ok"])
+        self.assertFalse(r_cc_bad["result"]["consistent"])
+        self.assertEqual(r_cc_bad["result"]["expected_article"], "刑法第264条")
+
+        # 14 & 15. memory_store & memory_fetch
+        r_ms = ex.execute("memory_store", {"memory_type": "知识存储", "content": "《民法典》第一千零八十四条"})
+        self.assertTrue(r_ms["ok"])
+        r_mf = ex.execute("memory_fetch", {"memory_type": "全部"}, case_memory={"active_case_id": "c1", "cases": {"c1": {"verified_statutes": ["《民法典》第1084条"], "facts": {"入职": "2023-05"}}}})
+        self.assertTrue(r_mf["ok"])
+        self.assertEqual(len(r_mf["result"]["knowledge_memory"]), 1)
+
+        # FastAPI /api/tools endpoint check
+        client = TestClient(app)
+        resp = client.get("/api/tools")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json()["total"], 15)
 
 
 if __name__ == "__main__":

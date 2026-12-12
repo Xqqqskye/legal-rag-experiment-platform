@@ -38,7 +38,7 @@ flowchart TB
 | 阶段 | 核心能力 | 实现亮点 |
 | :--- | :--- | :--- |
 | **P0 · 体验与内核** | **SSE 流式轨迹 + 可插拔重排 + 确定性计算器** | 阶段胶囊实时推送（拆解 → 召回 → 图谱/时态核验 → 流式草稿 → 校验态切换）；支持 `direct_rrf` / `dashscope_rerank (gte-rerank-v2)` / `local_cross_encoder` / `llm_rerank`；内置 4 个确定性法律计算器（劳动经济补偿/赔偿 N/N+1/2N、诉讼/仲裁时效、民间借贷 LPR 利息、诉讼费），输出完整公式与法源版本。 |
-| **P1 · 办案工作台** | **IRAC 要件矩阵 + 多模态证据/合同审阅 + DOCX 交付** | 回答区内置可折叠 **IRAC 构成要件与证据对照表**（严格区分“当事人已陈述”与“证据充分”）；支持 PDF/DOCX/图片上传抽取事实确认入案；合同审阅支持左右分栏高亮（红/黄/绿风险点）与条款修订 Diff；基于已确认案情一键导出标黄缺项的 `.docx` 交付物（证据清单、劳动仲裁申请书、民事起诉状、律师函）。 |
+| **P1 · 办案工作台** | **IRAC 要件矩阵 + 15 个专职法律工具箱 + 多模态证据/合同审阅 + DOCX 交付** | 回答区内置可折叠 **IRAC 构成要件与证据对照表**；右侧工作台新增对标 LawThinker 的 **15 个专职法律工具箱**（探索 7 + 核验 6 + 记忆 2，支持单步调试与本案记忆联动）；支持 PDF/DOCX/图片上传抽取事实确认入案；合同审阅支持左右分栏高亮与条款修订 Diff；一键导出标黄缺项的 `.docx` 交付物。 |
 | **P2 · 架构护城河** | **SAT 时态三层图谱 + LawThinker 核验闭环 + 深度脱敏 + 类案尺度** | 29,854 法条重构为 **Rule + Temporal + Ontology + Fact 四维图谱（137,142 边）**；上层接入 **LawThinker Harness（精确法条直查 + `前款` 邻条扩展 + 刑法罪名硬校验 + `qwen3.5-27b` 三维 DeepVerifier + Hop-2 补检 + 核验记忆准入）**；请求外部 LLM 前自动 PII 脱敏并本地还原；前端实时渲染**跨期预警卡、DeepVerifier 核验轨迹卡与改写防漂移轨迹**。 |
 
 ---
@@ -155,7 +155,7 @@ python scripts/build_case_graph.py
 # 增量更新法条（软废止归档 + 零重编码复用已有 FAISS 向量）
 python scripts/update_statutes_incremental.py --dry-run
 
-# 全量单元测试（50 项 Python + 3 项 Node）
+# 全量单元测试（51 项 Python + 3 项 Node）
 python -m unittest discover -s tests -v
 node --test tests/test_api_client.cjs
 ```
@@ -170,13 +170,14 @@ node --test tests/test_api_client.cjs
 | `server/qwen37_retrieval.py` | Qwen3.7 向量与 ES BM25 并发召回、自适应加权 RRF、司法解释限额与越界/余弦防漂移 |
 | `server/law_graph.py` | SAT-Graph 时态法条图谱（`INTERPRETS` 母法回挂、`SUPERSEDES` 跨期衔接、案发时间抽取与罚则反查） |
 | `server/law_thinker_harness.py` | LawThinker 风格 `Explore → DeepVerifier → Hop-2 Re-Explore → Verified Memorize` 核验闭环、精确法条直查、邻条扩展与刑法罪名硬校验 |
+| `server/legal_tools.py` | 对标 LawThinker 论文的全部 15 个专职法律工具注册与执行引擎（探索 7 + 核验 6 + 记忆 2，提供 `/api/tools` 与 `/api/tools/run`） |
 | `server/case_graph.py` | 723 份指导性/公报案例裁判规则图谱与对比式类案发现 |
 | `server/reranker.py` | 多后端重排器（`direct_rrf` / `dashscope_rerank (gte-rerank-v2)` / `local_cross_encoder`） |
 | `server/calculators.py` / `documents.py` / `artifacts.py` / `privacy.py` | 4 大确定性法律计算器、PDF/DOCX/图片解析与合同风控审阅、DOCX 交付物生成、深度 PII 脱敏网关 |
 | `web/index.html` / `styles.css` / `api-client.js` | 多轮对话与办案工作台、跨期预警卡、IRAC 矩阵、改写防漂移轨迹与 A/B 实验台 |
 | `scripts/` | 图谱构建、增量法规更新、无偏双盲黄金集构建、Rerank/漂移/端到端/类案全套评测脚本 |
 | `data/evaluation/` | 100+100 无偏双盲黄金集、30 题端到端盲审报告、50 题类案评测集与图谱统计 |
-| `tests/` | 50 项 Python 回归测试 + 3 项前端 API 客户端 Node 测试 |
+| `tests/` | 51 项 Python 回归测试 + 3 项前端 API 客户端 Node 测试 |
 
 ### 数据来源说明
 

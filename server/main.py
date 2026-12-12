@@ -55,6 +55,7 @@ from server.documents import parse_evidence_document, review_contract
 from server.artifacts import ARTIFACT_TEMPLATES, preview_legal_artifact, generate_legal_docx
 from server.law_graph import LawReferenceGraph
 from server.law_thinker_harness import CrimeLawGuard, ExactStatuteIndex, LawThinkerHarness
+from server.legal_tools import LEGAL_TOOL_CATALOG, LegalToolExecutor
 from server.case_graph import CaseRulingGraph
 from server.case_analysis import analyze_precedents
 from server.query_router import route_legal_query
@@ -206,6 +207,12 @@ class ConfirmFactsRequest(BaseModel):
 class CalculatorRunRequest(BaseModel):
     calculator_id: str = Field(min_length=1, max_length=60)
     params: dict[str, Any] = Field(default_factory=dict)
+
+
+class LegalToolRunRequest(BaseModel):
+    tool_name: str = Field(min_length=1, max_length=60)
+    arguments: dict[str, Any] = Field(default_factory=dict)
+    session_id: str | None = Field(default=None, max_length=64)
 
 
 class DocumentParseRequest(BaseModel):
@@ -2266,6 +2273,7 @@ async def healthz() -> JSONResponse:
             "interactive_concurrency": runtime.interactive_concurrency,
             "batch_concurrency": runtime.batch_concurrency,
             "calculators_count": len(CALCULATOR_CATALOG),
+            "legal_tools_count": len(LEGAL_TOOL_CATALOG),
             "artifact_templates_count": len(ARTIFACT_TEMPLATES),
             "model_options": _model_options(),
             "pricing_date": MODEL_PRICING_SNAPSHOT_DATE,
@@ -2560,6 +2568,92 @@ async def execute_calculator(payload: CalculatorRunRequest) -> dict[str, Any]:
         return run_calculator(payload.calculator_id, payload.params)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/api/tools")
+async def list_legal_tools() -> dict[str, Any]:
+    return {
+        "total": len(LEGAL_TOOL_CATALOG),
+        "tools": LEGAL_TOOL_CATALOG,
+        "categories": {
+            "explore": [t["id"] for t in LEGAL_TOOL_CATALOG if t["category"] == "explore"],
+            "verify": [t["id"] for t in LEGAL_TOOL_CATALOG if t["category"] == "verify"],
+            "memorize": [t["id"] for t in LEGAL_TOOL_CATALOG if t["category"] == "memorize"],
+        },
+    }
+
+
+@app.post("/api/tools/run")
+async def execute_legal_tool(payload: LegalToolRunRequest) -> dict[str, Any]:
+    session_memory: dict[str, Any] = {}
+    session_obj = None
+    if payload.session_id:
+        session_obj = await asyncio.to_thread(chat_store.get_session, payload.session_id)
+        if session_obj:
+            session_memory = json.loads(json.dumps(session_obj.get("case_memory") or {}, ensure_ascii=False))
+
+    executor = LegalToolExecutor(
+        es=runtime.es,
+        embedder=runtime.embedder,
+        law_graph=runtime.law_graph,
+        case_graph=runtime.case_graph,
+        exact_index=runtime.exact_statute_index,
+        crime_guard=runtime.crime_law_guard,
+        client=runtime.client,
+        analysis_model=runtime.analysis_model or "qwen3.5-35b-a3b",
+        verifier_model=runtime.verifier_model or runtime.answer_model or "qwen3.5-27b",
+    )
+    res = await asyncio.to_thread(
+        executor.execute,
+        payload.tool_name,
+        payload.arguments,
+        case_memory=session_memory,
+    )
+    if not res.get("ok"):
+        raise HTTPException(status_code=422, detail=res.get("error") or "工具调用失败")
+
+    # Persist `memory_store` directly into active session SQLite case_memory when session_id is supplied
+    if payload.tool_name == "memory_store" and payload.session_id and session_obj is not None:
+        lock = chat_locks.setdefault(payload.session_id, asyncio.Lock())
+        async with lock:
+            fresh = await asyncio.to_thread(chat_store.get_session, payload.session_id)
+            if fresh is not None:
+                mem = json.loads(json.dumps(fresh.get("case_memory") or {}, ensure_ascii=False))
+                cases = dict(mem.get("cases") or {})
+                cid = str(mem.get("active_case_id") or "case-1")
+                cobj = dict(cases.get(cid) or {"case_id": cid, "facts": {}, "legal_issues": [], "proof_gaps": [], "corrections": []})
+                mtype = str(res["result"].get("memory_type") or "知识存储")
+                content = str(res["result"].get("content") or "").strip()
+                now = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+                if mtype == "知识存储":
+                    vlist = list(cobj.get("verified_statutes") or [])
+                    if content and content not in vlist:
+                        vlist.append(content)
+                    cobj["verified_statutes"] = vlist[-24:]
+                else:
+                    facts = _normalize_facts(cobj.get("facts") or cobj.get("entities"))
+                    if "：" in content:
+                        fk, fv = content.split("：", 1)
+                    elif ":" in content:
+                        fk, fv = content.split(":", 1)
+                    else:
+                        fk, fv = f"补充核验事实{len(facts)+1}", content
+                    fk, fv = fk.strip()[:40], fv.strip()[:300]
+                    if fk and fv:
+                        facts[fk] = fv
+                    cobj["facts"] = facts
+                    cobj["entities"] = facts
+                    cobj["summary"] = "；".join(f"{k}：{v}" for k, v in facts.items())[:600]
+                    mem["entities"] = facts
+                cobj["updated_at"] = now
+                cases[cid] = cobj
+                mem["schema_version"] = 2
+                mem["active_case_id"] = cid
+                mem["cases"] = cases
+                mem["updated_at"] = now
+                await asyncio.to_thread(chat_store.update_memory, payload.session_id, mem)
+                res["case_memory"] = mem
+    return res
 
 
 @app.post("/api/documents/parse")

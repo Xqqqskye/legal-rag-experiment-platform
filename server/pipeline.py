@@ -346,6 +346,34 @@ def complete_json_stream(
     return result
 
 
+_SLIM_EVIDENCE_KEYS = (
+    "id",
+    "corpus",
+    "title",
+    "law_name",
+    "article_display",
+    "effective_date",
+    "applicability",
+    "relation_type",
+    "case_id",
+    "section",
+    "text",
+)
+
+
+def _slim_selected_evidence(items: list[dict]) -> list[dict]:
+    """Strip internal index metadata (sha256, duplicate body_text, outbound_refs, ontology_features) before LLM prompt."""
+    slimmed: list[dict] = []
+    for item in items or []:
+        if not isinstance(item, dict):
+            continue
+        clean = {k: item[k] for k in _SLIM_EVIDENCE_KEYS if item.get(k) not in (None, "", [], {})}
+        if "text" not in clean and item.get("body_text"):
+            clean["text"] = item["body_text"]
+        slimmed.append(clean)
+    return slimmed
+
+
 def generate_answer(
     client: OpenAI,
     model: str,
@@ -361,7 +389,7 @@ def generate_answer(
         {
             "original_query": original_query,
             "query_analysis": analysis,
-            "selected_evidence": selected_evidence,
+            "selected_evidence": _slim_selected_evidence(selected_evidence),
             "verified_online_sources": online_verification,
         },
         ensure_ascii=False,

@@ -1350,8 +1350,26 @@ def _run_query(
     if temporal_check.get("has_cross_period_risk"):
         emit("temporal", f"检测到跨期法律适用风险（行为时间 {temporal_check.get('fact_date')}），已挂载时间效力衔接规则")
 
+    # Zero-latency intent-triggered domain tools (charge_expansion / procedure_retrieval / plan_generation)
+    tool_executor = LegalToolExecutor(
+        es=runtime.es,
+        embedder=runtime.embedder,
+        law_graph=runtime.law_graph,
+        case_graph=runtime.case_graph,
+        exact_index=runtime.exact_statute_index,
+        crime_guard=runtime.crime_law_guard,
+        client=runtime.client,
+        analysis_model=analysis_model,
+        verifier_model=verifier_model,
+    )
+    auto_tools_invoked, auto_tool_outputs = tool_executor.auto_route_contextual_tools(
+        masked_question, case_memory=masked_memory
+    )
+    if auto_tools_invoked:
+        emit("auto_tools", "专职工具自动挂载：" + "、".join(auto_tools_invoked))
+
     # Combined SAT-Graph + LawThinker Explore -> Atomic DeepVerifier -> Hop-2 Re-Explore Harness
-    deep_research_trace: dict[str, Any] = {"enabled": False}
+    deep_research_trace: dict[str, Any] = {"enabled": False, "tools_invoked": auto_tools_invoked}
     if payload.deep_research_mode and ranking:
         def _harness_re_explore(retry_q: str) -> list[dict[str, Any]]:
             rb, rd, _, _, _ = retrieve_multiple_queries(
@@ -1387,6 +1405,8 @@ def _run_query(
             temporal_check=temporal_check,
             memory_text="\n".join(prior_verified_lines),
             emit_stage=emit,
+            route_profile=str(query_route.get("profile") or "manual"),
+            extra_tools_invoked=auto_tools_invoked,
         )
 
     if payload.use_online_search:
@@ -1406,6 +1426,7 @@ def _run_query(
         "temporal_alerts": temporal_check.get("alerts") or [],
         "procedural_notes": deep_research_trace.get("procedural_notes") or [],
         "crime_guard_checks": deep_research_trace.get("crime_guard_checks") or [],
+        "specialized_tool_outputs": auto_tool_outputs,
     }
 
     after_rerank = time.perf_counter()
@@ -1469,8 +1490,9 @@ def _run_query(
         )
         correction = {**first_guard, "corrective_attempts": 0, "supplementary_queries": [], "added_evidence_count": 0}
 
-        # P2.7: Corrective RAG closed loop — if guard/evaluation failed, run 1 bounded re-retrieval + regeneration round
-        if payload.corrective_rag and first_guard["status"] == "qualified":
+        # P2.7: Corrective RAG closed loop — skip redundant post-gen re-retrieval+regeneration
+        # when pre-gen LawThinker DeepVerifier (`deep_research_mode`) already verified & repaired evidence!
+        if payload.corrective_rag and not payload.deep_research_mode and first_guard["status"] == "qualified":
             supp_queries = _supplementary_queries_from_gaps(analysis, rerank_result, evaluation, queries)
             if supp_queries:
                 emit("corrective", f"证据校验未通过，正在执行二轮补检（{len(supp_queries)} 条补检查询）")

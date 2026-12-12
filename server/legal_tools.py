@@ -34,7 +34,7 @@ import time
 from typing import Any
 
 from server.law_graph import normalize_law_key, parse_article_number
-from server.law_thinker_harness import CrimeLawGuard, ExactStatuteIndex
+from server.law_thinker_harness import _CRIME_SUBARTICLE_LABELS, CrimeLawGuard, ExactStatuteIndex
 from server.pipeline import complete_json
 from server.qwen37_retrieval import filter_overreach_queries, retrieve_evidence, rrf_candidates
 
@@ -633,13 +633,18 @@ class LegalToolExecutor:
                 same_chapter = list(dict.fromkeys(same_chapter))[:4]
 
             def _with_art(c_name: str) -> dict[str, Any]:
+                if c_name in _CRIME_SUBARTICLE_LABELS:
+                    return {"charge": c_name, "article": _CRIME_SUBARTICLE_LABELS[c_name]}
                 art = self.crime_guard.charge_to_article.get(c_name)
                 return {"charge": c_name, "article": f"刑法第{art}条" if art else "待核查"}
 
+            in_art = _CRIME_SUBARTICLE_LABELS.get(canon) or (
+                f"刑法第{self.crime_guard.charge_to_article[canon]}条" if canon in self.crime_guard.charge_to_article else "待核查"
+            )
             expanded.append(
                 {
                     "input_charge": canon,
-                    "input_article": f"刑法第{self.crime_guard.charge_to_article[canon]}条" if canon in self.crime_guard.charge_to_article else "待核查",
+                    "input_article": in_art,
                     "chapter": chapter_name or "刑法分则",
                     "same_chapter_charges": [_with_art(x) for x in same_chapter],
                     "cross_chapter_confusable": [_with_art(x) for x in cross_chapter],
@@ -779,17 +784,25 @@ class LegalToolExecutor:
                 "given_article": f"刑法第{given_art}条" if given_art else law,
                 "message": f"内置高频罪名硬校验表暂未收录「{canon_crime}」，建议结合 law_retrieval 核对刑法分则原文。",
             }
-        consistent = bool(given_art is not None and int(given_art) == int(expected_art))
+        expected_lbl = _CRIME_SUBARTICLE_LABELS.get(canon_crime, f"刑法第{expected_art}条")
+        sub_m = re.search(r"之([一二三四五1-5])", expected_lbl)
+        if sub_m:
+            req_sub = sub_m.group(1)
+            sub_aliases = {req_sub, {"一": "1", "二": "2", "三": "3", "1": "一", "2": "二", "3": "三"}.get(req_sub, req_sub)}
+            has_right_sub = any(f"之{s}" in law or f"-{s}" in law for s in sub_aliases)
+            consistent = bool(given_art == expected_art and has_right_sub)
+        else:
+            consistent = bool(given_art is not None and int(given_art) == int(expected_art) and "之" not in law)
         doc = self.exact_index.lookup("刑法", expected_art) if self.exact_index is not None else None
         return {
             "consistent": consistent,
             "crime": canon_crime,
-            "given_article": f"刑法第{given_art}条" if given_art else law,
-            "expected_article": f"刑法第{expected_art}条",
+            "given_article": law if "之" in law else (f"刑法第{given_art}条" if given_art else law),
+            "expected_article": expected_lbl,
             "message": (
-                f"核验通过：「{canon_crime}」与刑法第{expected_art}条一致。"
+                f"核验通过：「{canon_crime}」与{expected_lbl}一致。"
                 if consistent
-                else f"核验不通过：「{canon_crime}」与所填条号（{law}）不匹配，正确条号应为《刑法》第{expected_art}条！"
+                else f"核验不通过：「{canon_crime}」与所填条号（{law}）不匹配，正确条号应为《{expected_lbl}》！"
             ),
             "authoritative_text": str((doc or {}).get("text") or "")[:360],
         }
@@ -927,3 +940,59 @@ class LegalToolExecutor:
         if mtype in {"全部", "上下文存储"}:
             out["context_memory"] = facts
         return out
+
+    # =====================================================================
+    # Zero-Latency Intent-Triggered Auto-Tool Router for Live Chat Pipeline
+    # =====================================================================
+    def auto_route_contextual_tools(
+        self,
+        question: str,
+        *,
+        case_memory: dict[str, Any] | None = None,
+    ) -> tuple[list[str], dict[str, Any]]:
+        """Automatically invoke deterministic domain tools (charge_expansion / procedure_retrieval / plan_generation)
+        when the user's question matches criminal charge distinction, procedural stages, or pleading drafting.
+        Zero LLM latency, bridges the 15-tool registry directly into live `_run_query`.
+        """
+        q = str(question or "")
+        invoked: list[str] = []
+        outputs: dict[str, Any] = {}
+
+        # 1. Confusable Criminal Charge Expansion
+        detected_charges, _ = self.crime_guard.detect_and_verify(q)
+        if detected_charges and any(k in q for k in ("区别", "区分", "还是", "构成什么罪", "定什么罪", "属于什么罪", "认定")):
+            res = self.execute("charge_expansion", {"charges": [c["charge"] for c in detected_charges[:2]]})
+            if res.get("ok"):
+                invoked.append("charge_expansion")
+                outputs["charge_expansion"] = res["result"]["expanded"]
+
+        # 2. Judicial / Arbitration Procedure Retrieval
+        if any(k in q for k in ("庭审流程", "开庭流程", "怎么开庭", "仲裁流程", "怎么申请劳动仲裁", "诉讼流程", "审判流程")):
+            if "劳动" in q or "仲裁" in q:
+                ctype = "劳动仲裁"
+            elif any(k in q for k in ("刑事", "公诉", "辩护", "罪")):
+                ctype = "刑事法庭"
+            else:
+                ctype = "民事法庭"
+            res = self.execute("procedure_retrieval", {"court_type": ctype, "stage": 0})
+            if res.get("ok"):
+                invoked.append("procedure_retrieval")
+                outputs["procedure_guide"] = {
+                    "court_type": ctype,
+                    "basis": res["result"]["basis"],
+                    "stages": [f"{s['stage']}.{s['name']}" for s in res["result"]["stages"]],
+                }
+
+        # 3. Document Drafting Collection Plan
+        for dtype, kw in (("劳动仲裁申请书", "仲裁申请书"), ("答辩状", "答辩状"), ("起诉状", "起诉状"), ("律师函", "律师函")):
+            if kw in q:
+                res = self.execute("plan_generation", {"document_type": dtype}, case_memory=case_memory)
+                if res.get("ok"):
+                    invoked.append("plan_generation")
+                    outputs["drafting_plan"] = {
+                        "document_type": dtype,
+                        "pending_items": [x["item"] for x in res["result"]["collection_plan"] if "待" in x["status"]],
+                    }
+                break
+
+        return invoked, outputs

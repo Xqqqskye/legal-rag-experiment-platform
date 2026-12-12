@@ -155,7 +155,7 @@ python scripts/build_case_graph.py
 # 增量更新法条（软废止归档 + 零重编码复用已有 FAISS 向量）
 python scripts/update_statutes_incremental.py --dry-run
 
-# 全量单元测试（51 项 Python + 3 项 Node）
+# 全量单元测试（52 项 Python + 3 项 Node）
 python -m unittest discover -s tests -v
 node --test tests/test_api_client.cjs
 ```
@@ -177,7 +177,7 @@ node --test tests/test_api_client.cjs
 | `web/index.html` / `styles.css` / `api-client.js` | 多轮对话与办案工作台、跨期预警卡、IRAC 矩阵、改写防漂移轨迹与 A/B 实验台 |
 | `scripts/` | 图谱构建、增量法规更新、无偏双盲黄金集构建、Rerank/漂移/端到端/类案全套评测脚本 |
 | `data/evaluation/` | 100+100 无偏双盲黄金集、30 题端到端盲审报告、50 题类案评测集与图谱统计 |
-| `tests/` | 51 项 Python 回归测试 + 3 项前端 API 客户端 Node 测试 |
+| `tests/` | 52 项 Python 回归测试 + 3 项前端 API 客户端 Node 测试 |
 
 ### 数据来源说明
 

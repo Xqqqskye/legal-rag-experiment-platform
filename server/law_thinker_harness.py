@@ -32,7 +32,7 @@ from server.law_graph import LawReferenceGraph, normalize_law_key, parse_article
 from server.pipeline import complete_json
 
 _ARTICLE_REF_RE = re.compile(
-    r"([《〈]?[\u4e00-\u9fff（）()]{2,42}?[》〉]?)\s*第([零〇一二两三四五六七八九十百千0-9]+)条"
+    r"([《〈]?[\u4e00-\u9fff（）()]{2,42}?[》〉]?)\s*第([零〇一二两三四五六七八九十百千0-9]+)条(之[一二三四五六七八九十0-9]+)?"
 )
 
 _CATEGORY_PREFIXES = (
@@ -56,10 +56,10 @@ _LAW_ALIASES = {
     "消法": "消费者权益保护法",
 }
 
-# High-frequency deterministic PRC Criminal Law charge -> article map (augmented dynamically from corpus)
+# High-frequency deterministic PRC Criminal Law charge -> article map (supports sub-articles like 133之一 / 287之二)
 _CORE_CRIME_ARTICLES: dict[str, int] = {
-    "危险驾驶罪": 133,
     "交通肇事罪": 133,
+    "危险驾驶罪": 133,
     "走私普通货物、物品罪": 153,
     "非法吸收公众存款罪": 176,
     "集资诈骗罪": 192,
@@ -97,6 +97,16 @@ _CORE_CRIME_ARTICLES: dict[str, int] = {
     "行贿罪": 389,
     "滥用职权罪": 397,
     "玩忽职守罪": 397,
+}
+
+# Exact sub-article labels for Criminal Law Amendment charges so 133之一 / 287之二 never collide with base articles
+_CRIME_SUBARTICLE_LABELS: dict[str, str] = {
+    "危险驾驶罪": "刑法第一百三十三条之一",
+    "帮信罪": "刑法第二百八十七条之二",
+    "帮助信息网络犯罪活动罪": "刑法第二百八十七条之二",
+    "袭警罪": "刑法第二百七十七条第五款",
+    "高空抛物罪": "刑法第二百九十一条之二",
+    "催收非法债务罪": "刑法第二百九十三条之一",
 }
 
 DEEP_VERIFIER_PROMPT = """你是中国法律 DeepVerifier（三维原子核验器，对应 LawThinker-agent 架构）。只输出 JSON，不要输出 Markdown。
@@ -259,19 +269,19 @@ class CrimeLawGuard:
         s = str(text or "")
         checks: list[dict[str, Any]] = []
         docs: list[dict[str, Any]] = []
-        seen_arts: set[int] = set()
+        seen_charges: set[str] = set()
         for charge in self._sorted_charges:
-            if charge not in s:
+            if charge not in s or charge in seen_charges:
                 continue
+            seen_charges.add(charge)
             art = self.charge_to_article[charge]
-            if art in seen_arts:
-                continue
-            seen_arts.add(art)
+            expected_lbl = _CRIME_SUBARTICLE_LABELS.get(charge, f"刑法第{art}条")
             checks.append(
                 {
                     "charge": charge,
-                    "expected_article": f"刑法第{art}条",
+                    "expected_article": expected_lbl,
                     "article_number": art,
+                    "has_subarticle": charge in _CRIME_SUBARTICLE_LABELS,
                     "status": "deterministic_mapped",
                 }
             )
@@ -507,11 +517,13 @@ class LawThinkerHarness:
         memory_text: str = "",
         emit_stage: Callable[[str, str], None] | None = None,
         allow_empty_abstention: bool = False,
+        route_profile: str = "manual",
+        extra_tools_invoked: list[str] | None = None,
     ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         """Production hook for `server/main.py`: refines ranked evidence with DeepVerifier + Hop-2 Re-Explore.
 
-        Preserves existing `id` numbering format expected by `_run_query` and returns
-        `(refined_ranking, deep_research_trace)`.
+        Includes deterministic 0ms Fast-Path when `route_profile == 'simple_statute'` and an exact
+        statute article is deterministically matched with zero cross-period temporal risk.
         """
         t0 = time.perf_counter()
         t_check = temporal_check or {"fact_date": None, "has_cross_period_risk": False, "alerts": []}
@@ -530,63 +542,89 @@ class LawThinkerHarness:
                     f"确定性护栏：直查法条 +{exact_injected}｜邻条扩展 +{neighbor_injected}｜罪名校验 {len(crime_checks)} 项",
                 )
 
-        if emit_stage:
-            emit_stage("deep_verifier", f"DeepVerifier ({self.verifier_model}) 正在三维核验 {len(augmented_laws)} 条候选法条…")
+        # Zero-latency Deterministic Fast-Path for simple explicit statute lookups (saves 4-8s LLM call)
+        fast_path = (
+            route_profile == "simple_statute"
+            and exact_injected > 0
+            and not t_check.get("has_cross_period_risk")
+        )
+        if fast_path:
+            verified_laws = augmented_laws[: min(3, max(1, exact_injected + neighbor_injected))]
+            procedural_notes: list[str] = []
+            verified_facts: list[str] = []
+            re_explored = False
+            hops: list[dict[str, Any]] = [
+                {
+                    "hop": 1,
+                    "query": question[:120],
+                    "candidate_count": len(augmented_laws),
+                    "verified_count": len(verified_laws),
+                    "rejected_count": max(0, len(augmented_laws) - len(verified_laws)),
+                    "relevance_score": 98,
+                    "needs_re_explore": False,
+                    "verdict": "法条速查精确命中：0ms 确定性核验直通（跳过冗余 LLM 核验）",
+                }
+            ]
+            if emit_stage:
+                emit_stage("deep_verifier_done", f"确定性速查直通：0ms 精确锁定 {len(verified_laws)} 条法条")
+        else:
+            if emit_stage:
+                emit_stage("deep_verifier", f"DeepVerifier ({self.verifier_model}) 正在三维核验 {len(augmented_laws)} 条候选法条…")
 
-        v1 = self._run_deep_verifier(question, augmented_laws, t_check, memory_text, crime_checks=crime_checks)
-        verified_laws = [augmented_laws[i - 1] for i in v1["verified_ids"]]
-        procedural_notes = list(v1["procedural_notes"])
-        verified_facts = list(v1["verified_facts_to_memorize"])
-        hops: list[dict[str, Any]] = [
-            {
-                "hop": 1,
-                "query": question[:120],
-                "candidate_count": len(augmented_laws),
-                "verified_count": len(verified_laws),
-                "rejected_count": len(v1["rejected_ids"]),
-                "relevance_score": v1["fact_law_relevance_score"],
-                "needs_re_explore": v1["needs_re_explore"],
-                "verdict": v1["verdict_summary"],
-            }
-        ]
+            v1 = self._run_deep_verifier(question, augmented_laws, t_check, memory_text, crime_checks=crime_checks)
+            verified_laws = [augmented_laws[i - 1] for i in v1["verified_ids"]]
+            procedural_notes = list(v1["procedural_notes"])
+            verified_facts = list(v1["verified_facts_to_memorize"])
+            hops = [
+                {
+                    "hop": 1,
+                    "query": question[:120],
+                    "candidate_count": len(augmented_laws),
+                    "verified_count": len(verified_laws),
+                    "rejected_count": len(v1["rejected_ids"]),
+                    "relevance_score": v1["fact_law_relevance_score"],
+                    "needs_re_explore": v1["needs_re_explore"],
+                    "verdict": v1["verdict_summary"],
+                }
+            ]
 
-        re_explored = False
-        if self.max_hops >= 2 and (v1["needs_re_explore"] or (not verified_laws and v1["rewrite_query_for_retry"]) or v1["fact_law_relevance_score"] < 72):
-            retry_q = v1["rewrite_query_for_retry"] or question
-            if retry_q:
-                re_explored = True
-                if emit_stage:
-                    emit_stage("re_explore", f"DeepVerifier 触发 Hop-2 补检：{retry_q[:48]}")
-                retry_raw = _dedup_docs(self.explore_fn(retry_q), limit=6)
-                retry_aug, _, extra_ex, extra_nb = self._augment_with_deterministic_tools(retry_q, retry_raw)
-                exact_injected += extra_ex
-                neighbor_injected += extra_nb
-                if self.law_graph is not None and retry_aug:
-                    added2, _ = self.law_graph.expand(
-                        retry_aug[:3], max_hops=1, max_added=2, question=question, fact_date=t_check.get("fact_date")
+            re_explored = False
+            if self.max_hops >= 2 and (v1["needs_re_explore"] or (not verified_laws and v1["rewrite_query_for_retry"]) or v1["fact_law_relevance_score"] < 72):
+                retry_q = v1["rewrite_query_for_retry"] or question
+                if retry_q:
+                    re_explored = True
+                    if emit_stage:
+                        emit_stage("re_explore", f"DeepVerifier 触发 Hop-2 补检：{retry_q[:48]}")
+                    retry_raw = _dedup_docs(self.explore_fn(retry_q), limit=6)
+                    retry_aug, _, extra_ex, extra_nb = self._augment_with_deterministic_tools(retry_q, retry_raw)
+                    exact_injected += extra_ex
+                    neighbor_injected += extra_nb
+                    if self.law_graph is not None and retry_aug:
+                        added2, _ = self.law_graph.expand(
+                            retry_aug[:3], max_hops=1, max_added=2, question=question, fact_date=t_check.get("fact_date")
+                        )
+                        retry_aug = _dedup_docs(retry_aug + added2, limit=8)
+                    v2 = self._run_deep_verifier(question, retry_aug, t_check, memory_text, crime_checks=crime_checks)
+                    hop2_verified = [retry_aug[i - 1] for i in v2["verified_ids"]]
+                    verified_laws = _dedup_docs(verified_laws + hop2_verified, limit=6)
+                    for pn in v2["procedural_notes"]:
+                        if pn not in procedural_notes:
+                            procedural_notes.append(pn)
+                    for vf in v2["verified_facts_to_memorize"]:
+                        if vf not in verified_facts:
+                            verified_facts.append(vf)
+                    hops.append(
+                        {
+                            "hop": 2,
+                            "query": retry_q[:120],
+                            "candidate_count": len(retry_aug),
+                            "verified_count": len(hop2_verified),
+                            "rejected_count": len(v2["rejected_ids"]),
+                            "relevance_score": v2["fact_law_relevance_score"],
+                            "needs_re_explore": v2["needs_re_explore"],
+                            "verdict": v2["verdict_summary"],
+                        }
                     )
-                    retry_aug = _dedup_docs(retry_aug + added2, limit=8)
-                v2 = self._run_deep_verifier(question, retry_aug, t_check, memory_text, crime_checks=crime_checks)
-                hop2_verified = [retry_aug[i - 1] for i in v2["verified_ids"]]
-                verified_laws = _dedup_docs(verified_laws + hop2_verified, limit=6)
-                for pn in v2["procedural_notes"]:
-                    if pn not in procedural_notes:
-                        procedural_notes.append(pn)
-                for vf in v2["verified_facts_to_memorize"]:
-                    if vf not in verified_facts:
-                        verified_facts.append(vf)
-                hops.append(
-                    {
-                        "hop": 2,
-                        "query": retry_q[:120],
-                        "candidate_count": len(retry_aug),
-                        "verified_count": len(hop2_verified),
-                        "rejected_count": len(v2["rejected_ids"]),
-                        "relevance_score": v2["fact_law_relevance_score"],
-                        "needs_re_explore": v2["needs_re_explore"],
-                        "verdict": v2["verdict_summary"],
-                    }
-                )
 
         abstained = len(verified_laws) == 0
         if verified_laws:
@@ -620,7 +658,8 @@ class LawThinkerHarness:
             tools_invoked.append("law_recommendation")
         if crime_checks:
             tools_invoked.append("crime_law_consistency_check")
-        tools_invoked.append("fact_law_relevance_check")
+        if not fast_path:
+            tools_invoked.append("fact_law_relevance_check")
         if re_explored:
             tools_invoked.append("law_query_rewrite")
         if procedural_notes:
@@ -629,10 +668,14 @@ class LawThinkerHarness:
             tools_invoked.append("memory_fetch")
         if verified_laws:
             tools_invoked.append("memory_store")
+        for extra_t in extra_tools_invoked or []:
+            if extra_t and extra_t not in tools_invoked:
+                tools_invoked.append(extra_t)
 
         trace_info = {
             "enabled": True,
-            "verifier_model": self.verifier_model,
+            "fast_path_verified": fast_path,
+            "verifier_model": "deterministic_fast_path" if fast_path else self.verifier_model,
             "tools_invoked": tools_invoked,
             "exact_statutes_injected": exact_injected,
             "neighbor_articles_injected": neighbor_injected,
@@ -650,7 +693,7 @@ class LawThinkerHarness:
             "hops": hops,
             "elapsed_sec": round(time.perf_counter() - t0, 2),
         }
-        if emit_stage:
+        if emit_stage and not fast_path:
             emit_stage(
                 "deep_verifier_done",
                 f"核验完成：放行 {len(verified_laws)} 条法条 / 剔除 {trace_info['rejected_law_count']} 条噪声"

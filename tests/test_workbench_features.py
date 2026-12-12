@@ -863,6 +863,74 @@ class P2GraphPrivacyAndPrecedentsTests(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.json()["total"], 15)
 
+    def test_staff_optimizations_fast_path_subarticle_auto_tools_and_slim_prompt(self):
+        from types import SimpleNamespace
+        from server.law_thinker_harness import CrimeLawGuard, ExactStatuteIndex, LawThinkerHarness
+        from server.legal_tools import LegalToolExecutor
+        from server.pipeline import _slim_selected_evidence
+
+        # 1. Sub-article disambiguation (133之一 vs 133, 287之二 vs 287)
+        meta = [
+            {"chunk_id": "m1084", "law_name": "中华人民共和国民法典", "normalized_law_key": "民法典", "article_number": "1084", "article_display": "第一千零八十四条", "temporal_status": "current", "text": "父母与子女间的关系，不因父母离婚而消除。"},
+            {"chunk_id": "x133", "law_name": "中华人民共和国刑法", "normalized_law_key": "刑法", "article_number": "133", "article_display": "第一百三十三条", "temporal_status": "current", "text": "【交通肇事罪】违反交通运输管理法规，因而发生重大事故..."},
+        ]
+        idx = ExactStatuteIndex(meta)
+        guard = CrimeLawGuard(idx)
+        ex = LegalToolExecutor(exact_index=idx, crime_guard=guard)
+
+        bad_dui = ex.execute("crime_law_consistency_check", {"crime": "危险驾驶罪", "law": "第133条"})
+        self.assertFalse(bad_dui["result"]["consistent"])
+        self.assertEqual(bad_dui["result"]["expected_article"], "刑法第一百三十三条之一")
+        good_dui = ex.execute("crime_law_consistency_check", {"crime": "危险驾驶罪", "law": "第一百三十三条之一"})
+        self.assertTrue(good_dui["result"]["consistent"])
+
+        # 2. Zero-latency Fast-Path skip on simple_statute (0 LLM calls!)
+        llm_calls = {"count": 0}
+        def fail_if_called(**kwargs):
+            llm_calls["count"] += 1
+            raise AssertionError("DeepVerifier LLM should be skipped on deterministic simple_statute fast-path!")
+
+        fake_client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=fail_if_called)))
+        harness = LawThinkerHarness(
+            explore_fn=lambda q: [],
+            law_graph=None,
+            client=fake_client,
+            verifier_model="qwen3.5-27b",
+            answer_model="qwen3.5-27b",
+            exact_index=idx,
+            crime_guard=guard,
+        )
+        refined, trace = harness.verify_and_refine_ranking(
+            "民法典第1084条的内容是什么？",
+            [],
+            route_profile="simple_statute",
+        )
+        self.assertEqual(llm_calls["count"], 0)
+        self.assertTrue(trace["fast_path_verified"])
+        self.assertEqual(refined[0]["article_number"], "1084")
+
+        # 3. Auto-route contextual domain tools
+        invoked, outputs = ex.auto_route_contextual_tools(
+            "盗窃罪和诈骗罪怎么区分？另外劳动仲裁流程怎么走，起诉状怎么准备？",
+            case_memory={"entities": {"原告姓名": "王五"}},
+        )
+        self.assertIn("charge_expansion", invoked)
+        self.assertIn("procedure_retrieval", invoked)
+        self.assertIn("plan_generation", invoked)
+        self.assertIn("charge_expansion", outputs)
+
+        # 4. Prompt payload slimming strips bloat keys and duplicate body_text
+        bloated = [{
+            "id": 1, "corpus": "law", "title": "民法典", "law_name": "中华人民共和国民法典",
+            "article_display": "第一千零八十四条", "text": "正文A", "body_text": "重复正文A",
+            "source_sha256": "deadbeef" * 8, "outbound_refs": [1, 2, 3], "ontology_features": {"a": 1},
+        }]
+        slim = _slim_selected_evidence(bloated)
+        self.assertNotIn("source_sha256", slim[0])
+        self.assertNotIn("body_text", slim[0])
+        self.assertNotIn("outbound_refs", slim[0])
+        self.assertEqual(slim[0]["text"], "正文A")
+
 
 if __name__ == "__main__":
     unittest.main()

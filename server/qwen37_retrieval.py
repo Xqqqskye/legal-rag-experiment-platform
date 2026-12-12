@@ -18,6 +18,7 @@ import shutil
 import tempfile
 import threading
 import time
+from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeoutError
 from pathlib import Path
 from typing import Any
@@ -181,7 +182,9 @@ class Qwen37APIEmbedder:
         # hang while curl and a direct session completed normally. Direct access
         # is the safe default; set QWEN37_TRUST_ENV=true on proxy-only hosts.
         self.http.trust_env = self.trust_env
-        self.cache: dict[str, np.ndarray] = {}
+        self.cache: OrderedDict[str, np.ndarray] = OrderedDict()
+        self._cache_max = max(64, int(os.getenv("QWEN37_EMBED_CACHE_MAX", "1024")))
+        self._cache_lock = threading.Lock()
         law_default = WORKSPACE_ROOT / "data" / "indexes" / "law_qwen37_api_latest"
         cases_default = WORKSPACE_ROOT / "data" / "indexes" / "cases_qwen37_api_latest"
         self.law_index = Qwen37FaissIndex(_resolve_path(os.getenv("QWEN37_LAW_INDEX_DIR", ""), law_default), "law")
@@ -250,11 +253,13 @@ class Qwen37APIEmbedder:
         pending: list[tuple[int, str, str]] = []
         for index, value in enumerate(values):
             key = hashlib.sha256(value.encode("utf-8")).hexdigest()
-            cached = self.cache.get(key)
-            if cached is not None:
-                result[index] = cached.copy()
-            else:
-                pending.append((index, key, value))
+            with self._cache_lock:
+                cached = self.cache.get(key)
+                if cached is not None:
+                    self.cache.move_to_end(key)
+                    result[index] = cached.copy()
+                    continue
+            pending.append((index, key, value))
         for start in range(0, len(pending), self.batch_size):
             batch = pending[start : start + self.batch_size]
             vectors = self._embed_batch([item[2] for item in batch])
@@ -263,8 +268,13 @@ class Qwen37APIEmbedder:
                     norm = np.linalg.norm(vector)
                     if norm:
                         vector = vector / norm
-                self.cache[key] = vector.astype("float32")
-                result[index] = self.cache[key].copy()
+                stored = vector.astype("float32")
+                with self._cache_lock:
+                    self.cache[key] = stored
+                    self.cache.move_to_end(key)
+                    while len(self.cache) > self._cache_max:
+                        self.cache.popitem(last=False)
+                result[index] = stored.copy()
         matrix = np.asarray([value for value in result if value is not None], dtype="float32")
         return matrix[0] if single else matrix
 

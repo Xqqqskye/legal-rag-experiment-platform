@@ -41,29 +41,32 @@
       <textarea class="ask-input" id="askInput" aria-label="输入用户问题">我在餐厅吃饭，滑倒摔断了腿，餐厅地板确实很滑且没放提示牌，我可以索赔吗？</textarea>
       <button class="run-btn" id="runDemo">实时运行</button>
     </div>
-    <div class="model-config" aria-label="各阶段模型选择">
-      <label class="model-choice"><span>① 意图识别与改写</span><select id="analysisModel" aria-label="意图识别与改写模型"><option>正在读取模型…</option></select><small>优先速度和稳定 JSON，不需要旗舰模型。</small></label>
-      <label class="model-choice"><span>② 法条适用性重排</span><select id="rerankModel" aria-label="法条适用性重排模型"><option>正在读取模型…</option></select><small>只筛选能够支持本案结论的法条，不参与最终措辞。</small></label>
-      <label class="model-choice"><span>③ 法律回答生成</span><select id="answerModel" aria-label="法律回答模型"><option>正在读取模型…</option></select><small>只接收重排后的法条与案例，负责条件化结论和行动建议。</small></label>
-      <label class="model-choice"><span>④ 回答质量评估</span><select id="evaluationModel" aria-label="回答质量评估模型"><option>正在读取模型…</option></select><small>推荐使用比回答模型更强或不同家族的模型，减少自评偏差。</small></label>
-      <label class="model-choice"><span>⑤ 联网法源核验</span><select id="onlineModel" aria-label="联网检索模型"><option>正在读取模型…</option></select><small>核验法规时效和版本，优先保留政府与司法机关来源。</small></label>
-    </div>
-    <div class="config-row">
-      <label><input type="checkbox" id="useRewrite" checked> 启用 Query 改写</label>
-      <label><input type="checkbox" id="useMultiQuery" checked> 多子查询</label>
-      <label><input type="checkbox" id="useEvidenceGuard"> 证据不足时降级</label>
-      <label><input type="checkbox" id="useCorrectiveRag"> Corrective RAG 反思补检</label>
-      <label><input type="checkbox" id="useDeepResearch" checked> LawThinker 深度核验 (DeepVerifier)</label>
-      <label><input type="checkbox" id="useLawGraph" checked> 法条引用图谱扩展</label>
-      <label><input type="checkbox" id="includeCases" checked> 检索参考案例</label>
-      <label><input type="checkbox" id="runEvaluation" checked> 运行质量评估</label>
-      <label><input type="checkbox" id="useOnlineSearch"> 权威法源联网核验（可能增加 30–90 秒）</label>
-      <label>检索策略 <select id="retrieveMode"><option>BM25 + Qwen3.7 向量 + RRF</option><option>仅 BM25</option><option>仅 Qwen3.7 向量</option></select></label>
-      <label>重排策略 <select id="singleRerankMode"><option value="direct_rrf">直接 RRF（最快）</option><option value="local_cross_encoder">轻量 Cross-Encoder</option><option value="dashscope_rerank">专业 Rerank (gte-rerank)</option><option value="llm_rerank">LLM 适用性重排</option></select></label>
-      <label>最终上下文 <select id="finalTopK"><option value="3">Top 3</option><option value="5" selected>Top 5</option></select></label>
-      <label><input type="checkbox" id="skipRerank" checked hidden></label>
-      <label>提示词版本 <select id="singlePromptProfile"><option value="default">默认提示词</option><option value="A">实验室 A</option><option value="B">实验室 B</option></select></label>
-    </div>
+    <details class="adv-config-drawer">
+      <summary>⚙️ 模型路由与高级链路参数（当前默认：qwen3.5-35b-a3b 拆解 → Hybrid + SAT-Graph → qwen3.5-27b 深度核验与回答）</summary>
+      <div class="model-config" aria-label="各阶段模型选择">
+        <label class="model-choice"><span>① 意图识别与改写</span><select id="analysisModel" aria-label="意图识别与改写模型"><option>正在读取模型…</option></select><small>优先速度和稳定 JSON，推荐 qwen3.5-35b-a3b。</small></label>
+        <label class="model-choice"><span>② 法条适用性重排</span><select id="rerankModel" aria-label="法条适用性重排模型"><option>正在读取模型…</option></select><small>仅在开启 LLM 适用性重排时调用。</small></label>
+        <label class="model-choice"><span>③ 法律回答生成</span><select id="answerModel" aria-label="法律回答模型"><option>正在读取模型…</option></select><small>推荐 qwen3.5-27b，兼顾法理严谨度与引用遵循。</small></label>
+        <label class="model-choice"><span>④ 回答质量评估</span><select id="evaluationModel" aria-label="回答质量评估模型"><option>正在读取模型…</option></select><small>推荐使用更强模型做离线/单次盲审打分。</small></label>
+        <label class="model-choice"><span>⑤ 联网法源核验</span><select id="onlineModel" aria-label="联网检索模型"><option>正在读取模型…</option></select><small>核验法规时效和版本，优先保留官方来源。</small></label>
+      </div>
+      <div class="config-row">
+        <label><input type="checkbox" id="useRewrite" checked> 启用 Query 改写</label>
+        <label><input type="checkbox" id="useMultiQuery" checked> 多子查询</label>
+        <label><input type="checkbox" id="useDeepResearch" checked> LawThinker 生成前深度核验 (DeepVerifier)</label>
+        <label><input type="checkbox" id="useLawGraph" checked> SAT 时态法条图谱扩展</label>
+        <label><input type="checkbox" id="includeCases" checked> 检索参考案例</label>
+        <label><input type="checkbox" id="useEvidenceGuard"> 证据不足时降级</label>
+        <label><input type="checkbox" id="useCorrectiveRag"> 生成后反思重写 (仅对照实验用)</label>
+        <label><input type="checkbox" id="runEvaluation"> 运行自动评估打分</label>
+        <label><input type="checkbox" id="useOnlineSearch"> 权威法源联网核验（+30–60 秒）</label>
+        <label>检索策略 <select id="retrieveMode"><option>BM25 + Qwen3.7 向量 + RRF</option><option>仅 BM25</option><option>仅 Qwen3.7 向量</option></select></label>
+        <label>重排策略 <select id="singleRerankMode"><option value="direct_rrf">直接 RRF（最快）</option><option value="dashscope_rerank" selected>专业 Rerank (gte-rerank-v2 · +10% Hit@1)</option><option value="local_cross_encoder">轻量 Cross-Encoder</option><option value="llm_rerank">LLM 适用性重排</option></select></label>
+        <label>最终上下文 <select id="finalTopK"><option value="3">Top 3</option><option value="5" selected>Top 5</option></select></label>
+        <label><input type="checkbox" id="skipRerank" hidden></label>
+        <label>提示词版本 <select id="singlePromptProfile"><option value="default">默认提示词</option><option value="A">实验室 A</option><option value="B">实验室 B</option></select></label>
+      </div>
+    </details>
     <div class="examples" aria-label="示例问题">
       <button class="example-chip">我在工作中受伤，但公司说不是工伤，这怎么办？</button>
       <button class="example-chip">买的房子有质量问题，开发商不修，怎么维权？</button>
@@ -109,16 +112,28 @@
         </div>
         <div class="chat-messages" id="chatMessages"><p class="note">新建会话后开始多轮法律咨询。</p></div>
         <div class="chat-compose"><textarea id="chatInput" aria-label="法律咨询问题" placeholder="描述你的问题，或补充案情…"></textarea><button id="sendChatMessage">发送 <span aria-hidden="true" style="margin-left:8px">↑</span></button></div>
-        <div class="config-row">
-          <label>重排 <select id="chatRerankMode"><option value="direct_rrf">直接 RRF</option><option value="local_cross_encoder">轻量 Cross-Encoder</option><option value="dashscope_rerank">专业 Rerank</option><option value="llm_rerank">LLM 重排</option></select></label>
-          <label><input type="checkbox" id="chatAutoRoute" checked> 智能动态路由</label>
-          <label><input type="checkbox" id="chatIncludeCases" checked> 检索参考案例</label>
-          <label><input type="checkbox" id="chatLawGraph" checked> 法条图谱扩展</label>
-          <label><input type="checkbox" id="chatDeepResearch" checked> LawThinker 深度核验</label>
-          <label><input type="checkbox" id="chatCorrectiveRag" checked> Corrective RAG</label>
-          <label><input type="checkbox" id="chatOnline"> 联网核验</label>
-          <label><input type="checkbox" id="chatReview"> 深度核验回答</label>
+        <div class="preset-bar" aria-label="办案模式预设">
+          <div class="preset-pills">
+            <span class="note" style="margin:0 4px 0 0;font-weight:600">核验模式：</span>
+            <button type="button" class="preset-pill" data-chat-preset="fast">⚡ 极速直答 (~5s)</button>
+            <button type="button" class="preset-pill active" data-chat-preset="deep">🛡️ LawThinker 深度核验（推荐）</button>
+            <button type="button" class="preset-pill" data-chat-preset="authority">🌐 权威联网核验</button>
+          </div>
+          <span class="note" id="chatPresetHint" style="margin:0">SAT 时态图谱 + DeepVerifier 三维核验（法条速查 0ms 直通）</span>
         </div>
+        <details class="adv-config-drawer">
+          <summary>⚙️ 高级链路细项（重排策略 / 类案 / 图谱 / 实验开关）</summary>
+          <div class="config-row" style="margin-top:4px">
+            <label>重排 <select id="chatRerankMode"><option value="direct_rrf">直接 RRF（多轮最优）</option><option value="dashscope_rerank">专业 Rerank (gte-rerank-v2)</option><option value="local_cross_encoder">轻量 Cross-Encoder</option><option value="llm_rerank">LLM 重排</option></select></label>
+            <label><input type="checkbox" id="chatAutoRoute" checked> 智能动态路由</label>
+            <label><input type="checkbox" id="chatIncludeCases" checked> 检索参考案例</label>
+            <label><input type="checkbox" id="chatLawGraph" checked> SAT 时态图谱</label>
+            <label><input type="checkbox" id="chatDeepResearch" checked> LawThinker 深度核验</label>
+            <label><input type="checkbox" id="chatCorrectiveRag"> 生成后二次重写 (实验)</label>
+            <label><input type="checkbox" id="chatOnline"> 联网官方法源核验</label>
+            <label><input type="checkbox" id="chatReview"> 生成后质量评分</label>
+          </div>
+        </details>
         <p class="note" id="chatLatency" role="status"></p>
         <ol id="chatProgress" class="chat-progress" aria-label="本轮执行进度"></ol>
       </main>
@@ -923,14 +938,22 @@ function renderChatSessions() {
 function renderCaseFacts(memory, panel, selectedId) {
   const cases = Object.entries(memory.cases || {});
   if (!cases.length && Object.keys(memory.entities || {}).length) cases.push(["case-1", { facts: memory.entities }]);
-  if (!cases.length) { panel.textContent = "尚未记录案件事实。"; return; }
+  if (!cases.length) { panel.innerHTML = '<div class="memory-tier-box"><div class="memory-tier-title"><span>📚 知识存储（已核验法条）</span><span>0 条</span></div><p class="note" style="margin:0">对话中经 DeepVerifier 核验放行的法条将自动沉淀在此。</p></div><p class="note">尚未记录案件事实。</p>'; return; }
   const [caseId, file] = cases.find(([id]) => id === (selectedId || memory.active_case_id)) || cases[0];
   const facts = Object.entries(file.facts || {});
+  const verifiedStatutes = Array.isArray(file.verified_statutes) ? file.verified_statutes : [];
   const names = ["入职时间", "离职时间", "月工资", "劳动合同", "解除方式", "解除理由", "工作地点"];
   const conflicts = (memory.conflicts || []).filter(item => item.case_id === caseId && item.status === "待确认");
+  const knowledgeHtml = `<div class="memory-tier-box"><div class="memory-tier-title"><span>📚 知识存储（DeepVerifier 已核验法条）</span><span>${verifiedStatutes.length} 条</span></div>` +
+    (verifiedStatutes.length
+      ? `<div class="turn-badges">${verifiedStatutes.map(s => `<span class="mini-badge teal">${escapeHtml(s)}</span>`).join("")}</div>`
+      : `<p class="note" style="margin:0">暂无已核验入库法条；开启深度核验提问或用「15 工具箱 → 核验记忆写入」自动沉淀。</p>`) +
+    `</div>`;
   panel.innerHTML = '<label>案件<select data-case-select>' + cases.map(([id, item], index) =>
     '<option value="' + escapeHtml(id) + '"' + (id === caseId ? ' selected' : '') + '>案件 ' + (index + 1) +
     (item.summary ? ' · ' + escapeHtml(item.summary.slice(0, 32)) : '') + '</option>').join('') + '</select></label>' +
+    knowledgeHtml +
+    `<div class="memory-tier-title" style="margin:6px 0"><span>🗂️ 上下文存储（案情结构化事实）</span><span>${facts.length} 项</span></div>` +
     facts.map(([field, value]) => {
       const content = typeof value === "string" ? value : JSON.stringify(value);
       const confirmed = file.fact_provenance?.[field]?.source === "user_confirmed";
@@ -1681,10 +1704,33 @@ function setWorkbenchTab(tab) {
 function syncDockWithSession(memory) {
   const facts = memory?.entities || {};
   const count = Object.keys(facts).length;
+  const activeId = memory?.active_case_id || "case-1";
+  const vCount = (memory?.cases?.[activeId]?.verified_statutes || []).length;
   const badge = document.getElementById("dockFactBadge");
-  if (badge) badge.textContent = `已记录 ${count} 项事实`;
+  if (badge) badge.textContent = `事实 ${count} · 已验法条 ${vCount}`;
   if (artifactTemplates.length) renderArtifactTabs();
 }
+
+// Wire 3 clean chat presets so users don't fight 7 overlapping verification checkboxes
+document.querySelectorAll("[data-chat-preset]").forEach(btn => btn.addEventListener("click", () => {
+  const mode = btn.dataset.chatPreset;
+  document.querySelectorAll("[data-chat-preset]").forEach(b => b.classList.toggle("active", b === btn));
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.checked = val; };
+  const hint = document.getElementById("chatPresetHint");
+  if (mode === "fast") {
+    set("chatAutoRoute", true); set("chatLawGraph", true); set("chatDeepResearch", false);
+    set("chatCorrectiveRag", false); set("chatOnline", false); set("chatReview", false);
+    if (hint) hint.textContent = "极速模式：跳过二次 LLM 核验，保留确定性护栏与 SAT 时态图谱";
+  } else if (mode === "authority") {
+    set("chatAutoRoute", true); set("chatLawGraph", true); set("chatDeepResearch", true);
+    set("chatCorrectiveRag", false); set("chatOnline", true); set("chatReview", true);
+    if (hint) hint.textContent = "权威模式：DeepVerifier 核验 + 国家法律法规库联网比对 + 质量评分";
+  } else {
+    set("chatAutoRoute", true); set("chatLawGraph", true); set("chatDeepResearch", true);
+    set("chatCorrectiveRag", false); set("chatOnline", false); set("chatReview", false);
+    if (hint) hint.textContent = "SAT 时态图谱 + DeepVerifier 三维核验（法条速查 0ms 直通）";
+  }
+}));
 function sendNoteToChatInput(promptText) {
   const input = document.getElementById("chatInput");
   if (!input || input.disabled) return;
@@ -1752,6 +1798,60 @@ document.querySelectorAll("[data-tool-cat]").forEach(btn => btn.addEventListener
   renderLegalToolsPanel();
 }));
 
+function formatLegalToolCardBody(toolId, r) {
+  if (!r || typeof r !== "object") return `<p class="note">${escapeHtml(String(r ?? ""))}</p>`;
+  if (toolId === "law_check") {
+    if (!r.found) return `<div class="calc-warn">${escapeHtml(r.message || "未找到该法条")}</div>`;
+    return `<h4>${escapeHtml(r.label)}</h4><p class="note">施行日期：${escapeHtml(r.effective_date || "现行")}</p><div class="diff-box">${escapeHtml(r.text || "")}</div>`;
+  }
+  if (toolId === "crime_law_consistency_check") {
+    const cls = r.consistent === true ? "teal" : "warn";
+    return `<div class="turn-badges" style="margin:6px 0"><span class="mini-badge ${cls}">${r.consistent ? "✅ 罪名与条号一致" : (r.consistent === false ? "❌ 条号错配已拦截" : "ℹ️ 待核对")}</span></div><p style="font-size:13px;font-weight:600;margin:6px 0">${escapeHtml(r.message || "")}</p>${r.authoritative_text ? `<div class="diff-box">${escapeHtml(r.authoritative_text)}</div>` : ""}`;
+  }
+  if (toolId === "charge_expansion") {
+    return (r.expanded || []).map(item => `<div style="margin-top:8px"><strong>${escapeHtml(item.input_charge)}（${escapeHtml(item.input_article)} · ${escapeHtml(item.chapter)}）</strong><ul class="tool-result-list"><li><strong>跨章易混淆罪名：</strong>${(item.cross_chapter_confusable || []).map(x => `${escapeHtml(x.charge)}(${escapeHtml(x.article)})`).join("、") || "无"}</li><li><strong>同章关联罪名：</strong>${(item.same_chapter_charges || []).map(x => `${escapeHtml(x.charge)}(${escapeHtml(x.article)})`).join("、") || "无"}</li></ul></div>`).join("");
+  }
+  if (toolId === "law_recommendation") {
+    const groups = [...(r.graph_related || []), ...(r.adjacent_neighbors || []), ...(r.semantic_related || [])];
+    return `<p style="font-size:13px;font-weight:600;margin:6px 0">基准：${escapeHtml(r.target)}</p><div class="diff-box">${escapeHtml(r.target_text || "")}</div>` +
+      (groups.length ? `<ul class="tool-result-list">${groups.map(g => `<li><span class="mini-badge">${escapeHtml(g.relation)}</span> <strong>《${escapeHtml(g.law_name)}》${escapeHtml(g.article_display)}</strong>：${escapeHtml((g.text || "").slice(0, 110))}…</li>`).join("")}</ul>` : "");
+  }
+  if (toolId === "procedure_retrieval") {
+    return `<p class="note">法定依据：${escapeHtml(r.basis || "")}</p><ul class="tool-result-list">${(r.stages || []).map(s => `<li><strong>阶段 ${Number(s.stage)} · ${escapeHtml(s.name)}</strong>：${(s.steps || []).map(escapeHtml).join(" ")}</li>`).join("")}</ul>`;
+  }
+  if (toolId === "procedure_check" || toolId === "document_format_check") {
+    const ok = r.compliant === true || r.passed === true;
+    const issues = r.issues || (r.missing_stages || []).map(m => `缺失阶段 ${m.stage}：${m.name}（需覆盖：${(m.expected_keywords || []).join("、")}）`);
+    return `<p style="font-size:13px;font-weight:600;margin:6px 0">${ok ? "✅ " : "⚠️ "}${escapeHtml(r.summary || "")}</p>${issues.length ? `<div class="calc-warn"><ul class="tool-result-list">${issues.map(i => `<li>${escapeHtml(i)}</li>`).join("")}</ul></div>` : ""}`;
+  }
+  if (toolId === "template_retrieval") {
+    return `<p class="note">${escapeHtml(r.notes || "")}</p><div class="diff-box">${escapeHtml(r.template || "")}</div>`;
+  }
+  if (toolId === "plan_generation") {
+    return `<p class="note">已同步本案事实 ${Number(r.known_facts_count || 0)} 项</p><ul class="tool-result-list">${(r.collection_plan || []).map(p => `<li><strong>${Number(p.step)}. ${escapeHtml(p.item)}</strong> — <span class="mini-badge ${p.status.includes("已有") ? "teal" : "warn"}">${escapeHtml(p.status)}</span></li>`).join("")}</ul>`;
+  }
+  if (toolId === "law_retrieval") {
+    return `<ul class="tool-result-list">${(r.items || []).map(it => `<li><strong>《${escapeHtml(it.law_name)}》${escapeHtml(it.article_display)}</strong>：${escapeHtml((it.text || "").slice(0, 140))}…</li>`).join("")}</ul>`;
+  }
+  if (toolId === "case_retrieval") {
+    return `<ul class="tool-result-list">${(r.cases || []).map(c => `<li><strong>${escapeHtml(c.title)}</strong>（${escapeHtml(c.section || "裁判要点")}）：${escapeHtml((c.text || "").slice(0, 150))}…</li>`).join("")}</ul>`;
+  }
+  if (toolId === "fact_law_relevance_check") {
+    const v = r.verification || {};
+    return `<p style="font-size:13px;font-weight:600;margin:6px 0">${v.applicable ? "✅ 构成要件匹配" : "⚠️ 要件存疑或不适用"}（置信度 ${Number(v.confidence || 0)}%）· ${escapeHtml(r.statute || "")}</p><p class="note">${escapeHtml(v.conclusion || r.four_elements || "")}</p>`;
+  }
+  if (toolId === "law_query_rewrite") {
+    return `<p class="note">保真锚点：<strong>${escapeHtml(r.standalone_query || "")}</strong></p><ul class="tool-result-list">${(r.rewritten_queries || []).map(q => `<li>${escapeHtml(q)}</li>`).join("")}</ul>`;
+  }
+  if (toolId === "memory_store" || toolId === "memory_fetch") {
+    if (r.message) return `<p style="font-size:13px;font-weight:600;margin:6px 0">✅ ${escapeHtml(r.message)}</p>`;
+    const kList = (r.knowledge_memory || []).map(x => `<li>${escapeHtml(x)}</li>`).join("");
+    const cList = Object.entries(r.context_memory || {}).map(([k, v]) => `<li><strong>${escapeHtml(k)}：</strong>${escapeHtml(String(v))}</li>`).join("");
+    return `<div style="margin-top:6px"><strong>知识存储（法条）：</strong><ul class="tool-result-list">${kList || "<li>暂无</li>"}</ul><strong>上下文存储（事实）：</strong><ul class="tool-result-list">${cList || "<li>暂无</li>"}</ul></div>`;
+  }
+  return "";
+}
+
 document.getElementById("legalToolForm")?.addEventListener("submit", async event => {
   event.preventDefault();
   const form = event.target;
@@ -1782,7 +1882,8 @@ document.getElementById("legalToolForm")?.addEventListener("submit", async event
       syncDockWithSession(data.case_memory);
     }
     const pretty = JSON.stringify(data.result, null, 2);
-    outEl.innerHTML = `<div class="calc-card"><div class="turn-badges"><span class="mini-badge teal">${escapeHtml(activeToolId)}</span><span class="mini-badge">耗时 ${Number(data.elapsed_sec || 0).toFixed(2)}s</span></div><pre style="white-space:pre-wrap;word-break:break-word;font-size:12px;margin:8px 0 0;max-height:320px;overflow:auto">${escapeHtml(pretty)}</pre><div style="margin-top:8px"><button type="button" class="secondary-btn" id="sendToolResToChatBtn">将工具结果带入对话追问</button></div></div>`;
+    const structuredBody = formatLegalToolCardBody(activeToolId, data.result);
+    outEl.innerHTML = `<div class="calc-card"><div class="turn-badges"><span class="mini-badge teal">${escapeHtml(activeToolId)}</span><span class="mini-badge">耗时 ${Number(data.elapsed_sec || 0).toFixed(2)}s</span></div>${structuredBody}<details style="margin-top:8px"><summary class="note" style="cursor:pointer">查看原始 JSON 返回</summary><pre style="white-space:pre-wrap;word-break:break-word;font-size:11.5px;margin:6px 0 0;max-height:220px;overflow:auto">${escapeHtml(pretty)}</pre></details><div style="margin-top:10px"><button type="button" class="secondary-btn" id="sendToolResToChatBtn">将工具结果带入对话追问</button></div></div>`;
     document.getElementById("sendToolResToChatBtn")?.addEventListener("click", () => {
       sendNoteToChatInput(`结合刚才工具「${activeToolId}」的核查结果：${pretty.slice(0, 260)}，请进一步帮我分析本案。`);
     });

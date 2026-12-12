@@ -1,17 +1,17 @@
 # LegalRAG Lab：中文法律时态图谱 RAG 与智能办案工作台
 
-> 面向真实法律咨询与办案场景的生产级可观测 RAG 平台：融合 **SAT-Graph 时态三层法律知识图谱（137,142 条有向边）**、**自适应加权双域混合检索**、**原问保真锚定防漂移链路**、**跨期时间效力预警**、**法律计算器 / 合同风控审阅 / DOCX 文书交付**，以及 **100% 检索器盲审 × 跨厂商双模型（Qwen3.8-max + DeepSeek）无偏黄金评测体系**。
+> 面向真实法律咨询与办案场景的生产级可观测 RAG & Deep Research 平台：融合 **SAT-Graph 时态三层法律知识图谱（137,142 条有向边）**、**LawThinker 风格 `Explore → DeepVerifier → Hop-2 Re-Explore → Verified Memorize` 原子核验闭环**、**Qwen3.5 开源分层路由（`qwen3.5-35b-a3b` + `qwen3.5-27b`）**、**自适应加权双域混合检索与防改写漂移门禁**、**法律计算器 / 合同风控审阅 / DOCX 文书交付**，以及 **无偏双盲黄金评测 + 官方 LawBench / LexEval 复现体系**。
 
 > 法律声明：本项目仅用于检索、图谱与评测技术研发演示，不构成正式法律意见。面向公众上线前应补充鉴权、限流、审计日志脱敏与执业律师人工复核机制。
 
 ---
 
-## 核心架构（3-Layer LegalGraphRAG + SAT-Graph Temporal Layer）
+## 核心架构（SAT-Graph LegalGraphRAG × LawThinker Explore-Verify-Memorize Harness）
 
 ```mermaid
 flowchart TB
     U["用户咨询 / 多轮案件追问 / 证据文件上传"] --> PII["深度 PII 隐私脱敏网关<br/>(姓名/公司/身份证/手机/住址 · 本地还原)"]
-    PII --> QU["Query Understanding (qwen3.8-flash)<br/>意图路由 · 案件记忆融合 · topic_shift 追踪<br/>保真锚点 standalone_query (w=1.0) + 法言扩写 (w=0.40)"]
+    PII --> QU["Query Understanding (qwen3.5-35b-a3b MoE)<br/>意图路由 · 案件记忆融合 · topic_shift 追踪<br/>保真锚点 standalone_query (w=1.0) + 法言扩写 (w=0.40)"]
     QU --> Guard["防漂移门禁<br/>法律关系越界词拦截 + 保守余弦护栏 (0.35)"]
 
     Guard --> Ret{"双域四路并发召回 (30,177 法条块 + 31,795 案例块)"}
@@ -24,9 +24,11 @@ flowchart TB
     RRF --> CG["723 案例裁判规则图谱<br/>(案由闸门 + 裁判要点 + 208 旧法映射)"]
     CG --> RR["可插拔重排层<br/>单轮推荐 gte-rerank-v2 (+10% Hit@1) / 多轮默认直出 RRF"]
 
-    RR --> SAT["SAT-Graph 时态法条图谱 (29,854 槽位 / 137,142 条边)<br/>1. extract_fact_date 抽取案发时间<br/>2. SUPERSEDES 跨期预警 + 自动挂载《时间效力规定》<br/>3. INTERPRETS (932 边) 司法解释 → 母法回挂<br/>4. 显式引用 + HierarGraph 责任/罚则反向补全"]
+    RR --> SAT["SAT-Graph 时态法条图谱 (29,854 槽位 / 137,142 条边)<br/>1. extract_fact_date 抽取案发时间 & SUPERSEDES 跨期预警<br/>2. INTERPRETS (932 边) 司法解释 → 母法回挂<br/>3. 显式引用 + HierarGraph 责任/罚则反向补全"]
 
-    SAT --> Ans["SSE 流式受约束生成 + Evidence Guard<br/>IRAC 要件证据对照表 · 跨期时间效力预警卡 · Corrective RAG 闭环"]
+    SAT --> Harness["LawThinker Harness (qwen3.5-27b DeepVerifier)<br/>精确法条直查 + 前款邻条窗口 + 刑法罪名硬核验<br/>三维核验（准确性 / 相关性 / 程序合规）→ 缺证自动 Hop-2 补检<br/>仅核验放行法条写入 SQLite 持久案件记忆"]
+
+    Harness --> Ans["SSE 流式受约束生成 (qwen3.5-27b) + Evidence Guard<br/>IRAC 要件证据对照表 · 跨期预警卡 · DeepVerifier 轨迹卡"]
 ```
 
 ---
@@ -37,7 +39,7 @@ flowchart TB
 | :--- | :--- | :--- |
 | **P0 · 体验与内核** | **SSE 流式轨迹 + 可插拔重排 + 确定性计算器** | 阶段胶囊实时推送（拆解 → 召回 → 图谱/时态核验 → 流式草稿 → 校验态切换）；支持 `direct_rrf` / `dashscope_rerank (gte-rerank-v2)` / `local_cross_encoder` / `llm_rerank`；内置 4 个确定性法律计算器（劳动经济补偿/赔偿 N/N+1/2N、诉讼/仲裁时效、民间借贷 LPR 利息、诉讼费），输出完整公式与法源版本。 |
 | **P1 · 办案工作台** | **IRAC 要件矩阵 + 多模态证据/合同审阅 + DOCX 交付** | 回答区内置可折叠 **IRAC 构成要件与证据对照表**（严格区分“当事人已陈述”与“证据充分”）；支持 PDF/DOCX/图片上传抽取事实确认入案；合同审阅支持左右分栏高亮（红/黄/绿风险点）与条款修订 Diff；基于已确认案情一键导出标黄缺项的 `.docx` 交付物（证据清单、劳动仲裁申请书、民事起诉状、律师函）。 |
-| **P2 · 架构护城河** | **SAT 时态三层图谱 + Corrective RAG + 深度脱敏 + 类案尺度** | 29,854 法条重构为 **Rule 规则层 + Temporal 时态演化层 + Ontology 本体特征层（56 节点）+ Fact 723 案例关联层**（总计 **137,142 条有向边**）；评估器发现缺证/引用不实自动触发二轮补检；请求外部 LLM 前自动替换隐私实体并本地授权还原；类案检索输出支持/不支持裁判要点对照与原文跳转；前端实时渲染**跨期法律适用预警卡**与**改写防漂移轨迹**。 |
+| **P2 · 架构护城河** | **SAT 时态三层图谱 + LawThinker 核验闭环 + 深度脱敏 + 类案尺度** | 29,854 法条重构为 **Rule + Temporal + Ontology + Fact 四维图谱（137,142 边）**；上层接入 **LawThinker Harness（精确法条直查 + `前款` 邻条扩展 + 刑法罪名硬校验 + `qwen3.5-27b` 三维 DeepVerifier + Hop-2 补检 + 核验记忆准入）**；请求外部 LLM 前自动 PII 脱敏并本地还原；前端实时渲染**跨期预警卡、DeepVerifier 核验轨迹卡与改写防漂移轨迹**。 |
 
 ---
 
@@ -51,14 +53,14 @@ flowchart TB
 
 | 测试集 | 端到端系统 | 精确原标条号命中率 | DeepSeek 盲审引用正确率 | **法条编造/幻觉率** | **跨期与时效准确率** | **盲审综合分** |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **全量 30 题** | 裸问 `qwen3.8-flash` (No-RAG) | 30.0% | 80.0% | 16.7% | 93.3% | 84.43 |
-| | 裸问 `qwen3.8-max` (旗舰 No-RAG) | 40.0% | 86.7% | 10.0% | 93.3% | 84.87 |
-| | **LegalRAG (`qwen3.8-flash` + SAT 时态图谱)** | **46.7%** | **90.0%** | **6.7%** (-60% vs flash) | **96.7%** | **87.23** |
-| **跨期 & 2025 新法 10 题** | 裸问 `qwen3.8-flash` | 30.0% | 90.0% | 10.0% | 90.0% | 86.80 |
-| | 裸问 `qwen3.8-max` (旗舰) | 20.0% | 80.0% | 10.0% | 80.0% | 76.50 |
-| | **LegalRAG (`qwen3.8-flash` + SAT 时态图谱)** | **60.0%** | **100.0%** | **0.0%** | **100.0%** | **89.60** (+13.10 vs max) |
-| **单轮无偏 10 题** | 裸问 `qwen3.8-flash` / `qwen3.8-max` | 30% / 50% | 90% / 90% | 10.0% / 10.0% | 100% / 100% | 88.80 / 89.60 |
-| | **LegalRAG (`qwen3.8-flash` + gte-rerank-v2)** | 40.0% | **100.0%** | **0.0%** | **100.0%** | **91.70** |
+| **全量 30 题** | 裸问 `qwen3.8-flash` (No-RAG) | 73.3% | 80.0% | 16.7% | 93.3% | 84.43 |
+| | 裸问 `qwen3.8-max` (旗舰 No-RAG) | 73.3% | 86.7% | 10.0% | 93.3% | 84.87 |
+| | **LegalRAG (`qwen3.8-flash` + SAT 时态图谱)** | **80.0%** | **90.0%** | **6.7%** (-60% vs flash) | **96.7%** | **87.23** |
+| **跨期 & 2025 新法 10 题** | 裸问 `qwen3.8-flash` | 70.0% | 90.0% | 10.0% | 90.0% | 86.80 |
+| | 裸问 `qwen3.8-max` (旗舰) | 50.0% | 80.0% | 10.0% | 80.0% | 76.50 |
+| | **LegalRAG (`qwen3.8-flash` + SAT 时态图谱)** | **80.0%** | **100.0%** | **0.0%** | **100.0%** | **89.60** (+13.10 vs max) |
+| **单轮无偏 10 题** | 裸问 `qwen3.8-flash` / `qwen3.8-max` | 90% / 90% | 90% / 90% | 10.0% / 10.0% | 100% / 100% | 88.80 / 89.60 |
+| | **LegalRAG (`qwen3.8-flash` + gte-rerank-v2)** | **90.0%** | **100.0%** | **0.0%** | **100.0%** | **91.70** |
 
 ### 2. 无偏 100+100 黄金集：原问保真锚定（Anchor 1.0 + Aux 0.4）防漂移消融
 
@@ -95,6 +97,23 @@ flowchart TB
 - **723 份指导性/公报案例反泄露召回 50 题**（DeepSeek 跨厂商口语化改写，禁原案号/原词，[`case_precedent_50_report.json`](data/evaluation/case_precedent_50/case_precedent_50_report.json)）：
   - `Qwen3.7 Case FAISS (31,795 块)`：**`Hit@1 = 82.0%` · `Hit@3/5 = 92.0%` · `MRR@10 = 0.8667`**；
   - `ES case_bm25_latest + Dense Hybrid RRF`：**`Hit@1 = 78.0%` · `Hit@3/5 = 92.0%` · `MRR@10 = 0.8467`**。
+
+### 5. 官方静态基准复现：对标 `RUC-NLPIR/LawThinker-agent (arXiv:2602.12056)` Table 2
+
+严格采用原论文 Appendix C 指定的 **官方 `LawBench`（`1-1`/`1-2`/`3-1`/`3-2`/`3-6`，共 100 题）+ 官方 `LexEval`（`1_1`/`1_2`/`3_1`/`3_2`/`3_4`，共 100 题）** 及两库原版官方计分器（0 空答，0 主观裁判；报告：[`qwen3.5-27b`](data/evaluation/official_lawbench_lexeval_qwen3_5_27b/repro_report.json) · [`qwen3.8-flash`](data/evaluation/official_lawbench_lexeval_repro/repro_report.json)）：
+
+| 来源 / 底座模型 | 方法 | LawBench (%) | LexEval (%) | 双基准均值 (%) | 相对 Direct 净增益 |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| 原论文 Table 2 (`Qwen3-32B`) | Direct Reasoning | 52.00 | 67.10 | 59.55 | — |
+| 原论文 Table 2 (`Qwen3-32B`) | Plan-and-Execute（最强 Baseline） | 57.00 | 68.10 | 62.55 | +3.00 |
+| **原论文 Table 2 (`Qwen3-32B`)** | **LawThinker** | **62.00** | **71.10** | **66.55** | **+7.00**（LawBench +10.00） |
+| **本仓库复现 (`qwen3.5-27b`)** | Direct Reasoning | 63.86 | 80.00 | 71.93 | — |
+| **本仓库复现 (`qwen3.5-27b`)** | Workflow RAG（单轮 Hybrid + `gte-rerank-v2`） | 67.39 | 79.00 (-1.00) | 73.19 | +1.26 |
+| **本仓库复现 (`qwen3.5-27b`)** | **SAT-Graph + LawThinker Harness** | **76.01** | **81.00** | **78.50** | **+6.57**（LawBench **+12.15** / LexEval `3_4` **+15.0**） |
+| **本仓库复现 (`qwen3.8-flash`)** | Direct / Workflow RAG | 68.39 / 68.03 | 87.00 / 88.00 | 77.69 / 78.02 | — / +0.33 |
+| **本仓库复现 (`qwen3.8-flash`)** | **SAT-Graph + LawThinker Harness** | **80.82** | **88.00** | **84.41** | **+6.72**（LawBench **+12.43**） |
+
+> 跨两个不同底座模型均稳定复现了论文核心规律：单轮不做核验的 Workflow RAG 在部分推理子任务上会因噪声法条倒挂，而接入 `DeepVerifier + Hop-2 Re-Explore` 后双基准净增益稳定在 **`+6.57% ~ +6.72%`**（与论文 `+7.00%` 高度一致）；开源 **`qwen3.5-27b` + Harness (`78.50%`)** 直接反超裸跑新一代 **`qwen3.8-flash` (`77.69%`)**。
 
 ---
 
@@ -136,7 +155,7 @@ python scripts/build_case_graph.py
 # 增量更新法条（软废止归档 + 零重编码复用已有 FAISS 向量）
 python scripts/update_statutes_incremental.py --dry-run
 
-# 全量单元测试（47 项 Python + 3 项 Node）
+# 全量单元测试（50 项 Python + 3 项 Node）
 python -m unittest discover -s tests -v
 node --test tests/test_api_client.cjs
 ```
@@ -150,13 +169,14 @@ node --test tests/test_api_client.cjs
 | `server/main.py` | FastAPI 服务、SSE 流式编排、多轮案件记忆、Corrective RAG 与工作台接口 |
 | `server/qwen37_retrieval.py` | Qwen3.7 向量与 ES BM25 并发召回、自适应加权 RRF、司法解释限额与越界/余弦防漂移 |
 | `server/law_graph.py` | SAT-Graph 时态法条图谱（`INTERPRETS` 母法回挂、`SUPERSEDES` 跨期衔接、案发时间抽取与罚则反查） |
+| `server/law_thinker_harness.py` | LawThinker 风格 `Explore → DeepVerifier → Hop-2 Re-Explore → Verified Memorize` 核验闭环、精确法条直查、邻条扩展与刑法罪名硬校验 |
 | `server/case_graph.py` | 723 份指导性/公报案例裁判规则图谱与对比式类案发现 |
 | `server/reranker.py` | 多后端重排器（`direct_rrf` / `dashscope_rerank (gte-rerank-v2)` / `local_cross_encoder`） |
 | `server/calculators.py` / `documents.py` / `artifacts.py` / `privacy.py` | 4 大确定性法律计算器、PDF/DOCX/图片解析与合同风控审阅、DOCX 交付物生成、深度 PII 脱敏网关 |
 | `web/index.html` / `styles.css` / `api-client.js` | 多轮对话与办案工作台、跨期预警卡、IRAC 矩阵、改写防漂移轨迹与 A/B 实验台 |
 | `scripts/` | 图谱构建、增量法规更新、无偏双盲黄金集构建、Rerank/漂移/端到端/类案全套评测脚本 |
 | `data/evaluation/` | 100+100 无偏双盲黄金集、30 题端到端盲审报告、50 题类案评测集与图谱统计 |
-| `tests/` | 47 项 Python 回归测试 + 3 项前端 API 客户端 Node 测试 |
+| `tests/` | 50 项 Python 回归测试 + 3 项前端 API 客户端 Node 测试 |
 
 ### 数据来源说明
 

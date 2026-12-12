@@ -48,7 +48,7 @@ from server.pipeline import complete_json, llm_client
 from server.qwen37_retrieval import Qwen37APIEmbedder, apply_hierarchy_diversity_cap, retrieve_evidence, rrf_candidates
 from server.reranker import _dashscope_gte_rerank
 
-_CITE_RE = re.compile(r"《?([^《》\n\s，。；、：:（）()]{2,36}?(?:法典|法|条例|规定|解释(?:（[一二三四五]）)?))》?\s*第([零〇一二两三四五六七八九十百千0-9]+)条")
+_CITE_RE = re.compile(r"《?([^《》〈〉\n\s，。；、：:（）()]{1,36}?(?:法典|法|条例|规定|解释(?:（[一二三四五]）)?))》?\s*第([零〇一二两三四五六七八九十百千0-9]+)条")
 
 NO_RAG_SYSTEM_PROMPT = """你是中国法律咨询助手。请直接根据你的法律知识回答用户的法律问题，给出明确结论、适用的具体中国法律名称与条号（例如《中华人民共和国民法典》第X条）、关键构成要件及实务建议。若涉及行为发生时间早于现行法施行日，请明确指出新旧法时间效力衔接。控制在 350 字以内。"""
 

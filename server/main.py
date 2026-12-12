@@ -54,6 +54,7 @@ from server.calculators import CALCULATOR_CATALOG, run_calculator
 from server.documents import parse_evidence_document, review_contract
 from server.artifacts import ARTIFACT_TEMPLATES, preview_legal_artifact, generate_legal_docx
 from server.law_graph import LawReferenceGraph
+from server.law_thinker_harness import CrimeLawGuard, ExactStatuteIndex, LawThinkerHarness
 from server.case_graph import CaseRulingGraph
 from server.case_analysis import analyze_precedents
 from server.query_router import route_legal_query
@@ -73,6 +74,8 @@ PROMPT_STAGE_META = {
 }
 DASHSCOPE_MODEL_OPTIONS = {
     "analysis": (
+        "qwen3.5-35b-a3b",
+        "qwen3.5-27b",
         "qwen3.8-flash",
         "qwen3.7-flash",
         "qwen3.5-flash",
@@ -80,6 +83,8 @@ DASHSCOPE_MODEL_OPTIONS = {
         "glm-5.2",
     ),
     "rerank": (
+        "qwen3.5-27b",
+        "qwen3.5-35b-a3b",
         "qwen3.8-flash",
         "qwen3.8-27b",
         "qwen3.7-plus",
@@ -90,6 +95,8 @@ DASHSCOPE_MODEL_OPTIONS = {
         "glm-5.2",
     ),
     "answer": (
+        "qwen3.5-27b",
+        "qwen3.5-35b-a3b",
         "qwen3.8-flash",
         "qwen3.8-27b",
         "qwen3.7-plus",
@@ -100,7 +107,16 @@ DASHSCOPE_MODEL_OPTIONS = {
         "deepseek-v4-pro",
         "glm-5.2",
     ),
+    "verifier": (
+        "qwen3.5-27b",
+        "qwen3.5-35b-a3b",
+        "qwen3.8-flash",
+        "qwen3.8-max",
+        "qwen3.7-plus",
+        "deepseek-v4-pro",
+    ),
     "evaluation": (
+        "qwen3.5-27b",
         "qwen3.7-flash",
         "qwen3.7-plus",
         "qwen3.7-max",
@@ -111,6 +127,8 @@ DASHSCOPE_MODEL_OPTIONS = {
     "online": ("qwen-flash", "qwen-plus", "qwen-max", "qwen3.8-max", "qwen3.8-flash", "qwen3.7-plus"),
 }
 MODEL_PRICES_CNY_PER_MILLION = {
+    "qwen3.5-35b-a3b": (0.8, 2.4),
+    "qwen3.5-27b": (2.0, 8.0),
     "qwen3.8-flash": (0.8, 2.7),
     "qwen3.7-flash": (0.2, 0.8),
     "qwen3.5-flash": (0.2, 2.0),
@@ -142,6 +160,7 @@ class LegalQueryRequest(TextInputRequest):
     auto_route: bool = False
     evidence_guard: bool = False
     corrective_rag: bool = False
+    deep_research_mode: bool = False
     law_graph_hops: int = Field(default=1, ge=0, le=2)
     restore_pii_locally: bool = True
     include_cases: bool = True
@@ -153,6 +172,7 @@ class LegalQueryRequest(TextInputRequest):
     analysis_model: str | None = Field(default=None, max_length=100)
     rerank_model: str | None = Field(default=None, max_length=100)
     answer_model: str | None = Field(default=None, max_length=100)
+    verifier_model: str | None = Field(default=None, max_length=100)
     evaluation_model: str | None = Field(default=None, max_length=100)
     online_search_model: str | None = Field(default=None, max_length=100)
     prompt_profile: str = Field(default="默认提示词", max_length=40)
@@ -218,6 +238,7 @@ class ChatMessageRequest(TextInputRequest):
     auto_route: bool = True
     evidence_guard: bool = True
     corrective_rag: bool = True
+    deep_research_mode: bool = False
     law_graph_hops: int = Field(default=1, ge=0, le=2)
     restore_pii_locally: bool = True
     include_cases: bool = True
@@ -229,6 +250,7 @@ class ChatMessageRequest(TextInputRequest):
     analysis_model: str | None = Field(default=None, max_length=100)
     rerank_model: str | None = Field(default=None, max_length=100)
     answer_model: str | None = Field(default=None, max_length=100)
+    verifier_model: str | None = Field(default=None, max_length=100)
     evaluation_model: str | None = Field(default=None, max_length=100)
     online_search_model: str | None = Field(default=None, max_length=100)
     prompt_profile: str = Field(default="默认提示词", max_length=40)
@@ -243,6 +265,7 @@ class ExperimentPipelineConfig(BaseModel):
     auto_route: bool = False
     evidence_guard: bool = False
     corrective_rag: bool = False
+    deep_research_mode: bool = False
     law_graph_hops: int = Field(default=1, ge=0, le=2)
     include_cases: bool = True
     retrieval_mode: str = "BM25 + Qwen3.7 向量 + RRF"
@@ -254,6 +277,7 @@ class ExperimentPipelineConfig(BaseModel):
     analysis_model: str | None = Field(default=None, max_length=100)
     rerank_model: str | None = Field(default=None, max_length=100)
     answer_model: str | None = Field(default=None, max_length=100)
+    verifier_model: str | None = Field(default=None, max_length=100)
     evaluation_model: str | None = Field(default=None, max_length=100)
     online_search_model: str | None = Field(default=None, max_length=100)
     prompt_profile: str = Field(default="默认提示词", max_length=40)
@@ -295,11 +319,14 @@ class Runtime:
         self.embedder: Qwen37APIEmbedder | None = None
         self.law_graph: LawReferenceGraph | None = None
         self.case_graph: CaseRulingGraph | None = None
+        self.exact_statute_index: ExactStatuteIndex | None = None
+        self.crime_law_guard: CrimeLawGuard | None = None
         self.client: Any = None
         self.provider = ""
         self.analysis_model = ""
         self.rerank_model = ""
         self.answer_model = ""
+        self.verifier_model = ""
         self.evaluation_model = ""
         self.online_search_model = ""
         self.error = ""
@@ -344,6 +371,13 @@ class Runtime:
             LOGGER.warning("法条引用图谱初始化失败，已降级关闭")
             self.law_graph = None
         try:
+            self.exact_statute_index = ExactStatuteIndex(self.embedder.law_index.metadata)
+            self.crime_law_guard = CrimeLawGuard(self.exact_statute_index)
+        except Exception:
+            LOGGER.warning("精确法条索引/罪名硬核验器初始化失败，已降级关闭")
+            self.exact_statute_index = None
+            self.crime_law_guard = None
+        try:
             case_graph_path = Path(self.embedder.case_index.directory) / "case_graph.json"
             self.case_graph = CaseRulingGraph.from_file(case_graph_path)
         except Exception:
@@ -351,16 +385,18 @@ class Runtime:
             self.case_graph = None
         self.client, default_model, self.provider = llm_client()
         if self.provider == "dashscope":
-            self.analysis_model = os.getenv("DASHSCOPE_ANALYSIS_MODEL", "qwen3.8-flash")
-            self.rerank_model = os.getenv("DASHSCOPE_RERANK_MODEL", "qwen3.7-plus")
-            # 默认走 Flash 以降低交互延迟；需要更强答案时可通过环境变量或前端下拉框切换。
-            self.answer_model = os.getenv("DASHSCOPE_ANSWER_MODEL", "qwen3.8-flash")
+            # 分层路由默认采用 Qwen3.5 开源组合：35B-A3B (3B激活 MoE) 做高速改写拆解，27B 稠密做回答与 DeepVerifier 核验
+            self.analysis_model = os.getenv("DASHSCOPE_ANALYSIS_MODEL", "qwen3.5-35b-a3b")
+            self.rerank_model = os.getenv("DASHSCOPE_RERANK_MODEL", "qwen3.5-27b")
+            self.answer_model = os.getenv("DASHSCOPE_ANSWER_MODEL", "qwen3.5-27b")
+            self.verifier_model = os.getenv("DASHSCOPE_VERIFIER_MODEL", "qwen3.5-27b")
             self.evaluation_model = os.getenv("DASHSCOPE_EVAL_MODEL", "qwen3.8-max")
             self.online_search_model = os.getenv("DASHSCOPE_ONLINE_MODEL", "qwen-flash")
         else:
             self.analysis_model = os.getenv("OPENAI_ANALYSIS_MODEL", default_model)
             self.rerank_model = os.getenv("OPENAI_RERANK_MODEL", default_model)
             self.answer_model = os.getenv("OPENAI_ANSWER_MODEL", default_model)
+            self.verifier_model = os.getenv("OPENAI_VERIFIER_MODEL", default_model)
             self.evaluation_model = os.getenv("OPENAI_EVAL_MODEL", default_model)
             self.online_search_model = os.getenv("OPENAI_ONLINE_MODEL", default_model)
 
@@ -387,6 +423,7 @@ def _model_options() -> dict[str, list[str]]:
         "analysis": [runtime.analysis_model],
         "rerank": [runtime.rerank_model],
         "answer": [runtime.answer_model],
+        "verifier": [runtime.verifier_model or runtime.answer_model],
         "evaluation": [runtime.evaluation_model],
         "online": [runtime.online_search_model],
     }
@@ -397,6 +434,7 @@ def _resolve_model(requested: str | None, stage: str) -> str:
         "analysis": runtime.analysis_model,
         "rerank": runtime.rerank_model,
         "answer": runtime.answer_model,
+        "verifier": runtime.verifier_model or runtime.answer_model,
         "evaluation": runtime.evaluation_model,
         "online": runtime.online_search_model,
     }[stage]
@@ -1080,6 +1118,7 @@ def _run_query(
     analysis_model = _resolve_model(payload.analysis_model, "analysis")
     rerank_model = _resolve_model(payload.rerank_model, "rerank")
     answer_model = _resolve_model(payload.answer_model, "answer")
+    verifier_model = _resolve_model(payload.verifier_model, "verifier")
     evaluation_model = _resolve_model(payload.evaluation_model, "evaluation")
     online_search_model = _resolve_model(payload.online_search_model, "online")
     prompts = _resolve_prompts(payload.prompt_overrides)
@@ -1132,7 +1171,14 @@ def _run_query(
             "mode": "live",
             "intent": intent,
             "analysis": mask.restore_data(analysis) if payload.restore_pii_locally else analysis,
-            "models": {"analysis": analysis_model, "rerank": rerank_model, "answer": answer_model, "evaluation": evaluation_model, "online": online_search_model},
+            "models": {
+            "analysis": analysis_model,
+            "rerank": rerank_model,
+            "answer": answer_model,
+            "verifier": verifier_model,
+            "evaluation": evaluation_model,
+            "online": online_search_model,
+        },
             "prompt_trace": prompt_trace,
             "answer": direct_text,
             "retrieval": {"bm25": [], "qwen37": [], "cases_bm25": [], "cases_qwen37": [], "fusion": []},
@@ -1297,6 +1343,45 @@ def _run_query(
     if temporal_check.get("has_cross_period_risk"):
         emit("temporal", f"检测到跨期法律适用风险（行为时间 {temporal_check.get('fact_date')}），已挂载时间效力衔接规则")
 
+    # Combined SAT-Graph + LawThinker Explore -> Atomic DeepVerifier -> Hop-2 Re-Explore Harness
+    deep_research_trace: dict[str, Any] = {"enabled": False}
+    if payload.deep_research_mode and ranking:
+        def _harness_re_explore(retry_q: str) -> list[dict[str, Any]]:
+            rb, rd, _, _, _ = retrieve_multiple_queries(
+                runtime.es,
+                runtime.embedder,
+                [retry_q],
+                include_dense=use_dense,
+                include_bm25=payload.retrieval_mode != "仅 Qwen3.7 向量",
+                include_cases=False,
+            )
+            return rrf_candidates(rb, rd, [], int(os.getenv("RRF_K", "60")), query=retry_q, max_per_ji=2)[:8]
+
+        prior_verified_lines: list[str] = []
+        active_case_id = str((masked_memory or {}).get("active_case_id") or "")
+        active_case = ((masked_memory or {}).get("cases") or {}).get(active_case_id) or {}
+        if active_case.get("verified_statutes"):
+            prior_verified_lines.append("历史已核验法条：" + "、".join(str(x) for x in active_case["verified_statutes"][-8:]))
+        if active_case.get("summary"):
+            prior_verified_lines.append("已核验案情：" + str(active_case["summary"])[:240])
+        harness = LawThinkerHarness(
+            explore_fn=_harness_re_explore,
+            law_graph=runtime.law_graph,
+            client=runtime.client,
+            verifier_model=verifier_model,
+            answer_model=answer_model,
+            max_hops=2,
+            exact_index=runtime.exact_statute_index,
+            crime_guard=runtime.crime_law_guard,
+        )
+        ranking, deep_research_trace = harness.verify_and_refine_ranking(
+            masked_question,
+            ranking,
+            temporal_check=temporal_check,
+            memory_text="\n".join(prior_verified_lines),
+            emit_stage=emit,
+        )
+
     if payload.use_online_search:
         article_started = time.perf_counter()
         online_verification["article_checks"] = verify_selected_articles(
@@ -1312,6 +1397,8 @@ def _run_query(
         "official_sources": online_verification.get("official_sources") or [],
         "article_checks": online_verification.get("article_checks") or [],
         "temporal_alerts": temporal_check.get("alerts") or [],
+        "procedural_notes": deep_research_trace.get("procedural_notes") or [],
+        "crime_guard_checks": deep_research_trace.get("crime_guard_checks") or [],
     }
 
     after_rerank = time.perf_counter()
@@ -1425,7 +1512,9 @@ def _run_query(
                         if added_count >= 3:
                             break
                     if added_count > 0:
-                        ranking, extra_edges = _expand_with_law_graph(ranking, max_hops=min(1, payload.law_graph_hops), max_added=2)
+                        ranking, extra_edges, _ = _expand_with_law_graph(
+                            ranking, max_hops=min(1, payload.law_graph_hops), max_added=2, question=masked_question
+                        )
                         graph_edges.extend(extra_edges)
                         selected_ids = {int(item["id"]) for item in ranking}
                         guarded_ids = selected_ids - disputed_ids
@@ -1531,7 +1620,14 @@ def _run_query(
         "rerank_meta": rerank_meta,
         "include_cases": effective_include_cases,
         "rerank_skipped": effective_rerank_mode == "direct_rrf",
-        "models": {"analysis": analysis_model, "rerank": rerank_model, "answer": answer_model, "evaluation": evaluation_model, "online": online_search_model},
+        "models": {
+            "analysis": analysis_model,
+            "rerank": rerank_model,
+            "answer": answer_model,
+            "verifier": verifier_model,
+            "evaluation": evaluation_model,
+            "online": online_search_model,
+        },
         "prompt_trace": prompt_trace,
         "retrieval": {
             "bm25": [_hit_view(hit, rank) for rank, hit in enumerate(bm25_hits, start=1)],
@@ -1568,6 +1664,7 @@ def _run_query(
             "edges": graph_edges,
             "temporal": temporal_check,
         },
+        "deep_research": deep_research_trace,
         "case_graph": {"expanded_count": len(case_graph_edges), "edges": case_graph_edges},
         "rewrite_drift_guard": {
             "anchor_query": anchor_query,
@@ -1855,6 +1952,7 @@ def _run_comparison(payload: CompareRequest) -> dict[str, Any]:
         "auto_route",
         "evidence_guard",
         "corrective_rag",
+        "deep_research_mode",
         "law_graph_hops",
         "include_cases",
         "run_evaluation",
@@ -1890,6 +1988,7 @@ def _run_comparison(payload: CompareRequest) -> dict[str, Any]:
         "auto_route": "动态查询路由",
         "evidence_guard": "证据不足时降级",
         "corrective_rag": "Corrective RAG 反思补检",
+        "deep_research_mode": "LawThinker 深度核验闭环",
         "law_graph_hops": "法条引用图谱扩展",
         "include_cases": "案例检索",
         "run_evaluation": "质量评估",
@@ -2152,8 +2251,11 @@ async def healthz() -> JSONResponse:
             "analysis_model": runtime.analysis_model or None,
             "rerank_model": runtime.rerank_model or None,
             "answer_model": runtime.answer_model or None,
+            "verifier_model": runtime.verifier_model or None,
             "evaluation_model": runtime.evaluation_model or None,
             "online_search_model": runtime.online_search_model or None,
+            "exact_statute_index_loaded": runtime.exact_statute_index is not None,
+            "crime_law_guard_charges": len(runtime.crime_law_guard.charge_to_article) if runtime.crime_law_guard is not None else 0,
             "online_verification": "dashscope_search_info+national_law_database_exact_match+http_fetch",
             "rerank_modes": list(ALLOWED_RERANK_MODES),
             "law_graph_loaded": runtime.law_graph is not None,
@@ -2306,8 +2408,8 @@ async def _send_chat_message(
         for item in session.get("messages", [])[-12:]
     ]
     title = payload.message.strip()[:40] if not previous_messages else None
-    fast_analysis_model = payload.analysis_model or ("qwen3.8-flash" if runtime.provider == "dashscope" else None)
-    fast_answer_model = payload.answer_model or ("qwen3.8-flash" if runtime.provider == "dashscope" else None)
+    default_analysis_model = payload.analysis_model or (runtime.analysis_model if runtime.provider == "dashscope" else None)
+    default_answer_model = payload.answer_model or (runtime.answer_model if runtime.provider == "dashscope" else None)
     query = LegalQueryRequest(
         question=payload.message.strip(),
         use_rewrite=payload.use_rewrite,
@@ -2315,6 +2417,7 @@ async def _send_chat_message(
         auto_route=payload.auto_route,
         evidence_guard=payload.evidence_guard,
         corrective_rag=payload.corrective_rag,
+        deep_research_mode=payload.deep_research_mode,
         law_graph_hops=payload.law_graph_hops,
         restore_pii_locally=payload.restore_pii_locally,
         include_cases=payload.include_cases,
@@ -2323,11 +2426,10 @@ async def _send_chat_message(
         final_top_k=payload.final_top_k,
         run_evaluation=payload.run_evaluation,
         use_online_search=payload.use_online_search,
-        # The chat path is latency-sensitive; callers can still explicitly
-        # override these models, while DashScope defaults to the Flash tier.
-        analysis_model=fast_analysis_model,
+        analysis_model=default_analysis_model,
         rerank_model=payload.rerank_model,
-        answer_model=fast_answer_model,
+        answer_model=default_answer_model,
+        verifier_model=payload.verifier_model,
         evaluation_model=payload.evaluation_model,
         online_search_model=payload.online_search_model,
         prompt_profile=payload.prompt_profile,
@@ -2357,6 +2459,16 @@ async def _send_chat_message(
 
     analysis = result.get("analysis") or {}
     case_memory = _merge_case_memory(session.get("case_memory") or {}, analysis, payload.message)
+    deep_research_info = result.get("deep_research") or {}
+    if deep_research_info.get("enabled") and deep_research_info.get("verified_labels"):
+        active_cid = str(case_memory.get("active_case_id") or "")
+        active_obj = (case_memory.get("cases") or {}).get(active_cid)
+        if isinstance(active_obj, dict):
+            existing_vs = list(active_obj.get("verified_statutes") or [])
+            for lbl in deep_research_info["verified_labels"]:
+                if lbl and lbl not in existing_vs:
+                    existing_vs.append(lbl)
+            active_obj["verified_statutes"] = existing_vs[-18:]
     compact_result = {
         "intent": result.get("intent"),
         "analysis": analysis,
@@ -2372,6 +2484,7 @@ async def _send_chat_message(
         "rerank_meta": result.get("rerank_meta") or {},
         "query_route": result.get("query_route") or {},
         "law_graph": result.get("law_graph") or {},
+        "deep_research": deep_research_info,
         "case_graph": result.get("case_graph") or {},
         "rewrite_drift_guard": result.get("rewrite_drift_guard") or {},
         "case_analysis": result.get("case_analysis") or {},

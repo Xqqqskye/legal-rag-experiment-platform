@@ -662,6 +662,133 @@ class P2GraphPrivacyAndPrecedentsTests(unittest.TestCase):
             self.assertTrue(any(x["chunk_id"] == "te-2" for x in added_t))
             self.assertTrue(any("SUPERSEDES" in e["relation_type"] for e in edges_t))
 
+    def test_law_thinker_harness_explore_verify_reexplore_and_memorize(self):
+        import json
+        from types import SimpleNamespace
+        from server.law_thinker_harness import LawThinkerHarness, VerifiedMemoryStore
+
+        # Hop 1 returns off-topic statute; DeepVerifier rejects it and triggers Hop 2 rewrite -> gold statute!
+        def fake_explore(q: str):
+            if "第763条" in q or "保理" in q and "虚构" in q:
+                return [{"law_name": "中华人民共和国民法典", "article_number": 763, "article_display": "第七百六十三条", "effective_date": "2021-01-01", "text": "应收账款债权人与债务人虚构应收账款作为转让标的，与保理人订立保理合同的，应收账款债务人不得以应收账款不存在为由对抗保理人，但是保理人明知虚构的除外。"}]
+            return [{"law_name": "中华人民共和国民法典", "article_number": 148, "article_display": "第一百四十八条", "effective_date": "2021-01-01", "text": "一方以欺诈手段，使对方在违背真实意思的情况下实施的民事法律行为，受欺诈方有权请求人民法院或者仲裁机构予以撤销。"}]
+
+        calls = {"n": 0}
+        def fake_create(**kwargs):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                # Hop 1 DeepVerifier: rejects Art 148 and requests Hop 2 re-explore
+                content = json.dumps({
+                    "verified_ids": [], "rejected_ids": [1], "knowledge_accuracy_ok": True,
+                    "fact_law_relevance_score": 35, "procedural_notes": ["需核实保理人是否明知虚构并保留交易凭证"],
+                    "needs_re_explore": True, "rewrite_query_for_retry": "民法典第763条 保理合同 虚构应收账款",
+                    "verified_facts_to_memorize": ["保理合同基础交易涉嫌虚构"], "verdict_summary": "初检条文泛化，触发二轮补检"
+                }, ensure_ascii=False)
+            elif calls["n"] == 2:
+                # Hop 2 DeepVerifier: approves Art 763
+                content = json.dumps({
+                    "verified_ids": [1], "rejected_ids": [], "knowledge_accuracy_ok": True,
+                    "fact_law_relevance_score": 96, "procedural_notes": ["保理人明知虚构的举证责任在主张免责方"],
+                    "needs_re_explore": False, "rewrite_query_for_retry": "",
+                    "verified_facts_to_memorize": [], "verdict_summary": "已核验民法典第763条直接适用"
+                }, ensure_ascii=False)
+            else:
+                content = "结论：原则上不得对抗保理人，但保理人明知虚构的除外（依据《民法典》第763条）。"
+            return SimpleNamespace(
+                choices=[SimpleNamespace(message=SimpleNamespace(content=content))],
+                usage=SimpleNamespace(prompt_tokens=10, completion_tokens=10, total_tokens=20),
+            )
+
+        fake_client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=fake_create)))
+        mem = VerifiedMemoryStore()
+        harness = LawThinkerHarness(
+            explore_fn=fake_explore, law_graph=None, client=fake_client,
+            verifier_model="mock", answer_model="mock", max_hops=2,
+        )
+        res = harness.run_turn("基础交易虚假时债务人能否对抗保理人？", memory=mem)
+        self.assertTrue(res["re_explored"])
+        self.assertEqual(len(res["trace"]), 2)
+        self.assertEqual(res["memory_stored"]["knowledge_added"], 1)
+        # Only verified Art 763 entered long-term memory; rejected Art 148 was strictly blocked!
+        self.assertIn("《中华人民共和国民法典》第七百六十三条", res["memory_snapshot"]["knowledge_labels"])
+        self.assertNotIn("《中华人民共和国民法典》第一百四十八条", res["memory_snapshot"]["knowledge_labels"])
+        self.assertIn("第763条", res["answer"])
+
+    def test_exact_statute_index_neighbor_window_and_crime_guard(self):
+        from server.law_thinker_harness import CrimeLawGuard, ExactStatuteIndex
+
+        meta = [
+            {"chunk_id": "m1", "law_name": "中华人民共和国民法典", "normalized_law_key": "民法典", "article_number": "1084", "article_display": "第一千零八十四条", "temporal_status": "current", "text": "父母与子女间的关系，不因父母离婚而消除。"},
+            {"chunk_id": "m2", "law_name": "中华人民共和国民法典", "normalized_law_key": "民法典", "article_number": "1085", "article_display": "第一千零八十五条", "temporal_status": "current", "text": "离婚后，子女由一方直接抚养的，另一方应当负担部分或者全部抚养费。前款规定的协议或者判决，不妨碍子女在必要时向父母任何一方提出超过协议或者判决原定数额的合理要求。"},
+            {"chunk_id": "x1", "law_name": "中华人民共和国刑法", "normalized_law_key": "刑法", "article_number": "264", "article_display": "第二百六十四条", "temporal_status": "current", "text": "【盗窃罪】盗窃公私财物，数额较大的，处三年以下有期徒刑、拘役或者管制。"},
+        ]
+        idx = ExactStatuteIndex(meta)
+        hits = idx.lookup_from_text("中华人民共和国民法第一千零八十四条的规定是什么？")
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0]["article_number"], "1084")
+
+        adj = idx.adjacent_articles("民法典", 1085, window=1)
+        self.assertEqual([a["article_number"] for a in adj], ["1084"])
+
+        guard = CrimeLawGuard(idx)
+        checks, docs = guard.detect_and_verify("被告人秘密窃取他人手机涉嫌盗窃罪，适用刑法哪一条？")
+        self.assertEqual(checks[0]["charge"], "盗窃罪")
+        self.assertEqual(checks[0]["expected_article"], "刑法第264条")
+        self.assertEqual(docs[0]["article_number"], "264")
+
+    def test_verify_and_refine_ranking_and_qwen35_options(self):
+        import json as _json
+        from types import SimpleNamespace
+        from server.law_thinker_harness import CrimeLawGuard, ExactStatuteIndex, LawThinkerHarness
+        from server.main import DASHSCOPE_MODEL_OPTIONS
+
+        self.assertIn("qwen3.5-35b-a3b", DASHSCOPE_MODEL_OPTIONS["analysis"])
+        self.assertIn("qwen3.5-27b", DASHSCOPE_MODEL_OPTIONS["answer"])
+        self.assertIn("qwen3.5-27b", DASHSCOPE_MODEL_OPTIONS["verifier"])
+
+        meta = [
+            {"chunk_id": "x1", "law_name": "中华人民共和国刑法", "normalized_law_key": "刑法", "article_number": "264", "article_display": "第二百六十四条", "temporal_status": "current", "text": "【盗窃罪】盗窃公私财物，数额较大的，处三年以下有期徒刑。"},
+        ]
+        idx = ExactStatuteIndex(meta)
+        guard = CrimeLawGuard(idx)
+
+        def fake_create(**kwargs):
+            content = _json.dumps({
+                "verified_ids": [1],
+                "rejected_ids": [2],
+                "knowledge_accuracy_ok": True,
+                "fact_law_relevance_score": 95,
+                "procedural_notes": ["盗窃罪数额标准需结合当地司法解释核定"],
+                "needs_re_explore": False,
+                "rewrite_query_for_retry": "",
+                "verified_facts_to_memorize": ["涉嫌盗窃罪"],
+                "verdict_summary": "罪名硬核验命中刑法第264条，剔除无关法条",
+            }, ensure_ascii=False)
+            return SimpleNamespace(
+                choices=[SimpleNamespace(message=SimpleNamespace(content=content))],
+                usage=SimpleNamespace(prompt_tokens=10, completion_tokens=10, total_tokens=20),
+            )
+
+        fake_client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=fake_create)))
+        harness = LawThinkerHarness(
+            explore_fn=lambda q: [],
+            law_graph=None,
+            client=fake_client,
+            verifier_model="qwen3.5-27b",
+            answer_model="qwen3.5-27b",
+            exact_index=idx,
+            crime_guard=guard,
+        )
+        noisy_initial = [
+            {"id": 1, "corpus": "law", "law_name": "中华人民共和国商标法", "article_display": "第一条", "text": "无关法条"},
+        ]
+        refined, trace = harness.verify_and_refine_ranking("涉嫌盗窃罪怎么判刑？", noisy_initial)
+        self.assertTrue(trace["enabled"])
+        self.assertEqual(trace["verified_law_count"], 1)
+        self.assertEqual(trace["rejected_law_count"], 1)
+        self.assertEqual(refined[0]["article_number"], "264")
+        self.assertEqual(trace["crime_guard_checks"][0]["expected_article"], "刑法第264条")
+
 
 if __name__ == "__main__":
     unittest.main()

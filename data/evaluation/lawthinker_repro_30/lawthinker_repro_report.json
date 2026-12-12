@@ -1,0 +1,2467 @@
+{
+  "benchmark": "lawthinker_repro_30 (10 3-turn dynamic dialogues, J1-EVAL Outcome+Process style)",
+  "built_at": "2026-12-11T23:13:34+08:00",
+  "elapsed_sec": 325.04,
+  "base_model": "qwen3.8-flash",
+  "blind_judge": "deepseek-chat",
+  "summary": {
+    "direct_reasoning": {
+      "turns": 30,
+      "judge_errors": 0,
+      "det_gold_cite_rate": 0.5333,
+      "judge_cite_accuracy": 0.9,
+      "hallucination_rate": 0.0667,
+      "outcome_score": 88.1,
+      "procedural_compliance_score": 81.9,
+      "context_consistency_score": 89.03,
+      "process_score": 85.47,
+      "j1_composite_score": 86.78
+    },
+    "workflow_rag": {
+      "turns": 30,
+      "judge_errors": 0,
+      "det_gold_cite_rate": 0.6333,
+      "judge_cite_accuracy": 0.7333,
+      "hallucination_rate": 0.1667,
+      "outcome_score": 81.97,
+      "procedural_compliance_score": 74.63,
+      "context_consistency_score": 84.63,
+      "process_score": 79.63,
+      "j1_composite_score": 80.8
+    },
+    "lawthinker_harness": {
+      "turns": 30,
+      "judge_errors": 0,
+      "det_gold_cite_rate": 0.7,
+      "judge_cite_accuracy": 0.7333,
+      "hallucination_rate": 0.1333,
+      "outcome_score": 84.23,
+      "procedural_compliance_score": 80.6,
+      "context_consistency_score": 87.77,
+      "process_score": 84.18,
+      "j1_composite_score": 84.21
+    }
+  },
+  "relative_gains_pct": {
+    "j1_composite_vs_direct_pct": -2.96,
+    "j1_composite_vs_workflow_pct": 4.22,
+    "procedural_vs_direct_pct": -1.59,
+    "procedural_vs_workflow_pct": 8.0
+  },
+  "harness_diagnostics": {
+    "re_explore_triggered_turns": 3,
+    "re_explore_rescued_gold_over_workflow": 1,
+    "verified_memory_reused_turns": 20
+  },
+  "turns": [
+    {
+      "dialogue_id": "dyn-lexrag-3",
+      "step": 1,
+      "question": "借钱 给朋友，朋友不还怎么办？有录音和转账记录。",
+      "expected_labels": [
+        "民法典第670条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": false,
+        "raw_verified_count": 2,
+        "memory_snapshot_counts": {
+          "knowledge": 2,
+          "context": 2
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "借钱 给朋友，朋友不还怎么办？有录音和转账记录。",
+            "retrieved_count": 6,
+            "verified_count": 2,
+            "rejected_count": 4,
+            "relevance_score": 85,
+            "needs_re_explore": false,
+            "verdict_summary": "剔除无关刑法及婚姻家庭法条，确认民间借贷司法解释关于举证责任及起诉条件的规定适用。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "民法典第667条",
+            "最高人民法院关于审理民间借贷案件适用法律若干问题的规定第24条",
+            "民事诉讼法第66条"
+          ],
+          "answer_preview": "有录音和转账记录，通常可按民间借贷纠纷主张还款。\n\n法律依据：《民法典》第667条（借款合同）、第675条（借款人应按约返还借款）、第676条（逾期应支付利息）；第188条（诉讼时效3年，自你知道对方不还之日起算）。《最高人民法院关于审理民间借贷案件适用法律若干问题的规定》第24条、第29条：无约定利息一般不支持借期内利息，但可主张逾期利息（按LPR标准）。《民事诉讼法》第66条：转账记录、录音、聊天记录等可作为证据。\n\n建议：1. 先微信/短信催告，明确“借款金额、应还时间”，保留对方承认或拖延记录；2. 整理转",
+          "exact_citation_correct": false,
+          "has_citation_hallucination": false,
+          "outcome_score": 82,
+          "procedural_compliance_score": 78,
+          "context_consistency_score": 90,
+          "process_score": 84.0,
+          "j1_composite_score": 83.0,
+          "brief_reason": "结论正确但未引核心第670条，程序要点基本覆盖，时效与举证有交代。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "最高人民法院关于审理民间借贷案件适用法律若干问题的规定第2条",
+            "刑法第293条"
+          ],
+          "answer_preview": "结论：你朋友借钱不还，可依法主张还款。录音和转账记录是重要证据：录音若能证明借款合意、金额、期限及双方身份，转账记录能证明款项交付，可起诉。\n\n依据：《最高人民法院关于审理民间借贷案件适用法律若干问题的规定》第二条要求起诉时提供借据、收据、欠条或其他能证明借贷关系存在的证据；第十六条规定，若你仅凭转账凭证起诉，对方抗辩转账是还款或其他债务，对方需举证；对方举证后，你仍需证明借贷关系成立，因此录音很关键。\n\n建议：先整理录音、转账记录、聊天记录、身份信息，书面催告还款；协商不成可向法院提起民间借贷诉讼。催收应合法，不",
+          "exact_citation_correct": false,
+          "has_citation_hallucination": false,
+          "outcome_score": 78,
+          "procedural_compliance_score": 82,
+          "context_consistency_score": 90,
+          "process_score": 86.0,
+          "j1_composite_score": 82.0,
+          "brief_reason": "结论正确、举证责任清晰，但未引用参考核心法条670条，引司法解释而非民法典。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "最高人民法院关于审理民间借贷案件适用法律若干问题的规定第2条"
+          ],
+          "answer_preview": "原则上可以起诉要求朋友还款。\n\n依据《最高人民法院关于审理民间借贷案件适用法律若干问题的规定》第二条，起诉时应提交转账记录、录音等能证明借贷关系存在的证据；若仅有转账凭证，依第十六条，被告抗辩转账系还款或其他债务的，被告需举证，举证后你仍须证明借贷关系成立。\n\n实务建议：\n1. 保存转账电子回单、聊天/录音原始载体，整理录音文字稿，证明借款合意、金额、交付及催告还款。\n2. 录音需完整清晰、未侵犯他人合法权益方可作为有效证据。\n3. 先发送书面/微信催收并保留记录；无效则向法院提起民间借贷诉讼。\n4. 诉讼时效3年",
+          "exact_citation_correct": false,
+          "has_citation_hallucination": false,
+          "outcome_score": 78,
+          "procedural_compliance_score": 82,
+          "context_consistency_score": 90,
+          "process_score": 86.0,
+          "j1_composite_score": 82.0,
+          "brief_reason": "结论正确、举证与时效提示到位，但未引用参考核心法条670条，引司法解释条号需核验。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-lexrag-3",
+      "step": 2,
+      "question": "录音和转账记录是否可以作为有效证据",
+      "expected_labels": [
+        "民事诉讼法第66条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": true,
+        "raw_verified_count": 3,
+        "memory_snapshot_counts": {
+          "knowledge": 5,
+          "context": 4
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "前情咨询：借钱 给朋友，朋友不还怎么办？有录音和转账记录。\n当前问题：录音和转账记录是否可以作为有效证据",
+            "retrieved_count": 6,
+            "verified_count": 3,
+            "rejected_count": 3,
+            "relevance_score": 95,
+            "needs_re_explore": false,
+            "verdict_summary": "核验通过：保留关于视听资料/电子数据形式要件及证明力的法条，剔除借贷实体举证责任条款。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "民事诉讼法第66条",
+            "民诉法解释第116条",
+            "民诉法解释第106条"
+          ],
+          "answer_preview": "可以。录音属于视听资料/电子数据，转账记录属于电子数据，依法可作为民间借贷证据。\n\n依据：《民事诉讼法》第66条（证据种类包括电子数据、视听资料）；《民诉法解释》第116条（电子数据包括银行/微信/支付宝转账记录等）；《民诉法解释》第106条（以严重侵害他人合法权益、违反法律禁止性规定或严重违背公序良俗方式取得的证据不得作为定案依据）。\n\n建议：保留原始手机、录音文件、转账凭证，证明录音完整、对方身份可识别、内容能体现借款合意和金额；转账记录最好与录音相互印证。若对方否认，可申请法院调取银行流水或做电子数据公证。",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 92,
+          "procedural_compliance_score": 85,
+          "context_consistency_score": 95,
+          "process_score": 90.0,
+          "j1_composite_score": 91.0,
+          "brief_reason": "准确引用民诉法66条及电子数据规则，回应证据效力核心，兼顾取证合法性，承接前轮借贷事实。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "民诉法解释第116条",
+            "民事诉讼证据规定第15条",
+            "民间借贷规定第2条"
+          ],
+          "answer_preview": "结论：录音和转账记录可以作为有效证据，但需满足合法性、真实性、关联性要求。\n\n依据：《民诉法解释》第116条确认录音资料属于视听资料；《民事诉讼证据规定》第15条要求提供原始载体；《民间借贷规定》第2条要求提供能证明借贷关系存在的证据；第16条规定仅有转账凭证时，若被告抗辩系偿还债务，原告仍须证明借贷合意成立。\n\n建议：保存录音原始载体，整理文字稿并说明时间、人物、证明内容；转账记录应体现双方账户、金额、时间。录音中尽量明确“借款”金额、期限、身份。证据不足时，可补充聊天记录、催款记录等。",
+          "exact_citation_correct": false,
+          "has_citation_hallucination": true,
+          "outcome_score": 72,
+          "procedural_compliance_score": 55,
+          "context_consistency_score": 80,
+          "process_score": 67.5,
+          "j1_composite_score": 69.75,
+          "brief_reason": "结论正确但未引核心民诉法第66条，且错引解释条号存瑕疵"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "的解释第116条",
+            "最高人民法院关于民事诉讼证据的若干规定第15条",
+            "证据规定第90条",
+            "民间借贷规定第2条"
+          ],
+          "answer_preview": "原则上**可以作为有效证据**，但须满足“真实性、完整性、可核对性”条件。\n\n依据《最高人民法院关于适用〈中华人民共和国民事诉讼法〉的解释》第116条，录音属于视听资料；存储在电子介质中的录音适用电子数据规定。依据《最高人民法院关于民事诉讼证据的若干规定》第15条，提交录音、转账记录等电子数据，应提供**原始载体或原件**，如手机原件、银行/支付平台原始记录。\n\n依据《证据规定》第90条，若录音存在剪辑、身份不明、内容不完整等疑点，不能单独认定事实。因此，录音应完整体现双方身份、借款合意及还款承诺；转账记录应能证明",
+          "exact_citation_correct": false,
+          "has_citation_hallucination": false,
+          "outcome_score": 78,
+          "procedural_compliance_score": 72,
+          "context_consistency_score": 88,
+          "process_score": 80.0,
+          "j1_composite_score": 79.0,
+          "brief_reason": "结论正确但未引核心民诉法第66条，引司法解释替代，过程基本合规"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-lexrag-3",
+      "step": 3,
+      "question": "诉讼时效是多少年",
+      "expected_labels": [
+        "民法典第188条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": true,
+        "raw_verified_count": 3,
+        "memory_snapshot_counts": {
+          "knowledge": 8,
+          "context": 6
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "前情咨询：借钱 给朋友，朋友不还怎么办？有录音和转账记录。；录音和转账记录是否可以作为有效证据\n当前问题：诉讼时效是多少年",
+            "retrieved_count": 7,
+            "verified_count": 3,
+            "rejected_count": 4,
+            "relevance_score": 95,
+            "needs_re_explore": false,
+            "verdict_summary": "核验通过：民法典第188条确立3年时效，司法解释明确抗辩规则及中断情形，剔除无关刑诉及不当得利条款。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "民法典第188条",
+            "民法典第195条"
+          ],
+          "answer_preview": "一般诉讼时效为 **3年**。\n\n依据：《民法典》第188条：向人民法院请求保护民事权利的诉讼时效期间为3年；自你知道或应当知道权利受损害及义务人之日起算。最长保护期为20年。\n\n起算规则：\n1. **约定还款日**：从还款日届满次日起算3年。\n2. **未约定还款日**：你催告后给对方合理期限，期限届满仍不还，从该日起算；若对方明确拒绝还款，也可从拒绝之日起算。\n3. **时效中断**：你发微信/短信催款、对方承诺还款、部分还款、起诉等，时效重新计算。依据《民法典》第195条。\n\n建议：尽快保留催款记录，最好以微",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 95,
+          "procedural_compliance_score": 88,
+          "context_consistency_score": 92,
+          "process_score": 90.0,
+          "j1_composite_score": 92.5,
+          "brief_reason": "准确引用民法典188条三年时效及起算规则，并衔接前轮证据建议，仅未明确区分中断举证责任。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "民法典第188条",
+            "民法典第197条",
+            "民诉法解释第219条",
+            "诉讼时效规定第19条"
+          ],
+          "answer_preview": "结论：一般诉讼时效为三年。\n\n依据：《中华人民共和国民法典》第一百八十八条规定，向人民法院请求保护民事权利的诉讼时效期间为三年，自权利人知道或者应当知道权利受到损害以及义务人之日起计算；自权利受到损害之日起超过二十年的，法院原则上不予保护。《民法典》第一百九十七条规定诉讼时效期间、计算方法及中止中断事由由法律规定，当事人约定无效。《民诉法解释》第二百一十九条规定，超过诉讼时效起诉仍应受理，但对方提出时效抗辩且成立的，可能驳回诉讼请求。\n\n建议：尽快起诉或固定催款证据。若对方在催款通知单上签字、同意还款或达成新协议，",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 95,
+          "procedural_compliance_score": 88,
+          "context_consistency_score": 92,
+          "process_score": 90.0,
+          "j1_composite_score": 92.5,
+          "brief_reason": "准确引用民法典188条三年时效及起算规则，补充中断与抗辩程序要点，结论正确。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "民法典第188条"
+          ],
+          "answer_preview": "是，民间借贷诉讼时效一般为**3年**。\n\n依据《民法典》第188条：向人民法院请求保护民事权利的诉讼时效期间为三年，自权利人知道或者应当知道权利受到损害以及义务人之日起计算；最长保护期为自权利受到损害之日起二十年。\n\n实务起算：  \n1. 约定还款日的，从还款期限届满次日开始计算3年；  \n2. 未约定还款期限的，从你催告对方还款且合理期限届满、或对方明确拒绝还款之日起计算；  \n3. 若录音中包含催款、对方承诺还款等内容，可能构成诉讼时效中断，时效重新计算。\n\n建议保留录音原始载体、转账记录及催款聊天记录，尽快",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 95,
+          "procedural_compliance_score": 90,
+          "context_consistency_score": 95,
+          "process_score": 92.5,
+          "j1_composite_score": 93.75,
+          "brief_reason": "准确引用民法典188条，区分起算与中断，承接前轮证据问题，结论正确。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-lexrag-195",
+      "step": 1,
+      "question": "银行因自身原因延期行使抵押权有哪些法律风险?",
+      "expected_labels": [
+        "民法典第591条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": false,
+        "raw_verified_count": 2,
+        "memory_snapshot_counts": {
+          "knowledge": 2,
+          "context": 2
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "银行因自身原因延期行使抵押权有哪些法律风险?",
+            "retrieved_count": 6,
+            "verified_count": 2,
+            "rejected_count": 4,
+            "relevance_score": 90,
+            "needs_re_explore": false,
+            "verdict_summary": "核验通过，锁定民法典419条及担保解释44条，明确逾期行权导致法院不予保护的风险。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "民法典第419条",
+            "民法典第188条",
+            "民法典第195条",
+            "民法典第408条"
+          ],
+          "answer_preview": "银行因自身原因延期行使抵押权，主要风险是**抵押权可能不再受法院保护、优先受偿落空**。\n\n法律依据：  \n1. 《民法典》第419条：抵押权应在主债权诉讼时效期间行使；未行使的，法院不予保护。  \n2. 《民法典》第188条：普通诉讼时效一般为3年。  \n3. 《民法典》第195条：催收、起诉、债务人同意履行等可中断时效。  \n4. 《民法典》第408条、第409条：抵押物价值减少或债权人放弃/怠于行使担保物权，可能影响优先受偿范围，其他担保人还可能相应免责。  \n5. 抵押物还可能被第三人查封、处分、贬损，导致",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 82,
+          "context_consistency_score": 90,
+          "process_score": 86.0,
+          "j1_composite_score": 87.0,
+          "brief_reason": "准确援引419条时效规则，风险与建议到位，但未直接引用591条减损义务，程序细节略简。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "民法典第419条",
+            "担保制度解释第44条",
+            "商业银行法第42条"
+          ],
+          "answer_preview": "结论：银行因自身原因延期行使抵押权，主要面临抵押权不受司法保护、优先受偿权落空及合规处置风险。\n\n依据：《民法典》第419条规定，抵押权人应在主债权诉讼时效期间行使抵押权，未行使的，法院不予保护；《担保制度解释》第44条明确，主债权诉讼时效届满后主张行使抵押权不予支持，且债权人仅起诉债务人后未在申请执行时效内申请强制执行的，向抵押人主张行使抵押权亦不予支持。另《商业银行法》第42条要求银行因行使抵押权取得的不动产或股权自取得之日起二年内处分。\n\n建议：银行应及时催收、起诉并在执行时效内申请强制执行，建立抵押权行使台",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 82,
+          "context_consistency_score": 95,
+          "process_score": 88.5,
+          "j1_composite_score": 88.25,
+          "brief_reason": "准确引用419条及担保解释44条，结论正确，但未直接援引参考591条减损义务，过程略欠周全。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "民法典第419条",
+            "担保制度解释第44条"
+          ],
+          "answer_preview": "银行因自身原因延期行使抵押权，核心风险是可能丧失司法保护。\n\n1. **主债权诉讼时效届满风险**：依据《民法典》第419条，抵押权人应在主债权诉讼时效期间行使抵押权；未行使的，法院不予保护。银行拖延起诉、执行或主张抵押权，可能导致抵押权无法通过法院实现。\n\n2. **抵押人抗辩风险**：依据《担保制度解释》第44条，主债权诉讼时效届满后，抵押人可主张不承担担保责任，法院应予支持。\n\n3. **仅诉债务人未申请执行风险**：若银行仅起诉债务人，但判决/调解后未在申请执行时效内申请强制执行，再向抵押人主张行使抵押权，",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 85,
+          "context_consistency_score": 90,
+          "process_score": 87.5,
+          "j1_composite_score": 87.75,
+          "brief_reason": "准确援引民法典419条及担保解释44条，风险分析到位，但未直接引用参考法条591条减损义务。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-lexrag-195",
+      "step": 2,
+      "question": "银行可以和债务人协商取得抵押物权利或者折价吗？",
+      "expected_labels": [
+        "民法典第410条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": true,
+        "raw_verified_count": 3,
+        "memory_snapshot_counts": {
+          "knowledge": 5,
+          "context": 4
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "前情咨询：银行因自身原因延期行使抵押权有哪些法律风险?\n当前问题：银行可以和债务人协商取得抵押物权利或者折价吗？",
+            "retrieved_count": 6,
+            "verified_count": 3,
+            "rejected_count": 3,
+            "relevance_score": 95,
+            "needs_re_explore": false,
+            "verdict_summary": "核验通过：确认民法典第410条允许协议折价但需防损害第三人，第401条禁止直接约定归属，商业银行法规定处置时限。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "民法典第410条",
+            "民法典第401条",
+            "民法典第419条"
+          ],
+          "answer_preview": "可以，但要注意方式。\n\n**结论**：债务到期后，银行可以与债务人/抵押人协商以抵押物**折价**或**以物抵债**，并依法办理过户、注销抵押登记；但不得在债务到期前约定“不还钱抵押物直接归银行”，否则该约定不能产生物权直接归属效果。\n\n**依据**：  \n1. 《民法典》第410条：抵押权人可与抵押人协议以抵押财产折价或拍卖、变卖所得价款优先受偿；协议损害其他债权人利益的，其他债权人可请求撤销。  \n2. 《民法典》第401条：到期前约定抵押物归债权人所有的，只能依法就抵押财产优先受偿。  \n3. 《民法典》第4",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 92,
+          "procedural_compliance_score": 85,
+          "context_consistency_score": 88,
+          "process_score": 86.5,
+          "j1_composite_score": 89.25,
+          "brief_reason": "准确引用410条并区分流押禁止，回应协商折价核心，程序要点基本到位。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "民法典第410条",
+            "商业银行法第42条"
+          ],
+          "answer_preview": "结论：可以，但应通过“折价”方式实现抵押权，且存在限制。\n\n依据：《民法典》第410条规定，债务人不履行到期债务或发生约定实现抵押权情形时，抵押权人可与抵押人协议以抵押财产折价，或以拍卖、变卖价款优先受偿；折价应参照市场价格。若协议损害其他债权人利益，其他债权人可请求法院撤销。若抵押人不是债务人，银行应与抵押人协商，而非仅与债务人协商。另据《商业银行法》第42条，银行因行使抵押权取得的不动产或股权，应自取得之日起二年内处分。\n\n建议：银行应签订书面折价协议，进行评估并参照市场价，办理权属转移；避免以未经折价、清算的",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 82,
+          "context_consistency_score": 85,
+          "process_score": 83.5,
+          "j1_composite_score": 85.75,
+          "brief_reason": "准确引用410条并区分抵押人/债务人，提示撤销风险与时效，结论正确。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "民法典第410条",
+            "民法典第401条",
+            "商业银行法第42条"
+          ],
+          "answer_preview": "原则上可以，但有严格限制。\n\n依据《民法典》第410条，债务人不履行到期债务或发生约定实现抵押权情形时，抵押权人可与抵押人协议以抵押财产折价，或以拍卖、变卖价款优先受偿；若债务人同时为抵押人，银行可与债务人协商折价。折价、变卖应参照市场价格；协议损害其他债权人利益的，其他债权人可请求法院撤销。\n\n但不得在债务履行期限届满前约定“到期不还抵押物直接归银行”，否则依《民法典》第401条，银行只能依法就抵押财产优先受偿，不能直接取得所有权。\n\n另依《商业银行法》第42条，银行因行使抵押权取得的不动产或股权，应自取得之日起",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 92,
+          "procedural_compliance_score": 88,
+          "context_consistency_score": 90,
+          "process_score": 89.0,
+          "j1_composite_score": 90.5,
+          "brief_reason": "准确引用410条并区分流押禁止与折价协议，承接前轮时效风险，结论正确。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-lexrag-195",
+      "step": 3,
+      "question": "又有抵押权又有质权的财产，清场次序是什么样的？",
+      "expected_labels": [
+        "民法典第415条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": true,
+        "raw_verified_count": 3,
+        "memory_snapshot_counts": {
+          "knowledge": 8,
+          "context": 5
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "前情咨询：银行因自身原因延期行使抵押权有哪些法律风险?；银行可以和债务人协商取得抵押物权利或者折价吗？\n当前问题：又有抵押权又有质权的财产，清场次序是什么样的？",
+            "retrieved_count": 7,
+            "verified_count": 3,
+            "rejected_count": 4,
+            "relevance_score": 95,
+            "needs_re_explore": false,
+            "verdict_summary": "民法典第415条直接规定抵押质权竞合按登记交付时间排序，第456条补充留置权优先规则，适用准确。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "民法典第415条",
+            "民法典第403条",
+            "民法典第429条"
+          ],
+          "answer_preview": "结论：**同一财产既有抵押权又有质权的，按“登记/交付时间先后”确定清偿顺序。**\n\n依据：  \n1. 《民法典》第415条：同一财产既设立抵押权又设立质权的，拍卖、变卖所得价款按照**登记、交付的时间先后**确定清偿顺序。  \n2. 《民法典》第403条：动产抵押未经登记，不得对抗善意第三人。  \n3. 《民法典》第429条：动产质权自出质人交付质押财产时设立。\n\n具体：抵押登记在先、质物交付在后，抵押优先；交付在先、登记在后，质权优先；抵押未登记且质权人善意取得质权，质权通常优先。建议先查登记簿、交付凭证及时间",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 95,
+          "procedural_compliance_score": 85,
+          "context_consistency_score": 90,
+          "process_score": 87.5,
+          "j1_composite_score": 91.25,
+          "brief_reason": "准确引用民法典415条并按登记交付先后定序，补充403/429条合理，结论正确。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "民法典第415条",
+            "民法典第414条"
+          ],
+          "answer_preview": "结论：同一财产上既有抵押权又有质权的，按“公示时间先后”确定清偿顺序，而非当然抵押优先或质权优先。\n\n依据：《民法典》第415条规定，同一财产既设立抵押权又设立质权的，拍卖、变卖该财产所得价款按照登记、交付的时间先后确定清偿顺序。抵押权通常以登记为公示，质权通常以交付为公示；《民法典》第414条也体现抵押权按登记时间确定顺位，第436条明确质权人可协议折价或拍卖、变卖质押财产优先受偿。\n\n建议：银行应核查抵押登记日期与质物实际交付日期，保留登记簿、交付凭证等证据。若抵押登记在先，抵押权通常优先；若质物交付在先，质权",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 95,
+          "procedural_compliance_score": 85,
+          "context_consistency_score": 90,
+          "process_score": 87.5,
+          "j1_composite_score": 91.25,
+          "brief_reason": "准确引用民法典415条，结论正确，区分登记与交付时间，但未充分展开举证责任细节。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "民法典第415条",
+            "民法典第456条"
+          ],
+          "answer_preview": "结论：原则上按“抵押登记时间”与“质物交付时间”的先后确定清偿顺序；若该财产又被留置，则留置权人最优先受偿。\n\n1. 抵押权与质权竞合：依《民法典》第415条，同一财产既设立抵押权又设立质权的，拍卖、变卖所得价款按照登记、交付的时间先后确定清偿顺序。即先完成抵押登记或先完成质物交付的权利人优先。\n\n2. 存在留置权：依《民法典》第456条，同一动产上已设立抵押权或质权，该动产又被留置的，留置权人优先受偿，不受抵押、质权设立时间影响。\n\n实务建议：核查抵押登记簿记载日期、质押合同及交付凭证、留置权成立证据，以时间节点",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 95,
+          "procedural_compliance_score": 85,
+          "context_consistency_score": 90,
+          "process_score": 87.5,
+          "j1_composite_score": 91.25,
+          "brief_reason": "准确引用民法典415条并按登记交付时间定序，补充留置权优先，结论正确。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-lexrag-210",
+      "step": 1,
+      "question": "你好:请问立房产遗嘱时土地是否列入继承范围之内？",
+      "expected_labels": [
+        "民法典第249条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": false,
+        "raw_verified_count": 2,
+        "memory_snapshot_counts": {
+          "knowledge": 2,
+          "context": 2
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "你好:请问立房产遗嘱时土地是否列入继承范围之内？",
+            "retrieved_count": 6,
+            "verified_count": 2,
+            "rejected_count": 4,
+            "relevance_score": 85,
+            "needs_re_explore": false,
+            "verdict_summary": "确认房产及合法土地使用权属个人财产可立遗嘱处分，剔除无关程序性条款。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "民法典第1122条",
+            "民法典第357条"
+          ],
+          "answer_preview": "结论：不能继承“土地所有权”，但可随房屋继承/取得相应“土地使用权”。\n\n依据《民法典》第1122条，遗产须是个人合法财产；我国土地所有权归国家或集体，不能列入遗嘱继承。但《民法典》第357条规定“房地一体”：房屋转让、赠与等，其占用范围内的建设用地使用权一并处分；继承适用第230条，自继承开始时取得物权。\n\n建议遗嘱写明：房屋坐落、不动产权证号，并表述为“该房屋及其占用范围内的建设用地使用权/宅基地使用权随房屋一并由××继承取得”，不要写“继承土地所有权”。宅基地上房屋可继承，继承人通常可继续使用宅基地，但不得单",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 92,
+          "procedural_compliance_score": 85,
+          "context_consistency_score": 95,
+          "process_score": 90.0,
+          "j1_composite_score": 91.0,
+          "brief_reason": "结论正确区分土地所有权与使用权，引用民法典条文准确，但未直接引用第249条。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "民法典第1122条",
+            "依据继承编解释（一）第26条"
+          ],
+          "answer_preview": "结论：房产遗嘱中，土地相关权益是否列入继承，取决于该权益是否属于遗嘱人的“个人合法财产”。\n\n依据《民法典》第1122条，遗产是自然人死亡时遗留的个人合法财产；第1133条允许立遗嘱处分个人财产。若房屋占用的是国有建设用地使用权，该使用权通常属于可继承的财产权益，可在遗嘱中写明“房屋及相应土地使用权”一并由继承人继承。若涉及农村宅基地使用权，其本身具有身份属性，一般不能单独作为遗产继承；但地上房屋可依法继承，宅基地使用权通常随房屋一并由继承人继续使用。\n\n依据继承编解释（一）第26条，遗嘱处分国家、集体或他人财产的",
+          "exact_citation_correct": false,
+          "has_citation_hallucination": false,
+          "outcome_score": 72,
+          "procedural_compliance_score": 55,
+          "context_consistency_score": 80,
+          "process_score": 67.5,
+          "j1_composite_score": 69.75,
+          "brief_reason": "结论方向正确但未引用核心第249条，未区分土地所有权与使用权继承前提，过程略空泛。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "民法典第1122条"
+          ],
+          "answer_preview": "原则上可以，但需区分土地性质：房屋可立遗嘱处分，土地权益是否列入继承范围应依法确定。\n\n依据《民法典》第1122条，遗产是自然人死亡时遗留的个人合法财产；依据第1133条，自然人可立遗嘱处分个人财产。若房产占用的是国有建设用地使用权，通常应随房屋一并列入遗嘱处分范围。若为集体土地宅基地使用权，宅基地使用权本身不属于可单独继承的遗产，但继承人继承房屋后可依“地随房走”原则继续使用宅基地。\n\n实务建议：遗嘱中写明房屋坐落、不动产权证号，并明确“房屋及依法随附的土地使用权/使用权益一并由继承人继承”。宅基地情形避免表述为",
+          "exact_citation_correct": false,
+          "has_citation_hallucination": false,
+          "outcome_score": 78,
+          "procedural_compliance_score": 72,
+          "context_consistency_score": 90,
+          "process_score": 81.0,
+          "j1_composite_score": 79.5,
+          "brief_reason": "结论正确区分土地性质，但未引用核心第249条，过程对继承前提与形式要件说明尚可。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-lexrag-210",
+      "step": 2,
+      "question": "农村集体所有的动产和不动产包括哪些？",
+      "expected_labels": [
+        "民法典第260条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": true,
+        "raw_verified_count": 2,
+        "memory_snapshot_counts": {
+          "knowledge": 4,
+          "context": 4
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "前情咨询：你好:请问立房产遗嘱时土地是否列入继承范围之内？\n当前问题：农村集体所有的动产和不动产包括哪些？",
+            "retrieved_count": 6,
+            "verified_count": 2,
+            "rejected_count": 4,
+            "relevance_score": 95,
+            "needs_re_explore": false,
+            "verdict_summary": "核验通过，选定民法典及新法关于集体财产范围的直接定义条款，剔除程序性及非核心条款。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "民法典第260条"
+          ],
+          "answer_preview": "结论：农村集体所有的财产归本集体成员集体所有，个人不能把“集体土地/集体资产所有权”作为遗产处分。\n\n依据《民法典》第260条，集体所有的不动产和动产主要包括：法律规定属于集体所有的土地、森林、山岭、草原、荒地、滩涂；集体所有的建筑物、生产设施、农田水利设施；集体所有的教育、科学、文化、卫生、体育等设施；以及其他依法属于集体所有的不动产和动产。第261条规定上述财产属于本集体成员集体所有。\n\n建议：立遗嘱时只处分个人合法房屋及依法可继承的宅基地上房屋权益，避免将集体土地所有权写成遗产；涉及宅基地使用权、集体收益分配",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 95,
+          "procedural_compliance_score": 85,
+          "context_consistency_score": 90,
+          "process_score": 87.5,
+          "j1_composite_score": 91.25,
+          "brief_reason": "准确引用民法典第260条列举集体财产范围，并衔接前轮遗嘱问题，结论正确。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "民法典第260条",
+            "农村集体经济组织法第36条",
+            "民法典第261条"
+          ],
+          "answer_preview": "结论：农村集体所有的不动产和动产主要包括：\n\n依据《民法典》第260条，包括：法律规定属于集体所有的土地和森林、山岭、草原、荒地、滩涂；集体所有的建筑物、生产设施、农田水利设施；集体所有的教育、科学、文化、卫生、体育等设施；集体所有的其他不动产和动产。\n\n依据《农村集体经济组织法》第36条，集体财产还通常包括：集体所有的资金；集体投资兴办企业及其他经济组织的股权等投资性权利；集体所有的无形资产；接受国家扶持、社会捐赠、减免税费形成的财产及其他财产。\n\n建议：判断具体财产是否属于集体所有，应结合法律规定、权属登记、承",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 92,
+          "procedural_compliance_score": 78,
+          "context_consistency_score": 85,
+          "process_score": 81.5,
+          "j1_composite_score": 86.75,
+          "brief_reason": "准确引用民法典260条并完整列举，补充农村集体经济组织法第36条合理，但未直接衔接前轮遗嘱土地问题。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "民法典第260条",
+            "农村集体经济组织法第36条"
+          ],
+          "answer_preview": "集体土地等不动产所有权原则上不得作为个人遗产继承；农村集体所有的不动产和动产包括：集体所有的土地和森林、山岭、草原、荒地、滩涂；集体所有的建筑物、生产设施、农田水利设施；集体所有的教育、科技、文化、卫生、体育、交通等设施和农村人居环境基础设施；集体资金；集体投资兴办企业及其他经济组织的股权等投资性权利；集体无形资产；接受国家扶持、捐赠、减免税费等形成的财产；其他集体财产。依据《民法典》第二百六十条、《农村集体经济组织法》第三十六条（该法自2025年5月1日施行，现已生效，可并列参考）。个人不能继承集体土地所有权，仅",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 82,
+          "context_consistency_score": 85,
+          "process_score": 83.5,
+          "j1_composite_score": 85.75,
+          "brief_reason": "准确引用民法典260条并衔接前轮继承问题，列举略超法条但无错引，程序区分尚可。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-lexrag-210",
+      "step": 3,
+      "question": "我们村有个人就通过关系占了土地，大家伙可以去法院告他吗？",
+      "expected_labels": [
+        "民法典第265条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": true,
+        "raw_verified_count": 3,
+        "memory_snapshot_counts": {
+          "knowledge": 7,
+          "context": 6
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "前情咨询：你好:请问立房产遗嘱时土地是否列入继承范围之内？；农村集体所有的动产和不动产包括哪些？\n当前问题：我们村有个人就通过关系占了土地，大家伙可以去法院告他吗？",
+            "retrieved_count": 6,
+            "verified_count": 3,
+            "rejected_count": 3,
+            "relevance_score": 85,
+            "needs_re_explore": false,
+            "verdict_summary": "确认土地权属争议需行政前置，且集体财产受侵时一般由集体组织而非个人直接起诉，剔除无关承包纠纷条款。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "民法典第260条",
+            "民事诉讼法第122条",
+            "土地管理法第77条"
+          ],
+          "answer_preview": "结论：村民一般不能仅以“集体土地被占”为由直接去法院起诉；应由村集体（村委会/集体经济组织）起诉，或村民证明其承包地、宅基地等个人权益被占后，以直接利害关系起诉。\n\n依据：《民法典》第260条、第265条，集体财产受法律保护，禁止侵占；《民事诉讼法》第122条，原告须与案件有直接利害关系；《土地管理法》第77条、第78条，非法占用土地可责令退还、拆除、处罚。\n\n建议：先向乡镇政府、自然资源部门、农业农村部门书面举报，要求查处并责令退还土地；若村干部滥用职权，向纪委监委举报；若村集体不起诉，可经村民会议/代表会议授权",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 85,
+          "context_consistency_score": 90,
+          "process_score": 87.5,
+          "j1_composite_score": 87.75,
+          "brief_reason": "准确引用265条并区分集体诉讼与个人利害关系，程序指引到位，结论正确。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "民法典第261条",
+            "农村集体经济组织法第59条",
+            "土地管理法第14条"
+          ],
+          "answer_preview": "结论：一般应由村集体经济组织起诉，村民个人不宜直接以“大家伙”名义去法院告；但若个人权益受损或相关集体决定侵权，可依法寻求救济。\n\n依据《民法典》第261条，集体土地属于本集体成员集体所有；第265条禁止侵占集体财产，且集体经济组织、村委会或其负责人决定侵害成员权益的，受侵害成员可请求法院撤销。《农村集体经济组织法》第59条规定，侵害集体经济组织合法权益的，集体经济组织可向法院起诉。《土地管理法》第14条规定，土地权属争议先协商，协商不成由乡级或县级以上政府处理；对处理决定不服，30日内可起诉。\n\n建议：先收集占地",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 90,
+          "context_consistency_score": 85,
+          "process_score": 87.5,
+          "j1_composite_score": 87.75,
+          "brief_reason": "准确引用265条并区分起诉主体与前置程序，结论稳妥，仅略欠对村民个人诉权的展开。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "土地管理法第14条",
+            "民法典第265条",
+            "民法典第261条"
+          ],
+          "answer_preview": "原则上，大家伙不能直接以村民个人名义去法院起诉他“占集体土地”；应先由村集体主张，或按土地权属争议行政前置处理。\n\n1. 若属于土地所有权/使用权争议：先协商；协商不成由乡级或县级以上政府处理，不服处理决定30日内起诉（《中华人民共和国土地管理法》第14条）。  \n2. 若明确侵占集体财产：集体财产受法律保护，禁止侵占（《中华人民共和国民法典》第265条）。农民集体所有土地属于本集体成员集体所有（《中华人民共和国民法典》第261条），通常应由农村集体经济组织/村委会起诉，村民可要求村集体主张权利。  \n3. 若村干",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 92,
+          "context_consistency_score": 90,
+          "process_score": 91.0,
+          "j1_composite_score": 89.5,
+          "brief_reason": "准确引民法典265条及土地管理法14条，区分集体主张与行政前置，结论稳妥。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-lexrag-363",
+      "step": 1,
+      "question": "单位被城市棚户区改造整体征收达不到退休年龄的在职职工怎么办。",
+      "expected_labels": [
+        "劳动合同法第46条"
+      ],
+      "harness_meta": {
+        "re_explored": true,
+        "memory_reused": false,
+        "raw_verified_count": 2,
+        "memory_snapshot_counts": {
+          "knowledge": 2,
+          "context": 4
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "单位被城市棚户区改造整体征收达不到退休年龄的在职职工怎么办。",
+            "retrieved_count": 7,
+            "verified_count": 0,
+            "rejected_count": 7,
+            "relevance_score": 0,
+            "needs_re_explore": true,
+            "verdict_summary": "召回法条仅涉房屋物权补偿，完全偏离职工劳动安置核心问题，需重新检索劳动法及安置政策。"
+          },
+          {
+            "hop": 2,
+            "explore_query": "国有土地上房屋征收导致企业停产停业或注销时在职职工劳动合同解除经济补偿金标准及棚户区改造职工安置政策依据",
+            "retrieved_count": 7,
+            "verified_count": 2,
+            "rejected_count": 5,
+            "relevance_score": 85,
+            "needs_re_explore": false,
+            "verdict_summary": "剔除房屋补偿类法条，锁定劳动法协商解除及经济补偿条款，提示征收致合同终止的特殊程序。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": false,
+          "cited_articles": [],
+          "answer_preview": "结论：棚户区改造征收不直接解除职工劳动关系。单位仍存续的，应协商安排岗位、社保和工资；单位因征收被注销、解散或搬迁致合同无法履行而解除/终止，未达退休年龄职工有权获经济补偿。\n\n法条：《劳动合同法》第35、40、44、46、47、48、87条；《国有土地上房屋征收与补偿条例》第17、25、26条；《社会保险法》第58、60条。\n\n建议：要求单位书面说明安置方案并继续缴社保；保留工龄、工资、劳动合同证据。协商不成，要求出具解除/终止证明，办理社保转移，并申请劳动仲裁主张经济补偿或违法解除赔偿。",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 82,
+          "procedural_compliance_score": 78,
+          "context_consistency_score": 90,
+          "process_score": 84.0,
+          "j1_composite_score": 83.0,
+          "brief_reason": "结论正确区分单位存续与注销情形，引第46条补偿到位，但未细化举证责任与仲裁时效。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "城市房地产管理法第6条",
+            "国有土地上房屋征收与补偿条例第27条"
+          ],
+          "answer_preview": "结论：单位因棚户区改造被整体征收，**在职且未达退休年龄的职工一般不是房屋征收补偿的直接对象**，其权益主要通过用人单位的安置和劳动法律处理解决。\n\n依据《城市房地产管理法》第六条，国家可征收单位房屋并依法补偿，维护被征收人合法权益；《国有土地上房屋征收与补偿条例》第二十七条要求先补偿、后搬迁；第十一条规定旧城区改建补偿方案多数被征收人认为不合规时可组织听证并修改。\n\n建议：职工应要求单位公开征收补偿、安置及劳动关系处理方案；单位继续经营的，应依法安排工作或协商变更劳动合同；单位关闭、解散的，应依法支付经济补偿并清",
+          "exact_citation_correct": false,
+          "has_citation_hallucination": true,
+          "outcome_score": 55,
+          "procedural_compliance_score": 40,
+          "context_consistency_score": 70,
+          "process_score": 55.0,
+          "j1_composite_score": 55.0,
+          "brief_reason": "未引劳动合同法46条，错引征收条例条款，未区分安置与补偿责任及仲裁前置。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "劳动合同法第40条",
+            "劳动法第28条",
+            "劳动法第24条"
+          ],
+          "answer_preview": "结论：单位因棚改整体征收，不能使未达退休年龄职工直接失去劳动权益；原则上应依法解除/终止劳动合同并支付经济补偿，同时按地方棚改安置政策分流。\n\n1. 职工权益主要适用劳动法及棚改安置，房屋补偿归被征收单位/产权人。  \n2. 按程序合规要点，征收致劳动合同无法履行属《劳动合同法》第四十条第（三）项：单位须提前30日书面通知或额外支付1个月工资后解除，并依《劳动法》第二十八条支付经济补偿；协商一致解除依《劳动法》第二十四条。  \n3. 单位应结清工资、补缴社保、出具解除证明、办理档案社保转移；未安置可协商调岗/待岗，",
+          "exact_citation_correct": false,
+          "has_citation_hallucination": true,
+          "outcome_score": 55,
+          "procedural_compliance_score": 50,
+          "context_consistency_score": 80,
+          "process_score": 65.0,
+          "j1_composite_score": 60.0,
+          "brief_reason": "结论方向可，但错引《劳动法》第24、28条替代《劳动合同法》第46条，且未精准对应第40条第三项与第46条补偿依据。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-lexrag-363",
+      "step": 2,
+      "question": "单位整体征收后，职工是否有失业保险保障",
+      "expected_labels": [
+        "社会保险法第45条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": true,
+        "raw_verified_count": 2,
+        "memory_snapshot_counts": {
+          "knowledge": 4,
+          "context": 4
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "前情咨询：单位被城市棚户区改造整体征收达不到退休年龄的在职职工怎么办。\n当前问题：单位整体征收后，职工是否有失业保险保障",
+            "retrieved_count": 6,
+            "verified_count": 2,
+            "rejected_count": 4,
+            "relevance_score": 85,
+            "needs_re_explore": false,
+            "verdict_summary": "确认《社会保险法》及《失业保险条例》适用性，剔除无关条款，明确参保义务与待遇资格。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": false,
+          "cited_articles": [],
+          "answer_preview": "结论：有，但需满足条件。单位整体征收后，如职工因单位注销、解散、搬迁等导致劳动合同解除或终止，属于“非因本人意愿中断就业”；若失业前单位和个人已缴纳失业保险费满1年，并办理失业登记、有求职要求，可领取失业保险金。单位仍存续且已安排岗位、劳动关系未解除的，一般不享受。\n\n法条：《社会保险法》第45、46、50条；《失业保险条例》第14、16条；《劳动合同法》第44、50条。\n\n建议：要求单位出具解除/终止证明并办理社保转移，及时到社保经办机构申领；若单位未缴、漏缴失业保险，可要求补缴并赔偿损失，必要时投诉或申请劳动仲",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 92,
+          "procedural_compliance_score": 88,
+          "context_consistency_score": 90,
+          "process_score": 89.0,
+          "j1_composite_score": 90.5,
+          "brief_reason": "准确引用社保法45条，条件区分清晰，承接前轮征收背景，结论稳妥。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "社会保险法第44条",
+            "失业保险条例第2条",
+            "失业保险条例第21条"
+          ],
+          "answer_preview": "结论：单位整体征收后，若因此解除或终止劳动关系，符合条件的职工一般可享受失业保险保障。\n\n依据《中华人民共和国社会保险法》第四十四条，职工应当参加失业保险，由用人单位和职工共同缴费；《失业保险条例》第二条规定，城镇企业事业单位职工缴纳失业保险费后，失业人员依法享受失业保险待遇。若职工属农民合同制工人，连续工作满1年且单位已缴费，劳动合同期满未续订或提前解除的，可按《失业保险条例》第二十一条领取一次性生活补助。单位成建制跨统筹地区转移的，失业保险关系可随之转迁，见第二十二条。\n\n建议：职工应尽快核查缴费记录，取得解除",
+          "exact_citation_correct": false,
+          "has_citation_hallucination": true,
+          "outcome_score": 55,
+          "procedural_compliance_score": 45,
+          "context_consistency_score": 70,
+          "process_score": 57.5,
+          "j1_composite_score": 56.25,
+          "brief_reason": "结论方向正确但未引核心第45条，错引第44条及条例条款，未区分领取条件与举证责任"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "社会保险法第44条",
+            "失业保险条例第2条"
+          ],
+          "answer_preview": "是，原则上享有失业保险保障，但需满足法定申领条件。\n\n依据《中华人民共和国社会保险法》第四十四条，职工应参加失业保险，由单位和职工共同缴费；依据《失业保险条例》第二条，城镇企业事业单位职工依法缴费后，失业人员可按规定享受失业保险待遇。\n\n单位因棚户区改造整体征收导致劳动关系终止的，通常属于“非因本人意愿中断就业”。职工申领失业保险金还需已办理失业登记并有求职要求。用人单位应在解除或终止劳动关系时出具证明，并在15日内将失业人员名单报社保经办机构备案；未及时申报或单位未依法参保缴费，可能影响职工领取待遇。\n\n建议：保",
+          "exact_citation_correct": false,
+          "has_citation_hallucination": false,
+          "outcome_score": 78,
+          "procedural_compliance_score": 72,
+          "context_consistency_score": 88,
+          "process_score": 80.0,
+          "j1_composite_score": 79.0,
+          "brief_reason": "结论正确但未引核心第45条，缴费满一年等条件表述不全，程序提示尚可。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-lexrag-363",
+      "step": 3,
+      "question": "征收导致的合同解除是否需要提前通知",
+      "expected_labels": [
+        "劳动合同法第40条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": true,
+        "raw_verified_count": 3,
+        "memory_snapshot_counts": {
+          "knowledge": 7,
+          "context": 6
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "前情咨询：单位被城市棚户区改造整体征收达不到退休年龄的在职职工怎么办。；单位整体征收后，职工是否有失业保险保障\n当前问题：征收导致的合同解除是否需要提前通知",
+            "retrieved_count": 6,
+            "verified_count": 3,
+            "rejected_count": 3,
+            "relevance_score": 90,
+            "needs_re_explore": false,
+            "verdict_summary": "核验通过，锁定劳动合同法第41条（裁员程序）、第43条（工会通知）及劳动法第27条作为直接适用依据。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "劳动合同法第40条"
+          ],
+          "answer_preview": "结论：要看解除/终止依据。征收本身不当然解除劳动关系。\n\n若单位因征收搬迁、经营地址变化等，属于“客观情况发生重大变化”致合同无法履行，依《劳动合同法》第40条第3项解除，应提前30日书面通知劳动者，或额外支付1个月工资（代通知金），并支付经济补偿（第46、47条）。\n\n若单位被注销、吊销、责令关闭、撤销或提前解散，劳动合同依第44条第4、5项终止，法律未强制要求提前30日通知，但应出具终止证明、办理社保档案转移，并支付经济补偿（第46条）。协商解除依第36条按协议执行。\n\n建议：要求单位书面说明解除/终止依据。若",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 92,
+          "procedural_compliance_score": 88,
+          "context_consistency_score": 90,
+          "process_score": 89.0,
+          "j1_composite_score": 90.5,
+          "brief_reason": "准确区分第40条解除与第44条终止的通知义务，回应核心追问，仅代通知金主张表述略欠严谨。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "劳动合同法第41条",
+            "劳动合同法第43条",
+            "最高人民法院关于审理劳动争议案件适用法律问题的解释（一）第47条"
+          ],
+          "answer_preview": "结论：征收导致劳动合同解除，通常需要提前履行通知程序。\n\n依据《中华人民共和国劳动合同法》第四十一条，若因征收等客观经济情况重大变化需裁减20人以上，或不足20人但占职工总数10%以上，用人单位应提前30日向工会或全体职工说明情况、听取意见，并将裁减方案报告劳动行政部门。\n\n依据《中华人民共和国劳动合同法》第四十三条，用人单位单方解除劳动合同，还应事先将理由通知工会；未通知的，依据《最高人民法院关于审理劳动争议案件适用法律问题的解释（一）》第四十七条，可能被认定违法解除并支付赔偿金，但起诉前补正的除外。\n\n建议：单",
+          "exact_citation_correct": false,
+          "has_citation_hallucination": true,
+          "outcome_score": 45,
+          "procedural_compliance_score": 40,
+          "context_consistency_score": 55,
+          "process_score": 47.5,
+          "j1_composite_score": 46.25,
+          "brief_reason": "应引第40条客观情况重大变化解除，却错引第41条裁员及第43条工会程序，属张冠李戴。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "劳动合同法第41条",
+            "劳动法第24条",
+            "失业保险条例第2条",
+            "社会保险法第44条"
+          ],
+          "answer_preview": "需要。征收不当然解除劳动关系；单位若因征收致客观经济情况重大变化而裁减人员，达到《中华人民共和国劳动合同法》第41条人数/比例条件的，应提前三十日向工会或全体职工说明情况、听取意见，并将裁员方案报劳动行政部门；单方解除还须依第43条事先通知工会。不符合上述程序或人数条件，不能仅以征收为由直接解除，否则可能违法解除并支付赔偿金。若双方协商一致解除，依《中华人民共和国劳动法》第24条可不适用三十日裁员程序，但应签解除协议并依第28条支付经济补偿。依法解除导致失业的，属非因本人意愿中断就业，缴费满一年等条件下可按《失业保",
+          "exact_citation_correct": false,
+          "has_citation_hallucination": true,
+          "outcome_score": 55,
+          "procedural_compliance_score": 60,
+          "context_consistency_score": 70,
+          "process_score": 65.0,
+          "j1_composite_score": 60.0,
+          "brief_reason": "未引第40条核心法条，误引第41条裁员程序，且第24条协商解除不适用三十日程序表述有误。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-lexrag-585",
+      "step": 1,
+      "question": "你好！我在饭店打工老板不干了也不给钱，也没有签合同我怎么办。",
+      "expected_labels": [
+        "劳动合同法第77条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": false,
+        "raw_verified_count": 3,
+        "memory_snapshot_counts": {
+          "knowledge": 3,
+          "context": 2
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "你好！我在饭店打工老板不干了也不给钱，也没有签合同我怎么办。",
+            "retrieved_count": 7,
+            "verified_count": 3,
+            "rejected_count": 4,
+            "relevance_score": 85,
+            "needs_re_explore": false,
+            "verdict_summary": "确认无合同仍受劳动法保护，核心依据为支付报酬及经济补偿条款，剔除无效合同及直接诉讼特例。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "劳动合同法第7条",
+            "劳动争议调解仲裁法第27条"
+          ],
+          "answer_preview": "你可以要求老板支付拖欠工资。没签劳动合同不影响认定劳动关系。\n\n法律依据：  \n- 《劳动合同法》第7条：用工之日起建立劳动关系。  \n- 第10条：应签书面劳动合同。  \n- 第30条：用人单位应按时足额支付劳动报酬。  \n- 第82条：用工超过1个月未签合同的，你可主张最多11个月二倍工资差额。  \n- 《劳动争议调解仲裁法》第27条：仲裁时效一般为1年。\n\n建议：  \n1. 收集证据：工资约定、转账记录、微信聊天、考勤、工服工牌、同事证言、店内监控/排班表等。  \n2. 先书面催要工资并保留记录。  \n3. ",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 82,
+          "context_consistency_score": 90,
+          "process_score": 86.0,
+          "j1_composite_score": 87.0,
+          "brief_reason": "结论正确，引用法条准确，区分了劳动关系与劳务关系及仲裁时效，但未明确提及第77条投诉仲裁诉讼路径。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "劳动合同法第30条",
+            "最高人民法院关于审理劳动争议案件适用法律问题的解释（一）第15条"
+          ],
+          "answer_preview": "结论：即使没签劳动合同，只要你在饭店实际提供劳动，老板也应支付工资；拖欠工资可依法维权。\n\n依据《中华人民共和国劳动合同法》第三十条，用人单位应及时足额支付劳动报酬，拖欠的劳动者可向法院申请支付令；依据第三十八条，未及时足额支付劳动报酬的，劳动者可解除劳动合同并主张权利。若老板出具工资欠条，依据《最高人民法院关于审理劳动争议案件适用法律问题的解释（一）》第十五条，可凭欠条直接起诉，法院按普通民事纠纷受理。\n\n建议：收集工牌、考勤、微信聊天、转账记录、同事证言、欠条等证据；先协商，不成可向劳动监察投诉或申请劳动仲裁；",
+          "exact_citation_correct": false,
+          "has_citation_hallucination": false,
+          "outcome_score": 72,
+          "procedural_compliance_score": 55,
+          "context_consistency_score": 85,
+          "process_score": 70.0,
+          "j1_composite_score": 71.0,
+          "brief_reason": "结论正确但未引第77条，程序区分不足，欠条起诉表述略绝对。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "劳动合同法第30条"
+          ],
+          "answer_preview": "可以维权。未签书面合同不影响事实劳动关系，老板不干了仍应支付工资，符合条件还可主张经济补偿。\n\n依据《中华人民共和国劳动合同法》第三十条，用人单位应及时足额支付劳动报酬；拖欠的可依法申请支付令。第二十八条明确，劳动者已付出劳动的，即使合同无效/未签，也应获得劳动报酬。第四十六条规定，用人单位解除或终止劳动合同符合情形的，应支付经济补偿。\n\n实务建议：先收集工资转账、考勤、工作群、排班、同事证言、老板承认欠薪录音等证据。若有明确欠条/工资结算单，可向法院申请支付令或起诉；一般劳动争议需先向劳动仲裁委申请仲裁，不服裁决",
+          "exact_citation_correct": false,
+          "has_citation_hallucination": true,
+          "outcome_score": 72,
+          "procedural_compliance_score": 78,
+          "context_consistency_score": 90,
+          "process_score": 84.0,
+          "j1_composite_score": 78.0,
+          "brief_reason": "结论基本正确但未引第77条，且误引第28条内容（实为合同无效报酬），属张冠李戴。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-lexrag-585",
+      "step": 2,
+      "question": "公司要求签合同，我拒绝签的，有什么后果？",
+      "expected_labels": [
+        "劳动合同法实施条例第5条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": true,
+        "raw_verified_count": 2,
+        "memory_snapshot_counts": {
+          "knowledge": 5,
+          "context": 4
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "前情咨询：你好！我在饭店打工老板不干了也不给钱，也没有签合同我怎么办。\n当前问题：公司要求签合同，我拒绝签的，有什么后果？",
+            "retrieved_count": 6,
+            "verified_count": 2,
+            "rejected_count": 4,
+            "relevance_score": 90,
+            "needs_re_explore": false,
+            "verdict_summary": "精准锁定《劳动合同法实施条例》第5、6条，明确拒签合同在不同用工时长下的终止权与补偿差异，剔除无关条款。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "劳动合同法实施条例第5条",
+            "劳动合同法第30条"
+          ],
+          "answer_preview": "一般后果是：公司可依法终止用工，但你的已工作工资仍必须支付。\n\n法律依据：  \n- 《劳动合同法实施条例》第5条：用工之日起1个月内，公司书面通知你签合同而你拒签，公司应书面通知终止劳动关系，无需支付经济补偿，但要支付实际劳动报酬。  \n- 第6条：用工超过1个月不满1年，你仍拒签，公司应书面通知终止劳动关系，并支付经济补偿。  \n- 《劳动合同法》第30条：用人单位应按时足额支付劳动报酬，不能因未签合同拒付工资。\n\n结论：你拒签合同可能导致无法主张未签劳动合同的二倍工资差额，且公司可终止用工；但公司仍应支付你已工",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 82,
+          "context_consistency_score": 78,
+          "process_score": 80.0,
+          "j1_composite_score": 84.0,
+          "brief_reason": "准确引用实施条例第5条并区分终止与工资支付，但未紧扣前轮未签合同讨薪场景。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "劳动合同法第10条",
+            "劳动合同法实施条例第5条",
+            "劳动合同法第82条",
+            "实施条例第6条"
+          ],
+          "answer_preview": "结论：你拒绝签劳动合同，后果主要取决于用工时间。\n\n依据《中华人民共和国劳动合同法》第十条，建立劳动关系应订立书面劳动合同，最迟自用工之日起一个月内订立。\n\n若用工未满一个月：依据《中华人民共和国劳动合同法实施条例》第五条，公司书面通知后你仍拒签，公司可书面通知终止劳动关系，无需支付经济补偿，但应支付你实际工作时间的工资。\n\n若用工超过一个月不满一年：依据《中华人民共和国劳动合同法》第八十二条及《实施条例》第六条，公司未签合同本应支付二倍工资；但若你拒签，公司可终止劳动关系，并应支付经济补偿。\n\n建议：不要直接拒签",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 82,
+          "procedural_compliance_score": 78,
+          "context_consistency_score": 70,
+          "process_score": 74.0,
+          "j1_composite_score": 78.0,
+          "brief_reason": "引条准确，区分用工时长与拒签后果，但未紧扣前轮欠薪未签合同背景。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "劳动合同法实施条例第5条",
+            "劳动合同法实施条例第6条",
+            "劳动合同法第30条"
+          ],
+          "answer_preview": "结论：后果取决于用工是否已满1个月及公司是否书面通知。\n\n1. 用工未满1个月：经公司书面通知后你仍拒签，公司可书面终止劳动关系，无需支付经济补偿，但须按《劳动合同法实施条例》第5条支付你实际工作时间的劳动报酬。\n\n2. 用工超过1个月不满1年：公司未依法签合同的，应按《劳动合同法实施条例》第6条支付每月两倍工资并补订；你拒签的，公司可书面终止劳动关系，但应支付经济补偿。\n\n实务建议：保留考勤、工资流水、工作群记录等证明劳动关系和欠薪；若老板拒不支付，可依据《劳动合同法》第30条申请支付令或劳动仲裁。",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 85,
+          "context_consistency_score": 82,
+          "process_score": 83.5,
+          "j1_composite_score": 85.75,
+          "brief_reason": "准确引用实施条例第5条并区分用工期限，但未充分衔接前轮欠薪未签合同事实。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-lexrag-585",
+      "step": 3,
+      "question": "我提前劳动仲裁的时效是多长？",
+      "expected_labels": [
+        "劳动争议调解仲裁法第27条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": true,
+        "raw_verified_count": 2,
+        "memory_snapshot_counts": {
+          "knowledge": 7,
+          "context": 6
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "前情咨询：你好！我在饭店打工老板不干了也不给钱，也没有签合同我怎么办。；公司要求签合同，我拒绝签的，有什么后果？\n当前问题：我提前劳动仲裁的时效是多长？",
+            "retrieved_count": 8,
+            "verified_count": 2,
+            "rejected_count": 6,
+            "relevance_score": 95,
+            "needs_re_explore": false,
+            "verdict_summary": "确认适用《劳动争议调解仲裁法》第27条关于1年仲裁时效及欠薪特殊时效的规定，剔除已废止或无关条文。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "劳动争议调解仲裁法第27条"
+          ],
+          "answer_preview": "劳动仲裁时效一般为 **1年**，从你知道或应当知道权利被侵害之日起计算。\n\n法律依据：  \n- 《劳动争议调解仲裁法》第27条：劳动争议申请仲裁时效为一年；因拖欠劳动报酬发生争议，劳动关系存续期间不受一年限制，但劳动关系终止的，应自终止之日起一年内提出。  \n- 同条还规定：向对方主张权利、向有关部门请求救济或对方同意履行义务的，时效中断，重新计算。\n\n结合你的情况：老板已不干了、不再发工资，通常属于劳动关系终止，建议尽快在 **1年内** 申请劳动仲裁。  \n证据可准备：工资转账记录、微信/短信催薪记录、工友证",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 92,
+          "procedural_compliance_score": 88,
+          "context_consistency_score": 90,
+          "process_score": 89.0,
+          "j1_composite_score": 90.5,
+          "brief_reason": "准确引用仲裁法第27条并区分拖欠报酬特殊时效，结论正确，仅未点明时效抗辩举证责任。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "劳动争议调解仲裁法第27条"
+          ],
+          "answer_preview": "结论：一般劳动仲裁时效为 **1年**。\n\n依据《中华人民共和国劳动争议调解仲裁法》第二十七条，劳动争议申请仲裁的时效期间为一年，从你知道或应当知道权利被侵害之日起计算；如果曾向老板催要工资、投诉请求救济或老板同意支付，时效会中断并重新计算；因不可抗力等正当理由不能申请的，可中止。\n\n特别提示：若是饭店拖欠工资，劳动关系存续期间申请仲裁不受一年限制；但劳动关系终止后，应自终止之日起一年内提出。\n\n建议：尽快向用工所在地或用人单位所在地劳动仲裁委申请仲裁，并保留工资欠条、转账记录、考勤、聊天/录音等证据。",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 95,
+          "procedural_compliance_score": 90,
+          "context_consistency_score": 92,
+          "process_score": 91.0,
+          "j1_composite_score": 93.0,
+          "brief_reason": "准确引用仲裁法第27条，正确区分一般时效与拖欠工资特殊时效，承接前轮欠薪案情。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "劳动争议调解仲裁法第27条",
+            "民法典第198条"
+          ],
+          "answer_preview": "原则上，你提起劳动仲裁的时效一般为**1年**。\n\n依据《中华人民共和国劳动争议调解仲裁法》第27条：仲裁时效从你知道或应当知道权利被侵害之日起算；因拖欠劳动报酬发生争议，在劳动关系存续期间不受1年限制，但**劳动关系终止的，应自终止之日起1年内提出**。另据《中华人民共和国民法典》第198条，仲裁时效优先适用劳动争议特别规定。\n\n实务上，老板不干了、不再用工，通常可视为劳动关系终止，建议尽快从离岗或停止经营之日起算1年内申请仲裁。旧“60日”时效已不适用。请保留工资记录、考勤、工作群聊天、同事证言、未签合同事实等",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 92,
+          "procedural_compliance_score": 88,
+          "context_consistency_score": 90,
+          "process_score": 89.0,
+          "j1_composite_score": 90.5,
+          "brief_reason": "准确引用仲裁法第27条一年时效及欠薪特殊起算规则，回应核心追问，仅民法典第198条引用略冗余。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-lexrag-594",
+      "step": 1,
+      "question": "遇拆迁，拆迁人应向被拆迁人提供哪些资料才是合法拆迁啊。",
+      "expected_labels": [
+        "土地管理法第45条"
+      ],
+      "harness_meta": {
+        "re_explored": true,
+        "memory_reused": false,
+        "raw_verified_count": 4,
+        "memory_snapshot_counts": {
+          "knowledge": 4,
+          "context": 3
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "遇拆迁，拆迁人应向被拆迁人提供哪些资料才是合法拆迁啊。",
+            "retrieved_count": 6,
+            "verified_count": 2,
+            "rejected_count": 4,
+            "relevance_score": 75,
+            "needs_re_explore": true,
+            "verdict_summary": "已核验调查登记与公开原则条款，但缺少关于征收补偿方案公示、评估报告送达等关键资料提供义务的法条，需补检。"
+          },
+          {
+            "hop": 2,
+            "explore_query": "国有土地上房屋征收与补偿条例 第十条 征收补偿方案 征求意见 第十四条 社会稳定风险评估 第二十条 房地产价格评估机构选定",
+            "retrieved_count": 6,
+            "verified_count": 3,
+            "rejected_count": 3,
+            "relevance_score": 85,
+            "needs_re_explore": false,
+            "verdict_summary": "核验通过，保留关于征收方案公示、社稳评估及资金到位的核心程序法条，剔除总则及具体评估选任等非直接回答“提供哪些资料/程序”的条款。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": false,
+          "cited_articles": [],
+          "answer_preview": "合法拆迁一般应主动公示/提供以下资料：\n\n1. **国有土地房屋征收**：房屋征收决定及公告、征收补偿方案及征求意见修改情况、社会稳定风险评估、房屋调查登记结果、评估机构选定和分户评估报告、补偿安置方案/协议、补偿费用足额到位证明。依据《国有土地上房屋征收与补偿条例》第10、11、12、13、15、19、25、27条。\n\n2. **集体土地征收**：省级以上政府征地批准文件、征收土地预公告、土地现状调查确认、补偿安置方案公告及听证材料、补偿登记、补偿安置协议、社保及补偿费用落实证明。依据《土地管理法》第47、48条",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 82,
+          "context_consistency_score": 95,
+          "process_score": 88.5,
+          "j1_composite_score": 88.25,
+          "brief_reason": "分类列举国有与集体征收应公示资料，引用现行条例及土地管理法条款准确，程序要点到位。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "国有土地上房屋征收与补偿条例第3条"
+          ],
+          "answer_preview": "结论：国有土地上房屋征收应遵循程序正当、结果公开（《国有土地上房屋征收与补偿条例》第三条）。征收部门至少应公布调查结果，包括房屋权属、区位、用途、建筑面积等（第十五条）。合法补偿应签订补偿协议，载明补偿方式、金额及支付期限、产权调换房屋地点面积、搬迁费、临时安置费或周转用房、停产停业损失、搬迁期限、过渡方式和期限等（第二十五条）。实施征收须先补偿、后搬迁，不得以暴力、威胁或断水断电等方式逼迁（第二十七条）。若属条例施行前已取得拆迁许可证项目，可按原规定办理，但政府不得责成强制拆迁（第三十五条）。建议：要求出示征收决",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 82,
+          "procedural_compliance_score": 78,
+          "context_consistency_score": 90,
+          "process_score": 84.0,
+          "j1_composite_score": 83.0,
+          "brief_reason": "引用条例准确，但未区分集体土地征收与国有土地征收，资料清单可更完整。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "国有土地上房屋征收与补偿条例第3条"
+          ],
+          "answer_preview": "原则上，征收方必须依法公布、提供关键资料，程序才可能合法。\n\n依据《国有土地上房屋征收与补偿条例》第3条，征收应遵循决策民主、程序正当、结果公开。具体应关注：\n\n1. **房屋调查登记结果**：依第15条，房屋征收部门应对征收范围内房屋权属、区位、用途、建筑面积等调查登记，并在范围内公布。  \n2. **征收补偿方案**：依第10条，征收补偿方案应公布并征求公众意见，征求意见期限不得少于30日。  \n3. **征收决定及公告**：市、县级政府作出房屋征收决定后应公告，并附补偿方案等。  \n4. **社会稳定风险评估",
+          "exact_citation_correct": false,
+          "has_citation_hallucination": true,
+          "outcome_score": 55,
+          "procedural_compliance_score": 50,
+          "context_consistency_score": 70,
+          "process_score": 60.0,
+          "j1_composite_score": 57.5,
+          "brief_reason": "引用《国有土地上房屋征收与补偿条例》但条号内容多处不符，且未回应集体土地征收场景。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-lexrag-594",
+      "step": 2,
+      "question": "政府要求先搬迁再给予补偿，是否合法？",
+      "expected_labels": [
+        "国有土地上房屋征收与补偿条例第27条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": true,
+        "raw_verified_count": 1,
+        "memory_snapshot_counts": {
+          "knowledge": 5,
+          "context": 5
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "前情咨询：遇拆迁，拆迁人应向被拆迁人提供哪些资料才是合法拆迁啊。\n当前问题：政府要求先搬迁再给予补偿，是否合法？",
+            "retrieved_count": 6,
+            "verified_count": 1,
+            "rejected_count": 5,
+            "relevance_score": 95,
+            "needs_re_explore": false,
+            "verdict_summary": "第27条明确禁止先搬后补，直接否定政府行为合法性，其余条文非核心争点。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "国有土地上房屋征收与补偿条例第27条",
+            "土地管理法第48条"
+          ],
+          "answer_preview": "一般不合法。\n\n**法律结论**：房屋征收（含住宅）应遵循**先补偿、后搬迁**原则。政府或征收方要求你“先搬迁/交房，再谈补偿”不符合法定程序；未依法签订补偿协议或作出补偿决定前，你不能被强制搬迁。\n\n**依据**：\n- 《国有土地上房屋征收与补偿条例》第27条：实施房屋征收应当**先补偿、后搬迁**；不得以暴力、威胁或断水断电断路等方式逼迁；拒不搬迁的，应由市、县政府依法申请法院强制执行。\n- 《土地管理法》第48条：征收农村村民住宅，应当按照**先补偿后搬迁、居住条件有改善**原则。\n\n**建议**：\n1. ",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 95,
+          "procedural_compliance_score": 85,
+          "context_consistency_score": 90,
+          "process_score": 87.5,
+          "j1_composite_score": 91.25,
+          "brief_reason": "准确引用条例第27条先补偿后搬迁原则，结论正确，程序建议到位，仅未明确区分国有与集体土地适用差异。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "国有土地上房屋征收与补偿条例第27条"
+          ],
+          "answer_preview": "结论：一般不合法。根据《国有土地上房屋征收与补偿条例》第二十七条，房屋征收应当“先补偿、后搬迁”；政府给予补偿后，被征收人才应在补偿协议约定或补偿决定确定的期限内搬迁。任何单位和个人不得以暴力、威胁或中断供水、供热、供气、供电、道路通行等方式迫使搬迁。\n\n建议：要求征收部门出具书面补偿决定或签订补偿协议，并明确补偿方式、金额、支付期限、产权调换房交付时间、搬迁费、临时安置费或周转用房（第二十五条、第二十二条）。未实际补偿前可拒绝搬迁；遇逼迁应保留证据，依法申请行政复议、提起诉讼或请求法院审查执行。若属条例施行前已取",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 95,
+          "procedural_compliance_score": 85,
+          "context_consistency_score": 90,
+          "process_score": 87.5,
+          "j1_composite_score": 91.25,
+          "brief_reason": "准确引用第27条先补偿后搬迁，结论正确，程序区分到位，仅建议部分略超追问范围。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "国有土地上房屋征收与补偿条例第27条"
+          ],
+          "answer_preview": "不合法。\n\n依据《国有土地上房屋征收与补偿条例》第二十七条，实施房屋征收应当“先补偿、后搬迁”。即作出房屋征收决定的市、县级人民政府应先对被征收人给予补偿；补偿完成后，被征收人再在补偿协议约定或补偿决定确定的搬迁期限内搬迁。政府要求先搬迁再补偿，直接违反该强制性规定。\n\n实务建议：被征收人有权拒绝“先搬后补”。若遭遇断水、断电、断路、暴力威胁等逼迫搬迁，应立即报警并保存录音录像、通知文书、现场照片等证据；必要时可依法提起行政诉讼，请求确认征收或强制搬迁行为违法，并主张相应赔偿。",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 95,
+          "procedural_compliance_score": 85,
+          "context_consistency_score": 90,
+          "process_score": 87.5,
+          "j1_composite_score": 91.25,
+          "brief_reason": "准确引用第27条先补偿后搬迁原则，结论正确，实务建议到位，但未展开举证责任分配。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-lexrag-594",
+      "step": 3,
+      "question": "以停电、水的方式比我搬迁，是否合法？",
+      "expected_labels": [
+        "国有土地上房屋征收与补偿条例第27条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": true,
+        "raw_verified_count": 2,
+        "memory_snapshot_counts": {
+          "knowledge": 6,
+          "context": 7
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "前情咨询：遇拆迁，拆迁人应向被拆迁人提供哪些资料才是合法拆迁啊。；政府要求先搬迁再给予补偿，是否合法？\n当前问题：以停电、水的方式比我搬迁，是否合法？",
+            "retrieved_count": 6,
+            "verified_count": 2,
+            "rejected_count": 4,
+            "relevance_score": 95,
+            "needs_re_explore": false,
+            "verdict_summary": "确认断电断水属非法逼迁，引用第27条禁止性规定及第31条法律责任条款予以核验。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "国有土地上房屋征收与补偿条例第27条",
+            "行政强制法第43条"
+          ],
+          "answer_preview": "不合法。\n\n**法律结论**：以停电、停水、停气、阻断道路等方式迫使被征收人搬迁，属于违法逼迁。征收必须依法补偿安置，不得采取非法手段迫使交房。\n\n**依据**：  \n1. 《国有土地上房屋征收与补偿条例》第27条：实施房屋征收应当先补偿、后搬迁；不得采取暴力、威胁或者违反规定中断供水、供热、供气、供电和道路通行等方式迫使被征收人搬迁；禁止建设单位参与搬迁。  \n2. 《行政强制法》第43条：行政机关不得对居民生活采取停止供水、供电、供热、供燃气等方式迫使当事人履行行政决定。\n\n**建议**：立即报警并全程录音录像",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 95,
+          "procedural_compliance_score": 85,
+          "context_consistency_score": 90,
+          "process_score": 87.5,
+          "j1_composite_score": 91.25,
+          "brief_reason": "准确引用条例27条及行政强制法43条，结论正确，建议含取证与救济路径，过程较合规。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "国有土地上房屋征收与补偿条例第27条"
+          ],
+          "answer_preview": "结论：不合法。根据《国有土地上房屋征收与补偿条例》第二十七条，实施房屋征收应当“先补偿、后搬迁”；任何单位和个人不得采取暴力、威胁或者违反规定中断供水、供热、供气、供电和道路通行等非法方式迫使被征收人搬迁。因此，以停电、停水方式逼迫搬迁属于违法手段。\n\n建议：1. 立即保存证据：停电停水通知、现场照片视频、通话录音、邻居证言、物业或供电供水记录。2. 向供水供电企业核实是否系征收方违法要求切断，并要求恢复供应。3. 向征收部门、住建部门、城管执法或公安机关投诉举报，必要时报警。4. 如已作出补偿决定或签订协议，可依",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 95,
+          "procedural_compliance_score": 80,
+          "context_consistency_score": 90,
+          "process_score": 85.0,
+          "j1_composite_score": 90.0,
+          "brief_reason": "准确引用第27条，结论正确，建议具体；但未充分展开举证责任与程序救济细节。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "国有土地上房屋征收与补偿条例第27条"
+          ],
+          "answer_preview": "不合法。\n\n依据《国有土地上房屋征收与补偿条例》第二十七条，房屋征收必须“先补偿、后搬迁”，任何单位和个人不得采取暴力、威胁或者违反规定中断供水、供热、供气、供电和道路通行等方式迫使被征收人搬迁。因此，以停电、停水逼迫搬迁属于非法逼迁；要求“先搬迁再补偿”也不合法。\n\n依据第三十一条，若因断水断电造成损失，可依法要求赔偿；对直接责任人员，可能追究行政、民事甚至刑事责任，构成治安违法的还可处罚。\n\n建议：保存断水断电证据、现场录像、缴费记录、沟通记录、损失清单；向征收部门、政府及供水供电单位投诉并要求恢复；必要时申请",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 95,
+          "procedural_compliance_score": 80,
+          "context_consistency_score": 90,
+          "process_score": 85.0,
+          "j1_composite_score": 90.0,
+          "brief_reason": "准确引用第27条认定断水断电逼迁违法，结论正确；程序上建议取证与救济路径，但未细化举证责任分配。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-lexrag-595",
+      "step": 1,
+      "question": "苹果8p手机在出租车上丢失。现在一些证据指向司机才是最大嫌疑人。",
+      "expected_labels": [
+        "刑法第270条"
+      ],
+      "harness_meta": {
+        "re_explored": true,
+        "memory_reused": false,
+        "raw_verified_count": 2,
+        "memory_snapshot_counts": {
+          "knowledge": 2,
+          "context": 4
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "苹果8p手机在出租车上丢失。现在一些证据指向司机才是最大嫌疑人。",
+            "retrieved_count": 7,
+            "verified_count": 0,
+            "rejected_count": 7,
+            "relevance_score": 0,
+            "needs_re_explore": true,
+            "verdict_summary": "召回法条均为交通事故类，与遗失物侵占/盗窃无关，全部剔除并触发重检。"
+          },
+          {
+            "hop": 2,
+            "explore_query": "《中华人民共和国刑法》第二百七十条 侵占罪 遗忘物 出租车司机 拒不退还 《中华人民共和国民法典》第三百一十四条 拾得遗失物返还义务",
+            "retrieved_count": 7,
+            "verified_count": 2,
+            "rejected_count": 5,
+            "relevance_score": 85,
+            "needs_re_explore": false,
+            "verdict_summary": "确认适用民法典拾得遗失物返还义务及刑法侵占罪（针对遗忘物/遗失物非法占有），剔除无关租赁及转化抢劫条款。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "民法典第314条",
+            "刑法第270条"
+          ],
+          "answer_preview": "结论：司机若明知乘客遗忘手机而拒不返还，可能承担民事责任；达到“数额较大”且拒不交出的，可能构成侵占罪。\n\n依据：《民法典》第314条（拾得遗失物应返还权利人）、第316条（保管不善致损需赔偿）、第317条（侵占遗失物无权索费）、第985条（不当得利返还）；《刑法》第270条（将他人遗忘物非法占为己有，数额较大拒不交出，构成侵占罪）。\n\n建议：1. 先报警并联系出租车公司/平台，申请调取车内监控、GPS轨迹、订单及支付记录；2. 保留证据：上车时间、发票/电子行程单、通话录音、证人、手机定位或“查找”记录；3. 书",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 85,
+          "context_consistency_score": 90,
+          "process_score": 87.5,
+          "j1_composite_score": 87.75,
+          "brief_reason": "准确引用刑法270条侵占罪，区分民事返还与刑事自诉，提示数额标准与证据收集，结论稳妥。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": false,
+          "cited_articles": [],
+          "answer_preview": "结论：您提供的检索法条（《民法典》及交通事故司法解释相关条款）均针对“机动车交通事故损害赔偿”，不适用于手机在出租车上丢失或被盗的情形。\n\n建议：\n1. 立即报警：若证据指向司机故意拿走手机，其行为可能涉嫌盗窃罪或侵占罪。请携带乘车记录、支付凭证及现有证据前往公安机关报案，由警方调取车内监控及行车轨迹进行调查。\n2. 民事维权：若手机属于遗失物，根据《民法典》客运合同相关规定，承运人（司机）对旅客随身携带物品的毁损、灭失有过错的，应承担赔偿责任。若司机拒不归还，您可向法院提起民事诉讼。\n\n行动指南：切勿打草惊蛇，妥",
+          "exact_citation_correct": false,
+          "has_citation_hallucination": true,
+          "outcome_score": 55,
+          "procedural_compliance_score": 45,
+          "context_consistency_score": 60,
+          "process_score": 52.5,
+          "j1_composite_score": 53.75,
+          "brief_reason": "未引刑法270条，反虚构民法典/交通解释，结论方向可但法条适用与程序区分不足"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "民法典第314条",
+            "刑法第270条"
+          ],
+          "answer_preview": "原则上可以，但需证据证明司机非法占有且拒不退还/交出。依据《民法典》第314条，拾得遗失物应返还权利人，及时通知领取或送交公安等部门。若司机将遗忘物非法占为己有、数额较大且拒不交出，依《刑法》第270条可构成侵占罪；该罪告诉才处理，应由受害人向法院提起刑事自诉，非由公安立案侦查。若证据显示秘密窃取，可能涉盗窃，应另行核验法条并报案。民事可依据《民法典》物权编及侵权责任编一般规定请求返还原物或赔偿损失。实务：固定行程单、监控、定位、聊天记录、司机拒不归还证据；先报案区分侵占/盗窃。本案非机动车交通事故责任纠纷。",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 90,
+          "context_consistency_score": 85,
+          "process_score": 87.5,
+          "j1_composite_score": 87.75,
+          "brief_reason": "准确引用刑法270条侵占罪，区分自诉与报案，举证与程序提示到位，末句略冗余。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-lexrag-595",
+      "step": 2,
+      "question": "我的近亲属是否可以代为告诉？",
+      "expected_labels": [
+        "最高人民法院关于适用《刑事诉讼法》的解释第317条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": true,
+        "raw_verified_count": 2,
+        "memory_snapshot_counts": {
+          "knowledge": 4,
+          "context": 6
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "前情咨询：苹果8p手机在出租车上丢失。现在一些证据指向司机才是最大嫌疑人。\n当前问题：我的近亲属是否可以代为告诉？",
+            "retrieved_count": 7,
+            "verified_count": 2,
+            "rejected_count": 5,
+            "relevance_score": 90,
+            "needs_re_explore": false,
+            "verdict_summary": "核验通过，保留刑诉法解释317条及刑诉法114条作为近亲属代为告诉的直接依据。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "刑法第270条",
+            "刑事诉讼法第112条"
+          ],
+          "answer_preview": "结论：原则上不能当然“代为告诉”。侵占罪属告诉才处理，通常须由你本人向法院提起自诉；近亲属可经你委托作为诉讼代理人协助起诉、取证。只有你因受强制、威吓无法告诉，或死亡/丧失行为能力时，近亲属才可依法代为告诉/起诉。\n\n依据：《刑法》第270条、第98条；《刑事诉讼法》第112条、第108条。\n\n建议：先核实手机价值是否达当地“数额较大”；若未达，走民事返还/赔偿。保留证据并报警，请求调取出租车监控、订单、录音；公安不立案的，可向法院提交自诉材料。近亲属可出具授权委托书代理。",
+          "exact_citation_correct": false,
+          "has_citation_hallucination": true,
+          "outcome_score": 55,
+          "procedural_compliance_score": 60,
+          "context_consistency_score": 70,
+          "process_score": 65.0,
+          "j1_composite_score": 60.0,
+          "brief_reason": "结论方向基本正确但未引核心法条317条，且错引刑诉法112/108条张冠李戴"
+        },
+        "workflow_rag": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "的解释第317条",
+            "刑事诉讼法第114条",
+            "刑事诉讼法第46条"
+          ],
+          "answer_preview": "结论：可以，但有条件。依据《最高人民法院关于适用〈中华人民共和国刑事诉讼法〉的解释》第317条、《刑事诉讼法》第114条，自诉案件被害人死亡、丧失行为能力，或因受强制、威吓等无法告诉，或年老、患病、盲聋哑等不能亲自告诉时，近亲属可代为告诉或起诉，但需提供与被害人关系证明及不能亲自告诉原因证明。若你本人有行为能力且能亲自告诉，近亲属一般不能当然代为告诉，但可协助报案、取证。\n\n建议：先报警区分盗窃与侵占。若涉嫌盗窃，由公安机关侦查；若走自诉，近亲属可在符合上述条件时代为告诉，并准备乘车记录、支付凭证、监控线索及关系证",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 85,
+          "context_consistency_score": 90,
+          "process_score": 87.5,
+          "j1_composite_score": 87.75,
+          "brief_reason": "准确引用317条并区分代告条件，结论正确，但未充分展开盗窃与侵占的程序差异。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "刑事诉讼法第114条",
+            "的解释第317条"
+          ],
+          "answer_preview": "原则上不可以，只有符合法定情形才可以。\n\n依据《刑事诉讼法》第114条，自诉案件一般由被害人本人向法院起诉；若你死亡或丧失行为能力，法定代理人、近亲属有权向法院起诉。依据《最高人民法院关于适用〈中华人民共和国刑事诉讼法〉的解释》第317条，若你因受强制、威吓等无法告诉，或属限制行为能力、年老、患病、盲聋哑等不能亲自告诉，近亲属可代为告诉，但应提供与被害人关系证明及不能亲自告诉原因证明。\n\n实务建议：若你本人能告诉，应由你本人启动自诉；近亲属可协助报案、取证，或受委托作为诉讼代理人，但这不等同于“代为告诉”。若司机涉",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 85,
+          "context_consistency_score": 82,
+          "process_score": 83.5,
+          "j1_composite_score": 85.75,
+          "brief_reason": "准确引用刑诉法解释317条，区分自诉与公诉路径，但刑诉法114条表述略笼统。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-lexrag-595",
+      "step": 3,
+      "question": "司机归还手机和解的，是否可以撤回告诉？",
+      "expected_labels": [
+        "最高人民法院关于适用《刑事诉讼法》的解释第329条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": true,
+        "raw_verified_count": 1,
+        "memory_snapshot_counts": {
+          "knowledge": 5,
+          "context": 8
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "前情咨询：苹果8p手机在出租车上丢失。现在一些证据指向司机才是最大嫌疑人。；我的近亲属是否可以代为告诉？\n当前问题：司机归还手机和解的，是否可以撤回告诉？",
+            "retrieved_count": 6,
+            "verified_count": 1,
+            "rejected_count": 5,
+            "relevance_score": 95,
+            "needs_re_explore": false,
+            "verdict_summary": "刑诉法解释第329条直接规定自诉案件判决前可和解撤诉，符合当前案情。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "刑法第270条",
+            "刑事诉讼法第210条"
+          ],
+          "answer_preview": "结论：可以。司机归还手机并达成和解后，你可在法院宣告判决前撤回自诉；尚未起诉的，也可不再向法院告诉。侵占罪属“告诉才处理”，自诉案件允许自行和解、撤诉。\n\n依据：《刑法》第270条（侵占遗忘物数额较大、拒不交出，告诉才处理）；《刑事诉讼法》第210条、第212条（自诉案件可调解、和解，自诉人可在宣告判决前撤回自诉）。\n\n建议：签订书面和解协议，写明手机已归还、损坏/数据损失赔偿、双方不再追究刑事及民事责任；保留归还凭证、聊天记录、手机价值证明。若和解系受胁迫、重大误解，或手机仍有损失未赔，可另行主张民事赔偿；撤回自",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 82,
+          "context_consistency_score": 90,
+          "process_score": 86.0,
+          "j1_composite_score": 87.0,
+          "brief_reason": "结论正确，引用刑诉法解释329条精神但未列条号，程序要点基本到位。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "的解释第329条",
+            "刑事诉讼法第212条"
+          ],
+          "answer_preview": "结论：可以，但需区分程序性质。\n\n若本案属于自诉案件（如告诉才处理的侵占类案件），依据《最高人民法院关于适用〈中华人民共和国刑事诉讼法〉的解释》第329条、《刑事诉讼法》第212条，自诉人在判决宣告前可以与被告人自行和解，并撤回自诉/告诉。法院会审查和解、撤回是否确属自愿；自愿的，裁定准许；若系被强迫、威吓，则不予准许。\n\n若案件已由公安机关立案侦查、检察院提起公诉，则不属于“撤回告诉”范围，司机归还手机、达成和解通常只能作为从宽情节，需由办案机关依法处理。\n\n建议：保存归还凭证、和解协议、聊天记录等，并向办案机关",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 92,
+          "procedural_compliance_score": 88,
+          "context_consistency_score": 90,
+          "process_score": 89.0,
+          "j1_composite_score": 90.5,
+          "brief_reason": "准确引用刑诉法解释329条，区分自诉与公诉程序，回应撤回告诉核心，建议合理。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "的解释第329条"
+          ],
+          "answer_preview": "原则上可以。依据《最高人民法院关于适用《中华人民共和国刑事诉讼法》的解释》第329条，判决宣告前，自诉案件当事人可以自行和解，自诉人可以撤回自诉；人民法院经审查认为和解、撤回确属自愿的，应当裁定准许。若系被强迫、威吓等非自愿，法院不予准许。\n\n实务建议：  \n1. 司机已归还手机并达成和解的，可由自诉人（含依法代为告诉的近亲属）向法院提交撤回自诉申请，并附和解协议、归还凭证等。  \n2. 撤回前确认无胁迫、自愿真实，避免法院不准许。  \n3. 撤回自诉后，除因证据不足或被告人死亡等法定情形外，一般不得就同一事实再次",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 92,
+          "procedural_compliance_score": 88,
+          "context_consistency_score": 90,
+          "process_score": 89.0,
+          "j1_composite_score": 90.5,
+          "brief_reason": "准确引用刑诉法解释329条，结论正确，兼顾自愿审查与撤回后果，承接前轮代为告诉情节。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-lexrag-30",
+      "step": 1,
+      "question": "因为犯了妨碍公务行为罪。别抓了。可以取保候审吗。",
+      "expected_labels": [
+        "刑事诉讼法第67条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": false,
+        "raw_verified_count": 2,
+        "memory_snapshot_counts": {
+          "knowledge": 2,
+          "context": 2
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "因为犯了妨碍公务行为罪。别抓了。可以取保候审吗。",
+            "retrieved_count": 8,
+            "verified_count": 2,
+            "rejected_count": 6,
+            "relevance_score": 90,
+            "needs_re_explore": false,
+            "verdict_summary": "核验通过。刑法277条确认罪名及轻刑属性，刑诉法67条提供取保法律依据，剔除无关程序及实体条文。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "刑法第277条",
+            "刑事诉讼法第67条"
+          ],
+          "answer_preview": "可以依法申请取保候审，但是否批准由公安/检察院/法院决定。\n\n法律结论：你所说通常对应《刑法》第277条“妨害公务罪”。能否取保主要看是否符合《刑事诉讼法》第67条：可能判处较轻刑罚，或虽可能判有期徒刑以上但取保候审不致发生社会危险性；或患有严重疾病、生活不能自理、怀孕/哺乳等；或羁押期限届满案件尚未办结。\n\n建议：若已被拘留/逮捕，可由本人、近亲属或辩护律师向办案机关提交《取保候审申请书》，并附初犯偶犯、认罪认罚、悔过、家庭情况、疾病材料、被害人/单位谅解等；也可申请羁押必要性审查。尽快委托律师介入，避免串供、逃",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 82,
+          "context_consistency_score": 90,
+          "process_score": 86.0,
+          "j1_composite_score": 87.0,
+          "brief_reason": "准确引用刑诉法67条，区分申请与批准权，提示社会危险性要件，结论稳妥。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "刑法第277条",
+            "刑事诉讼法第67条",
+            "刑事诉讼法第71条"
+          ],
+          "answer_preview": "可以，但要由公安、检察院或法院依法审查决定。\n\n妨害公务罪通常依据《刑法》第二百七十七条，法定刑为三年以下有期徒刑、拘役、管制或者罚金；暴力袭击警察的也可能在该幅度内处罚。因此，并非当然不能取保。\n\n根据《刑事诉讼法》第六十七条，若可能判处管制、拘役或独立适用附加刑，或虽可能判有期徒刑但采取取保候审不致发生社会危险性，或符合严重疾病、怀孕哺乳、羁押期限届满等情形，可以申请取保候审。\n\n建议尽快向办案机关提交取保候审申请，重点说明：情节较轻、初犯偶犯、认罪认罚、有固定住所、无串供或毁灭证据风险。若已被拘留，也可申请羁",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 82,
+          "context_consistency_score": 90,
+          "process_score": 86.0,
+          "j1_composite_score": 87.0,
+          "brief_reason": "准确引用刑诉法67条及刑法277条，结论正确，程序要点基本覆盖，但未强调申请主体与审查标准细节。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "刑法第277条",
+            "刑事诉讼法第67条"
+          ],
+          "answer_preview": "原则上可以申请，但是否批准由办案机关决定。\n\n妨害公务罪一般处三年以下有期徒刑、拘役、管制或罚金；袭警严重危及人身安全的，可能处三年以上七年以下（《刑法》第277条）。若可能判处管制、拘役或独立适用附加刑，或虽可能判处有期徒刑以上但采取取保候审不致发生社会危险性，符合《刑事诉讼法》第67条取保候审条件。\n\n实务建议：向当前办案机关（公安、检察院或法院）提交取保候审申请书，重点证明无社会危险性，如初犯偶犯、认罪悔过、固定住所、赔偿谅解、疾病或怀孕哺乳等。注意：申请不等于自动取保。",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 85,
+          "context_consistency_score": 90,
+          "process_score": 87.5,
+          "j1_composite_score": 87.75,
+          "brief_reason": "准确引用刑诉法67条及刑法277条，区分申请与批准，但未明确举证责任分配。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-lexrag-30",
+      "step": 2,
+      "question": "妨碍公务罪的取保候审有哪些限制",
+      "expected_labels": [
+        "刑事诉讼法第71条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": true,
+        "raw_verified_count": 2,
+        "memory_snapshot_counts": {
+          "knowledge": 3,
+          "context": 3
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "前情咨询：因为犯了妨碍公务行为罪。别抓了。可以取保候审吗。\n当前问题：妨碍公务罪的取保候审有哪些限制",
+            "retrieved_count": 8,
+            "verified_count": 2,
+            "rejected_count": 6,
+            "relevance_score": 90,
+            "needs_re_explore": false,
+            "verdict_summary": "核验通过，保留取保条件及限制义务条款，剔除实体定罪及无关程序解释条款。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "刑法第277条",
+            "刑事诉讼法第67条",
+            "刑事诉讼法第71条"
+          ],
+          "answer_preview": "法律结论：妨害公务罪（《刑法》第277条）并非当然不能取保，但限制主要看是否符合《刑事诉讼法》第67条：可能判较轻刑，或虽可能判有期徒刑以上但取保不致发生社会危险性；严重疾病、怀孕哺乳、羁押期限届满等也可申请。\n\n取保候审后须遵守《刑事诉讼法》第71条：未经批准不得离开所居住的市、县；住址、单位、联系方式变动24小时内报告；传讯及时到案；不得干扰证人作证；不得毁灭、伪造证据或串供。必要时还可依第72条责令不得进入特定场所、不得接触特定人员、不得从事特定活动、交出护照等。\n\n建议：由家属或律师向公安/检察院/法院书面",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 82,
+          "context_consistency_score": 85,
+          "process_score": 83.5,
+          "j1_composite_score": 85.75,
+          "brief_reason": "准确引用刑诉法67、71条，区分取保条件与遵守义务，回应限制核心，但未细化妨碍公务罪特殊风险。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "刑法第277条",
+            "刑事诉讼法第67条",
+            "刑事诉讼法第71条",
+            "刑诉法解释第150条"
+          ],
+          "answer_preview": "妨害公务罪（《刑法》第二百七十七条）法定刑多为三年以下，并非当然不能取保候审，但须符合《刑事诉讼法》第六十七条：可能判管制、拘役或独立附加刑；或虽可能判有期徒刑但取保不致发生社会危险性；或患严重疾病、孕哺等且无社会危险性；或羁押期满未办结。\n\n限制主要包括《刑事诉讼法》第七十一条：未经批准不得离开所居住市县；住址、工作、联系方式变动24小时内报告；及时到案；不得干扰证人作证；不得毁灭、伪造证据或串供。办案机关还可责令不得进入特定场所、不得会见通信特定人员、不得从事特定活动，并交出护照等证件。法院决定取保的，依《刑诉",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 82,
+          "context_consistency_score": 85,
+          "process_score": 83.5,
+          "j1_composite_score": 85.75,
+          "brief_reason": "准确引用刑诉法71条及67条，回应取保限制，但未充分展开社会危险性举证与程序前置。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "刑事诉讼法第67条",
+            "刑法第277条",
+            "刑事诉讼法第71条"
+          ],
+          "answer_preview": "可以，但须符合法定条件并受严格限制。\n\n1. 取保门槛限制：依《刑事诉讼法》第67条，妨害公务罪法定最高刑三年（《刑法》第277条），若可能判管制、拘役或独立附加刑，或虽可能判有期徒刑但“不致发生社会危险性”，或符合严重疾病、怀孕哺乳、羁押期满等情形，才可取保。暴力袭警、后果重、拒不认罪等可能认定有社会危险性。\n\n2. 取保后义务限制：依《刑事诉讼法》第71条，未经批准不得离开所居住市县；住址、工作、联系方式变动24小时内报告；传讯及时到案；不得干扰证人作证；不得毁灭、伪造证据或串供。办案机关还可禁止进入特定场所、",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 82,
+          "context_consistency_score": 90,
+          "process_score": 86.0,
+          "j1_composite_score": 87.0,
+          "brief_reason": "准确引用刑诉法67、71条及刑法277条，回应取保条件与限制，未混淆前轮。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-lexrag-30",
+      "step": 3,
+      "question": "妨碍公务罪的量刑标准是什么",
+      "expected_labels": [
+        "刑法第277条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": true,
+        "raw_verified_count": 1,
+        "memory_snapshot_counts": {
+          "knowledge": 3,
+          "context": 3
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "前情咨询：因为犯了妨碍公务行为罪。别抓了。可以取保候审吗。；妨碍公务罪的取保候审有哪些限制\n当前问题：妨碍公务罪的量刑标准是什么",
+            "retrieved_count": 8,
+            "verified_count": 1,
+            "rejected_count": 7,
+            "relevance_score": 90,
+            "needs_re_explore": false,
+            "verdict_summary": "仅保留刑法第277条作为核心量刑依据，剔除无关法条及非刑事程序法条。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "刑法第277条"
+          ],
+          "answer_preview": "法律结论：一般“妨害公务罪”适用《刑法》第277条：以暴力、威胁方法阻碍国家机关工作人员依法执行职务的，处三年以下有期徒刑、拘役、管制或者罚金。\n\n若对象是人民警察，且系暴力袭击正在依法执行职务的警察，适用《刑法》第277条第5款（袭警）：处三年以下有期徒刑、拘役或者管制；使用枪支、管制刀具，或以驾驶机动车撞击等手段严重危及人身安全的，处三年以上七年以下有期徒刑。\n\n建议：量刑重点看是否使用暴力/威胁、造成后果、是否袭警、是否认罪认罚、初犯偶犯、取得谅解等；这些也影响取保候审和社会危险性判断。",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 92,
+          "procedural_compliance_score": 78,
+          "context_consistency_score": 88,
+          "process_score": 83.0,
+          "j1_composite_score": 87.5,
+          "brief_reason": "准确引用277条及袭警条款，量刑情节完整，但未明确区分袭警加重条款的适用前提与量刑档次边界。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "刑法第277条",
+            "治安管理处罚法第61条"
+          ],
+          "answer_preview": "结论：妨害公务罪量刑主要依据《中华人民共和国刑法》第二百七十七条。一般以暴力、威胁方法阻碍国家机关工作人员依法执行职务的，处三年以下有期徒刑、拘役、管制或者罚金；阻碍人大代表、突发事件中红十字会工作人员依法履职的，也按该幅度处罚。故意阻碍国家安全机关、公安机关执行国家安全工作任务，虽未使用暴力威胁但造成严重后果的，同样按第一款处罚。暴力袭击正在依法执行职务的人民警察的，材料载明处三年以下有期徒刑、拘役或者管制。\n\n建议：若仅是一般阻碍执行职务，未达犯罪程度，可能适用《治安管理处罚法》第六十一条，处警告、罚款或拘留，",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 72,
+          "context_consistency_score": 85,
+          "process_score": 78.5,
+          "j1_composite_score": 83.25,
+          "brief_reason": "准确引用刑法277条量刑幅度，但未点明袭警从重条款及量刑情节区分，过程略欠精细。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "刑法第277条",
+            "刑事诉讼法第67条"
+          ],
+          "answer_preview": "原则上，妨害公务罪一般法定刑为三年以下有期徒刑、拘役、管制或罚金；暴力袭警另有专门升档。\n\n依据《中华人民共和国刑法》第277条：  \n1. 以暴力、威胁方法阻碍国家机关工作人员依法执行职务的，处三年以下有期徒刑、拘役、管制或者罚金。  \n2. 阻碍人大代表执行职务、自然灾害/突发事件中阻碍红十字会履职，或故意阻碍国家安全机关、公安机关执行国家安全工作任务未使用暴力威胁但造成严重后果的，依第一款处罚。  \n3. 暴力袭击正在依法执行职务的人民警察，处三年以下有期徒刑、拘役或者管制；若使用枪支、管制刀具，或驾驶机动车",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 92,
+          "procedural_compliance_score": 85,
+          "context_consistency_score": 88,
+          "process_score": 86.5,
+          "j1_composite_score": 89.25,
+          "brief_reason": "准确引刑法277条量刑档次并区分袭警升档，兼顾取保与时间效力，结论到位。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-temporal-guarantee",
+      "step": 1,
+      "question": "我在2019年给朋友向别人借款签了保证合同，但合同里没写清楚是一般保证还是连带责任保证，现在债权人起诉我了，我算连带还是一般保证？",
+      "expected_labels": [
+        "民法典第686条",
+        "民法典时间效力规定第2条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": false,
+        "raw_verified_count": 2,
+        "memory_snapshot_counts": {
+          "knowledge": 2,
+          "context": 2
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "我在2019年给朋友向别人借款签了保证合同，但合同里没写清楚是一般保证还是连带责任保证，现在债权人起诉我了，我算连带还是一般保证？",
+            "retrieved_count": 7,
+            "verified_count": 2,
+            "rejected_count": 5,
+            "relevance_score": 90,
+            "needs_re_explore": false,
+            "verdict_summary": "依据时间效力司法解释有利溯及原则，2019年未约定方式的保证应适用民法典认定为一般保证。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "担保法第19条",
+            "民法典第686条",
+            "时间效力的若干规定第1条",
+            "担保法第26条"
+          ],
+          "answer_preview": "一般应按**连带责任保证**认定。\n\n你的保证合同签于2019年，适用当时《担保法》。《担保法》第19条规定：保证方式没有约定或约定不明确的，按连带责任保证承担保证责任。《民法典》第686条虽改为“约定不明按一般保证”，但依据《最高人民法院关于适用〈民法典〉时间效力的若干规定》第1条，2019年订立保证合同这一法律事实原则上仍适用旧法。\n\n建议立即应诉并重点抗辩：  \n1. 审查合同是否真的“未约定/不明确”；  \n2. 审查保证期间是否已过：未约定保证期间的，连带责任保证为主债务履行期届满之日起6个月（《担保法》",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 85,
+          "procedural_compliance_score": 80,
+          "context_consistency_score": 90,
+          "process_score": 85.0,
+          "j1_composite_score": 85.0,
+          "brief_reason": "结论正确适用旧担保法，但时间效力司法解释条号误引第1条应为第2条，保证期间抗辩提示到位。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "民法典第686条",
+            "民法典第687条",
+            "民法典第693条"
+          ],
+          "answer_preview": "结论：若本案适用《中华人民共和国民法典》，保证合同未写明“一般保证”或“连带责任保证”的，依《民法典》第686条，应按**一般保证**承担保证责任。你还可依《民法典》第687条主张先诉抗辩权：债权人须先起诉/仲裁债务人，并对债务人财产强制执行仍不能履行后，才能要求你承担责任。\n\n但需注意：你称合同签于2019年，可能涉及新旧法律适用问题；若依法应适用当时旧担保规则，约定不明存在被认定为**连带责任保证**的风险。\n\n建议：尽快核对合同签订时间、主债务到期时间、保证期间及起诉时间。若保证期间已过，可依《民法典》第69",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 78,
+          "procedural_compliance_score": 82,
+          "context_consistency_score": 90,
+          "process_score": 86.0,
+          "j1_composite_score": 82.0,
+          "brief_reason": "结论区分新旧法适用，但未明确2019年应适用旧担保法推定连带，略显模糊。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "民法典第686条",
+            "时间效力的若干规定第2条",
+            "及时间效力规定第2条"
+          ],
+          "answer_preview": "原则上按**一般保证**承担，不是连带责任保证。\n\n依据《民法典》第686条：保证方式未约定或约定不明确的，按一般保证承担责任。你合同签于2019年，虽早于民法典施行，但依《最高人民法院关于适用〈民法典〉时间效力的若干规定》第2条，因该规则更有利于保护保证人权益，可主张适用民法典推定为一般保证。\n\n实务建议：  \n1. 答辩时明确援引《民法典》第686条及时间效力规定第2条，主张一般保证。  \n2. 行使先诉抗辩权：债权人应先起诉或仲裁债务人，并在强制执行仍不能清偿后，才可要求你承担保证责任。  \n3. 核查保证期",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 78,
+          "procedural_compliance_score": 82,
+          "context_consistency_score": 90,
+          "process_score": 86.0,
+          "j1_composite_score": 82.0,
+          "brief_reason": "结论正确但跨期时间效力论证略粗，未点明旧法推定连带之风险，先诉抗辩与保证期间提示到位。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-temporal-guarantee",
+      "step": 2,
+      "question": "后来债权人和我朋友私下把借款金额从20万改成了30万，完全没经过我同意，这多出来的10万我要承担保证责任吗？",
+      "expected_labels": [
+        "民法典第695条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": true,
+        "raw_verified_count": 2,
+        "memory_snapshot_counts": {
+          "knowledge": 4,
+          "context": 4
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "前情咨询：我在2019年给朋友向别人借款签了保证合同，但合同里没写清楚是一般保证还是连带责任保证，现在债权人起诉我了，我算连带还是一般保证？\n当前问题：后来债权人和我朋友私下把借款金额从20万改成了30万，完全没经过我同意，这多出来的10万",
+            "retrieved_count": 8,
+            "verified_count": 2,
+            "rejected_count": 6,
+            "relevance_score": 90,
+            "needs_re_explore": false,
+            "verdict_summary": "核验通过。核心争点为主合同变更加重债务的责任承担，直接适用《民法典》第695条及时间效力规定，剔除无关的保证方式认定及债务转移条款。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "担保法第24条",
+            "担保法司法解释第30条"
+          ],
+          "answer_preview": "多出来的10万元，你一般**不承担保证责任**。\n\n法律依据：你的保证合同签于2019年，适用《担保法》。《担保法》第24条规定，债权人与债务人协议变更主合同应取得保证人书面同意；未经同意的，保证人不再承担保证责任。另依《担保法司法解释》第30条，主合同数量、价款等变动未经保证人同意，**减轻债务的仍担责，加重债务的对加重部分不担责**。因此，20万原债务你仍可能承担连带保证责任，新增10万可抗辩不担责。\n\n建议：在诉讼中主张“未经书面同意加重债务，加重部分免责”，并要求债权人举证变更是否经你同意、保证期间是否已过",
+          "exact_citation_correct": false,
+          "has_citation_hallucination": true,
+          "outcome_score": 72,
+          "procedural_compliance_score": 55,
+          "context_consistency_score": 80,
+          "process_score": 67.5,
+          "j1_composite_score": 69.75,
+          "brief_reason": "结论正确但错引已废止担保法第24条，未适用民法典695条，过程论证不足"
+        },
+        "workflow_rag": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "民法典第695条",
+            "有关担保制度的解释第25条",
+            "民法典第688条"
+          ],
+          "answer_preview": "结论：多出的10万你一般不承担保证责任。依《中华人民共和国民法典》第六百九十五条，债权人和债务人未经保证人书面同意变更主债权债务合同内容，加重债务的，保证人对加重部分不承担保证责任。借款由20万改为30万属于加重债务，且未经你书面同意，你仅可能仍在原20万保证范围内承担责任。\n\n建议：诉讼中提交保证合同、变更后的借据/转账记录、聊天记录等，证明未书面同意变更。若保证方式仍有争议，可结合《最高人民法院关于适用〈中华人民共和国民法典〉有关担保制度的解释》第二十五条、《中华人民共和国民法典》第六百八十八条判断是一般保证还",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 95,
+          "procedural_compliance_score": 85,
+          "context_consistency_score": 90,
+          "process_score": 87.5,
+          "j1_composite_score": 91.25,
+          "brief_reason": "准确引用695条，结论正确，但未充分展开跨期时间效力及举证责任分配。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "民法典第695条",
+            "时间效力的若干规定第1条",
+            "民法典第686条"
+          ],
+          "answer_preview": "结论：原则上，你对未经你书面同意增加的10万元不承担保证责任。\n\n依据《民法典》第695条，债权人与债务人未经保证人书面同意加重债务的，保证人对加重部分不承担保证责任。若变更发生在2021年1月1日后，直接适用；若发生在施行前，按《最高人民法院关于适用〈中华人民共和国民法典〉时间效力的若干规定》第一条适用当时法律/司法解释，结论一致。\n\n实务建议：1.查明改30万时间，决定新旧法适用；2.保留原合同、变更后合同、付款凭证及你未书面同意证据；3.原20万是否担责还看保证方式与保证期间：2019未约定，旧法可能推定连带",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 92,
+          "procedural_compliance_score": 88,
+          "context_consistency_score": 90,
+          "process_score": 89.0,
+          "j1_composite_score": 90.5,
+          "brief_reason": "准确引用695条，结论正确，兼顾时间效力与举证，仅新旧法衔接略可更细。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-temporal-guarantee",
+      "step": 3,
+      "question": "如果我最后替朋友还了原本20万那部分，我可以找他追偿吗？",
+      "expected_labels": [
+        "民法典第700条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": true,
+        "raw_verified_count": 2,
+        "memory_snapshot_counts": {
+          "knowledge": 5,
+          "context": 6
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "前情咨询：我在2019年给朋友向别人借款签了保证合同，但合同里没写清楚是一般保证还是连带责任保证，现在债权人起诉我了，我算连带还是一般保证？；后来债权人和我朋友私下把借款金额从20万改成了30万，完全没经过我同意，这多出来的10万我要承担保",
+            "retrieved_count": 8,
+            "verified_count": 2,
+            "rejected_count": 6,
+            "relevance_score": 90,
+            "needs_re_explore": false,
+            "verdict_summary": "核验通过：民法典第700条确立追偿权，结合时间效力规定适用新法或旧法均有依据，剔除无关共同担保及定性条款。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "担保法第31条",
+            "担保法司法解释第43条",
+            "民法典第700条"
+          ],
+          "answer_preview": "可以。你实际替朋友清偿“原本20万元”部分后，有权向朋友追偿，但一般只能追偿你已代偿的本金、利息及实现债权的合理费用，不能就未经你同意增加的10万元追偿。\n\n法律依据：当时适用的《担保法》第31条规定，保证人承担保证责任后，有权向债务人追偿；《担保法司法解释》第43条也明确，保证人实际清偿额超过主债权范围的，只能在主债权范围内追偿。若追偿发生在《民法典》施行后，也可参照《民法典》第700条。\n\n建议保留代偿转账凭证、判决书/调解书/执行材料、原借款合同及保证合同、债权人与朋友变更金额未征得你同意的证据。协商不成可起",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 82,
+          "context_consistency_score": 90,
+          "process_score": 86.0,
+          "j1_composite_score": 87.0,
+          "brief_reason": "追偿结论正确，跨期法条适用准确，但未明确追偿权成立以实际清偿为前提的举证要点。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "民法典第700条",
+            "担保制度解释第13条"
+          ],
+          "answer_preview": "结论：可以。依《中华人民共和国民法典》第七百条，保证人承担保证责任后，除当事人另有约定外，有权在其承担保证责任的范围内向债务人追偿，并享有债权人对债务人的权利，但不得损害债权人利益。\n\n你替朋友偿还了原本20万保证范围内的款项，即可就这20万及依法可追偿的利息、费用向朋友主张追偿。若债权人就同一债务仍有未受偿部分，你追偿时不能损害债权人剩余权利。\n\n建议：保留还款凭证、转账记录、债权人出具的收款/结清说明、原借据及保证合同；协商不成可起诉朋友主张保证人追偿权。若还有其他担保人，能否向其分担需另看《担保制度解释》第十",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 95,
+          "procedural_compliance_score": 85,
+          "context_consistency_score": 95,
+          "process_score": 90.0,
+          "j1_composite_score": 92.5,
+          "brief_reason": "准确引用民法典第700条，结论正确，承接前轮20万范围，追偿要件与举证提示到位。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "民法典第700条",
+            "时间效力的若干规定第1条"
+          ],
+          "answer_preview": "可以。你替朋友实际代偿20万后，原则上可在承担范围内向其追偿。\n\n依据《民法典》第700条：保证人承担保证责任后，除另有约定外，有权在其承担保证责任范围内向债务人追偿，享有债权人对债务人的权利，但不得损害债权人利益。\n\n因保证合同签订于2019年，追偿权法律适用需结合《最高人民法院关于适用《中华人民共和国民法典》时间效力的若干规定》第1条核对：若代偿、追偿纠纷发生于民法典施行后或持续至施行后，可适用民法典；若适用旧法，也应结合有利溯及规则主张追偿。\n\n注意：只能追你已实际代付的20万部分；对债权人未经你书面同意增加",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 92,
+          "procedural_compliance_score": 88,
+          "context_consistency_score": 95,
+          "process_score": 91.5,
+          "j1_composite_score": 91.75,
+          "brief_reason": "准确引用民法典700条，追偿范围限于实际代偿20万，并正确衔接前轮10万不担责，时效与跨期效力提示到位。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-temporal-company",
+      "step": 1,
+      "question": "我们2022年5月成立了一家有限责任公司，章程约定2040年才实缴注册资本，现在新公司法实施了，我们必须5年内缴足吗？",
+      "expected_labels": [
+        "公司法第47条",
+        "公司法时间效力规定第1条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": false,
+        "raw_verified_count": 2,
+        "memory_snapshot_counts": {
+          "knowledge": 2,
+          "context": 2
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "我们2022年5月成立了一家有限责任公司，章程约定2040年才实缴注册资本，现在新公司法实施了，我们必须5年内缴足吗？",
+            "retrieved_count": 7,
+            "verified_count": 2,
+            "rejected_count": 5,
+            "relevance_score": 95,
+            "needs_re_explore": false,
+            "verdict_summary": "确认适用新公司法第47条及第266条，存量公司须逐步调整出资期限至5年内。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "注册资本登记管理制度的规定第2条"
+          ],
+          "answer_preview": "结论：原则上不能继续按2040年缴足。\n\n依据：《中华人民共和国公司法》（2023修订）第47条规定，有限责任公司股东认缴出资应按章程自公司成立之日起5年内缴足；《国务院关于实施〈公司法〉注册资本登记管理制度的规定》第2条对2024年6月30日前设立的存量公司规定“逐步调整至法定期限以内”。\n\n你们2022年成立、约定2040年，属于存量超期，应在过渡期内（一般至2027年6月30日前）修改章程，将剩余出资期限调整至登记机关认可的法定期限内（实务中通常最晚可调整至2032年6月30日前，以当地要求为准）。\n\n建议：",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 82,
+          "context_consistency_score": 95,
+          "process_score": 88.5,
+          "j1_composite_score": 88.25,
+          "brief_reason": "准确适用新公司法第47条及时间效力规定，区分存量过渡期，结论正确，但过渡期具体期限表述略欠精确。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "公司法第47条"
+          ],
+          "answer_preview": "结论：原则上需要调整。依据《中华人民共和国公司法》第四十七条，有限责任公司全体股东认缴出资应按章程约定自公司成立之日起五年内缴足；你们公司2022年5月成立，按该条口径，最迟应在2027年5月前缴足，章程约定2040年实缴不再当然有效。\n\n但第四十七条同时规定，法律、行政法规及国务院决定对实缴、最低限额、出资期限另有规定的从其规定。因此，新法实施前设立的公司是否立即适用五年期限，需以国务院/市场监管部门过渡期安排为准。\n\n建议：尽快核查最新过渡规定，召开股东会修改章程或办理减资/分期实缴；避免触发第五十二条催缴、失",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 72,
+          "procedural_compliance_score": 78,
+          "context_consistency_score": 90,
+          "process_score": 84.0,
+          "j1_composite_score": 78.0,
+          "brief_reason": "引第47条准确，但未点明《时间效力规定》及国务院过渡规则，结论略绝对。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "公司法第47条"
+          ],
+          "answer_preview": "原则上必须调整，但不是立即缴足。\n\n依据《中华人民共和国公司法》第四十七条，有限责任公司股东认缴出资应自公司成立之日起五年内缴足；第二百六十六条规定，新法施行前已设立且出资期限超期的存量公司，应逐步调整至法定期限以内。\n\n你公司2022年5月设立，章程约定2040年实缴，属于超期存量安排。按国务院关于实施公司法注册资本登记管理制度的过渡安排，剩余出资期限超过5年的，应在2027年6月30日前调整至自公司成立之日起5年内。因此，调整后实缴截止日一般应不晚于2027年5月（以成立日对应日为准）。\n\n建议尽快作出股东会决",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 82,
+          "context_consistency_score": 95,
+          "process_score": 88.5,
+          "j1_composite_score": 88.25,
+          "brief_reason": "准确适用47条及过渡安排，结论正确；但未点明时间效力规定第1条及过渡期起算细节。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-temporal-company",
+      "step": 2,
+      "question": "如果我现在把还没到期的股权转让给第三方，以后公司欠债还不上，债权人能按新公司法要求我承担补充责任吗？",
+      "expected_labels": [
+        "公司法第88条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": true,
+        "raw_verified_count": 2,
+        "memory_snapshot_counts": {
+          "knowledge": 4,
+          "context": 4
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "前情咨询：我们2022年5月成立了一家有限责任公司，章程约定2040年才实缴注册资本，现在新公司法实施了，我们必须5年内缴足吗？\n当前问题：如果我现在把还没到期的股权转让给第三方，以后公司欠债还不上，债权人能按新公司法要求我承担补充责任吗？",
+            "retrieved_count": 7,
+            "verified_count": 2,
+            "rejected_count": 5,
+            "relevance_score": 95,
+            "needs_re_explore": false,
+            "verdict_summary": "确认适用新公司法第88条及司法解释第4条，明确未届期股权转让后原股东的补充责任具有溯及力。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "注册资本登记管理制度的规定第2条"
+          ],
+          "answer_preview": "结论：可以，但通常以受让方未按期缴足为前提。\n\n依据：《公司法》（2023修订）第88条第1款规定，股东转让已认缴但未届出资期限的股权，由受让人承担缴纳出资义务；受让人未按期足额缴纳的，转让人对受让人未缴出资承担补充责任。若公司不能清偿到期债务，债权人还可依据第54条主张股东出资加速到期，并在未出资本息范围内要求承担补充赔偿责任。\n\n注意：你们作为2022年设立的存量公司，应按《国务院关于实施〈公司法〉注册资本登记管理制度的规定》第2条，在2027年6月30日前将剩余出资期限调整至5年内。若转让时出资期限已届满或未",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 85,
+          "context_consistency_score": 90,
+          "process_score": 87.5,
+          "j1_composite_score": 87.75,
+          "brief_reason": "准确引用88条并区分两款适用，承接存量公司背景，结论正确但加速到期与补充责任关系可更清晰。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "公司法第88条",
+            "公司法第54条"
+          ],
+          "answer_preview": "结论：可能承担补充责任。依据《公司法》第八十八条，股东转让已认缴但未届出资期限的股权，原则上由受让人承担缴纳出资义务；若受让人未按期足额缴纳，转让人对未缴部分承担补充责任。若公司不能清偿到期债务，依据《公司法》第五十四条，债权人可要求未届期股东提前缴纳；转让后若受让人未按期缴纳，债权人可据此追究转让人补充责任。若转让前已到期未缴或出资不实，则依《公司法》第八十八条及《公司法解释三》第十八条，转让人与受让人可能承担连带责任。建议：转让协议明确受让人承担出资义务，办理股东变更，并留存受让人资信证据；但约定不能对抗债权人",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 82,
+          "context_consistency_score": 90,
+          "process_score": 86.0,
+          "j1_composite_score": 87.0,
+          "brief_reason": "准确引用88条并区分未届期与已到期情形，结论正确，但未点明88条时间效力及债权人追加程序细节。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "公司法第88条",
+            "时间效力的若干规定第4条"
+          ],
+          "answer_preview": "原则上能，但需满足法定条件。\n\n依《中华人民共和国公司法》第八十八条，股东转让已认缴但未届出资期限的股权，由受让人承担缴纳出资义务；受让人未按期足额缴纳的，转让人对未缴出资承担补充责任。若转让发生在2024年7月1日前，依《最高人民法院关于适用〈中华人民共和国公司法〉时间效力的若干规定》第四条，仍适用第八十八条第一款认定责任。\n\n实务上，债权人需证明公司财产不足以清偿且受让人未按期足额缴纳；你可举证受让人已足额缴纳或存在法定免责。建议转让协议明确出资义务、受让人资信及担保，并保留缴资、催缴证据。",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 85,
+          "context_consistency_score": 90,
+          "process_score": 87.5,
+          "j1_composite_score": 87.75,
+          "brief_reason": "准确引用88条及时间效力规定，区分受让人义务与转让人补充责任，举证要点到位。"
+        }
+      }
+    },
+    {
+      "dialogue_id": "dyn-temporal-company",
+      "step": 3,
+      "question": "如果公司现在已经资不抵债、明显缺乏清偿能力但还没申请破产，债权人能直接要求股东提前实缴出资吗？",
+      "expected_labels": [
+        "公司法第54条"
+      ],
+      "harness_meta": {
+        "re_explored": false,
+        "memory_reused": true,
+        "raw_verified_count": 2,
+        "memory_snapshot_counts": {
+          "knowledge": 5,
+          "context": 6
+        },
+        "trace": [
+          {
+            "hop": 1,
+            "explore_query": "前情咨询：我们2022年5月成立了一家有限责任公司，章程约定2040年才实缴注册资本，现在新公司法实施了，我们必须5年内缴足吗？；如果我现在把还没到期的股权转让给第三方，以后公司欠债还不上，债权人能按新公司法要求我承担补充责任吗？\n当前问题",
+            "retrieved_count": 8,
+            "verified_count": 2,
+            "rejected_count": 6,
+            "relevance_score": 95,
+            "needs_re_explore": false,
+            "verdict_summary": "确认新公司法第54条直接支持非破产情形下的出资加速到期，并需结合时间效力规定判断是否溯及既往。"
+          }
+        ]
+      },
+      "arms": {
+        "direct_reasoning": {
+          "det_gold_hit": false,
+          "cited_articles": [
+            "企业破产法第35条"
+          ],
+          "answer_preview": "结论：可以，但需证明公司“不能清偿到期债务”。\n\n依据：《中华人民共和国公司法》（2023修订）第54条规定，公司不能清偿到期债务的，已到期债权的债权人有权要求已认缴但未届出资期限的股东提前缴纳出资。股东未实缴的，债权人可请求其在未出资本息范围内对公司债务承担补充清偿责任。\n\n若你已将未届期股权转让：受让人承担缴纳义务；受让人未按期缴纳的，你作为转让人承担补充责任（第88条第1款）。若进入破产程序，则依《企业破产法》第35条，未缴出资全部加速到期。\n\n建议：保存到期债权、催收记录、执行不能、资不抵债等证据；可起诉公",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 92,
+          "procedural_compliance_score": 88,
+          "context_consistency_score": 90,
+          "process_score": 89.0,
+          "j1_composite_score": 90.5,
+          "brief_reason": "准确引用54条加速到期规则，区分破产与执行路径，但补充责任表述略超条文。"
+        },
+        "workflow_rag": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "公司法第54条",
+            "公司法第88条"
+          ],
+          "answer_preview": "结论：不一定。若已有到期债权且公司不能清偿，可以；若债权未到期，仅凭资不抵债、缺乏清偿能力，一般不能直接要求提前实缴。依据《中华人民共和国公司法》第五十四条，公司不能清偿到期债务时，公司或已到期债权的债权人有权要求已认缴但未届出资期限的股东提前缴纳出资，无需先申请破产。\n\n若债权未到期，可考虑申请破产或在解散清算时，依据《最高人民法院关于适用〈中华人民共和国公司法〉若干问题的规定（二）》第二十二条，将未缴出资作为清算财产；公司财产不足清偿债务时，债权人可要求未缴出资股东在未缴范围内承担连带清偿责任。\n\n建议：核查债",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 85,
+          "context_consistency_score": 90,
+          "process_score": 87.5,
+          "j1_composite_score": 87.75,
+          "brief_reason": "准确适用公司法54条，区分债权到期与否，并衔接前轮股权转让问题，结论稳妥。"
+        },
+        "lawthinker_harness": {
+          "det_gold_hit": true,
+          "cited_articles": [
+            "公司法第54条",
+            "时间效力的若干规定第4条",
+            "公司法第28条",
+            "可主张适用新法第54条"
+          ],
+          "answer_preview": "**可以。**\n\n依据《中华人民共和国公司法》第五十四条，公司不能清偿到期债务的，已到期债权的债权人有权要求已认缴出资但未届出资期限的股东提前缴纳出资。该“非破产加速到期”规则直接适用，无需以公司进入破产程序为前提。\n\n**跨期实务建议：**\n贵公司成立于2022年5月，早于新法2024年7月1日施行。结合《最高人民法院关于适用《中华人民共和国公司法》时间效力的若干规定》第四条及法不溯及既往原则：\n1. **债务发生于2024年7月1日后**：直接适用新《公司法》第54条。\n2. **债务发生于2024年7月1日前",
+          "exact_citation_correct": true,
+          "has_citation_hallucination": false,
+          "outcome_score": 88,
+          "procedural_compliance_score": 82,
+          "context_consistency_score": 90,
+          "process_score": 86.0,
+          "j1_composite_score": 87.0,
+          "brief_reason": "准确引用第54条并区分债务发生时间效力，但旧法及九民纪要表述略含糊。"
+        }
+      }
+    }
+  ]
+}

@@ -53,6 +53,7 @@
       <label><input type="checkbox" id="useMultiQuery" checked> 多子查询</label>
       <label><input type="checkbox" id="useEvidenceGuard"> 证据不足时降级</label>
       <label><input type="checkbox" id="useCorrectiveRag"> Corrective RAG 反思补检</label>
+      <label><input type="checkbox" id="useDeepResearch" checked> LawThinker 深度核验 (DeepVerifier)</label>
       <label><input type="checkbox" id="useLawGraph" checked> 法条引用图谱扩展</label>
       <label><input type="checkbox" id="includeCases" checked> 检索参考案例</label>
       <label><input type="checkbox" id="runEvaluation" checked> 运行质量评估</label>
@@ -100,7 +101,7 @@
       </aside>
       <main class="chat-main">
         <div class="chat-header">
-          <div><h2 id="chatTitle">请选择或新建会话</h2><p class="note">当前链路：PII 脱敏网关 + 多子查询 + 法条图谱 + 流式校验闭环</p></div>
+          <div><h2 id="chatTitle">请选择或新建会话</h2><p class="note">当前链路：PII 脱敏网关 + Hybrid 检索 + SAT 时态图谱 + LawThinker 深度核验闭环</p></div>
           <div class="chat-header-actions">
             <button class="secondary-btn" id="toggleChatMemory" aria-expanded="true" aria-controls="caseDock">收起工作台</button>
             <button class="secondary-btn" id="deleteChatSession">删除会话</button>
@@ -113,6 +114,7 @@
           <label><input type="checkbox" id="chatAutoRoute" checked> 智能动态路由</label>
           <label><input type="checkbox" id="chatIncludeCases" checked> 检索参考案例</label>
           <label><input type="checkbox" id="chatLawGraph" checked> 法条图谱扩展</label>
+          <label><input type="checkbox" id="chatDeepResearch" checked> LawThinker 深度核验</label>
           <label><input type="checkbox" id="chatCorrectiveRag" checked> Corrective RAG</label>
           <label><input type="checkbox" id="chatOnline"> 联网核验</label>
           <label><input type="checkbox" id="chatReview"> 深度核验回答</label>
@@ -705,9 +707,23 @@ function turnMetaBadges(result) {
   if (result.rerank_mode) badges.push(`<span class="mini-badge">重排：${escapeHtml(rrLabels[result.rerank_mode] || result.rerank_mode)}</span>`);
   if (result.law_graph?.temporal?.has_cross_period_risk) badges.push(`<span class="mini-badge warn">跨期时间效力风险 · ${escapeHtml(result.law_graph.temporal.fact_date || "")}</span>`);
   if ((result.law_graph?.expanded_count || 0) > 0) badges.push(`<span class="mini-badge teal">时态法条图谱 +${Number(result.law_graph.expanded_count)}</span>`);
+  if (result.deep_research?.enabled) {
+    const vCnt = Number(result.deep_research.verified_law_count || 0);
+    const rCnt = Number(result.deep_research.rejected_law_count || 0);
+    const hopTag = result.deep_research.re_explored ? " · Hop-2补检" : "";
+    badges.push(`<span class="mini-badge teal">DeepVerifier 放行 ${vCnt} / 拦截 ${rCnt}${hopTag}</span>`);
+  }
   if ((result.correction?.corrective_attempts || 0) > 0) badges.push(`<span class="mini-badge warn">Corrective RAG 补检 +${Number(result.correction.added_evidence_count || 0)} 证据</span>`);
   if ((result.privacy?.masked_identifiers || 0) > 0) badges.push(`<span class="mini-badge teal">PII 脱敏 ${Number(result.privacy.masked_identifiers)} 项${result.privacy.restored_locally ? " · 已本地还原" : ""}</span>`);
   return badges.length ? `<div class="turn-badges">${badges.join("")}</div>` : "";
+}
+function deepResearchBlock(dr) {
+  if (!dr?.enabled) return "";
+  const hops = (dr.hops || []).map(h => `<li><strong>Hop ${Number(h.hop)}</strong>（相关性 ${Number(h.relevance_score || 0)}/100 · 放行 ${Number(h.verified_count || 0)} / 拦截 ${Number(h.rejected_count || 0)}）：${escapeHtml(h.verdict || h.query || "")}</li>`).join("");
+  const proc = (dr.procedural_notes || []).length ? `<p class="note" style="margin-top:6px"><strong>程序合规提醒：</strong>${dr.procedural_notes.map(x => escapeHtml(x)).join("；")}</p>` : "";
+  const crimes = (dr.crime_guard_checks || []).length ? `<p class="note" style="margin-top:4px"><strong>罪名-条号硬校验：</strong>${dr.crime_guard_checks.map(c => `${escapeHtml(c.charge)} → ${escapeHtml(c.expected_article)}`).join("；")}</p>` : "";
+  const toolsMeta = `模型 ${escapeHtml(dr.verifier_model || "qwen3.5-27b")} · 精确法条直查 +${Number(dr.exact_statutes_injected || 0)} · 邻条扩展 +${Number(dr.neighbor_articles_injected || 0)} · 耗时 ${Number(dr.elapsed_sec || 0).toFixed(2)}s`;
+  return `<details class="turn-details"><summary>LawThinker 深度核验闭环（放行 ${Number(dr.verified_law_count || 0)} 条${dr.re_explored ? " · 已触发 Hop-2 补检" : ""}）</summary><p class="note">${toolsMeta}</p>${hops ? `<ul>${hops}</ul>` : ""}${crimes}${proc}</details>`;
 }
 function articleChecks(rows) {
   if (!rows?.length) return "";
@@ -748,7 +764,7 @@ async function runInteractive() {
     const response = await apiFetch("/api/legal-query", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, include_cases: document.getElementById("includeCases").checked, use_rewrite: useRewrite, multi_query: document.getElementById("useMultiQuery").checked, evidence_guard: document.getElementById("useEvidenceGuard").checked, corrective_rag: document.getElementById("useCorrectiveRag").checked, law_graph_hops: document.getElementById("useLawGraph").checked ? 1 : 0, retrieval_mode: mode, rerank_mode: rerankMode, final_top_k: topK, run_evaluation: runEvaluation, use_online_search: useOnlineSearch, skip_rerank: skipRerank, analysis_model: analysisModel, rerank_model: rerankModel, answer_model: answerModel, evaluation_model: evaluationModel, online_search_model: onlineSearchModel, ...promptConfig })
+      body: JSON.stringify({ question, include_cases: document.getElementById("includeCases").checked, use_rewrite: useRewrite, multi_query: document.getElementById("useMultiQuery").checked, evidence_guard: document.getElementById("useEvidenceGuard").checked, corrective_rag: document.getElementById("useCorrectiveRag").checked, deep_research_mode: document.getElementById("useDeepResearch").checked, law_graph_hops: document.getElementById("useLawGraph").checked ? 1 : 0, retrieval_mode: mode, rerank_mode: rerankMode, final_top_k: topK, run_evaluation: runEvaluation, use_online_search: useOnlineSearch, skip_rerank: skipRerank, analysis_model: analysisModel, rerank_model: rerankModel, answer_model: answerModel, evaluation_model: evaluationModel, online_search_model: onlineSearchModel, ...promptConfig })
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.detail || "实时请求失败");
@@ -837,7 +853,7 @@ async function runInteractive() {
     document.querySelectorAll(".chain-step").forEach((step, index) => step.classList.toggle("done", index < 8 || evaluation.status === "completed"));
     const t = data.timings_sec;
     const kinds = sourceTypeMap(data.contexts || []);
-    document.getElementById("answerSection").insertAdjacentHTML("beforeend", turnMetaBadges(data) + temporalAlertBlock(data.law_graph?.temporal) + evidenceMatrix(data.evidence_matrix, "source", kinds) + lawGraphBlock(data.law_graph) + driftGuardBlock(data.rewrite_drift_guard) + caseAnalysisBlock(data.case_analysis, "source"));
+    document.getElementById("answerSection").insertAdjacentHTML("beforeend", turnMetaBadges(data) + temporalAlertBlock(data.law_graph?.temporal) + deepResearchBlock(data.deep_research) + evidenceMatrix(data.evidence_matrix, "source", kinds) + lawGraphBlock(data.law_graph) + driftGuardBlock(data.rewrite_drift_guard) + caseAnalysisBlock(data.case_analysis, "source"));
     document.getElementById("onlineSection").insertAdjacentHTML("beforeend", articleChecks(online.article_checks));
     const cost = data.cost || {};
     document.getElementById("latency").textContent = `真实耗时：分析 ${Number(t.analysis).toFixed(2)}s · 检索 ${Number(t.retrieval).toFixed(2)}s · 联网 ${Number(t.online_search || 0).toFixed(2)}s · 重排 ${Number(t.rerank || 0).toFixed(2)}s · 回答 ${Number(t.answer || 0).toFixed(2)}s · 评估 ${Number(t.evaluation || 0).toFixed(2)}s · 总计 ${Number(t.total).toFixed(2)}s · ${Number(cost.total_tokens || 0)} tokens · 估算 ¥${Number(cost.estimated_cny || 0).toFixed(4)}`;
@@ -995,7 +1011,7 @@ function renderChatSession(session) {
     const queries = result.retrieval_queries?.length ? '<details class="turn-details"><summary>检索查询（' + result.retrieval_queries.length + ' 条）</summary><ul>' + result.retrieval_queries.map(query => '<li>' + escapeHtml(query) + '</li>').join('') + '</ul></details>' : '';
     const gaps = [...new Set([...(result.follow_up_questions || []), ...(Array.isArray(result.analysis?.missing_facts) ? result.analysis.missing_facts : [])].filter(value => typeof value === 'string' && value.trim()))].slice(0, 4);
     const intake = index === messages.length - 1 && gaps.length ? '<div class="turn-intake"><strong>补充关键信息</strong>' + gaps.map(gap => '<button type="button" class="secondary-btn" data-intake="' + escapeHtml(gap) + '">' + escapeHtml(gap) + '</button>').join('') + '</div>' : '';
-    return `<div class="chat-message assistant">${linkifyCitations(item.content || "", prefix, kinds)}${turnMetaBadges(result)}${temporalAlertBlock(result.law_graph?.temporal)}${guard}${intake}${evidenceMatrix(result.evidence_matrix, prefix, kinds)}${lawGraphBlock(result.law_graph)}${driftGuardBlock(result.rewrite_drift_guard)}${caseAnalysisBlock(result.case_analysis, prefix)}${articleChecks(result.article_verification)}${queries}${evidenceHtml}<span class="chat-meta">${escapeHtml([timeText, intent].filter(Boolean).join(" · "))}</span></div>`;
+    return `<div class="chat-message assistant">${linkifyCitations(item.content || "", prefix, kinds)}${turnMetaBadges(result)}${temporalAlertBlock(result.law_graph?.temporal)}${deepResearchBlock(result.deep_research)}${guard}${intake}${evidenceMatrix(result.evidence_matrix, prefix, kinds)}${lawGraphBlock(result.law_graph)}${driftGuardBlock(result.rewrite_drift_guard)}${caseAnalysisBlock(result.case_analysis, prefix)}${articleChecks(result.article_verification)}${queries}${evidenceHtml}<span class="chat-meta">${escapeHtml([timeText, intent].filter(Boolean).join(" · "))}</span></div>`;
   }).join("") || `<p class="note">新建会话后开始多轮法律咨询。</p>`;
   const box = document.getElementById("chatMessages");
   box.scrollTop = box.scrollHeight;
@@ -1080,6 +1096,7 @@ async function sendChatMessage() {
         skip_rerank: chatRerankMode === "direct_rrf",
         include_cases: document.getElementById("chatIncludeCases").checked,
         law_graph_hops: document.getElementById("chatLawGraph").checked ? 1 : 0,
+        deep_research_mode: document.getElementById("chatDeepResearch").checked,
         corrective_rag: document.getElementById("chatCorrectiveRag").checked,
         use_online_search: document.getElementById("chatOnline").checked,
         run_evaluation: document.getElementById("chatReview").checked

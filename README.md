@@ -26,9 +26,9 @@ flowchart TB
 
     RR --> SAT["SAT-Graph 时态法条图谱 (29,854 槽位 / 137,142 条边)<br/>1. extract_fact_date 抽取案发时间 & SUPERSEDES 跨期预警<br/>2. INTERPRETS (932 边) 司法解释 → 母法回挂<br/>3. 显式引用 + HierarGraph 责任/罚则反向补全"]
 
-    SAT --> Harness["LawThinker Harness (qwen3.5-27b DeepVerifier)<br/>精确法条直查 + 前款邻条窗口 + 刑法罪名硬核验<br/>三维核验（准确性 / 相关性 / 程序合规）→ 缺证自动 Hop-2 补检<br/>仅核验放行法条写入 SQLite 持久案件记忆"]
+    SAT --> Harness["LawThinker Harness (qwen3.5-27b DeepVerifier · 0ms 速查直通)<br/>精确法条直查 + 前款邻条 + 刑法子条号硬校验 + 15 工具意图自动挂载<br/>三维核验（准确性 / 相关性 / 程序合规）→ 缺证自动 Hop-2 补检<br/>仅核验放行法条写入 SQLite 双区持久记忆（知识存储 + 上下文存储）"]
 
-    Harness --> Ans["SSE 流式受约束生成 (qwen3.5-27b) + Evidence Guard<br/>IRAC 要件证据对照表 · 跨期预警卡 · DeepVerifier 轨迹卡"]
+    Harness --> Ans["Prompt 瘦身 (省 35~45% Token) + SSE 流式生成 (qwen3.5-27b)<br/>IRAC 要件矩阵 · 跨期预警卡 · DeepVerifier 工具轨迹卡 · 三档预设"]
 ```
 
 ---
@@ -37,9 +37,17 @@ flowchart TB
 
 | 阶段 | 核心能力 | 实现亮点 |
 | :--- | :--- | :--- |
-| **P0 · 体验与内核** | **SSE 流式轨迹 + 可插拔重排 + 确定性计算器** | 阶段胶囊实时推送（拆解 → 召回 → 图谱/时态核验 → 流式草稿 → 校验态切换）；支持 `direct_rrf` / `dashscope_rerank (gte-rerank-v2)` / `local_cross_encoder` / `llm_rerank`；内置 4 个确定性法律计算器（劳动经济补偿/赔偿 N/N+1/2N、诉讼/仲裁时效、民间借贷 LPR 利息、诉讼费），输出完整公式与法源版本。 |
-| **P1 · 办案工作台** | **IRAC 要件矩阵 + 15 个专职法律工具箱 + 多模态证据/合同审阅 + DOCX 交付** | 回答区内置可折叠 **IRAC 构成要件与证据对照表**；右侧工作台新增对标 LawThinker 的 **15 个专职法律工具箱**（探索 7 + 核验 6 + 记忆 2，支持单步调试与本案记忆联动）；支持 PDF/DOCX/图片上传抽取事实确认入案；合同审阅支持左右分栏高亮与条款修订 Diff；一键导出标黄缺项的 `.docx` 交付物。 |
-| **P2 · 架构护城河** | **SAT 时态三层图谱 + LawThinker 核验闭环 + 深度脱敏 + 类案尺度** | 29,854 法条重构为 **Rule + Temporal + Ontology + Fact 四维图谱（137,142 边）**；上层接入 **LawThinker Harness（精确法条直查 + `前款` 邻条扩展 + 刑法罪名硬校验 + `qwen3.5-27b` 三维 DeepVerifier + Hop-2 补检 + 核验记忆准入）**；请求外部 LLM 前自动 PII 脱敏并本地还原；前端实时渲染**跨期预警卡、DeepVerifier 核验轨迹卡与改写防漂移轨迹**。 |
+| **P0 · 体验与内核** | **SSE 流式轨迹 + 三档模式预设 + 可插拔重排 + 确定性计算器** | 聊天栏提供 **极速直答 / LawThinker 深度核验 / 权威联网核验** 三档预设（底层细项收纳在折叠抽屉）；支持 `direct_rrf` / `dashscope_rerank (gte-rerank-v2)` / `local_cross_encoder` / `llm_rerank`；内置 4 个确定性法律计算器（劳动经济补偿/赔偿 N/N+1/2N、诉讼/仲裁时效、民间借贷 LPR 利息、诉讼费），输出完整公式与法源版本。 |
+| **P1 · 办案工作台** | **双区记忆 + IRAC 矩阵 + 15 专职法律工具箱 + 证据/合同/DOCX 交付** | 右侧工作台与左侧对话共享 SQLite 记忆，同步可视化 **📚 知识存储（已核验法条）+ 🗂️ 上下文存储（案情事实）**；内置可折叠 **IRAC 要件证据对照表**；集成对标 LawThinker 的 **15 个专职法律工具箱**（结构化卡片展示 + 意图 0ms 自动挂载）；支持 PDF/DOCX/图片抽取事实确认入案、合同红黄绿风险 Diff 体检与一键导出标黄缺项的 `.docx` 交付物。 |
+| **P2 · 架构护城河** | **SAT 时态三层图谱 + LawThinker 原子核验闭环 + 深度脱敏 + 性能工程** | 29,854 法条重构为 **Rule + Temporal + Ontology + Fact 四维图谱（137,142 边）**；上层接入 **LawThinker Harness（精确法条直查 + `前款` 邻条扩展 + 刑法修正案 `133之一/287之二` 子条号硬校验 + `0ms` 法条速查直通 + 三维 DeepVerifier + Hop-2 补检 + 去重反思闭环）**；内置 Prompt 证据载荷瘦身（剥离 25+ 内部索引字段）、查询向量 1024-LRU 线程安全缓存与深度 PII 脱敏网关。 |
+
+### 15 个专职法律工具清单（`GET /api/tools` · `POST /api/tools/run`）
+
+| 分组 | 工具 ID 与核心能力 |
+| :--- | :--- |
+| **探索 Explore (7)** | `law_retrieval`（双路混合+RRF法条检索）、`law_recommendation`（SAT-Graph 关联+同法 `±2` 邻条+语义近邻）、`case_retrieval`（723 指导性/公报类案）、`charge_expansion`（刑法同章+跨章易混罪名扩展，**主链路 0ms 自动挂载**）、`procedure_retrieval`（民事/刑事/劳动仲裁全阶段流程，**主链路 0ms 自动挂载**）、`template_retrieval`（起诉状/答辩状/劳动仲裁/律师函/证据清单模板）、`plan_generation`（联动 `case_memory` 的起草收集计划，**主链路 0ms 自动挂载**） |
+| **核验 Verify (6)** | `law_check`（29,854 条精确原文与施行日核查）、`fact_law_relevance_check`（四要件适用核验）、`crime_law_consistency_check`（刑法罪名-条号硬校验，支持 `133之一/287之二`）、`law_query_rewrite`（法言改写+越界漂移门禁）、`procedure_check`（庭审/仲裁必经阶段缺失审查）、`document_format_check`（文书必备栏目/占位符/主体要素质检） |
+| **记忆 Memorize (2)** | `memory_store`（写入当前会话 SQLite 案件记忆「知识存储」/「上下文存储」）、`memory_fetch`（读取当前案件已核验法条与已确认事实） |
 
 ---
 
@@ -115,6 +123,19 @@ flowchart TB
 
 > 跨两个不同底座模型均稳定复现了论文核心规律：单轮不做核验的 Workflow RAG 在部分推理子任务上会因噪声法条倒挂，而接入 `DeepVerifier + Hop-2 Re-Explore` 后双基准净增益稳定在 **`+6.57% ~ +6.72%`**（与论文 `+7.00%` 高度一致）；开源 **`qwen3.5-27b` + Harness (`78.50%`)** 直接反超裸跑新一代 **`qwen3.8-flash` (`77.69%`)**。
 
+### 6. 全链路 6 节点分步诊断评测（`qwen3.5-35b-a3b` · 30 题无偏集 · DeepSeek 盲审）
+
+为精准定位延迟与错误根因，对全链路 6 个节点独立打点评测（报告：[`node_by_node_report.json`](data/evaluation/node_eval_qwen35_35b_a3b/node_by_node_report.json)）：
+
+| 链路节点 | 实测核心指标 | 耗时 (P50 / P95) | 耗时占比 | 工程诊断与选型结论 |
+| :--- | :--- | :---: | :---: | :--- |
+| **N1 · Query 拆解改写** (`35b-a3b`) | JSON `100%` · 意图 `100%` · `Hit@1` `56.7% → 63.3%` (+6.6%) · `Hit@5` **0 负漂移** | `5.33s` / `9.88s` | 26.7% | `35b-a3b` 极适合做改写节点；精简 Schema 可进一步降延迟 |
+| **N2 · Hybrid 混合召回** (ES+FAISS) | BM25 `73.3%` · Dense `86.7%` · 融合 `Hit@5 = 83.3%`（单轮 `100%` / 多轮 `70%`） | `0.63s` / `1.30s` | 2.8% | 全部 2 例检索漏召回在多轮，可下调多轮 BM25 权重 |
+| **N3 · 专业重排** (`gte-rerank-v2`) | 全量 `Hit@5` `83.3% → 90.0%` · 跨期 `80% → 100%` · **多轮 `Hit@1` `-30%`** | `0.88s` / `10.34s` | 8.1% | 单轮/跨期开启、多轮禁用走 Direct RRF；需 `2.5s` 超时熔断 |
+| **N4 · SAT-Graph 时态图谱** | 跨期风险检出 `70%`（7/10 含旧年份题）· `Hit@5` 维持 `86.7%` | **`1.0ms`** | **0.0%** | 零延迟开销；跨期《时间效力规定》可置顶至 Top-3 |
+| **N5 · DeepVerifier 核验** (`35b-a3b`) | 均值删噪 `4.27` 条 · Hop-2 救回 **`100%` (1/1)** · 多轮 `70% → 80%` | `3.23s` / `7.44s` | 14.9% | **`35b-a3b` 做核验性价比极高**；已增加简单法条 0ms 速查直通 |
+| **N6 · 受约束生成回答** (`35b-a3b`) | 盲审引用 **`93.3%`** · **幻觉率 `3.3%`** · 跨期 **`100%`** · 均分 `82.70` | `12.27s` / `18.40s` | **47.6%** | 4/6 未达优题在生成说理深度，**验证了主回答继续由 `qwen3.5-27b` 担当的分层路由优势** |
+
 ---
 
 ## 快速启动与回归测试
@@ -141,7 +162,7 @@ python scripts/index_sample.py
 python -m server.main
 ```
 
-健康检查：<http://127.0.0.1:8008/api/healthz> · OpenAPI 文档：<http://127.0.0.1:8008/docs>
+健康检查：<http://127.0.0.1:8008/api/healthz> · 15 工具目录：<http://127.0.0.1:8008/api/tools> · OpenAPI 文档：<http://127.0.0.1:8008/docs>
 
 ### 3. 离线图谱构建与自动化回归测试
 
@@ -174,9 +195,9 @@ node --test tests/test_api_client.cjs
 | `server/case_graph.py` | 723 份指导性/公报案例裁判规则图谱与对比式类案发现 |
 | `server/reranker.py` | 多后端重排器（`direct_rrf` / `dashscope_rerank (gte-rerank-v2)` / `local_cross_encoder`） |
 | `server/calculators.py` / `documents.py` / `artifacts.py` / `privacy.py` | 4 大确定性法律计算器、PDF/DOCX/图片解析与合同风控审阅、DOCX 交付物生成、深度 PII 脱敏网关 |
-| `web/index.html` / `styles.css` / `api-client.js` | 多轮对话与办案工作台、跨期预警卡、IRAC 矩阵、改写防漂移轨迹与 A/B 实验台 |
-| `scripts/` | 图谱构建、增量法规更新、无偏双盲黄金集构建、Rerank/漂移/端到端/类案全套评测脚本 |
-| `data/evaluation/` | 100+100 无偏双盲黄金集、30 题端到端盲审报告、50 题类案评测集与图谱统计 |
+| `web/index.html` / `styles.css` / `api-client.js` | 多轮对话与办案工作台、三档模式预设、双区记忆可视化、15 工具箱结构化卡片、跨期预警卡、IRAC 矩阵与 A/B 实验台 |
+| `scripts/` | 图谱构建、增量法规更新、无偏双盲黄金集构建、官方 LawBench/LexEval 复现与 6 节点分步诊断脚本 |
+| `data/evaluation/` | 100+100 无偏双盲黄金集、30 题端到端盲审、50 题类案评测、官方 LawBench/LexEval 复现及 6 节点诊断报告 |
 | `tests/` | 52 项 Python 回归测试 + 3 项前端 API 客户端 Node 测试 |
 
 ### 数据来源说明

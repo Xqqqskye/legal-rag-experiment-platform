@@ -1,0 +1,2669 @@
+{
+  "meta": {
+    "timestamp_utc": "2026-12-12T13:48:34.748558+00:00",
+    "model": "qwen3.5-35b-a3b",
+    "blind_judge": "deepseek-chat",
+    "total_cases": 30,
+    "wall_clock_sec": 187.5
+  },
+  "latency_breakdown_sec": {
+    "n1_query_understanding": 7.26,
+    "n2_hybrid_retrieval": 0.76,
+    "n3_rerank": 2.2,
+    "n4_sat_graph": 0.001,
+    "n5_deep_verifier": 4.05,
+    "n6_answer_generation": 12.94
+  },
+  "latency_share_pct": {
+    "n1_query_understanding": 26.7,
+    "n2_hybrid_retrieval": 2.8,
+    "n3_rerank": 8.1,
+    "n4_sat_graph": 0.0,
+    "n5_deep_verifier": 14.9,
+    "n6_answer_generation": 47.6
+  },
+  "node_summary": {
+    "n1_query_understanding": {
+      "json_valid_pct": 100.0,
+      "intent_acc_pct": 100.0,
+      "raw_hit1_pct": 56.7,
+      "after_rewrite_hit1_pct": 63.3,
+      "raw_hit5_pct": 80.0,
+      "after_rewrite_hit5_pct": 83.3,
+      "neg_drift_hit1_count": 3,
+      "pos_rescue_hit1_count": 5,
+      "neg_drift_hit5_count": 0,
+      "pos_rescue_hit5_count": 1,
+      "overreach_blocked_total": 0,
+      "p50_sec": 5.325,
+      "p95_sec": 9.878
+    },
+    "n2_hybrid_retrieval": {
+      "bm25_only_hit5_pct": 73.3,
+      "dense_only_hit5_pct": 86.7,
+      "hybrid_hit1_pct": 63.3,
+      "hybrid_hit5_pct": 83.3,
+      "hybrid_recall5_pct": 77.8,
+      "hybrid_mrr10": 0.7287,
+      "p50_sec": 0.626,
+      "p95_sec": 1.298
+    },
+    "n3_rerank_gte_v2": {
+      "hit1_pct": 56.7,
+      "hit5_pct": 90.0,
+      "recall5_pct": 82.7,
+      "rescued_hit1_count": 4,
+      "dropped_hit1_count": 6,
+      "dropped_hit5_count": 1,
+      "p50_sec": 0.881,
+      "p95_sec": 10.342
+    },
+    "n4_sat_graph": {
+      "pre_hit5_pct": 86.7,
+      "post_hit5_pct": 86.7,
+      "pre_recall5_pct": 79.3,
+      "post_recall5_pct": 79.3,
+      "graph_rescued_hit5_count": 0,
+      "temporal_10_risk_detected_pct": 70.0,
+      "p50_ms": 1.0
+    },
+    "n5_deep_verifier": {
+      "pre_hit5_pct": 86.7,
+      "post_hit5_pct": 86.7,
+      "post_recall5_pct": 77.0,
+      "false_rejected_gold_count": 1,
+      "hop2_triggered_count": 1,
+      "hop2_rescued_gold_count": 1,
+      "fast_path_count": 0,
+      "avg_verified_docs": 2.33,
+      "avg_rejected_noise": 4.27,
+      "p50_sec": 3.228,
+      "p95_sec": 7.441
+    },
+    "n6_answer_generation": {
+      "json_valid_pct": 100.0,
+      "det_gold_cite_pct": 20.0,
+      "judge_cite_pct": 93.3,
+      "hallucination_pct": 3.3,
+      "temporal_acc_pct": 100.0,
+      "overall_score_avg": 82.7,
+      "p50_sec": 12.267,
+      "p95_sec": 18.401
+    }
+  },
+  "slice_breakdown": {
+    "temporal_10": {
+      "n2_hit1": 50.0,
+      "n2_hit5": 80.0,
+      "n3_rerank_hit1": 60.0,
+      "n3_rerank_hit5": 100.0,
+      "n4_graph_hit5": 100.0,
+      "n5_dv_hit5": 90.0,
+      "n6_score": 81.1,
+      "n6_judge_cite": 90.0,
+      "n6_halluc": 0.0
+    },
+    "single_10": {
+      "n2_hit1": 70.0,
+      "n2_hit5": 100.0,
+      "n3_rerank_hit1": 70.0,
+      "n3_rerank_hit5": 90.0,
+      "n4_graph_hit5": 90.0,
+      "n5_dv_hit5": 90.0,
+      "n6_score": 86.7,
+      "n6_judge_cite": 100.0,
+      "n6_halluc": 0.0
+    },
+    "multi_10": {
+      "n2_hit1": 70.0,
+      "n2_hit5": 70.0,
+      "n3_rerank_hit1": 40.0,
+      "n3_rerank_hit5": 80.0,
+      "n4_graph_hit5": 70.0,
+      "n5_dv_hit5": 80.0,
+      "n6_score": 80.3,
+      "n6_judge_cite": 90.0,
+      "n6_halluc": 10.0
+    }
+  },
+  "error_attribution_funnel": {
+    "PASS": 24,
+    "N6_GENERATION_OR_REASONING": 4,
+    "N2_RETRIEVAL_MISS": 2
+  },
+  "cases": [
+    {
+      "id": "lexrag-469-t4",
+      "slice": "multi_10",
+      "question_preview": "前情咨询：我们小区私自安装电梯刷卡器，捆绑物业费，怎么办?；那公共设施可以修改吗？；如果他不改怎么办？\n当前追问：如果所有人都同意，这可以吗？",
+      "gold_labels": [
+        "《民法典》第278条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 5.169,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 0.0,
+          "raw_hit5": 1.0,
+          "after_rewrite_hit1": 1.0,
+          "after_rewrite_hit5": 1.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": true,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 1.298,
+          "bm25_hit5": 1.0,
+          "dense_hit5": 1.0,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0
+        },
+        "n3_rerank": {
+          "latency_sec": 10.305,
+          "ok": false,
+          "hit1": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 0.5,
+          "rescued_hit1": false,
+          "dropped_hit1": true,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.001,
+          "fact_date": null,
+          "has_cross_period_risk": false,
+          "alerts_count": 0,
+          "expanded_count": 1,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 1.0,
+          "post_recall5": 1.0,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 4.683,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 3,
+          "rejected_count": 4,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "post_recall5": 1.0,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "核心法条已核验：民法典 278 条与物业管理条例 11/12 条直接适用，确认了业主共同决定改建设施的法定表决比例要求。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 16.862,
+          "json_valid": true,
+          "det_gold_cite": false,
+          "cited_count": 0,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 88,
+          "brief_reason": "准确引用民法典278条表决规则，区分改建与一般利用门槛，结论正确。"
+        }
+      },
+      "root_cause": "PASS",
+      "total_pipeline_sec": 38.32
+    },
+    {
+      "id": "lexrag-471-t5",
+      "slice": "multi_10",
+      "question_preview": "前情咨询：如果没有合同，是不是肯定输了？；一般要多久时间才能解决？；如果单位不执行怎么办？\n当前追问：如果超期不给钱怎么办？",
+      "gold_labels": [
+        "《劳动合同法》第85条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 4.827,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 0.0,
+          "raw_hit5": 1.0,
+          "after_rewrite_hit1": 1.0,
+          "after_rewrite_hit5": 1.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": true,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 1.197,
+          "bm25_hit5": 1.0,
+          "dense_hit5": 1.0,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0
+        },
+        "n3_rerank": {
+          "latency_sec": 2.978,
+          "ok": true,
+          "hit1": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 0.5,
+          "rescued_hit1": false,
+          "dropped_hit1": true,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.0,
+          "fact_date": null,
+          "has_cross_period_risk": false,
+          "alerts_count": 0,
+          "expanded_count": 2,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 1.0,
+          "post_recall5": 1.0,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 18.692,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 5,
+          "rejected_count": 2,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "post_recall5": 1.0,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "法条 1-5 准确对应欠薪及逾期赔偿、支付令与执行程序；剔除竞业限制与解约条款。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 12.634,
+          "json_valid": true,
+          "det_gold_cite": false,
+          "cited_count": 0,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 82,
+          "brief_reason": "回答准确涵盖行政投诉、支付令、仲裁诉讼及强制执行，实质契合劳动合同法第85条，但未明确引用条号。"
+        }
+      },
+      "root_cause": "PASS",
+      "total_pipeline_sec": 40.33
+    },
+    {
+      "id": "lexrag-515-t5",
+      "slice": "multi_10",
+      "question_preview": "前情咨询：如果这个公司让我还钱怎么办？；如果美容公司和贷款公司串通的怎么办？；我来证明这些内容吗？\n当前追问：如果合同是假的，我可以怎么样？",
+      "gold_labels": [
+        "《民法典》第146条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 8.134,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 0.0,
+          "raw_hit5": 0.0,
+          "after_rewrite_hit1": 0.0,
+          "after_rewrite_hit5": 0.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": false,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 0.664,
+          "bm25_hit5": 0.0,
+          "dense_hit5": 0.0,
+          "hit1": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr10": 0.0
+        },
+        "n3_rerank": {
+          "latency_sec": 0.948,
+          "ok": true,
+          "hit1": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr10": 0.0,
+          "rescued_hit1": false,
+          "dropped_hit1": false,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.001,
+          "fact_date": null,
+          "has_cross_period_risk": false,
+          "alerts_count": 0,
+          "expanded_count": 2,
+          "pre_hit5": 0.0,
+          "post_hit5": 0.0,
+          "pre_recall5": 0.0,
+          "post_recall5": 0.0,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 2.615,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 2,
+          "rejected_count": 5,
+          "pre_hit5": 0.0,
+          "post_hit5": 1.0,
+          "post_recall5": 1.0,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": true,
+          "hop1_verdict": "民法典第154条与146条直接适用恶意串通及虚假意思表示导致合同无效的情形。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 12.267,
+          "json_valid": true,
+          "det_gold_cite": false,
+          "cited_count": 0,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 85,
+          "brief_reason": "结论正确，隐含适用民法典146条，举证责任分配合理，但未明示条号。"
+        }
+      },
+      "root_cause": "PASS",
+      "total_pipeline_sec": 24.63
+    },
+    {
+      "id": "lexrag-539-t2",
+      "slice": "multi_10",
+      "question_preview": "前情咨询：我和几位工友在郑州市，跟滑县的小老板C干了￣年的外墙保温的工程。\n当前追问：他不给钱，我也怀疑他会跑怎么办？",
+      "gold_labels": [
+        "《民事诉讼法》第103条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 6.341,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 0.0,
+          "raw_hit5": 0.0,
+          "after_rewrite_hit1": 0.0,
+          "after_rewrite_hit5": 0.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": false,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 1.366,
+          "bm25_hit5": 0.0,
+          "dense_hit5": 0.0,
+          "hit1": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr10": 0.0
+        },
+        "n3_rerank": {
+          "latency_sec": 7.046,
+          "ok": true,
+          "hit1": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr10": 0.0,
+          "rescued_hit1": false,
+          "dropped_hit1": false,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.0,
+          "fact_date": null,
+          "has_cross_period_risk": false,
+          "alerts_count": 0,
+          "expanded_count": 0,
+          "pre_hit5": 0.0,
+          "post_hit5": 0.0,
+          "pre_recall5": 0.0,
+          "post_recall5": 0.0,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 3.173,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 3,
+          "rejected_count": 2,
+          "pre_hit5": 0.0,
+          "post_hit5": 0.0,
+          "post_recall5": 0.0,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "确认适用欠薪应急垫付、财产保全及行政移送刑责条款；剔除建设单位责任及中小企业法条。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 18.754,
+          "json_valid": true,
+          "det_gold_cite": false,
+          "cited_count": 0,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 72,
+          "brief_reason": "回答未直接引用民诉法第103条，但提及财产保全实质对应，结论方向正确，实务建议较笼统。"
+        }
+      },
+      "root_cause": "N2_RETRIEVAL_MISS",
+      "total_pipeline_sec": 36.68
+    },
+    {
+      "id": "lexrag-595-t3",
+      "slice": "multi_10",
+      "question_preview": "前情咨询：苹果8p手机在出租车上丢失。现在一些证据指向司机才是最大嫌疑人。；我是否可以请人民法院帮调取证据？\n当前追问：我的近亲属是否可以代为告诉？",
+      "gold_labels": [
+        "《最高人民法院关于适用《刑事诉讼法》的解释》第317条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 4.588,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 1.0,
+          "raw_hit5": 1.0,
+          "after_rewrite_hit1": 1.0,
+          "after_rewrite_hit5": 1.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": false,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 0.962,
+          "bm25_hit5": 1.0,
+          "dense_hit5": 1.0,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0
+        },
+        "n3_rerank": {
+          "latency_sec": 10.355,
+          "ok": false,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0,
+          "rescued_hit1": false,
+          "dropped_hit1": false,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.0,
+          "fact_date": null,
+          "has_cross_period_risk": false,
+          "alerts_count": 0,
+          "expanded_count": 0,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 1.0,
+          "post_recall5": 1.0,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 3.228,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 2,
+          "rejected_count": 3,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "post_recall5": 1.0,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "法条1、2准确规定近亲属代为告诉条件；但本案可能属公诉案件，需先确认是否满足自诉前提。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 13.12,
+          "json_valid": true,
+          "det_gold_cite": false,
+          "cited_count": 0,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 85,
+          "brief_reason": "结论正确区分自诉与公诉，隐含刑诉法解释317条精神，未编造条文，实务指引清晰。"
+        }
+      },
+      "root_cause": "PASS",
+      "total_pipeline_sec": 32.25
+    },
+    {
+      "id": "lexrag-612-t5",
+      "slice": "multi_10",
+      "question_preview": "前情咨询：到期未还款我是否可以主张逾期利息？；利息高于法律规定利息，是否合法？；是否可以申请借款展期\n当前追问：借款人提前还款，利息如何计算？",
+      "gold_labels": [
+        "《民法典》第677条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 5.487,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 1.0,
+          "raw_hit5": 1.0,
+          "after_rewrite_hit1": 1.0,
+          "after_rewrite_hit5": 1.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": false,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 0.884,
+          "bm25_hit5": 1.0,
+          "dense_hit5": 1.0,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0
+        },
+        "n3_rerank": {
+          "latency_sec": 0.877,
+          "ok": true,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0,
+          "rescued_hit1": false,
+          "dropped_hit1": false,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.0,
+          "fact_date": null,
+          "has_cross_period_risk": false,
+          "alerts_count": 0,
+          "expanded_count": 1,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 1.0,
+          "post_recall5": 1.0,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 6.38,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 2,
+          "rejected_count": 4,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "post_recall5": 1.0,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "法条 1、2 直接对应提前还款利息计算，准确有效；其余法条属逾期或本金扣除等无关情形，已剔除。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 12.888,
+          "json_valid": true,
+          "det_gold_cite": false,
+          "cited_count": 0,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 88,
+          "brief_reason": "结论正确，实质契合民法典第677条，但未明示条号，约定优先表述准确。"
+        }
+      },
+      "root_cause": "PASS",
+      "total_pipeline_sec": 26.52
+    },
+    {
+      "id": "lexrag-684-t5",
+      "slice": "multi_10",
+      "question_preview": "前情咨询：如果老师因为学生不参加补课而对其有偏见，是否违反法律？；如果老师除了要求补课费，还强制学生购买指定的课外辅导材料，是否违反法律？；如果老师要求补课、购买指定课外辅导材料的行为，是学校决定的，学校需承担什么责任？\n当前追问：如果老师",
+      "gold_labels": [
+        "《教育法》第43条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 5.325,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 0.0,
+          "raw_hit5": 0.0,
+          "after_rewrite_hit1": 0.0,
+          "after_rewrite_hit5": 0.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": false,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 0.907,
+          "bm25_hit5": 0.0,
+          "dense_hit5": 0.0,
+          "hit1": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr10": 0.1111
+        },
+        "n3_rerank": {
+          "latency_sec": 1.038,
+          "ok": true,
+          "hit1": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 0.5,
+          "rescued_hit1": false,
+          "dropped_hit1": false,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.001,
+          "fact_date": null,
+          "has_cross_period_risk": false,
+          "alerts_count": 0,
+          "expanded_count": 0,
+          "pre_hit5": 0.0,
+          "post_hit5": 0.0,
+          "pre_recall5": 0.0,
+          "post_recall5": 0.0,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 2.949,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 2,
+          "rejected_count": 3,
+          "pre_hit5": 0.0,
+          "post_hit5": 0.0,
+          "post_recall5": 0.0,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "法条1和3直接禁止强制推销及有偿补课，是维权核心依据；法条2仅规范教师申诉权，不直接适用本案维权。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 14.298,
+          "json_valid": true,
+          "det_gold_cite": false,
+          "cited_count": 2,
+          "judge_citation_correct": false,
+          "has_hallucination": true,
+          "temporal_accuracy_ok": true,
+          "overall_score": 45,
+          "brief_reason": "未引核心法条《教育法》第43条，错引未保法第38条及义务教育法第56条内容，存在条文错配。"
+        }
+      },
+      "root_cause": "N2_RETRIEVAL_MISS",
+      "total_pipeline_sec": 24.52
+    },
+    {
+      "id": "lexrag-702-t4",
+      "slice": "multi_10",
+      "question_preview": "前情咨询：我在足疗店上班不小心导致客人严重烫伤，客人在医院治疗我需要承担责任吗?；如果客人在治疗过程中有不当行为导致烫伤加重，我还需要承担责任吗？；我需要赔偿该客人多少钱？\n当前追问：我需要采取何种方式支付上述赔偿费用？",
+      "gold_labels": [
+        "《民法典》第1187条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 42.456,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 1.0,
+          "raw_hit5": 1.0,
+          "after_rewrite_hit1": 1.0,
+          "after_rewrite_hit5": 1.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": false,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 1.194,
+          "bm25_hit5": 1.0,
+          "dense_hit5": 1.0,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0
+        },
+        "n3_rerank": {
+          "latency_sec": 2.424,
+          "ok": true,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0,
+          "rescued_hit1": false,
+          "dropped_hit1": false,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.0,
+          "fact_date": null,
+          "has_cross_period_risk": false,
+          "alerts_count": 0,
+          "expanded_count": 0,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 1.0,
+          "post_recall5": 1.0,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 3.369,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 1,
+          "rejected_count": 4,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "post_recall5": 1.0,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "法条 1 直接规定赔偿支付方式，其余法条涉及医疗定性、工伤或责任主体，与当前支付问题无关。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 11.452,
+          "json_valid": true,
+          "det_gold_cite": true,
+          "cited_count": 1,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 88,
+          "brief_reason": "准确引用民法典1187条支付方式规则，并提示职务行为支付主体，结论正确可操作。"
+        }
+      },
+      "root_cause": "PASS",
+      "total_pipeline_sec": 60.9
+    },
+    {
+      "id": "lexrag-759-t4",
+      "slice": "multi_10",
+      "question_preview": "前情咨询：骗三千、然后有返一千因该什么定罪法、会判什么罪?；返还部分钱是否会减轻处罚？；如果对方认罪，是否会影响判刑？\n当前追问：取得原谅呢？",
+      "gold_labels": [
+        "《最高人民法院、最高人民检察院关于办理诈骗刑事案件具体应用法律若干问题的解释》第3条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 8.821,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 1.0,
+          "raw_hit5": 1.0,
+          "after_rewrite_hit1": 1.0,
+          "after_rewrite_hit5": 1.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": false,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 1.273,
+          "bm25_hit5": 1.0,
+          "dense_hit5": 1.0,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0
+        },
+        "n3_rerank": {
+          "latency_sec": 1.482,
+          "ok": true,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0,
+          "rescued_hit1": false,
+          "dropped_hit1": false,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.0,
+          "fact_date": null,
+          "has_cross_period_risk": false,
+          "alerts_count": 0,
+          "expanded_count": 0,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 1.0,
+          "post_recall5": 1.0,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 2.5,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 1,
+          "rejected_count": 4,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "post_recall5": 1.0,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "法条 1 准确对应诈骗罪中被害人谅解作为从宽情节的规定；其余法条罪名或适用情形不符。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 15.156,
+          "json_valid": true,
+          "det_gold_cite": false,
+          "cited_count": 0,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 82,
+          "brief_reason": "回答准确指出谅解为酌定从轻情节，结合退赔与认罪综合判断，符合司法解释第3条精神，但未明确引用条号。"
+        }
+      },
+      "root_cause": "PASS",
+      "total_pipeline_sec": 29.23
+    },
+    {
+      "id": "lexrag-797-t4",
+      "slice": "multi_10",
+      "question_preview": "前情咨询：离婚协议要如何写，一个女儿，没有财产。；如果我和他协议不成，法院会如何判断女儿的抚养权？；如果我抚养女儿，对方会给多少钱？\n当前追问：抚养费会给多久？",
+      "gold_labels": [
+        "《最高人民法院关于适用《民法典》婚姻家庭编的解释（一）》第53条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 6.193,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 0.0,
+          "raw_hit5": 0.0,
+          "after_rewrite_hit1": 1.0,
+          "after_rewrite_hit5": 1.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": true,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": true
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 0.465,
+          "bm25_hit5": 0.0,
+          "dense_hit5": 1.0,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0
+        },
+        "n3_rerank": {
+          "latency_sec": 10.342,
+          "ok": false,
+          "hit1": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 0.25,
+          "rescued_hit1": false,
+          "dropped_hit1": true,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.0,
+          "fact_date": null,
+          "has_cross_period_risk": false,
+          "alerts_count": 0,
+          "expanded_count": 2,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 1.0,
+          "post_recall5": 1.0,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 5.549,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 2,
+          "rejected_count": 6,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "post_recall5": 1.0,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "法条 1、2 直接回应抚养费期限与支付原则，准确适用；其余法条涉及探望、起诉或抚养义务基础，非当前“给付多久”之直接依据。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 9.723,
+          "json_valid": true,
+          "det_gold_cite": false,
+          "cited_count": 0,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 88,
+          "brief_reason": "结论正确，实质符合解释一第53条，未编造条号，但未明示条号且表述略简。"
+        }
+      },
+      "root_cause": "PASS",
+      "total_pipeline_sec": 32.27
+    },
+    {
+      "id": "stard-1084",
+      "slice": "single_10",
+      "question_preview": "偷了别人东西会被抓起来判刑吗？",
+      "gold_labels": [
+        "《刑法》第264条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 4.534,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 0.0,
+          "raw_hit5": 1.0,
+          "after_rewrite_hit1": 1.0,
+          "after_rewrite_hit5": 1.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": true,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 0.507,
+          "bm25_hit5": 1.0,
+          "dense_hit5": 1.0,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0
+        },
+        "n3_rerank": {
+          "latency_sec": 0.852,
+          "ok": true,
+          "hit1": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 0.3333,
+          "rescued_hit1": false,
+          "dropped_hit1": true,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.001,
+          "fact_date": null,
+          "has_cross_period_risk": false,
+          "alerts_count": 0,
+          "expanded_count": 0,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 1.0,
+          "post_recall5": 1.0,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 3.485,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 3,
+          "rejected_count": 2,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "post_recall5": 1.0,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "刑法第264条确立盗窃罪及刑罚，解释第1、3、5条细化入罪标准，核心法条已核验通过。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 13.359,
+          "json_valid": true,
+          "det_gold_cite": false,
+          "cited_count": 0,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 88,
+          "brief_reason": "准确概括盗窃罪入罪情形与治安处罚界限，实质对应刑法第264条，无编造或时效错误。"
+        }
+      },
+      "root_cause": "PASS",
+      "total_pipeline_sec": 22.74
+    },
+    {
+      "id": "stard-1107",
+      "slice": "single_10",
+      "question_preview": "盗刷他人信用卡构成犯罪吗？",
+      "gold_labels": [
+        "《刑法》第196条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 3.782,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 1.0,
+          "raw_hit5": 1.0,
+          "after_rewrite_hit1": 1.0,
+          "after_rewrite_hit5": 1.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": false,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 0.538,
+          "bm25_hit5": 1.0,
+          "dense_hit5": 1.0,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0
+        },
+        "n3_rerank": {
+          "latency_sec": 1.583,
+          "ok": true,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0,
+          "rescued_hit1": false,
+          "dropped_hit1": false,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.001,
+          "fact_date": null,
+          "has_cross_period_risk": false,
+          "alerts_count": 0,
+          "expanded_count": 2,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 1.0,
+          "post_recall5": 1.0,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 3.361,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 2,
+          "rejected_count": 6,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "post_recall5": 1.0,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "召回法条准确覆盖盗窃与信用卡诈骗情形，剔除无关罪名，建议结合具体手段区分定性。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 10.954,
+          "json_valid": true,
+          "det_gold_cite": false,
+          "cited_count": 2,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 92,
+          "brief_reason": "准确区分盗窃与信用卡诈骗，引用196条及264条正确，结论与实务一致。"
+        }
+      },
+      "root_cause": "PASS",
+      "total_pipeline_sec": 20.22
+    },
+    {
+      "id": "stard-122",
+      "slice": "single_10",
+      "question_preview": "在微信群中辱骂别人，是否侵犯对方的名誉权？",
+      "gold_labels": [
+        "《民法典》第1024条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 4.039,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 1.0,
+          "raw_hit5": 1.0,
+          "after_rewrite_hit1": 0.0,
+          "after_rewrite_hit5": 1.0,
+          "neg_drift_hit1": true,
+          "pos_rescue_hit1": false,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 0.549,
+          "bm25_hit5": 1.0,
+          "dense_hit5": 1.0,
+          "hit1": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 0.5
+        },
+        "n3_rerank": {
+          "latency_sec": 0.829,
+          "ok": true,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0,
+          "rescued_hit1": true,
+          "dropped_hit1": false,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.0,
+          "fact_date": null,
+          "has_cross_period_risk": false,
+          "alerts_count": 0,
+          "expanded_count": 0,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 1.0,
+          "post_recall5": 1.0,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 3.14,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 1,
+          "rejected_count": 4,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "post_recall5": 1.0,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "第 1 条直接确立名誉权保护及禁止侮辱规则，完全适用；其余条款针对特定场景或媒体责任，非本案核心依据。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 11.727,
+          "json_valid": true,
+          "det_gold_cite": true,
+          "cited_count": 1,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 82,
+          "brief_reason": "结论正确，隐含适用民法典1024条，但未明示条号且分析较简略。"
+        }
+      },
+      "root_cause": "PASS",
+      "total_pipeline_sec": 20.28
+    },
+    {
+      "id": "stard-1244",
+      "slice": "single_10",
+      "question_preview": "有一定功能与造型的儿童椅可以得到著作权法保护吗？",
+      "gold_labels": [
+        "《著作权法》第3条",
+        "《著作权法实施条例》第4条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 4.244,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 1.0,
+          "raw_hit5": 1.0,
+          "after_rewrite_hit1": 0.0,
+          "after_rewrite_hit5": 1.0,
+          "neg_drift_hit1": true,
+          "pos_rescue_hit1": false,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 0.454,
+          "bm25_hit5": 1.0,
+          "dense_hit5": 1.0,
+          "hit1": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 0.5
+        },
+        "n3_rerank": {
+          "latency_sec": 0.858,
+          "ok": true,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0,
+          "rescued_hit1": true,
+          "dropped_hit1": false,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.0,
+          "fact_date": null,
+          "has_cross_period_risk": false,
+          "alerts_count": 0,
+          "expanded_count": 0,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 1.0,
+          "post_recall5": 1.0,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 2.861,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 2,
+          "rejected_count": 3,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "post_recall5": 0.5,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "第 1、2 条直接界定作品定义及构成要件，是判定儿童椅造型能否获保护的核心依据；其余条文无关。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 11.848,
+          "json_valid": true,
+          "det_gold_cite": false,
+          "cited_count": 0,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 82,
+          "brief_reason": "结论正确，区分功能与艺术可分离性，但未明确引用具体法条条号，说理略简。"
+        }
+      },
+      "root_cause": "PASS",
+      "total_pipeline_sec": 20.27
+    },
+    {
+      "id": "stard-303",
+      "slice": "single_10",
+      "question_preview": "同一债务上有多个保证人，履行保证义务的保证人是否可以向其他未履行保证义务的保证人追偿？",
+      "gold_labels": [
+        "《最高人民法院关于适用《民法典》有关担保制度的解释》第13条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 4.936,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 0.0,
+          "raw_hit5": 1.0,
+          "after_rewrite_hit1": 1.0,
+          "after_rewrite_hit5": 1.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": true,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 0.447,
+          "bm25_hit5": 1.0,
+          "dense_hit5": 1.0,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0
+        },
+        "n3_rerank": {
+          "latency_sec": 0.874,
+          "ok": true,
+          "hit1": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr10": 0.0,
+          "rescued_hit1": false,
+          "dropped_hit1": true,
+          "dropped_hit5": true
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.001,
+          "fact_date": null,
+          "has_cross_period_risk": false,
+          "alerts_count": 0,
+          "expanded_count": 0,
+          "pre_hit5": 0.0,
+          "post_hit5": 0.0,
+          "pre_recall5": 0.0,
+          "post_recall5": 0.0,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 2.751,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 2,
+          "rejected_count": 3,
+          "pre_hit5": 0.0,
+          "post_hit5": 0.0,
+          "post_recall5": 0.0,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "依据民法典第 178 条及 519 条，连带责任人超额承担责任后可向其他连带责任人追偿。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 11.722,
+          "json_valid": true,
+          "det_gold_cite": false,
+          "cited_count": 0,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 85,
+          "brief_reason": "结论正确区分连带与按份共同保证，实质契合担保解释第13条，但未明示条号且论证略简。"
+        }
+      },
+      "root_cause": "PASS",
+      "total_pipeline_sec": 20.73
+    },
+    {
+      "id": "stard-534",
+      "slice": "single_10",
+      "question_preview": "什么情况下注册商标会被宣告无效？",
+      "gold_labels": [
+        "《商标法》第44条",
+        "《商标法》第45条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 3.847,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 1.0,
+          "raw_hit5": 1.0,
+          "after_rewrite_hit1": 1.0,
+          "after_rewrite_hit5": 1.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": false,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 0.666,
+          "bm25_hit5": 1.0,
+          "dense_hit5": 1.0,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0
+        },
+        "n3_rerank": {
+          "latency_sec": 0.907,
+          "ok": true,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0,
+          "rescued_hit1": false,
+          "dropped_hit1": false,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.001,
+          "fact_date": null,
+          "has_cross_period_risk": false,
+          "alerts_count": 0,
+          "expanded_count": 2,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 1.0,
+          "post_recall5": 1.0,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 3.101,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 2,
+          "rejected_count": 5,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "post_recall5": 1.0,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "精准锁定第 44、45 条作为直接依据，剔除程序性条款及具体构成要件引用条文。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 18.401,
+          "json_valid": true,
+          "det_gold_cite": false,
+          "cited_count": 0,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 88,
+          "brief_reason": "准确对应商标法第44、45条，区分绝对/相对理由及五年时限，结论正确。"
+        }
+      },
+      "root_cause": "PASS",
+      "total_pipeline_sec": 26.92
+    },
+    {
+      "id": "stard-628",
+      "slice": "single_10",
+      "question_preview": "发包人未取得建设工程规划许可证等规划审批手续，建设工程施工合同是否有效？",
+      "gold_labels": [
+        "《最高人民法院关于审理建设工程施工合同纠纷案件适用法律问题的解释（一）》第3条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 4.417,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 1.0,
+          "raw_hit5": 1.0,
+          "after_rewrite_hit1": 1.0,
+          "after_rewrite_hit5": 1.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": false,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 0.533,
+          "bm25_hit5": 1.0,
+          "dense_hit5": 1.0,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0
+        },
+        "n3_rerank": {
+          "latency_sec": 0.947,
+          "ok": true,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0,
+          "rescued_hit1": false,
+          "dropped_hit1": false,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.001,
+          "fact_date": null,
+          "has_cross_period_risk": false,
+          "alerts_count": 0,
+          "expanded_count": 2,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 1.0,
+          "post_recall5": 1.0,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 2.586,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 2,
+          "rejected_count": 5,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "post_recall5": 1.0,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "司法解释一第三条直接规定无证施工合同原则上无效，但起诉前补正除外；民法典第一百五十三条为效力判定依据。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 8.402,
+          "json_valid": true,
+          "det_gold_cite": true,
+          "cited_count": 1,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 92,
+          "brief_reason": "结论与《建工解释一》第3条一致，涵盖无效、补正有效及恶意抗辩例外，引用准确。"
+        }
+      },
+      "root_cause": "PASS",
+      "total_pipeline_sec": 16.89
+    },
+    {
+      "id": "stard-746",
+      "slice": "single_10",
+      "question_preview": "抵押人将抵押动产转让，是否影响抵押权人行使抵押权？",
+      "gold_labels": [
+        "《民法典》第403条",
+        "《民法典》第404条",
+        "《民法典》第406条",
+        "《最高人民法院关于适用《民法典》有关担保制度的解释》第54条",
+        "《最高人民法院关于适用《民法典》有关担保制度的解释》第56条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 4.554,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 1.0,
+          "raw_hit5": 1.0,
+          "after_rewrite_hit1": 1.0,
+          "after_rewrite_hit5": 1.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": false,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 0.539,
+          "bm25_hit5": 1.0,
+          "dense_hit5": 1.0,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 0.6,
+          "mrr10": 1.0
+        },
+        "n3_rerank": {
+          "latency_sec": 0.784,
+          "ok": true,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 0.8,
+          "mrr10": 1.0,
+          "rescued_hit1": false,
+          "dropped_hit1": false,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.0,
+          "fact_date": null,
+          "has_cross_period_risk": false,
+          "alerts_count": 0,
+          "expanded_count": 0,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 0.8,
+          "post_recall5": 0.8,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 2.753,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 3,
+          "rejected_count": 2,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "post_recall5": 0.6,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "核心法条为民法典 406 条确立“带押转让”原则，辅以 403、404 条界定对抗效力与例外情形。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 11.197,
+          "json_valid": true,
+          "det_gold_cite": false,
+          "cited_count": 0,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 88,
+          "brief_reason": "结论正确，涵盖追及效力及未登记、正常经营买受人例外，法条适用准确。"
+        }
+      },
+      "root_cause": "PASS",
+      "total_pipeline_sec": 19.83
+    },
+    {
+      "id": "stard-884",
+      "slice": "single_10",
+      "question_preview": "法院审判未成年人时候会有别人旁听吗，社会上会不会有人知道",
+      "gold_labels": [
+        "《刑事诉讼法》第285条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 3.723,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 0.0,
+          "raw_hit5": 1.0,
+          "after_rewrite_hit1": 0.0,
+          "after_rewrite_hit5": 1.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": false,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 0.974,
+          "bm25_hit5": 0.0,
+          "dense_hit5": 1.0,
+          "hit1": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 0.25
+        },
+        "n3_rerank": {
+          "latency_sec": 1.003,
+          "ok": true,
+          "hit1": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 0.5,
+          "rescued_hit1": false,
+          "dropped_hit1": false,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.001,
+          "fact_date": null,
+          "has_cross_period_risk": false,
+          "alerts_count": 0,
+          "expanded_count": 0,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 1.0,
+          "post_recall5": 1.0,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 2.419,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 4,
+          "rejected_count": 1,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "post_recall5": 1.0,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "法条准确覆盖不公开审理、宣判公开限制及隐私保护规定，排除无关证人保护条款。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 11.337,
+          "json_valid": true,
+          "det_gold_cite": false,
+          "cited_count": 0,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 92,
+          "brief_reason": "准确适用刑诉法第285条不公开审理规则，结论正确，实务表述清晰。"
+        }
+      },
+      "root_cause": "PASS",
+      "total_pipeline_sec": 19.46
+    },
+    {
+      "id": "stard-940",
+      "slice": "single_10",
+      "question_preview": "如果没有书面借款合同、聊天记录、借据等凭证，仅有转账记录，要求对方还钱的主张可以得到法院支持吗？",
+      "gold_labels": [
+        "《最高人民法院关于审理民间借贷案件适用法律若干问题的规定》第2条",
+        "《最高人民法院关于审理民间借贷案件适用法律若干问题的规定》第16条",
+        "《最高人民法院关于适用《民事诉讼法》的解释》第91条",
+        "《最高人民法院关于民事诉讼证据的若干规定》第3条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 5.878,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 1.0,
+          "raw_hit5": 1.0,
+          "after_rewrite_hit1": 1.0,
+          "after_rewrite_hit5": 1.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": false,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 0.571,
+          "bm25_hit5": 1.0,
+          "dense_hit5": 1.0,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 0.25,
+          "mrr10": 1.0
+        },
+        "n3_rerank": {
+          "latency_sec": 0.881,
+          "ok": true,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 0.5,
+          "mrr10": 1.0,
+          "rescued_hit1": false,
+          "dropped_hit1": false,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.016,
+          "fact_date": null,
+          "has_cross_period_risk": false,
+          "alerts_count": 0,
+          "expanded_count": 1,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 0.5,
+          "post_recall5": 0.5,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 3.653,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 2,
+          "rejected_count": 4,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "post_recall5": 0.5,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "第 16 条直接适用：仅凭转账凭证起诉，被告抗辩非借款时需由被告举证，否则原告仍须证明借贷关系成立；第 3 条为一般性起诉证据要求。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 17.364,
+          "json_valid": true,
+          "det_gold_cite": false,
+          "cited_count": 0,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 78,
+          "brief_reason": "结论正确，举证责任分配准确，但未明确引用具体法条条号，说理略简。"
+        }
+      },
+      "root_cause": "N6_GENERATION_OR_REASONING",
+      "total_pipeline_sec": 28.36
+    },
+    {
+      "id": "temporal-01",
+      "slice": "temporal_10",
+      "question_preview": "我在2019年给朋友借款签了保证合同，但合同里没有约定保证方式，现在债权人起诉我，我是承担一般保证还是连带责任保证？",
+      "gold_labels": [
+        "《民法典》第686条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 8.452,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 1.0,
+          "raw_hit5": 1.0,
+          "after_rewrite_hit1": 1.0,
+          "after_rewrite_hit5": 1.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": false,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 0.828,
+          "bm25_hit5": 1.0,
+          "dense_hit5": 1.0,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0
+        },
+        "n3_rerank": {
+          "latency_sec": 0.822,
+          "ok": true,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0,
+          "rescued_hit1": false,
+          "dropped_hit1": false,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.001,
+          "fact_date": "2019-06-30",
+          "has_cross_period_risk": true,
+          "alerts_count": 5,
+          "expanded_count": 1,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 1.0,
+          "post_recall5": 1.0,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 7.441,
+          "fast_path_verified": false,
+          "re_explored": true,
+          "verified_count": 1,
+          "rejected_count": 11,
+          "pre_hit5": 1.0,
+          "post_hit5": 0.0,
+          "post_recall5": 0.0,
+          "false_rejected_gold": true,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "行为时点适用旧法，未约定通常推定为连带责任，需检索担保法具体条文确认。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 12.897,
+          "json_valid": true,
+          "det_gold_cite": false,
+          "cited_count": 2,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 88,
+          "brief_reason": "正确适用担保法第19条及时间效力规则，结论准确，但未引民法典第686条作对比略欠完整。"
+        }
+      },
+      "root_cause": "PASS",
+      "total_pipeline_sec": 30.44
+    },
+    {
+      "id": "temporal-02",
+      "slice": "temporal_10",
+      "question_preview": "我们公司是2022年5月设立的有限责任公司，章程约定2040年实缴注册资本，现在新公司法生效了，我们必须5年内缴足吗？",
+      "gold_labels": [
+        "《公司法》第47条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 9.022,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 1.0,
+          "raw_hit5": 1.0,
+          "after_rewrite_hit1": 1.0,
+          "after_rewrite_hit5": 1.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": false,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 0.947,
+          "bm25_hit5": 1.0,
+          "dense_hit5": 1.0,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0
+        },
+        "n3_rerank": {
+          "latency_sec": 0.859,
+          "ok": true,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0,
+          "rescued_hit1": false,
+          "dropped_hit1": false,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.001,
+          "fact_date": "2022-05-01",
+          "has_cross_period_risk": true,
+          "alerts_count": 5,
+          "expanded_count": 2,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 1.0,
+          "post_recall5": 1.0,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 3.442,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 2,
+          "rejected_count": 5,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "post_recall5": 1.0,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "核心法条已锁定：新法第 47 条确立 5 年期限，但必须结合司法解释第 1 条审查对 2022 年设立公司的溯及力。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 12.733,
+          "json_valid": true,
+          "det_gold_cite": true,
+          "cited_count": 2,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 72,
+          "brief_reason": "引用第47条正确，时间效力分析合理但未明确国务院过渡规则，结论偏保守。"
+        }
+      },
+      "root_cause": "N6_GENERATION_OR_REASONING",
+      "total_pipeline_sec": 27.0
+    },
+    {
+      "id": "temporal-03",
+      "slice": "temporal_10",
+      "question_preview": "我在2023年3月把未届出资期限的股权转让给了别人，现在公司欠债还不上，债权人能按新公司法要求我承担补充责任吗？",
+      "gold_labels": [
+        "《公司法》第88条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 9.867,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 1.0,
+          "raw_hit5": 1.0,
+          "after_rewrite_hit1": 1.0,
+          "after_rewrite_hit5": 1.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": false,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 0.626,
+          "bm25_hit5": 1.0,
+          "dense_hit5": 1.0,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0
+        },
+        "n3_rerank": {
+          "latency_sec": 0.872,
+          "ok": true,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0,
+          "rescued_hit1": false,
+          "dropped_hit1": false,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.001,
+          "fact_date": "2023-03-01",
+          "has_cross_period_risk": true,
+          "alerts_count": 2,
+          "expanded_count": 3,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 1.0,
+          "post_recall5": 1.0,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 3.65,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 3,
+          "rejected_count": 6,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "post_recall5": 1.0,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "确认适用新法第88条及时间效力规定第四条，旧法司法解释第十八条作为参照，剔除无关名义股东及加速到期条款。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 17.459,
+          "json_valid": true,
+          "det_gold_cite": true,
+          "cited_count": 2,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 72,
+          "brief_reason": "正确引用第88条及时间效力规定，但未明确2023年转让不适用新法第88条的结论，略显模糊。"
+        }
+      },
+      "root_cause": "N6_GENERATION_OR_REASONING",
+      "total_pipeline_sec": 32.48
+    },
+    {
+      "id": "temporal-04",
+      "slice": "temporal_10",
+      "question_preview": "我在2018年6月签订的房屋租赁合同发生违约纠纷，一直持续到2022年才起诉，应当适用旧合同法还是民法典？",
+      "gold_labels": [
+        "《民法典》第577条",
+        "《最高人民法院关于适用《民法典》时间效力的若干规定》第1条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 9.878,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 0.0,
+          "raw_hit5": 0.0,
+          "after_rewrite_hit1": 0.0,
+          "after_rewrite_hit5": 0.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": false,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 0.739,
+          "bm25_hit5": 0.0,
+          "dense_hit5": 1.0,
+          "hit1": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr10": 0.1667
+        },
+        "n3_rerank": {
+          "latency_sec": 0.859,
+          "ok": true,
+          "hit1": 0.0,
+          "hit5": 1.0,
+          "recall5": 0.5,
+          "mrr10": 0.3333,
+          "rescued_hit1": false,
+          "dropped_hit1": false,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.001,
+          "fact_date": "2018-06-01",
+          "has_cross_period_risk": true,
+          "alerts_count": 5,
+          "expanded_count": 1,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 0.5,
+          "post_recall5": 0.5,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 3.544,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 2,
+          "rejected_count": 4,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "post_recall5": 0.5,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "核心争点为跨期合同效力适用，第1、3条直接界定新旧法衔接规则，其余条文因侧重租赁期满或无效情形被剔除。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 8.67,
+          "json_valid": true,
+          "det_gold_cite": false,
+          "cited_count": 0,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 85,
+          "brief_reason": "正确适用时间效力规定，区分违约发生时段，结论准确，但未明确引用具体条号。"
+        }
+      },
+      "root_cause": "PASS",
+      "total_pipeline_sec": 23.69
+    },
+    {
+      "id": "temporal-05",
+      "slice": "temporal_10",
+      "question_preview": "我2020年8月在某工厂发生侵权人身损害，当时还没施行民法典，现在起诉索赔适用什么法律？",
+      "gold_labels": [
+        "《民法典》第1165条",
+        "《民法典》第1179条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 8.413,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 0.0,
+          "raw_hit5": 0.0,
+          "after_rewrite_hit1": 0.0,
+          "after_rewrite_hit5": 0.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": false,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 0.801,
+          "bm25_hit5": 0.0,
+          "dense_hit5": 0.0,
+          "hit1": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr10": 0.0
+        },
+        "n3_rerank": {
+          "latency_sec": 0.84,
+          "ok": true,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 0.5,
+          "mrr10": 1.0,
+          "rescued_hit1": true,
+          "dropped_hit1": false,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.001,
+          "fact_date": "2020-08-01",
+          "has_cross_period_risk": true,
+          "alerts_count": 5,
+          "expanded_count": 0,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 0.5,
+          "post_recall5": 0.5,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 3.294,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 4,
+          "rejected_count": 1,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "post_recall5": 0.5,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "核心法条已核验，行为发生在民法典前原则上适用旧法，除非损害后果延续或新法更有利。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 11.651,
+          "json_valid": true,
+          "det_gold_cite": false,
+          "cited_count": 0,
+          "judge_citation_correct": false,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 72,
+          "brief_reason": "时间效力判断正确，但未引用民法典1165、1179条，法条适用不完整。"
+        }
+      },
+      "root_cause": "N6_GENERATION_OR_REASONING",
+      "total_pipeline_sec": 25.0
+    },
+    {
+      "id": "temporal-06",
+      "slice": "temporal_10",
+      "question_preview": "2019年10月夫妻双方签了离婚协议约定财产分割，现在一方反悔起诉，离婚财产分割应照顾无过错方权益吗？",
+      "gold_labels": [
+        "《民法典》第1087条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 6.532,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 0.0,
+          "raw_hit5": 1.0,
+          "after_rewrite_hit1": 0.0,
+          "after_rewrite_hit5": 1.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": false,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 0.62,
+          "bm25_hit5": 1.0,
+          "dense_hit5": 1.0,
+          "hit1": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 0.5
+        },
+        "n3_rerank": {
+          "latency_sec": 0.915,
+          "ok": true,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0,
+          "rescued_hit1": true,
+          "dropped_hit1": false,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.001,
+          "fact_date": "2019-10-01",
+          "has_cross_period_risk": true,
+          "alerts_count": 5,
+          "expanded_count": 3,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 1.0,
+          "post_recall5": 1.0,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 3.642,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 3,
+          "rejected_count": 5,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "post_recall5": 1.0,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "核心法条已核验：旧法原则与民法典衔接规则明确，撤销协议需证欺诈胁迫，无过错方照顾原则在特定条件下可溯及。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 12.518,
+          "json_valid": true,
+          "det_gold_cite": false,
+          "cited_count": 0,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 82,
+          "brief_reason": "结论正确区分协议反悔与重新分割，提及民法典时间效力，但未明确引用第1087条。"
+        }
+      },
+      "root_cause": "PASS",
+      "total_pipeline_sec": 24.23
+    },
+    {
+      "id": "temporal-07",
+      "slice": "temporal_10",
+      "question_preview": "我们公司2021年成立，注册资本认缴期限到2035年，现在公司欠债无力偿还但还没破产，债权人能否要求股东出资加速到期？",
+      "gold_labels": [
+        "《公司法》第54条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 8.035,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 1.0,
+          "raw_hit5": 1.0,
+          "after_rewrite_hit1": 1.0,
+          "after_rewrite_hit5": 1.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": false,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 0.562,
+          "bm25_hit5": 1.0,
+          "dense_hit5": 1.0,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0
+        },
+        "n3_rerank": {
+          "latency_sec": 0.848,
+          "ok": true,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0,
+          "rescued_hit1": false,
+          "dropped_hit1": false,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.001,
+          "fact_date": "2021-06-30",
+          "has_cross_period_risk": true,
+          "alerts_count": 2,
+          "expanded_count": 3,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 1.0,
+          "post_recall5": 1.0,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 4.469,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 2,
+          "rejected_count": 8,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "post_recall5": 1.0,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "新法第 54 条确立非破产加速到期规则，但需结合时间效力规定判断是否溯及适用；旧法下需满足特定条件方可主张。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 10.177,
+          "json_valid": true,
+          "det_gold_cite": false,
+          "cited_count": 1,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 82,
+          "brief_reason": "准确引用新公司法第54条并正确提示2021年公司跨期适用风险，结论稳妥。"
+        }
+      },
+      "root_cause": "PASS",
+      "total_pipeline_sec": 24.09
+    },
+    {
+      "id": "temporal-08",
+      "slice": "temporal_10",
+      "question_preview": "前情咨询：你好，律师我问一下对方走了一个月不想离婚还要个过个的咋办呢。\n当前追问：法院在分割财产时会考虑什么因素？",
+      "gold_labels": [
+        "《民法典》第1087条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 5.098,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 0.0,
+          "raw_hit5": 1.0,
+          "after_rewrite_hit1": 0.0,
+          "after_rewrite_hit5": 1.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": false,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 0.588,
+          "bm25_hit5": 0.0,
+          "dense_hit5": 1.0,
+          "hit1": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 0.5
+        },
+        "n3_rerank": {
+          "latency_sec": 0.869,
+          "ok": true,
+          "hit1": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 0.5,
+          "rescued_hit1": false,
+          "dropped_hit1": false,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.001,
+          "fact_date": null,
+          "has_cross_period_risk": false,
+          "alerts_count": 0,
+          "expanded_count": 2,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 1.0,
+          "post_recall5": 1.0,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 2.737,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 2,
+          "rejected_count": 5,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "post_recall5": 1.0,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "法条 2 和 6 直接对应财产分割原则与范围，其余法条涉及父母出资、债权人撤销权等无关情形，予以剔除。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 16.538,
+          "json_valid": true,
+          "det_gold_cite": true,
+          "cited_count": 1,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 88,
+          "brief_reason": "准确引用民法典1087条及1062条，原则表述正确，但未展开具体考量因素，略欠实务操作性。"
+        }
+      },
+      "root_cause": "PASS",
+      "total_pipeline_sec": 25.83
+    },
+    {
+      "id": "temporal-09",
+      "slice": "temporal_10",
+      "question_preview": "父母在婚后全款出资给子女买房并登记在自己子女名下，离婚时这套房子法院怎么分割？",
+      "gold_labels": [
+        "《民法典》第1087条",
+        "《最高人民法院关于适用《民法典》婚姻家庭编的解释（二）》第8条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 5.009,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 1.0,
+          "raw_hit5": 1.0,
+          "after_rewrite_hit1": 0.0,
+          "after_rewrite_hit5": 1.0,
+          "neg_drift_hit1": true,
+          "pos_rescue_hit1": false,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 0.517,
+          "bm25_hit5": 1.0,
+          "dense_hit5": 1.0,
+          "hit1": 0.0,
+          "hit5": 1.0,
+          "recall5": 0.5,
+          "mrr10": 0.3333
+        },
+        "n3_rerank": {
+          "latency_sec": 0.863,
+          "ok": true,
+          "hit1": 0.0,
+          "hit5": 1.0,
+          "recall5": 0.5,
+          "mrr10": 0.5,
+          "rescued_hit1": false,
+          "dropped_hit1": false,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.0,
+          "fact_date": null,
+          "has_cross_period_risk": false,
+          "alerts_count": 0,
+          "expanded_count": 3,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 0.5,
+          "post_recall5": 0.5,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 2.92,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 3,
+          "rejected_count": 5,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "post_recall5": 0.5,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "婚后父母全款出资且登记在子女名下，若无特别约定，视为对夫妻双方的赠与，属共同财产依法分割。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 11.536,
+          "json_valid": true,
+          "det_gold_cite": false,
+          "cited_count": 0,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 82,
+          "brief_reason": "结论符合民法典1087条及婚家解释二第8条，但未明示条号，说理略简。"
+        }
+      },
+      "root_cause": "PASS",
+      "total_pipeline_sec": 20.84
+    },
+    {
+      "id": "temporal-10",
+      "slice": "temporal_10",
+      "question_preview": "2025年10月入职的公司和员工口头约定不缴社保改为每月发社保补贴，员工离职后可以要求公司支付经济补偿吗？",
+      "gold_labels": [
+        "《劳动合同法》第38条",
+        "《最高人民法院关于审理劳动争议案件适用法律问题的解释（二）》第19条"
+      ],
+      "nodes": {
+        "n1_query_understanding": {
+          "latency_sec": 6.281,
+          "json_valid": true,
+          "intent_ok": true,
+          "route_profile": "precedent_or_complex",
+          "query_count": 4,
+          "overreach_blocked": 0,
+          "raw_hit1": 1.0,
+          "raw_hit5": 1.0,
+          "after_rewrite_hit1": 1.0,
+          "after_rewrite_hit5": 1.0,
+          "neg_drift_hit1": false,
+          "pos_rescue_hit1": false,
+          "neg_drift_hit5": false,
+          "pos_rescue_hit5": false
+        },
+        "n2_hybrid_retrieval": {
+          "latency_sec": 0.541,
+          "bm25_hit5": 1.0,
+          "dense_hit5": 1.0,
+          "hit1": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 1.0
+        },
+        "n3_rerank": {
+          "latency_sec": 0.909,
+          "ok": true,
+          "hit1": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr10": 0.3333,
+          "rescued_hit1": false,
+          "dropped_hit1": true,
+          "dropped_hit5": false
+        },
+        "n4_sat_graph": {
+          "latency_sec": 0.001,
+          "fact_date": "2025-10-01",
+          "has_cross_period_risk": false,
+          "alerts_count": 0,
+          "expanded_count": 3,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "pre_recall5": 1.0,
+          "post_recall5": 1.0,
+          "graph_rescued_hit5": false
+        },
+        "n5_deep_verifier": {
+          "latency_sec": 2.993,
+          "fast_path_verified": false,
+          "re_explored": false,
+          "verified_count": 2,
+          "rejected_count": 6,
+          "pre_hit5": 1.0,
+          "post_hit5": 1.0,
+          "post_recall5": 1.0,
+          "false_rejected_gold": false,
+          "hop2_rescued_gold": false,
+          "hop1_verdict": "口头约定免缴社保无效，员工可依据劳动合同法第38条解除合同并主张经济补偿。"
+        },
+        "n6_answer_generation": {
+          "latency_sec": 10.61,
+          "json_valid": true,
+          "det_gold_cite": false,
+          "cited_count": 0,
+          "judge_citation_correct": true,
+          "has_hallucination": false,
+          "temporal_accuracy_ok": true,
+          "overall_score": 88,
+          "brief_reason": "结论正确，援引38条及解释二19条实质一致，时效判断无误，实务提示到位。"
+        }
+      },
+      "root_cause": "PASS",
+      "total_pipeline_sec": 21.34
+    }
+  ]
+}

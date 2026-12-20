@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKSPACE = ROOT.parents[1]
 sys.path.insert(0, str(ROOT))
 
-from server.law_graph import extract_references, normalize_law_key, parse_article_number
+from server.legal_graph import extract_references, normalize_law_key, parse_article_number
 
 # ---------------------------------------------------------------------------
 # SAT-Graph Temporal Versioning & Norm-Evolution Mapping Rules

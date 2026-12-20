@@ -53,13 +53,11 @@ from server.reranker import ALLOWED_RERANK_MODES, rerank_with_backend
 from server.calculators import CALCULATOR_CATALOG, run_calculator
 from server.documents import parse_evidence_document, review_contract
 from server.artifacts import ARTIFACT_TEMPLATES, preview_legal_artifact, generate_legal_docx
-from server.law_graph import LawReferenceGraph
+from server.legal_graph import LegalKnowledgeGraph
 from server.law_thinker_harness import CrimeLawGuard, ExactStatuteIndex, LawThinkerHarness
 from server.legal_tools import LEGAL_TOOL_CATALOG, LegalToolExecutor
-from server.case_graph import CaseRulingGraph
 from server.case_analysis import analyze_precedents
 from server.query_router import route_legal_query
-from server.unified_graph import UnifiedLegalGraph
 from server.enterprise_kb import EnterpriseKBStore, ROLE_PROFILES
 
 
@@ -365,9 +363,7 @@ class Runtime:
     def __init__(self) -> None:
         self.es: Elasticsearch | None = None
         self.embedder: Qwen37APIEmbedder | None = None
-        self.law_graph: LawReferenceGraph | None = None
-        self.case_graph: CaseRulingGraph | None = None
-        self.unified_graph: UnifiedLegalGraph | None = None
+        self.legal_graph: LegalKnowledgeGraph | None = None
         self.exact_statute_index: ExactStatuteIndex | None = None
         self.crime_law_guard: CrimeLawGuard | None = None
         self.client: Any = None
@@ -415,31 +411,25 @@ class Runtime:
             self.embedder.local_case_bm25
         try:
             hierar_dir = Path(self.embedder.law_index.directory).parent / "law_hierar_graph"
-            self.law_graph = LawReferenceGraph(self.embedder.law_index.metadata, hierar_dir=hierar_dir)
+            case_graph_path = Path(self.embedder.case_index.directory) / "case_graph.json"
+            self.legal_graph = LegalKnowledgeGraph(
+                self.embedder.law_index.metadata,
+                hierar_dir=hierar_dir,
+                case_graph_path=case_graph_path,
+            )
         except Exception:
-            LOGGER.warning("法条引用图谱初始化失败，已降级关闭")
-            self.law_graph = None
+            LOGGER.warning("异构法律知识图谱初始化失败，已降级关闭")
+            self.legal_graph = None
         try:
             self.exact_statute_index = ExactStatuteIndex(
                 self.embedder.law_index.metadata,
-                shared_by_key=self.law_graph.by_key if self.law_graph is not None else None,
+                shared_by_key=self.legal_graph.by_key if self.legal_graph is not None else None,
             )
             self.crime_law_guard = CrimeLawGuard(self.exact_statute_index)
         except Exception:
             LOGGER.warning("精确法条索引/罪名硬核验器初始化失败，已降级关闭")
             self.exact_statute_index = None
             self.crime_law_guard = None
-        try:
-            case_graph_path = Path(self.embedder.case_index.directory) / "case_graph.json"
-            self.case_graph = CaseRulingGraph.from_file(case_graph_path)
-        except Exception:
-            LOGGER.warning("案例裁判规则图谱初始化失败，已降级关闭")
-            self.case_graph = None
-        self.unified_graph = UnifiedLegalGraph(
-            law_graph=self.law_graph,
-            case_graph=self.case_graph,
-            exact_index=self.exact_statute_index,
-        )
         self.client, default_model, self.provider = llm_client()
         if self.provider == "dashscope":
             # 分层路由默认采用 Qwen3.5 开源组合：35B-A3B (3B激活 MoE) 做高速改写拆解，27B 稠密做回答与 DeepVerifier 核验
@@ -1079,17 +1069,14 @@ def _expand_with_law_graph(
     fact_date: str | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
     empty_temporal = {"fact_date": None, "has_cross_period_risk": False, "alerts": []}
-    if runtime.law_graph is None or not ranking:
+    if runtime.legal_graph is None or not ranking:
         return ranking, [], empty_temporal
-    temporal_check = runtime.law_graph.check_temporal_applicability(ranking, question=question, fact_date=fact_date)
-    if max_hops <= 0:
-        return ranking, [], temporal_check
-    added, edges = runtime.law_graph.expand(
+    added, edges, temporal_check = runtime.legal_graph.expand_post_rerank(
         ranking,
         max_hops=max_hops,
         max_added=max_added,
         question=question,
-        fact_date=temporal_check.get("fact_date"),
+        fact_date=fact_date,
     )
     if not added:
         return ranking, [], temporal_check
@@ -1321,9 +1308,8 @@ def _run_query(
     candidates = _dedupe_case_candidates(candidates)
     candidates = candidates[: int(os.getenv("RRF_TOPK", "20"))]
     case_graph_edges: list[dict[str, Any]] = []
-    if runtime.case_graph is not None and effective_graph_hops > 0:
-        ug = UnifiedLegalGraph(law_graph=runtime.law_graph, case_graph=runtime.case_graph, exact_index=runtime.exact_statute_index)
-        cg_added, case_graph_edges = ug.expand_pre_rerank(
+    if runtime.legal_graph is not None and effective_graph_hops > 0:
+        cg_added, case_graph_edges = runtime.legal_graph.expand_pre_rerank(
             candidates,
             question=masked_question,
             analysis=analysis,
@@ -1483,8 +1469,8 @@ def _run_query(
     tool_executor = LegalToolExecutor(
         es=runtime.es,
         embedder=runtime.embedder,
-        law_graph=runtime.law_graph,
-        case_graph=runtime.case_graph,
+        law_graph=runtime.legal_graph,
+        case_graph=runtime.legal_graph,
         exact_index=runtime.exact_statute_index,
         crime_guard=runtime.crime_law_guard,
         client=runtime.client,
@@ -1520,7 +1506,7 @@ def _run_query(
             prior_verified_lines.append("已核验案情：" + str(active_case["summary"])[:240])
         harness = LawThinkerHarness(
             explore_fn=_harness_re_explore,
-            law_graph=runtime.law_graph,
+            law_graph=runtime.legal_graph,
             client=runtime.client,
             verifier_model=verifier_model,
             answer_model=answer_model,
@@ -1730,8 +1716,8 @@ def _run_query(
         model=answer_model,
         use_llm=payload.run_evaluation,
     )
-    if runtime.case_graph is not None and isinstance(case_analysis, dict):
-        contrastive = runtime.case_graph.find_contrastive_cases(ranking, max_extra=2)
+    if runtime.legal_graph is not None and isinstance(case_analysis, dict):
+        contrastive = runtime.legal_graph.find_contrastive_cases(ranking, max_extra=2)
         if contrastive:
             case_analysis["contrastive_cases"] = contrastive
 
@@ -2429,12 +2415,12 @@ async def healthz() -> JSONResponse:
             "crime_law_guard_charges": len(runtime.crime_law_guard.charge_to_article) if runtime.crime_law_guard is not None else 0,
             "online_verification": "dashscope_search_info+national_law_database_exact_match+http_fetch",
             "rerank_modes": list(ALLOWED_RERANK_MODES),
-            "law_graph_loaded": runtime.law_graph is not None,
-            "hierar_graph_loaded": bool(runtime.law_graph is not None and runtime.law_graph.hierar_loaded),
-            "hierar_rule_nodes": len(runtime.law_graph.rule_nodes) if runtime.law_graph is not None else 0,
-            "case_graph_loaded": runtime.case_graph is not None,
-            "case_graph_cases": len(runtime.case_graph.cases) if runtime.case_graph is not None else 0,
-            "unified_graph": runtime.unified_graph.diagnostics() if runtime.unified_graph is not None else None,
+            "legal_graph": runtime.legal_graph.diagnostics(exact_index=runtime.exact_statute_index) if runtime.legal_graph is not None else None,
+            "law_graph_loaded": runtime.legal_graph is not None,
+            "hierar_graph_loaded": bool(runtime.legal_graph is not None and runtime.legal_graph.hierar_loaded),
+            "hierar_rule_nodes": len(runtime.legal_graph.rule_nodes) if runtime.legal_graph is not None else 0,
+            "case_graph_loaded": bool(runtime.legal_graph is not None and runtime.legal_graph.cases_loaded),
+            "case_graph_cases": len(runtime.legal_graph.cases) if runtime.legal_graph is not None else 0,
             "enterprise_kb": {
                 "enabled": True,
                 "active_documents": kb_summary.get("total_active_documents", 0),
@@ -2772,8 +2758,8 @@ async def execute_legal_tool(payload: LegalToolRunRequest) -> dict[str, Any]:
     executor = LegalToolExecutor(
         es=runtime.es,
         embedder=runtime.embedder,
-        law_graph=runtime.law_graph,
-        case_graph=runtime.case_graph,
+        law_graph=runtime.legal_graph,
+        case_graph=runtime.legal_graph,
         exact_index=runtime.exact_statute_index,
         crime_guard=runtime.crime_law_guard,
         client=runtime.client,
@@ -3039,11 +3025,7 @@ async def cancel_batch_experiment(experiment_id: str) -> dict[str, Any]:
 @app.get("/api/kb/overview")
 async def kb_overview(role: str = "partner", tenant_id: str = "default") -> dict[str, Any]:
     ov = await asyncio.to_thread(enterprise_kb.overview, role=role, tenant_id=tenant_id)
-    ug = runtime.unified_graph or UnifiedLegalGraph(
-        law_graph=runtime.law_graph,
-        case_graph=runtime.case_graph,
-        exact_index=runtime.exact_statute_index,
-    )
+    lg = runtime.legal_graph or LegalKnowledgeGraph()
     return {
         **ov,
         "public_corpus": {
@@ -3051,7 +3033,7 @@ async def kb_overview(role: str = "partner", tenant_id: str = "default") -> dict
             "case_chunks": runtime.embedder.case_index.index.ntotal if runtime.embedder is not None else 0,
             "lexical_backend": "elasticsearch" if runtime.es is not None else "local_bm25",
         },
-        "architecture_optimization": ug.diagnostics(),
+        "architecture_optimization": lg.diagnostics(exact_index=runtime.exact_statute_index),
     }
 
 

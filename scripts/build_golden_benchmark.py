@@ -37,7 +37,7 @@ load_dotenv(WORKSPACE / ".env", override=False)
 sys.path.insert(0, str(ROOT))
 
 from scripts.eval_external_benchmarks import aggregate_metrics, dedup_articles, doc_article_key, score_ranking
-from server.law_graph import LawReferenceGraph, extract_fact_date
+from server.legal_graph import LegalKnowledgeGraph, extract_fact_date
 from server.pipeline import complete_json, llm_client
 from server.qwen37_retrieval import Qwen37APIEmbedder, retrieve_evidence, rrf_candidates
 
@@ -223,7 +223,7 @@ def load_v1_audit_cache(v1_dir: Path) -> dict[str, dict[str, Any]]:
 def eval_with_sat_graph(
     es: Elasticsearch,
     emb: Qwen37APIEmbedder,
-    law_graph: LawReferenceGraph,
+    law_graph: LegalKnowledgeGraph,
     q: str,
     expected_articles: list[list[Any]],
     rrf_k: int,
@@ -266,7 +266,7 @@ def build_golden_group(
     is_multiturn: bool,
     es: Elasticsearch,
     emb: Qwen37APIEmbedder,
-    law_graph: LawReferenceGraph,
+    law_graph: LegalKnowledgeGraph,
     client: Any,
     judge_model: str,
     idx_text_by_key: dict[tuple[str, int], dict[str, Any]],
@@ -401,7 +401,7 @@ def build_golden_group(
 def evaluate_temporal_suite(
     es: Elasticsearch,
     emb: Qwen37APIEmbedder,
-    law_graph: LawReferenceGraph,
+    law_graph: LegalKnowledgeGraph,
     rrf_k: int,
 ) -> dict[str, Any]:
     base_scores = []
@@ -467,7 +467,7 @@ def main() -> None:
         raise RuntimeError("Elasticsearch not reachable on 127.0.0.1:9200")
     emb = Qwen37APIEmbedder()
     hierar_dir = WORKSPACE / "data" / "indexes" / "law_hierar_graph"
-    law_graph = LawReferenceGraph(emb.law_index.metadata, hierar_dir=hierar_dir)
+    law_graph = LegalKnowledgeGraph(emb.law_index.metadata, hierar_dir=hierar_dir)
     if not law_graph.temporal_loaded:
         raise RuntimeError(f"SAT-Graph temporal layer not found in {hierar_dir}")
 

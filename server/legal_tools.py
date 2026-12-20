@@ -33,7 +33,7 @@ import re
 import time
 from typing import Any
 
-from server.law_graph import normalize_law_key, parse_article_number
+from server.legal_graph import normalize_law_key, parse_article_number
 from server.law_thinker_harness import _CRIME_SUBARTICLE_LABELS, CrimeLawGuard, ExactStatuteIndex
 from server.pipeline import complete_json
 from server.qwen37_retrieval import filter_overreach_queries, retrieve_evidence, rrf_candidates

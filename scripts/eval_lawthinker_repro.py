@@ -45,7 +45,7 @@ load_dotenv(WORKSPACE / ".env", override=False)
 sys.path.insert(0, str(ROOT))
 
 from scripts.eval_external_benchmarks import dedup_articles, doc_article_key
-from server.law_graph import LawReferenceGraph, normalize_law_key, parse_article_number
+from server.legal_graph import LegalKnowledgeGraph, normalize_law_key, parse_article_number
 from server.law_thinker_harness import LawThinkerHarness, VerifiedMemoryStore
 from server.pipeline import complete_json, llm_client
 from server.qwen37_retrieval import Qwen37APIEmbedder, retrieve_evidence, rrf_candidates
@@ -254,7 +254,7 @@ def main() -> None:
     if not es.ping():
         raise RuntimeError("Elasticsearch not reachable on 127.0.0.1:9200")
     emb = Qwen37APIEmbedder()
-    law_graph = LawReferenceGraph(emb.law_index.metadata, hierar_dir=WORKSPACE / "data" / "indexes" / "law_hierar_graph")
+    law_graph = LegalKnowledgeGraph(emb.law_index.metadata, hierar_dir=WORKSPACE / "data" / "indexes" / "law_hierar_graph")
     rrf_k = int(os.getenv("RRF_K", "60"))
 
     qwen_client, default_model, _ = llm_client()

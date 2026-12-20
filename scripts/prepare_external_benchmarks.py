@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKSPACE = ROOT.parents[1]
 sys.path.insert(0, str(ROOT))
 
-from server.law_graph import parse_article_number
+from server.legal_graph import parse_article_number
 
 ART_SPLIT_RE = re.compile(r"^(.*?)第([零〇一二两三四五六七八九十百千0-9]+)条")
 

@@ -28,7 +28,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
-from server.law_graph import LawReferenceGraph, normalize_law_key, parse_article_number
+from server.legal_graph import LegalKnowledgeGraph, normalize_law_key, parse_article_number
 from server.pipeline import complete_json
 
 _ARTICLE_REF_RE = re.compile(
@@ -149,7 +149,7 @@ class ExactStatuteIndex:
     ) -> None:
         self.shared_index_reused = False
         if shared_by_key:
-            # Share LawReferenceGraph's pre-normalized (law_key, article_number) index to avoid
+            # Share LegalKnowledgeGraph's pre-normalized (law_key, article_number) index to avoid
             # scanning and regex-parsing 30k+ statute rows twice at startup.
             self.by_key_art = shared_by_key
             self.shared_index_reused = True
@@ -414,7 +414,7 @@ class LawThinkerHarness:
         self,
         *,
         explore_fn: Callable[[str], list[dict[str, Any]]],
-        law_graph: LawReferenceGraph | None,
+        law_graph: LegalKnowledgeGraph | None,
         client: Any,
         verifier_model: str,
         answer_model: str,

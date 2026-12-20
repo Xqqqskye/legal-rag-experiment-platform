@@ -31,7 +31,7 @@ load_dotenv(WORKSPACE / ".env", override=False)
 sys.path.insert(0, str(ROOT))
 
 from scripts.prepare_external_benchmarks import norm_law
-from server.law_graph import LawReferenceGraph, parse_article_number
+from server.legal_graph import LegalKnowledgeGraph, parse_article_number
 from server.qwen37_retrieval import Qwen37APIEmbedder, retrieve_evidence, rrf_candidates
 from server.reranker import rerank_with_backend
 
@@ -112,7 +112,7 @@ def aggregate_metrics(rows: list[dict[str, float]], latencies: list[float] | Non
 def run_stard_ablation(
     es: Elasticsearch,
     embedder: Qwen37APIEmbedder,
-    law_graph: LawReferenceGraph,
+    law_graph: LegalKnowledgeGraph,
     rrf_k: int,
     *,
     run_rerank: bool = True,
@@ -299,7 +299,7 @@ def main() -> None:
     if not es.ping():
         raise RuntimeError("Elasticsearch is not reachable on 127.0.0.1:9200")
     embedder = Qwen37APIEmbedder()
-    law_graph = LawReferenceGraph(embedder.law_index.metadata)
+    law_graph = LegalKnowledgeGraph(embedder.law_index.metadata)
     rrf_k = int(os.getenv("RRF_K", "60"))
 
     # Warm up HTTP & ES once

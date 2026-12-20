@@ -47,7 +47,7 @@ from scripts.build_golden_benchmark import (
     evaluate_temporal_suite,
 )
 from scripts.eval_external_benchmarks import aggregate_metrics, dedup_articles, doc_article_key, score_ranking
-from server.law_graph import LawReferenceGraph
+from server.legal_graph import LegalKnowledgeGraph
 from server.pipeline import complete_json, llm_client
 from server.qwen37_retrieval import Qwen37APIEmbedder, retrieve, rrf_candidates
 
@@ -173,7 +173,7 @@ def seed_stage1_cache_from_v2(stage1_cache: dict[str, dict[str, Any]]) -> int:
 def retrieve_batch_fast(
     es: Elasticsearch,
     emb: Qwen37APIEmbedder,
-    law_graph: LawReferenceGraph,
+    law_graph: LegalKnowledgeGraph,
     rows: list[dict[str, Any]],
     *,
     is_multiturn: bool,
@@ -288,7 +288,7 @@ def harvest_dual_golden(
     is_multiturn: bool,
     es: Elasticsearch,
     emb: Qwen37APIEmbedder,
-    law_graph: LawReferenceGraph,
+    law_graph: LegalKnowledgeGraph,
     qwen_client: OpenAI,
     qwen_model: str,
     ds_client: OpenAI,
@@ -523,7 +523,7 @@ def main() -> None:
 
     emb = Qwen37APIEmbedder()
     hierar_dir = WORKSPACE / "data" / "indexes" / "law_hierar_graph"
-    law_graph = LawReferenceGraph(emb.law_index.metadata, hierar_dir=hierar_dir)
+    law_graph = LegalKnowledgeGraph(emb.law_index.metadata, hierar_dir=hierar_dir)
     if not law_graph.temporal_loaded:
         raise RuntimeError(f"SAT-Graph temporal layer not loaded from {hierar_dir}")
 

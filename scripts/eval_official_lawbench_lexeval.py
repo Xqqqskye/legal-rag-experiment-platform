@@ -51,7 +51,7 @@ sys.path.insert(0, str(LAWBENCH_EVAL_DIR))
 
 from evaluation_functions import cjft, ftcs, jec_ac, jec_kd, ljp_article  # type: ignore  # noqa: E402
 
-from server.law_graph import LawReferenceGraph, normalize_law_key, parse_article_number  # noqa: E402
+from server.legal_graph import LegalKnowledgeGraph, normalize_law_key, parse_article_number  # noqa: E402
 from server.law_thinker_harness import VerifiedMemoryStore  # noqa: E402
 from server.pipeline import complete_json, llm_client  # noqa: E402
 from server.qwen37_retrieval import Qwen37APIEmbedder, retrieve_evidence, rrf_candidates  # noqa: E402
@@ -425,7 +425,7 @@ def main() -> None:
     es = Elasticsearch(os.getenv("ES_URL", "http://127.0.0.1:9200"), request_timeout=25)
     assert es.ping(), "Elasticsearch not reachable on http://127.0.0.1:9200!"
     emb = Qwen37APIEmbedder()
-    law_graph = LawReferenceGraph(emb.law_index.metadata, hierar_dir=WORKSPACE / "data" / "indexes" / "law_hierar_graph")
+    law_graph = LegalKnowledgeGraph(emb.law_index.metadata, hierar_dir=WORKSPACE / "data" / "indexes" / "law_hierar_graph")
     rrf_k = int(os.getenv("RRF_K", "60"))
     client, _, _ = llm_client()
     dashscope_key = os.getenv("DASHSCOPE_API_KEY", "")

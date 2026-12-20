@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT))
 
 from scripts.prepare_external_benchmarks import norm_law
 from scripts.update_statutes_incremental import is_procedural_law
-from server.law_graph import parse_article_number
+from server.legal_graph import parse_article_number
 
 _STATUTE_REF_RE = re.compile(
     r"《([^《》\n]{2,45}?(?:法典|法|条例|规定|解释|办法))》\s*第([零〇一二两三四五六七八九十百千0-9]+)条"

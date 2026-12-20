@@ -41,7 +41,7 @@ from scripts.build_golden_100x100 import append_cache, flatten_lexrag_conversati
 from scripts.build_golden_benchmark import CURATED_TEMPORAL_10, evaluate_temporal_suite
 from scripts.eval_anchor_and_drift_golden100 import evaluate_group as run_4arm_ablation
 from scripts.eval_external_benchmarks import aggregate_metrics, dedup_articles, doc_article_key, score_ranking
-from server.law_graph import LawReferenceGraph
+from server.legal_graph import LegalKnowledgeGraph
 from server.pipeline import complete_json, llm_client
 from server.qwen37_retrieval import Qwen37APIEmbedder, retrieve, rrf_candidates
 
@@ -483,7 +483,7 @@ def main() -> None:
     if not es.ping():
         raise RuntimeError("Elasticsearch not reachable on 127.0.0.1:9200")
     emb = Qwen37APIEmbedder()
-    law_graph = LawReferenceGraph(emb.law_index.metadata, hierar_dir=WORKSPACE / "data" / "indexes" / "law_hierar_graph")
+    law_graph = LegalKnowledgeGraph(emb.law_index.metadata, hierar_dir=WORKSPACE / "data" / "indexes" / "law_hierar_graph")
 
     bias_single = check_selection_bias_post_freeze(es, emb, single_res["audited_rows"], is_multiturn=False, rrf_k=rrf_k)
     bias_multi = check_selection_bias_post_freeze(es, emb, multi_res["audited_rows"], is_multiturn=True, rrf_k=rrf_k)

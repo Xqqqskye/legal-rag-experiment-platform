@@ -38,7 +38,7 @@ load_dotenv(WORKSPACE / ".env", override=False)
 sys.path.insert(0, str(ROOT))
 
 from scripts.prepare_external_benchmarks import norm_law, parse_statute_label
-from server.law_graph import extract_references, parse_article_number
+from server.legal_graph import extract_references, parse_article_number
 from server.qwen37_retrieval import Qwen37APIEmbedder
 
 HIERARCHY_RANK_MAP = {

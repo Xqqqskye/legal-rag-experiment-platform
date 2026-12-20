@@ -13,7 +13,7 @@ from server.artifacts import ARTIFACT_TEMPLATES, generate_legal_docx, preview_le
 from server.calculators import CALCULATOR_CATALOG, run_calculator
 from server.case_analysis import analyze_precedents
 from server.documents import compute_clause_diff, parse_evidence_document, review_contract
-from server.law_graph import LawReferenceGraph, extract_references, parse_article_number
+from server.legal_graph import LegalKnowledgeGraph, extract_references, parse_article_number
 from server.pipeline import _JsonTextExtractor
 from server.privacy import ConsultationMask
 from server.query_router import route_legal_query
@@ -211,7 +211,7 @@ class P2GraphPrivacyAndPrecedentsTests(unittest.TestCase):
             {"chunk_id": "lc-87", "law_name": "中华人民共和国劳动合同法", "title": "中华人民共和国劳动合同法 第八十七条", "article_number": 87, "text": "用人单位违反本法规定解除或者终止劳动合同的，应当依照本法第四十七条规定的经济补偿标准的二倍向劳动者支付赔偿金。"},
             {"chunk_id": "cc-585", "law_name": "中华人民共和国民法典", "title": "中华人民共和国民法典 第五百八十五条", "article_number": 585, "text": "参照《中华人民共和国劳动合同法》第四十六条及前条规定处理。"},
         ]
-        graph = LawReferenceGraph(docs)
+        graph = LegalKnowledgeGraph(docs)
         refs = extract_references(docs[2])
         self.assertTrue(any(r["target_article"] == 47 and r["relation_type"] == "同法引用" for r in refs))
 
@@ -396,15 +396,13 @@ class P2GraphPrivacyAndPrecedentsTests(unittest.TestCase):
         self.assertEqual(interp_rec["hierarchy_rank"], 4)
 
     def test_case_ruling_graph_paths_and_anti_noise_redlines(self):
-        from server.case_graph import CaseRulingGraph
-
         law_docs = [
             {"chunk_id": "law-mfd-961", "law_name": "中华人民共和国民法典", "article_number": 961, "title": "民法典第961条", "text": "中介合同定义"},
             {"chunk_id": "law-msf-64", "law_name": "中华人民共和国民事诉讼法", "article_number": 64, "title": "民事诉讼法第64条", "text": "举证责任"},
         ]
-        law_graph = LawReferenceGraph(law_docs)
-        case_graph = CaseRulingGraph(
-            [
+        graph = LegalKnowledgeGraph(
+            law_docs,
+            cases=[
                 {
                     "case_id": "g-1",
                     "title": "中原物业诉陶德华居间合同纠纷案",
@@ -432,14 +430,13 @@ class P2GraphPrivacyAndPrecedentsTests(unittest.TestCase):
                     "core_provisions": [{"law_key": "民法典", "article_number": 961, "source_section": "relatedLaws", "mapped_from_legacy": ""}],
                     "bound_chunks": {"summary": "g-2#summary"},
                 },
-            ]
+            ],
         )
 
         # Path 1: Case -> Core Provision (blocks procedural law 64, recovers mapped Civil Code 961)
-        added_p1, edges_p1 = case_graph.expand_candidates(
+        added_p1, edges_p1 = graph.expand_pre_rerank(
             [{"chunk_id": "g-1#summary", "case_id": "g-1", "corpus": "case", "rrf": 0.02}],
             question="二手房中介告我跳单违约",
-            law_graph=law_graph,
             include_cases=True,
         )
         self.assertEqual(len(added_p1), 1)
@@ -447,25 +444,23 @@ class P2GraphPrivacyAndPrecedentsTests(unittest.TestCase):
         self.assertIn("新旧法映射", edges_p1[0]["relation_type"])
 
         # Path 2: Provision + CauseTag gate -> RulingRule (blocked when tags don't overlap)
-        added_blocked, _ = case_graph.expand_candidates(
+        added_blocked, _ = graph.expand_pre_rerank(
             [{"chunk_id": "law-mfd-961", "law_name": "中华人民共和国民法典", "article_number": 961, "corpus": "law", "rrf": 0.02}],
             question="离婚抚养权归谁",
-            law_graph=law_graph,
             include_cases=True,
         )
         self.assertEqual(added_blocked, [])
 
-        added_matched, edges_p2 = case_graph.expand_candidates(
+        added_matched, edges_p2 = graph.expand_pre_rerank(
             [{"chunk_id": "law-mfd-961", "law_name": "中华人民共和国民法典", "article_number": 961, "corpus": "law", "rrf": 0.02}],
             question="二手房居间合同跳单怎么判",
-            law_graph=law_graph,
             include_cases=True,
         )
         self.assertGreaterEqual(len(added_matched), 1)
         self.assertEqual(edges_p2[0]["direction"], "law_to_ruling_rule")
 
         # Path 3: Contrastive stance precedent discovery
-        contrastive = case_graph.find_contrastive_cases([{"case_id": "g-1"}])
+        contrastive = graph.find_contrastive_cases([{"case_id": "g-1"}])
         self.assertEqual(len(contrastive), 1)
         self.assertEqual(contrastive[0]["case_id"], "g-2")
 
@@ -492,7 +487,7 @@ class P2GraphPrivacyAndPrecedentsTests(unittest.TestCase):
             {"chunk_id": "l-30", "law_name": "中华人民共和国劳动合同法", "article_number": 30, "title": "劳动合同法第30条", "text": body_obl},
             {"chunk_id": "l-85", "law_name": "中华人民共和国劳动合同法", "article_number": 85, "title": "劳动合同法第85条", "text": body_liab},
         ]
-        g = LawReferenceGraph(docs)
+        g = LegalKnowledgeGraph(docs)
         g.rule_nodes[("劳动合同法", 30)] = {"norm_type": "义务性规范"}
         g.rule_nodes[("劳动合同法", 85)] = {"norm_type": "责任/罚则规范"}
         g.inbound_by_key[("劳动合同法", 30)] = [("劳动合同法", 85, "同法引用")]
@@ -566,7 +561,7 @@ class P2GraphPrivacyAndPrecedentsTests(unittest.TestCase):
         import json
         import tempfile
         from pathlib import Path
-        from server.law_graph import LawReferenceGraph, extract_fact_date
+        from server.legal_graph import LegalKnowledgeGraph, extract_fact_date
         from server.qwen37_retrieval import apply_hierarchy_diversity_cap
 
         # 1. Fact date extraction extracts real event dates and ignores statute enactment dates
@@ -644,7 +639,7 @@ class P2GraphPrivacyAndPrecedentsTests(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
-            graph = LawReferenceGraph(docs, hierar_dir=hdir)
+            graph = LegalKnowledgeGraph(docs, hierar_dir=hdir)
             self.assertTrue(graph.temporal_loaded)
 
             # INTERPRETS parent-pull: seed JI-8 -> pulls Civil Code 1087

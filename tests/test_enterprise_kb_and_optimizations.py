@@ -14,9 +14,8 @@ from fastapi.testclient import TestClient
 
 from server import main
 from server.enterprise_kb import EnterpriseKBStore
-from server.law_graph import LawReferenceGraph
+from server.legal_graph import LegalKnowledgeGraph
 from server.law_thinker_harness import ExactStatuteIndex
-from server.unified_graph import UnifiedLegalGraph
 
 
 def _make_sample_docx_with_table() -> bytes:
@@ -71,14 +70,14 @@ class ArchitectureOptimizationTests(unittest.TestCase):
         self.assertIsNotNone(hit)
         self.assertEqual(hit["chunk_id"], "new-1")
 
-        # Shared dict with LawReferenceGraph reuses exact dict without rescanning
-        lg = LawReferenceGraph(docs)
+        # Shared dict with LegalKnowledgeGraph reuses exact dict without rescanning
+        lg = LegalKnowledgeGraph(docs)
         shared_idx = ExactStatuteIndex(docs, shared_by_key=lg.by_key)
         self.assertTrue(shared_idx.shared_index_reused)
         self.assertIs(shared_idx.by_key_art, lg.by_key)
         self.assertEqual(shared_idx.lookup("公司法", 47)["chunk_id"], "new-1")
 
-    def test_law_graph_slims_rule_nodes_and_reports_pruned_ontology_edges(self) -> None:
+    def test_legal_graph_slims_rule_nodes_and_reports_pruned_ontology_edges(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             hdir = Path(td)
             node = {
@@ -107,16 +106,16 @@ class ArchitectureOptimizationTests(unittest.TestCase):
                 encoding="utf-8",
             )
             docs = [{"chunk_id": "m-1198", "law_name": "民法典", "article_number": 1198, "text": "安全保障义务"}]
-            lg = LawReferenceGraph(docs, hierar_dir=hdir)
+            lg = LegalKnowledgeGraph(docs, hierar_dir=hdir)
             stored = lg.rule_nodes[("民法典", 1198)]
             self.assertEqual(stored["norm_type"], "责任/罚则规范")
             self.assertNotIn("body_text", stored)
             self.assertNotIn("ontology_features", stored)
 
-            ug = UnifiedLegalGraph(law_graph=lg, exact_index=ExactStatuteIndex(docs, shared_by_key=lg.by_key))
-            diag = ug.diagnostics()
+            diag = lg.diagnostics(exact_index=ExactStatuteIndex(docs, shared_by_key=lg.by_key))
+            self.assertTrue(diag["single_heterogeneous_graph"])
             self.assertEqual(diag["pruned_ghost_ontology_edges"], 69266)
-            self.assertTrue(diag["exact_index_shared_with_law_graph"])
+            self.assertTrue(diag["exact_index_shared_with_graph"])
             self.assertAlmostEqual(diag["edge_reduction_pct"], 50.5, places=1)
 
 

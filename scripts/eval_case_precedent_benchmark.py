@@ -32,7 +32,7 @@ load_dotenv(ROOT / ".env", override=False)
 load_dotenv(WORKSPACE / ".env", override=False)
 sys.path.insert(0, str(ROOT))
 
-from server.case_graph import CaseRulingGraph
+from server.legal_graph import LegalKnowledgeGraph
 from server.pipeline import complete_json
 from server.qwen37_retrieval import Qwen37APIEmbedder, retrieve_evidence, rrf_candidates
 
@@ -88,9 +88,9 @@ def main() -> None:
         raise RuntimeError("Elasticsearch not reachable on 127.0.0.1:9200")
     emb = Qwen37APIEmbedder()
     cg_path = WORKSPACE / "data" / "indexes" / "cases_qwen37_api_latest" / "case_graph.json"
-    case_graph = CaseRulingGraph.from_file(cg_path)
-    if case_graph is None:
-        raise RuntimeError(f"CaseRulingGraph not loaded from {cg_path}")
+    case_graph = LegalKnowledgeGraph(case_graph_path=cg_path)
+    if not case_graph.cases_loaded:
+        raise RuntimeError(f"LegalKnowledgeGraph case layer not loaded from {cg_path}")
     rrf_k = int(os.getenv("RRF_K", "60"))
 
     ds_client = OpenAI(api_key=os.getenv("DEEPSEEK_API_KEY", "").strip(), base_url="https://api.deepseek.com")
@@ -173,7 +173,7 @@ def main() -> None:
 
         # Arm 3: Hybrid + 723-Case Ruling-Rule Graph (bridge via Top-8 retrieved statutes + case tags!)
         law_cands = rrf_candidates(lb, ld, [], rrf_k, query=q, max_per_ji=2)[:8]
-        cg_added, cg_edges = case_graph.expand_candidates(
+        cg_added, cg_edges = case_graph.expand_pre_rerank(
             law_cands + hybrid_cands[:12],
             question=q,
             include_cases=True,

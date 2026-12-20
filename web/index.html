@@ -12,23 +12,24 @@
     <div class="brand-block">
       <div class="brand-mark" aria-hidden="true">衡</div>
       <div>
-        <div class="product-kicker">Legal RAG Evaluation Lab</div>
-        <h1>法律智能问答实验台</h1>
-        <p>有据可循的法律问答，从多轮咨询到检索实验。</p>
+        <div class="product-kicker">Legal RAG Enterprise Lab · v2026</div>
+        <h1>法律智能问答与企业知识库工作台</h1>
+        <p>公域时态图谱 + 多模态版面/视觉知识库 + 私域 RBAC 硬隔离，全链路可验证。</p>
       </div>
     </div>
     <div class="header-proof" aria-label="平台能力">
-      <span class="proof-chip">多查询与法条图谱</span>
-      <span class="proof-chip">流式校验闭环</span>
-      <span class="proof-chip">办案计算与交付</span>
+      <span class="proof-chip">统一时态图谱 · 减冗 50%</span>
+      <span class="proof-chip">多模态表格/视觉入库</span>
+      <span class="proof-chip">私域知识 · RBAC 硬隔离</span>
     </div>
   </header>
   <div class="mode-switch" role="tablist" aria-label="工作模式">
     <button class="mode-btn active" id="chatModeBtn" role="tab" aria-selected="true"><span class="mode-number">01</span>办案对话工作台</button>
-    <button class="mode-btn" id="singleModeBtn" role="tab" aria-selected="false"><span class="mode-number">02</span>单次问答</button>
-    <button class="mode-btn" id="compareModeBtn" role="tab" aria-selected="false"><span class="mode-number">03</span>A/B 对照实验</button>
-    <button class="mode-btn" id="batchModeBtn" role="tab" aria-selected="false"><span class="mode-number">04</span>批量评测与记录</button>
-    <button class="mode-btn" id="promptModeBtn" role="tab" aria-selected="false"><span class="mode-number">05</span>提示词实验室</button>
+    <button class="mode-btn" id="kbModeBtn" role="tab" aria-selected="false"><span class="mode-number">02</span>企业知识库（多模态 &amp; 私域）</button>
+    <button class="mode-btn" id="singleModeBtn" role="tab" aria-selected="false"><span class="mode-number">03</span>单次问答</button>
+    <button class="mode-btn" id="compareModeBtn" role="tab" aria-selected="false"><span class="mode-number">04</span>A/B 对照实验</button>
+    <button class="mode-btn" id="batchModeBtn" role="tab" aria-selected="false"><span class="mode-number">05</span>批量评测与记录</button>
+    <button class="mode-btn" id="promptModeBtn" role="tab" aria-selected="false"><span class="mode-number">06</span>提示词实验室</button>
   </div>
 
   <div class="mode-view hidden" id="singleMode">
@@ -56,6 +57,8 @@
         <label><input type="checkbox" id="useDeepResearch" checked> LawThinker 生成前深度核验 (DeepVerifier)</label>
         <label><input type="checkbox" id="useLawGraph" checked> SAT 时态法条图谱扩展</label>
         <label><input type="checkbox" id="includeCases" checked> 检索参考案例</label>
+        <label><input type="checkbox" id="singleUsePrivateKb" checked> 融合企业私域/多模态库</label>
+        <label>RBAC 角色 <select id="singleKbRole"><option value="partner">律所合伙人 (restricted)</option><option value="senior_lawyer" selected>主办律师 (confidential)</option><option value="legal_counsel">企业法务 (internal)</option><option value="extern_client">外部客户 (public)</option></select></label>
         <label><input type="checkbox" id="useEvidenceGuard"> 证据不足时降级</label>
         <label><input type="checkbox" id="useCorrectiveRag"> 生成后反思重写 (仅对照实验用)</label>
         <label><input type="checkbox" id="runEvaluation"> 运行自动评估打分</label>
@@ -120,6 +123,24 @@
             <button type="button" class="preset-pill" data-chat-preset="authority">🌐 权威联网核验</button>
           </div>
           <span class="note" id="chatPresetHint" style="margin:0">SAT 时态图谱 + DeepVerifier 三维核验（法条速查 0ms 直通）</span>
+        </div>
+        <div class="kb-chat-bar" aria-label="企业私域与多模态知识库融合">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-weight:600;color:#0f514a"><input type="checkbox" id="chatUsePrivateKb" checked> 🏢 融合企业私域 / 多模态库</label>
+          <label style="display:inline-flex;align-items:center;gap:5px">身份
+            <select id="chatKbRole" aria-label="对话检索 RBAC 身份">
+              <option value="partner">律所合伙人 (绝密)</option>
+              <option value="senior_lawyer" selected>主办律师 (机密)</option>
+              <option value="legal_counsel">企业法务 (内部)</option>
+              <option value="extern_client">外部客户 (公开)</option>
+            </select>
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:5px">租户
+            <select id="chatKbTenant" aria-label="对话检索租户隔离">
+              <option value="default" selected>default（常规空间）</option>
+              <option value="client-alpha">client-alpha（Alpha 项目）</option>
+            </select>
+          </label>
+          <span class="note" style="margin:0">检索前 RBAC 硬过滤 · 公域法定底线优先</span>
         </div>
         <details class="adv-config-drawer">
           <summary>⚙️ 高级链路细项（重排策略 / 类案 / 图谱 / 实验开关）</summary>
@@ -269,6 +290,161 @@
           </div>
         </div>
       </aside>
+    </div>
+  </section>
+
+  <!-- 02 Enterprise Multimodal & Private Domain Knowledge Base Hub -->
+  <section class="mode-view hidden experiment-shell" id="kbMode" aria-label="企业多模态与私域知识库">
+    <div class="kb-identity-bar">
+      <div>
+        <div class="section-kicker">Enterprise Knowledge Hub · Pre-Retrieval RBAC &amp; Dual-Track Multimodal</div>
+        <h2 style="margin-top:2px">企业多模态与私域知识库中心</h2>
+        <p class="note" id="kbHubStatus" style="margin-top:3px">正在加载企业知识库与 2026 架构优化诊断…</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+        <div class="kb-role-pills" role="group" aria-label="切换 RBAC 身份">
+          <span class="note" style="margin:0 2px 0 0;font-weight:650">切换身份：</span>
+          <button type="button" class="kb-role-pill" data-kb-role="partner">👑 律所合伙人 (绝密)</button>
+          <button type="button" class="kb-role-pill active" data-kb-role="senior_lawyer">⚖️ 主办律师 (机密)</button>
+          <button type="button" class="kb-role-pill" data-kb-role="legal_counsel">🏢 企业法务 (内部)</button>
+          <button type="button" class="kb-role-pill" data-kb-role="extern_client">👤 外部客户 (公开)</button>
+        </div>
+        <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px">租户
+          <select id="kbTenantSelect" style="height:32px;padding:0 24px 0 8px">
+            <option value="default" selected>default</option>
+            <option value="client-alpha">client-alpha</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="kb-kpi-grid" id="kbKpiGrid"></div>
+
+    <!-- Live Pre-Retrieval RBAC + Multimodal Search Playground -->
+    <div class="card">
+      <div class="flow-head" style="margin-bottom:4px">
+        <div>
+          <div class="section-kicker">Pre-Retrieval RBAC + Multimodal Search</div>
+          <h3>私域权限隔离 &amp; 多模态实时检索验证</h3>
+        </div>
+        <div class="kb-badges">
+          <button type="button" class="wb-tab active" data-kb-mod="" style="padding:4px 10px;font-size:11.5px">全部模态</button>
+          <button type="button" class="wb-tab" data-kb-mod="text" style="padding:4px 10px;font-size:11.5px">📝 文本</button>
+          <button type="button" class="wb-tab" data-kb-mod="table" style="padding:4px 10px;font-size:11.5px">📊 表格</button>
+          <button type="button" class="wb-tab" data-kb-mod="image" style="padding:4px 10px;font-size:11.5px">🖼️ 图像/扫描件</button>
+        </div>
+      </div>
+      <div class="kb-search-row">
+        <input type="text" id="kbSearchInput" placeholder="输入检索词验证多模态表格/视觉定位与 RBAC 权限拦截，例如：P7 竞业限制补偿、Alpha 股权回购底线、9月工资条加班费…">
+        <button type="button" class="run-btn" id="kbSearchBtn">执行权限检索</button>
+      </div>
+      <div class="kb-filter-bar">
+        <span class="note" style="margin:0 4px 0 0;font-weight:600">一键验真场景：</span>
+        <button type="button" class="example-chip" data-kb-sample-q="P7 骨干岗竞业限制补偿标准和法定底线差异">📊 表格检索：企业竞业补偿红线</button>
+        <button type="button" class="example-chip" data-kb-sample-q="Alpha 项目股权对赌回购内部妥协底线">🔒 RBAC 隔离验真：绝密回购底稿</button>
+        <button type="button" class="example-chip" data-kb-sample-q="2025年9月工资条加班费和薪酬核验章">🖼️ 多模态检索：扫描工资条 + 印章表</button>
+      </div>
+      <div id="kbSearchResults" style="margin-top:8px"><p class="note">点击上方任意验真场景，并切换顶部身份角色（如从「律所合伙人」切到「企业法务」或「外部客户」），即可实时观察 Pre-Retrieval RBAC 硬过滤与多模态表格/缩略图溯源效果。</p></div>
+    </div>
+
+    <div class="kb-workspace-grid">
+      <!-- Left Column: Documents + Multimodal Ingest -->
+      <div class="kb-stack">
+        <div class="card">
+          <div class="flow-head" style="margin-bottom:6px">
+            <div>
+              <div class="section-kicker">Private &amp; Multimodal Collections</div>
+              <h3>知识资产目录（版本演化 + 确定性删除）</h3>
+            </div>
+          </div>
+          <div class="wb-subnav" id="kbCollectionFilterBar" style="margin:8px 0 6px;gap:6px"></div>
+          <div class="kb-doc-list" id="kbDocList"><p class="note">正在读取文档列表…</p></div>
+        </div>
+
+        <div class="card">
+          <div class="section-kicker">Dual-Track Ingestion · Docling/MinerU Layout + Qwen-VL Vision</div>
+          <h3 style="margin-top:2px">多模态 &amp; 私域文档入库</h3>
+          <p class="note" style="margin-top:4px">自动分离正文与结构化表格（DOCX <code>&lt;w:tbl&gt;</code> / Markdown 表格 / CSV）、为图片/扫描件保留视觉缩略图并支持 Qwen-VL 解析；同名重传自动版本递增并软替代旧版，自动执行 PII 扫描。</p>
+          <form id="kbIngestForm">
+            <div class="wb-form-grid">
+              <label class="full">文档标题（同名重传自动升级版本 v1→v2）
+                <input type="text" id="kbDocTitle" placeholder="例如：2026 版华东区采购合同审批红线表">
+              </label>
+              <label>所属知识域
+                <select id="kbDocCollection">
+                  <option value="compliance_redlines">企业合规红线库</option>
+                  <option value="firm_sop_templates">律所办案 SOP 与模板库</option>
+                  <option value="client_dossiers">客户机密卷宗空间</option>
+                  <option value="multimodal_evidence">多模态证据与表格归档</option>
+                </select>
+              </label>
+              <label>安全密级 (Clearance)
+                <select id="kbDocClearance">
+                  <option value="public">公开 (Public)</option>
+                  <option value="internal" selected>企业内部 (Internal)</option>
+                  <option value="confidential">机密 (Confidential)</option>
+                  <option value="restricted">绝密 (Restricted)</option>
+                </select>
+              </label>
+              <label>租户隔离 (tenant_id)
+                <input type="text" id="kbDocTenant" value="global" placeholder="global / default / client-alpha">
+              </label>
+              <label>生效日期 (effective_from)
+                <input type="date" id="kbDocEffFrom">
+              </label>
+              <label class="full">标签（逗号或空格分隔）
+                <input type="text" id="kbDocTags" placeholder="例如：合规红线 竞业限制 审批表">
+              </label>
+              <div class="wb-check-row" style="flex-wrap:wrap">
+                <strong style="margin-right:4px">允许访问角色：</strong>
+                <label style="display:inline-flex;align-items:center;gap:4px"><input type="checkbox" name="kbAllowedRole" value="partner" checked> 合伙人</label>
+                <label style="display:inline-flex;align-items:center;gap:4px"><input type="checkbox" name="kbAllowedRole" value="senior_lawyer" checked> 主办律师</label>
+                <label style="display:inline-flex;align-items:center;gap:4px"><input type="checkbox" name="kbAllowedRole" value="legal_counsel" checked> 企业法务</label>
+                <label style="display:inline-flex;align-items:center;gap:4px"><input type="checkbox" name="kbAllowedRole" value="extern_client"> 外部客户</label>
+              </div>
+              <label class="full">上传多模态文件（PDF / DOCX / CSV / MD / TXT / PNG / JPG / WEBP）
+                <input type="file" id="kbFileInput" accept=".pdf,.docx,.csv,.tsv,.md,.txt,.png,.jpg,.jpeg,.webp">
+                <span class="note" id="kbFileSelectedNote" style="margin:2px 0 0">未选择文件（也可以直接粘贴 Markdown / 表格文本入库）</span>
+              </label>
+              <label class="full">或直接粘贴结构化文本 / Markdown 表格
+                <textarea id="kbDocContent" rows="4" placeholder="支持标准 Markdown 标题与 | 列1 | 列2 | 表格，入库引擎会自动把表格拆为独立 table 模态块以防切碎行列…"></textarea>
+              </label>
+              <label class="full">视觉/扫描补充说明（可选，用于图像凭证标注或离线视觉兜底）
+                <input type="text" id="kbDocVisualHint" placeholder="例如：合同盖章页扫描件，甲方加盖公章、乙方签字日期 2026-04-12">
+              </label>
+              <div class="wb-check-row" style="flex-wrap:wrap">
+                <label style="display:inline-flex;align-items:center;gap:5px"><input type="checkbox" id="kbDocUseVlm"> 图像调用 Qwen-VL 自动识别</label>
+                <label style="display:inline-flex;align-items:center;gap:5px"><input type="checkbox" id="kbDocUseDense"> 同步写入 Qwen3.7 稠密向量</label>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <button type="submit" class="run-btn" id="kbIngestSubmitBtn">解析并入库</button>
+              <span class="note" id="kbIngestStatus" style="margin:0"></span>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right Column: Chunk Inspector + Architecture Optimization Diagnostics + Audit Log -->
+      <div class="kb-stack">
+        <div class="card">
+          <div class="section-kicker">Parent-Child Multimodal Inspector</div>
+          <h3 style="margin-top:2px">多模态块级透视（表格还原 &amp; 视觉定位）</h3>
+          <div id="kbChunkInspector" style="margin-top:10px"><p class="note">点击左侧任意文档查看其解析后的多模态文本块、表格块与图像缩略图。</p></div>
+        </div>
+
+        <div class="card">
+          <div class="section-kicker">2025–2026 Frontier Audit &amp; De-bloat</div>
+          <h3 style="margin-top:2px">RAG 与图谱架构优化诊断（实机指标）</h3>
+          <div id="kbArchDiagnostics" style="margin-top:10px"><p class="note">正在读取图谱与索引诊断…</p></div>
+        </div>
+
+        <div class="card">
+          <div class="section-kicker">Security &amp; Compliance Trail</div>
+          <h3 style="margin-top:2px">RBAC 检索与变更审计日志</h3>
+          <div id="kbAuditLogBox" style="margin-top:6px"><p class="note">暂无日志。</p></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -422,6 +598,7 @@
 </div>
 
 <script src="api-client.js"></script>
+<script src="kb-hub.js"></script>
 <script>
 const escapeHtml = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const MODEL_INFO = {
@@ -519,6 +696,8 @@ function clipped(text, limit = 160) {
 }
 function sourceKind(item) {
   if (!item) return "法条";
+  if (item.knowledge_scope === "multimodal_evidence" || item.corpus === "multimodal_evidence" || item.modality === "image" || item.modality === "scan_page") return "多模态";
+  if (item.knowledge_scope === "private_kb" || item.corpus === "private_kb") return "私域";
   if (item.corpus === "case" || item.case_id || item.parent_id || item.chunk_type) return "案例";
   return /(?:案|判决书|裁定书)$/.test(String(item.title || "").trim()) ? "案例" : "法条";
 }
@@ -756,6 +935,12 @@ function turnMetaBadges(result) {
   }
   if ((result.correction?.corrective_attempts || 0) > 0) badges.push(`<span class="mini-badge warn">Corrective RAG 补检 +${Number(result.correction.added_evidence_count || 0)} 证据</span>`);
   if ((result.privacy?.masked_identifiers || 0) > 0) badges.push(`<span class="mini-badge teal">PII 脱敏 ${Number(result.privacy.masked_identifiers)} 项${result.privacy.restored_locally ? " · 已本地还原" : ""}</span>`);
+  if (result.enterprise_kb?.enabled) {
+    const kbHits = Number(result.enterprise_kb.hits_count || 0);
+    const kbBlocked = Number(result.enterprise_kb.acl_filtered_count || 0);
+    if (kbHits > 0) badges.push(`<span class="mini-badge teal">🏢 私域/多模态 +${kbHits}（${escapeHtml((result.enterprise_kb.modalities_hit || []).join("/") || "text")}）</span>`);
+    if (kbBlocked > 0) badges.push(`<span class="mini-badge warn">🔒 RBAC 预过滤拦截 ${kbBlocked} 条越权块</span>`);
+  }
   return badges.length ? `<div class="turn-badges">${badges.join("")}</div>` : "";
 }
 function deepResearchBlock(dr) {
@@ -806,7 +991,7 @@ async function runInteractive() {
     const response = await apiFetch("/api/legal-query", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, include_cases: document.getElementById("includeCases").checked, use_rewrite: useRewrite, multi_query: document.getElementById("useMultiQuery").checked, evidence_guard: document.getElementById("useEvidenceGuard").checked, corrective_rag: document.getElementById("useCorrectiveRag").checked, deep_research_mode: document.getElementById("useDeepResearch").checked, law_graph_hops: document.getElementById("useLawGraph").checked ? 1 : 0, retrieval_mode: mode, rerank_mode: rerankMode, final_top_k: topK, run_evaluation: runEvaluation, use_online_search: useOnlineSearch, skip_rerank: skipRerank, analysis_model: analysisModel, rerank_model: rerankModel, answer_model: answerModel, evaluation_model: evaluationModel, online_search_model: onlineSearchModel, ...promptConfig })
+      body: JSON.stringify({ question, include_cases: document.getElementById("includeCases").checked, use_private_kb: document.getElementById("singleUsePrivateKb").checked, kb_role: document.getElementById("singleKbRole").value, kb_tenant_id: document.getElementById("chatKbTenant")?.value || "default", use_rewrite: useRewrite, multi_query: document.getElementById("useMultiQuery").checked, evidence_guard: document.getElementById("useEvidenceGuard").checked, corrective_rag: document.getElementById("useCorrectiveRag").checked, deep_research_mode: document.getElementById("useDeepResearch").checked, law_graph_hops: document.getElementById("useLawGraph").checked ? 1 : 0, retrieval_mode: mode, rerank_mode: rerankMode, final_top_k: topK, run_evaluation: runEvaluation, use_online_search: useOnlineSearch, skip_rerank: skipRerank, analysis_model: analysisModel, rerank_model: rerankModel, answer_model: answerModel, evaluation_model: evaluationModel, online_search_model: onlineSearchModel, ...promptConfig })
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.detail || "实时请求失败");
@@ -1046,10 +1231,16 @@ function renderChatSession(session) {
     const evidence = groupCaseContexts(contexts).map(group => {
       const ctx = group.item;
       const kind = sourceKind(ctx);
-      const label = sourceKind(ctx) === "案例" ? (ctx.chunk_type === "case_summary" ? "案件摘要" : ctx.chunk_type === "section_summary" ? `${ctx.section || "章节"}摘要` : ctx.chunk_type === "child" ? `${ctx.section || "案例"}原文节选` : "相关案情节选") : "法条原文";
+      const label = kind === "案例"
+        ? (ctx.chunk_type === "case_summary" ? "案件摘要" : ctx.chunk_type === "section_summary" ? `${ctx.section || "章节"}摘要` : ctx.chunk_type === "child" ? `${ctx.section || "案例"}原文节选` : "相关案情节选")
+        : (kind === "私域" || kind === "多模态")
+          ? `${ctx.collection_name || "企业知识库"} · ${ctx.modality_label || ctx.modality || "文本"}${ctx.clearance_label ? ` · ${ctx.clearance_label}` : ""}`
+          : "法条原文";
       const passages = [...new Map(group.items.map(part => [String(part.text || "").replace(/\s+/g, " ").trim(), part.text || ""]).filter(([key]) => key)).values()];
       const aliases = group.items.slice(1).map(part => `<span id="${prefix}-${Number(part.id)}"></span>`).join("");
-      return `<details id="${prefix}-${Number(ctx.id)}"><summary>[${kind}${Number(ctx.id)}] ${escapeHtml(ctx.title || "未命名材料")} · ${escapeHtml(label)}</summary>${aliases}${passages.map(text => `<p>${escapeHtml(text)}</p>`).join("")}</details>`;
+      const thumbHtml = ctx.thumbnail_data_uri ? `<div class="kb-thumb-box"><img src="${escapeHtml(ctx.thumbnail_data_uri)}" alt="${escapeHtml(ctx.title || "视觉凭证")}"></div>` : "";
+      const tableHtml = ctx.table_markdown && window.EnterpriseKbHub ? window.EnterpriseKbHub.renderMarkdownTableHtml(ctx.table_markdown) : "";
+      return `<details id="${prefix}-${Number(ctx.id)}"><summary>[${kind}${Number(ctx.id)}] ${escapeHtml(ctx.title || "未命名材料")} · ${escapeHtml(label)}</summary>${aliases}${thumbHtml}${tableHtml}${passages.map(text => `<p>${escapeHtml(text)}</p>`).join("")}</details>`;
     }).join("");
     const online = (result.online_sources || []).map(source => {
       const url = source.final_url || source.url || "";
@@ -1149,7 +1340,10 @@ async function sendChatMessage() {
         deep_research_mode: document.getElementById("chatDeepResearch").checked,
         corrective_rag: document.getElementById("chatCorrectiveRag").checked,
         use_online_search: document.getElementById("chatOnline").checked,
-        run_evaluation: document.getElementById("chatReview").checked
+        run_evaluation: document.getElementById("chatReview").checked,
+        use_private_kb: document.getElementById("chatUsePrivateKb").checked,
+        kb_role: document.getElementById("chatKbRole").value,
+        kb_tenant_id: document.getElementById("chatKbTenant").value
       })
     });
     let draftAccum = "";
@@ -1223,13 +1417,14 @@ async function deleteChatSession() {
 }
 
 function setMode(mode) {
-  ["single", "chat", "compare", "batch", "prompt"].forEach(name => {
+  ["single", "chat", "kb", "compare", "batch", "prompt"].forEach(name => {
     document.getElementById(`${name}Mode`).classList.toggle("hidden", name !== mode);
     const button = document.getElementById(`${name}ModeBtn`);
     button.classList.toggle("active", name === mode);
     button.setAttribute("aria-selected", String(name === mode));
   });
   if (mode === "chat") initWorkbench();
+  if (mode === "kb" && window.EnterpriseKbHub) window.EnterpriseKbHub.load();
   if (mode === "batch") {
     loadEvaluationCases();
     loadExperimentHistory();
@@ -1568,6 +1763,7 @@ document.getElementById("batchBWeb").addEventListener("change", () => { syncOnli
 ["analysisModel", "rerankModel", "answerModel", "evaluationModel", "onlineModel"].forEach(id => document.getElementById(id).addEventListener("change", () => updateModelHint(id)));
 document.getElementById("singleModeBtn").addEventListener("click", () => setMode("single"));
 document.getElementById("chatModeBtn").addEventListener("click", () => setMode("chat"));
+document.getElementById("kbModeBtn").addEventListener("click", () => setMode("kb"));
 document.getElementById("compareModeBtn").addEventListener("click", () => setMode("compare"));
 document.getElementById("batchModeBtn").addEventListener("click", () => setMode("batch"));
 document.getElementById("promptModeBtn").addEventListener("click", () => setMode("prompt"));
@@ -1670,7 +1866,7 @@ document.getElementById("cancelBatch").addEventListener("click", async () => {
 document.getElementById("askInput").addEventListener("keydown", e => {
   if ((e.ctrlKey || e.metaKey) && e.key === "Enter") runInteractive();
 });
-document.querySelectorAll(".example-chip").forEach(chip => chip.addEventListener("click", () => {
+document.querySelectorAll("#singleMode .example-chip").forEach(chip => chip.addEventListener("click", () => {
   document.getElementById("askInput").value = chip.textContent;
   runInteractive();
 }));

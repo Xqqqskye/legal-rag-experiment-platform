@@ -61,6 +61,7 @@ supports（该证据可支持的具体结论数组）、limitations（该证据�
 你只能依据 selected_evidence 和 verified_online_sources 回答，不得使用被淘汰证据，
 不得用模型记忆补充具体法条号、期限、金额或责任比例。
 必须区分：用户明确陈述的事实、证据支持的法律规则、需要进一步证明的事实和暂不能确定的结论。
+若证据包含企业私域知识（private_kb）或多模态凭证（multimodal_evidence），须明确区分“国家法定底线”与“企业内部红线/SOP/凭证事实”，不得用企业内部规定覆盖法律强制底线；引用时注明文档来源、页码或表格/图像模态。
 责任判断必须分别考虑义务、违反义务、损害、因果关系及双方过错；证据不足时使用条件式表达。
 未获得责任比例证据时，不得使用“主要责任、全部责任、必然赔偿”；不得把“有过错”擅自改成“重大过错”。
 每项法律结论必须绑定本地 evidence_ids 或联网 online_evidence_ids；没有证据支持的内容放入 uncertainties。
@@ -357,6 +358,12 @@ _SLIM_EVIDENCE_KEYS = (
     "relation_type",
     "case_id",
     "section",
+    "knowledge_scope",
+    "modality",
+    "collection_name",
+    "clearance_level",
+    "page_no",
+    "authority_tier",
     "text",
 )
 

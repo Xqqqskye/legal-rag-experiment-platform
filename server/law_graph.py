@@ -171,6 +171,17 @@ def extract_references(doc: dict[str, Any]) -> list[dict[str, Any]]:
     return refs
 
 
+_SLIM_RULE_NODE_FIELDS = (
+    "effective_date",
+    "expiry_date",
+    "norm_type",
+    "domain",
+    "temporal_status",
+    "status",
+    "hierarchy_rank",
+)
+
+
 class LawReferenceGraph:
     """In-memory statute lookup and LegalGraphRAG + SAT-Graph Temporal bounded expander."""
 
@@ -184,6 +195,8 @@ class LawReferenceGraph:
         self.supersedes_by_legacy: dict[tuple[str, int], list[dict[str, Any]]] = {}
         self.transitional_rules_by_law: dict[str, dict[str, Any]] = {}
         self.hierar_stats: dict[str, Any] = {}
+        self.pruned_ontology_edges: int = 0
+        self.slim_rule_node_fields: tuple[str, ...] = _SLIM_RULE_NODE_FIELDS
         for idx, doc in enumerate(documents):
             if not isinstance(doc, dict):
                 continue
@@ -191,10 +204,23 @@ class LawReferenceGraph:
             self.by_chunk_id[chunk_id] = doc
             law_key, art_num = _doc_law_and_article(doc)
             if law_key and art_num:
-                # Keep the first/most complete chunk for each (law, article)
+                # Prefer active/current effective versions, then more complete text
                 existing = self.by_key.get((law_key, art_num))
-                if existing is None or len(str(doc.get("text") or "")) > len(str(existing.get("text") or "")):
+                if existing is None:
                     self.by_key[(law_key, art_num)] = doc
+                else:
+                    old_active = str(existing.get("temporal_status") or "").lower() in {"active", "current"}
+                    new_active = str(doc.get("temporal_status") or "").lower() in {"active", "current"}
+                    old_date = str(existing.get("effective_date") or "")
+                    new_date = str(doc.get("effective_date") or "")
+                    if (new_active and not old_active) or (
+                        new_active == old_active
+                        and (
+                            new_date > old_date
+                            or (new_date == old_date and len(str(doc.get("text") or "")) > len(str(existing.get("text") or "")))
+                        )
+                    ):
+                        self.by_key[(law_key, art_num)] = doc
         if hierar_dir is not None:
             self.load_hierar_layer(hierar_dir)
 
@@ -213,7 +239,13 @@ class LawReferenceGraph:
                 an = parse_article_number(node.get("article_number"))
                 if not lk or not an:
                     continue
-                self.rule_nodes[(lk, an)] = node
+                # Slim projection: retain only runtime-consumed temporal/norm fields instead of
+                # duplicating 48 MB of body_text, outbound_refs, and unused ontology_features.
+                self.rule_nodes[(lk, an)] = {
+                    field: node[field]
+                    for field in _SLIM_RULE_NODE_FIELDS
+                    if node.get(field) not in (None, "", [], {})
+                }
                 inbounds = node.get("inbound_refs") or []
                 if inbounds:
                     self.inbound_by_key[(lk, an)] = [
@@ -252,6 +284,10 @@ class LawReferenceGraph:
         if stats_path.exists():
             try:
                 self.hierar_stats = json.loads(stats_path.read_text(encoding="utf-8"))
+                ont = self.hierar_stats.get("ontology_layer") or {}
+                self.pruned_ontology_edges = int(ont.get("statute_feature_edges") or 0) + int(
+                    ont.get("case_feature_edges") or 0
+                )
             except Exception:
                 self.hierar_stats = {}
         return bool(self.rule_nodes)

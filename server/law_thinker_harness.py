@@ -141,9 +141,24 @@ HARNESS_ANSWER_PROMPT = """你是遵循 Explore-Verify-Memorize 架构的专业�
 class ExactStatuteIndex:
     """In-memory deterministic (law_key, article_number) lookup + structural neighbor window."""
 
-    def __init__(self, metadata: list[dict[str, Any]]) -> None:
-        self.by_key_art: dict[tuple[str, int], dict[str, Any]] = {}
-        law_key_set: set[str] = set()
+    def __init__(
+        self,
+        metadata: list[dict[str, Any]],
+        *,
+        shared_by_key: dict[tuple[str, int], dict[str, Any]] | None = None,
+    ) -> None:
+        self.shared_index_reused = False
+        if shared_by_key:
+            # Share LawReferenceGraph's pre-normalized (law_key, article_number) index to avoid
+            # scanning and regex-parsing 30k+ statute rows twice at startup.
+            self.by_key_art = shared_by_key
+            self.shared_index_reused = True
+            law_key_set = {lk for lk, _ in shared_by_key.keys() if lk}
+            self.all_law_keys = sorted(law_key_set, key=len, reverse=True)
+            return
+
+        self.by_key_art = {}
+        law_key_set = set()
         for doc in metadata:
             lk = normalize_law_key(doc.get("normalized_law_key") or doc.get("law_name") or doc.get("title") or "")
             an = parse_article_number(doc.get("article_number") or doc.get("article_display"))
@@ -154,8 +169,9 @@ class ExactStatuteIndex:
             if prev is None:
                 self.by_key_art[(lk, an)] = doc
             else:
-                prev_cur = str(prev.get("temporal_status") or "") == "current"
-                new_cur = str(doc.get("temporal_status") or "") == "current"
+                # Corpus uses "active" (and some tests use "current"); treat both as active.
+                prev_cur = str(prev.get("temporal_status") or "").lower() in {"active", "current"} and str(prev.get("status") or "").lower() != "repealed"
+                new_cur = str(doc.get("temporal_status") or "").lower() in {"active", "current"} and str(doc.get("status") or "").lower() != "repealed"
                 if (new_cur and not prev_cur) or (
                     new_cur == prev_cur
                     and str(doc.get("effective_date") or "") > str(prev.get("effective_date") or "")

@@ -6,34 +6,36 @@
 
 ---
 
-## 核心架构（SAT-Graph LegalGraphRAG × LawThinker Explore-Verify-Memorize Harness）
+## 核心架构（UnifiedLegalGraph × Enterprise Multimodal/RBAC KB × LawThinker Harness）
 
 ```mermaid
 flowchart TB
-    U["用户咨询 / 多轮案件追问 / 证据文件上传"] --> PII["深度 PII 隐私脱敏网关<br/>(姓名/公司/身份证/手机/住址 · 本地还原)"]
+    U["用户咨询 / 多轮追问 / 多模态证据入库"] --> PII["深度 PII 隐私脱敏网关<br/>(姓名/公司/身份证/手机/住址 · 本地还原)"]
     PII --> QU["Query Understanding (qwen3.5-35b-a3b MoE)<br/>意图路由 · 案件记忆融合 · topic_shift 追踪<br/>保真锚点 standalone_query (w=1.0) + 法言扩写 (w=0.40)"]
     QU --> Guard["防漂移门禁<br/>法律关系越界词拦截 + 保守余弦护栏 (0.35)"]
 
-    Guard --> Ret{"双域四路并发召回 (30,177 法条块 + 31,795 案例块)"}
-    Ret --> LawES["法条 ES BM25<br/>(law_bm25_latest)"]
-    Ret --> LawVec["法条 Qwen3.7 FAISS<br/>(1024-dim)"]
-    Ret --> CaseES["案例 ES BM25<br/>(case_bm25_latest)"]
-    Ret --> CaseVec["案例 Qwen3.7 FAISS<br/>(723 指导性/公报案例)"]
+    Guard --> Ret{"公域双域四路召回 (30,177 法条 + 31,795 案例)"}
+    Guard --> EKB["企业多模态 & 私域知识库 (Pre-Retrieval RBAC)<br/>角色密级 + tenant_id + 时效窗口检索前硬过滤<br/>Layout 表格块 (DOCX/MD/CSV) + Vision 视觉缩略图/Qwen-VL"]
+
+    Ret --> LawES["法条 ES / LocalBM25"]
+    Ret --> LawVec["法条 Qwen3.7 FAISS"]
+    Ret --> CaseES["案例 ES / LocalBM25"]
+    Ret --> CaseVec["案例 Qwen3.7 FAISS (723 案)"]
 
     LawES & LawVec & CaseES & CaseVec --> RRF["自适应加权 RRF + 司法解释单法限额 (Top-5 ≤ 2)<br/>口语 0.20:1.0 / 显式法条名 0.85:1.0"]
-    RRF --> CG["723 案例裁判规则图谱<br/>(案由闸门 + 裁判要点 + 208 旧法映射)"]
-    CG --> RR["可插拔重排层<br/>单轮推荐 gte-rerank-v2 (+10% Hit@1) / 多轮默认直出 RRF"]
+    RRF --> UG1["UnifiedLegalGraph · Pre-Rerank<br/>723 案例裁判规则反补 + 208 旧法→民法典映射"]
+    UG1 --> RR["可插拔重排层<br/>单轮 gte-rerank-v2 (+10% Hit@1) / 多轮直出 RRF"]
 
-    RR --> SAT["SAT-Graph 时态法条图谱 (29,854 槽位 / 137,142 条边)<br/>1. extract_fact_date 抽取案发时间 & SUPERSEDES 跨期预警<br/>2. INTERPRETS (932 边) 司法解释 → 母法回挂<br/>3. 显式引用 + HierarGraph 责任/罚则反向补全"]
+    RR --> UG2["UnifiedLegalGraph · Post-Rerank (SAT-Graph 瘦身版)<br/>已裁剪 69,266 条闲置本体边 (-50.5%) · 7 字段 rule_nodes<br/>跨期预警 + INTERPRETS (932) 母法回挂 + 显式引用/罚则补全"]
 
-    SAT --> Harness["LawThinker Harness (qwen3.5-27b DeepVerifier · 0ms 速查直通)<br/>精确法条直查 + 前款邻条 + 刑法子条号硬校验 + 15 工具意图自动挂载<br/>三维核验（准确性 / 相关性 / 程序合规）→ 缺证自动 Hop-2 补检<br/>仅核验放行法条写入 SQLite 双区持久记忆（知识存储 + 上下文存储）"]
+    UG2 & EKB --> Harness["LawThinker Harness (qwen3.5-27b DeepVerifier · 0ms 速查直通)<br/>共享 ExactStatuteIndex + 刑法子条号硬校验 + 15 工具自动挂载<br/>三维核验 → 缺证 Hop-2 补检 → SQLite 双区核验记忆<br/>公私域权威优先级：公域法定底线 > 企业内部红线 + 多模态凭证"]
 
-    Harness --> Ans["Prompt 瘦身 (省 35~45% Token) + SSE 流式生成 (qwen3.5-27b)<br/>IRAC 要件矩阵 · 跨期预警卡 · DeepVerifier 工具轨迹卡 · 三档预设"]
+    Harness --> Ans["Prompt 瘦身 (省 35~45% Token) + SSE 流式生成 (qwen3.5-27b)<br/>IRAC 要件矩阵 · 跨期预警卡 · 多模态表格/缩略图证据卡 · RBAC 拦截审计"]
 ```
 
 ---
 
-## 核心功能模块（P0 → P2 全链路落地）
+## 核心功能模块（P0 → P3 全链路落地）
 
 | 阶段 | 核心能力 | 实现亮点 |
 | :--- | :--- | :--- |
@@ -41,6 +43,21 @@ flowchart TB
 | **P1 · 办案工作台** | **双区记忆 + IRAC 矩阵 + 15 专职法律工具箱 + 证据/合同/DOCX 交付** | 右侧工作台与左侧对话共享 SQLite 记忆，同步可视化 **📚 知识存储（已核验法条）+ 🗂️ 上下文存储（案情事实）**；内置可折叠 **IRAC 要件证据对照表**；集成对标 LawThinker 的 **15 个专职法律工具箱**（结构化卡片展示 + 意图 0ms 自动挂载）；支持 PDF/DOCX/图片抽取事实确认入案、合同红黄绿风险 Diff 体检与一键导出标黄缺项的 `.docx` 交付物。 |
 | **P2 · 架构护城河** | **统一时态图谱瘦身 + LawThinker 原子核验闭环 + 深度脱敏 + 性能工程** | 通过 `UnifiedLegalGraph` 统一编排 Pre-Rerank（类案反补）与 Post-Rerank（SAT 时态/母法），依据 LazyGraphRAG / GraphRAG-Bench 原则裁剪 `69,266` 条未消费本体边（`-50.5%`）、对 `rule_nodes` 做 7 字段内存瘦身（省 ~80% RAM）、共用 `ExactStatuteIndex` 归一化法条表并修复 `temporal_status="active"` 缺陷、移除零引用旧版 `server/retrieval.py`；上层接入 **LawThinker Harness**（三维 DeepVerifier + Hop-2 补检 + 刑法子条号硬校验 + `0ms` 速查直通）。 |
 | **P3 · 企业多模态与私域** | **双通道多模态知识库 + Pre-Retrieval RBAC 硬隔离 + 确定性生命周期** | 参考 Docling/MinerU、ColQwen2、RAG-Anything 与 Lightfoot (2026) 落地 `server/enterprise_kb.py` 与前端「02 企业知识库」专区：**Layout 通道**无损拆分 DOCX `<w:tbl>` / Markdown 表格 / CSV / PDF 为独立 `table`/`text`/`scan_page` 块，**Vision 通道**保留图像缩略图与 Qwen-VL 视觉语义标注；按角色密级（`partner / senior_lawyer / legal_counsel / extern_client`）+ `tenant_id` + 生效日期窗口在**检索前硬过滤候选池**并写入审计日志；支持同名版本递增（`v1→v2` 软替代）与零 LLM 确定性硬删除，并在问答生成中遵循“国家法定底线优先、企业更严红线显式标注差异”。 |
+
+### 企业多模态 & 私域知识库 + 2026 架构优化（`GET /api/kb/overview` · `POST /api/kb/search` · `POST /api/kb/documents/ingest`）
+
+1. **双通道多模态入库（Layout + Vision）**：
+   - **Layout 结构通道**（参考 Docling / MinerU）：DOCX 原生解析段落与 `<w:tbl>` XML 表格，Markdown / CSV 自动分离表格为独立 `table` 块（同步保存 Markdown 原表 + 行列键值扁平化文本），防止传统滑窗切碎行列；PDF 按页切分并识别扫描页（`scan_page`）。
+   - **Vision 视觉通道**（参考 ColQwen2 / Qwen-VL）：图片与扫描件校验魔数后保存受控视觉缩略图与定位标注（前端内联渲染视觉凭证卡），支持按需调用 `Qwen-VL` 提取印章/表格/文本并具备离线兜底。
+2. **Pre-Retrieval RBAC 私域硬隔离与确定性生命周期**：
+   - 支持 **4 级身份**（`partner` 绝密 / `senior_lawyer` 机密 / `legal_counsel` 内部 / `extern_client` 公开）+ `tenant_id` 租户隔离 + 生效日期窗口过滤；权限过滤发生在检索打分之前，所有检索、入库、删除与越权拦截均写入 `kb_audit_logs`。
+   - 同域同名重传自动版本递增（`v1 → v2` 软替代旧版）；支持 Lightfoot 范式**零 LLM 确定性软归档 / 级联硬删除**；入库自动执行 `ConsultationMask` PII 风险扫描。
+   - **公私域权威优先级**：融合进对话与单次问答时，强制区分“国家公域法定底线”与“企业内部红线/SOP/多模态凭证”，禁止内部规则覆盖法定强制底线。
+3. **2026 图谱与索引减冗优化**：
+   - 裁剪 `69,266` 条从未在运行时查询的 Ontology 本体边（`-50.5%`）；
+   - `rule_nodes` 仅保留 7 个时态/规范核心字段（内存占用约 `-80%`）；
+   - `ExactStatuteIndex` 直接共享 `LawReferenceGraph.by_key`（消除 3 万法条双份正则扫描与重复字典）并修复 `temporal_status="active"` 判定缺陷；
+   - 移除零引用旧版 BGE 模块 `server/retrieval.py`，通过 `UnifiedLegalGraph` 统一编排两阶段图谱扩展。
 
 ### 15 个专职法律工具清单（`GET /api/tools` · `POST /api/tools/run`）
 

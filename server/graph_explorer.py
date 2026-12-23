@@ -341,7 +341,7 @@ class HierarGraphVizStore:
                     "name": "Ontology 社区层",
                     "node_type": "Cluster",
                     "count": int(nc.get("Cluster", 0)),
-                    "color": "#7c3aed",
+                    "color": "#a78bfa",
                     "desc": "Louvain 社区检测聚出的 61 个主题案件社区 + LLM 摘要",
                 },
                 {
@@ -349,24 +349,24 @@ class HierarGraphVizStore:
                     "name": "Fact 案例特征层",
                     "node_type": "Cases",
                     "count": int(nc.get("Cases", 0)),
-                    "color": "#0f766e",
-                    "desc": "四维本体对齐（被告/行为/对象/主观意图）案例节点 + kNN 相似边",
+                    "color": "#2dd4bf",
+                    "desc": "四维本体对齐（被告/行为/财物/主观意图）真实刑事案例 + kNN 语义相似网",
                 },
                 {
-                    "id": "rule_law",
-                    "name": "Fact + Rule 法条层",
+                    "id": "fact_law_crime",
+                    "name": "Fact 法条/罪名层",
                     "node_type": "Laws",
-                    "count": int(nc.get("Laws", 0)),
-                    "color": "#2563eb",
-                    "desc": "刑法分则条文节点，附带构成要件清单与关联司法解释",
+                    "count": int(nc.get("Laws", 0)) + int(nc.get("Crimes", 0)),
+                    "color": "#60a5fa",
+                    "desc": f"{int(nc.get('Laws', 0))} 条刑法分则条文与 {int(nc.get('Crimes', 0))} 项罪名锚点",
                 },
                 {
-                    "id": "fact_crime",
-                    "name": "Fact 罪名锚点层",
-                    "node_type": "Crimes",
-                    "count": int(nc.get("Crimes", 0)),
-                    "color": "#d97706",
-                    "desc": "刑法罪名节点，支持 Researcher 罪名锚定检索 R_chg",
+                    "id": "rule_elements",
+                    "name": "Rule 构成要件层",
+                    "node_type": "RuleElement",
+                    "count": sum(len(n.get("judge_dep") or []) for n in self.nodes.values() if n.get("type") == "Laws"),
+                    "color": "#34d399",
+                    "desc": "挂载在每条刑法上的构成要件诊断规则清单（ACL 2026 Rule Layer）",
                 },
             ],
             "schema_links": [
@@ -592,6 +592,46 @@ class HierarGraphVizStore:
         self._panorama_cache[k_laws] = result
         return result
 
+    def _build_rule_elements(
+        self,
+        law_ids: list[str],
+        *,
+        max_per_law: int = 6,
+        max_total: int = 8,
+    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        """Materialize ACL 2026 Rule Layer constituent-element nodes (judge_dep) attached to Laws."""
+        rule_nodes: list[dict[str, Any]] = []
+        rule_edges: list[dict[str, Any]] = []
+        for lid in law_ids:
+            if len(rule_nodes) >= max_total:
+                break
+            lnode = self.nodes.get(lid)
+            if not lnode or lnode.get("type") != "Laws":
+                continue
+            deps = [str(d).strip() for d in (lnode.get("judge_dep") or []) if str(d).strip()]
+            entry = lnode.get("entry")
+            llabel = lnode.get("label") or f"刑法第{entry}条"
+            for idx, dep in enumerate(deps[:max_per_law]):
+                if len(rule_nodes) >= max_total:
+                    break
+                rid = f"rule:{lid}:{idx}"
+                rule_nodes.append(
+                    {
+                        "id": rid,
+                        "type": "RuleElement",
+                        "label": dep,
+                        "law_id": lid,
+                        "law_label": llabel,
+                        "entry": entry,
+                        "element_index": idx + 1,
+                        "description": f"《刑法》第{entry}条（{'、'.join((lnode.get('crimes') or [])[:2])}）构成要件第 {idx + 1} 项规则：{dep}",
+                        "degree": 1,
+                        "is_center": False,
+                    }
+                )
+                rule_edges.append({"source": lid, "target": rid, "relation": "HAS_ELEMENT"})
+        return rule_nodes, rule_edges
+
     def cluster_subgraph(self, cluster_id: str, max_cases: int = 12) -> dict[str, Any]:
         if not self.ensure_loaded():
             return {"nodes": [], "edges": [], "title": "未加载"}
@@ -654,22 +694,27 @@ class HierarGraphVizStore:
         for bc, _ in bridge_clusters.most_common(2):
             node_ids.add(bc)
 
-        top_laws = [lid for lid, _ in law_freq.most_common(min(10, max(6, target_cases // 2 + 2)))]
+        top_laws = [lid for lid, _ in law_freq.most_common(min(8, max(4, target_cases // 2)))]
         node_ids.update(top_laws)
 
         crime_ids: list[str] = []
-        for lid in top_laws:
+        for lid in top_laws[:5]:
             for e in self.out_edges.get(lid, []):
-                if e["relation"] == "RELATED_CRIME" and len(crime_ids) < 12:
+                if e["relation"] == "RELATED_CRIME" and len(crime_ids) < 8:
                     crime_ids.append(e["target"])
         node_ids.update(crime_ids)
+
+        # Attach real ACL 2026 Rule Layer constituent elements for the top 2 laws in this community
+        rule_nodes, rule_edges = self._build_rule_elements(top_laws[:2], max_per_law=3, max_total=6)
 
         cnode = self.nodes[cid]
         return self._pack_subgraph(
             node_ids,
             center_id=cid,
+            extra_nodes=rule_nodes,
+            extra_edges=rule_edges,
             title=f"社区 #{cid} · {cnode.get('summary', '')[:42]}",
-            subtitle=f"该社区共 {len(members)} 件历史案例，展示 {len(chosen_cases)} 件代表性相似案例网、{len(top_laws)} 条核心刑法与 {len(crime_ids)} 项罪名",
+            subtitle=f"共 {len(members)} 件案例，展示 {len(chosen_cases)} 案语义网、{len(top_laws)} 条核心刑法与 {len(rule_nodes)} 项 Rule 构成要件",
         )
 
     def expand_node(self, node_id: str, existing_ids: list[str], limit: int = 10) -> dict[str, Any]:
@@ -921,47 +966,169 @@ class HierarGraphVizStore:
         for cr_id in top_crimes[:3]:
             extra_edges.append({"source": qnode_id, "target": cr_id, "relation": "QUERY_R_CHG"})
 
+        rule_nodes, rule_edges = self._build_rule_elements(top_laws[:2], max_per_law=3, max_total=6)
         sub = self._pack_subgraph(
             node_ids,
             center_id=qnode_id,
-            extra_nodes=[qnode],
-            extra_edges=extra_edges,
+            extra_nodes=[qnode, *rule_nodes],
+            extra_edges=[*extra_edges, *rule_edges],
             title=f"案情检索路径追踪 · 命中 {len(top_laws)} 条候选刑法",
-            subtitle=f"三路召回点亮：{len(top_clusters)} 个社区 (R_com) + {len(top_cases)} 件相似案例 (R_sem) + {len(top_crimes)} 项罪名 (R_chg) → 汇聚候选刑法条文",
+            subtitle=f"三路召回点亮：{len(top_clusters)} 社区 (R_com) + {len(top_cases)} 相似案 (R_sem) + {len(top_crimes)} 罪名 (R_chg) → {len(top_laws)} 刑法 + {len(rule_nodes)} 项 Rule 要件",
         )
         sub["mode"] = "trace"
-        sub["path_node_ids"] = [qnode_id, *top_clusters[:2], *top_cases[:4], *top_laws[:4]]
+        sub["path_node_ids"] = [qnode_id, *top_clusters[:2], *top_cases[:4], *top_laws[:4], *[r["id"] for r in rule_nodes[:4]]]
         return sub
 
     def node_subgraph(self, node_id: str, max_neighbors: int = 20) -> dict[str, Any]:
-        if not self.ensure_loaded() or node_id not in self.nodes:
+        if not self.ensure_loaded():
+            return {"nodes": [], "edges": [], "title": "图谱未加载"}
+
+        # Clicking a virtual RuleElement node re-centers on its parent Law cleanly
+        if node_id.startswith("rule:") and node_id not in self.nodes:
+            parts = node_id.split(":")
+            if len(parts) >= 2 and parts[1] in self.nodes:
+                node_id = parts[1]
+
+        if node_id not in self.nodes:
             return {"nodes": [], "edges": [], "title": "节点不存在"}
 
         center = self.nodes[node_id]
         ctype = center.get("type")
+        density = max(6, min(28, int(max_neighbors // 2) if max_neighbors > 28 else int(max_neighbors)))
+
         if ctype == "Cluster":
-            return self.cluster_subgraph(node_id, max_cases=10)
+            return self.cluster_subgraph(node_id, max_cases=density)
 
         node_ids: set[str] = {node_id}
+        rule_nodes: list[dict[str, Any]] = []
+        rule_edges: list[dict[str, Any]] = []
+
+        if ctype == "Laws":
+            # Stratified cross-community + multi-law sampling so high-degree hubs like 第264条 reveal true topology!
+            in_cases = [e["source"] for e in self.in_edges.get(node_id, []) if e["relation"] == "RELATES_TO_LAW" and e["source"] in self.nodes]
+            case_target = max(6, min(20, density))
+
+            # Separate multi-law/cross-community bridge cases vs primary-community canonical cases
+            cl_freq = Counter(self._case_cluster_map.get(c) for c in in_cases if self._case_cluster_map.get(c))
+            primary_cl = cl_freq.most_common(1)[0][0] if cl_freq else None
+
+            bridge_by_cl: dict[str, list[tuple[int, float, str]]] = defaultdict(list)
+            primary_cases: list[tuple[int, float, str]] = []
+            for c in in_cases:
+                other_laws = [e["target"] for e in self.out_edges.get(c, []) if e["relation"] == "RELATES_TO_LAW" and e["target"] != node_id]
+                pr = float(self.nodes[c].get("pagerank") or 0)
+                cl = self._case_cluster_map.get(c) or ""
+                if other_laws or (primary_cl and cl and cl != primary_cl):
+                    bridge_by_cl[cl].append((len(other_laws), pr, c))
+                else:
+                    primary_cases.append((len(self.out_edges.get(c, [])), pr, c))
+
+            for arr in bridge_by_cl.values():
+                arr.sort(reverse=True)
+            primary_cases.sort(reverse=True)
+
+            chosen_cases: list[str] = []
+            chosen_set: set[str] = set()
+
+            # 1) Round-robin across diverse communities (prioritizing multi-law cases that bridge to co-occurring statutes)
+            bridge_quota = max(4, int(case_target * 0.62))
+            ordered_cls = [cl for cl, _ in cl_freq.most_common() if cl in bridge_by_cl]
+            rr = 0
+            while len(chosen_cases) < bridge_quota and ordered_cls:
+                progressed = False
+                for cl in ordered_cls:
+                    if len(chosen_cases) >= bridge_quota:
+                        break
+                    arr = bridge_by_cl[cl]
+                    if rr < len(arr):
+                        cid_case = arr[rr][2]
+                        if cid_case not in chosen_set:
+                            chosen_cases.append(cid_case)
+                            chosen_set.add(cid_case)
+                            progressed = True
+                if not progressed:
+                    break
+                rr += 1
+
+            # 2) Fill remaining quota with top primary-community cases + their SIMILAR_TO neighbors
+            for _, _, c in primary_cases:
+                if len(chosen_cases) >= case_target:
+                    break
+                if c not in chosen_set:
+                    chosen_cases.append(c)
+                    chosen_set.add(c)
+                    for e in self.out_edges.get(c, []):
+                        if e["relation"] == "SIMILAR_TO" and e["target"] in in_cases and e["target"] not in chosen_set and len(chosen_cases) < case_target:
+                            chosen_cases.append(e["target"])
+                            chosen_set.add(e["target"])
+
+            node_ids.update(chosen_cases)
+
+            # Attach distinct communities (up to 5) & top co-occurring Laws (up to 4) + Crimes
+            picked_clusters: list[str] = []
+            co_law_freq: Counter[str] = Counter()
+            for c in chosen_cases:
+                cl = self._case_cluster_map.get(c)
+                if cl and cl in self.nodes and cl not in picked_clusters and len(picked_clusters) < 5:
+                    picked_clusters.append(cl)
+                for e in self.out_edges.get(c, []):
+                    if e["relation"] == "RELATES_TO_LAW" and e["target"] != node_id:
+                        co_law_freq[e["target"]] += 1
+            node_ids.update(picked_clusters)
+
+            co_laws = [lid for lid, _ in co_law_freq.most_common(min(5, max(3, density // 4)))]
+            node_ids.update(co_laws)
+
+            # Attach Crimes for center law + co-occurring laws
+            for e in self.out_edges.get(node_id, []):
+                if e["relation"] == "RELATED_CRIME":
+                    node_ids.add(e["target"])
+            for lid in co_laws[:3]:
+                for e in self.out_edges.get(lid, [])[:1]:
+                    if e["relation"] == "RELATED_CRIME":
+                        node_ids.add(e["target"])
+
+            # Attach TRUE ACL 2026 Rule Layer constituent elements (judge_dep) for the centered Law!
+            max_rules = min(8, max(5, density // 2))
+            rule_nodes, rule_edges = self._build_rule_elements([node_id], max_per_law=max_rules, max_total=max_rules)
+
+            total_c = len(in_cases)
+            total_cl = len(cl_freq)
+            return self._pack_subgraph(
+                node_ids,
+                center_id=node_id,
+                extra_nodes=rule_nodes,
+                extra_edges=rule_edges,
+                title=f"{center.get('label', node_id)} · 三层关联子图",
+                subtitle=f"全库 {total_c} 案 / 跨 {total_cl} 社区 · 展示 {len(picked_clusters)} 社区、{len(chosen_cases)} 多样案例、{len(co_laws)} 共现法条与 {len(rule_nodes)} 项 Rule 构成要件",
+            )
+
+        # Crimes or Cases center node: balanced diverse sampling honoring density slider
         out_e = self.out_edges.get(node_id, [])
         in_e = self.in_edges.get(node_id, [])
-
-        # Prioritize balanced cross-layer neighbors
         by_rel: dict[str, list[str]] = defaultdict(list)
         for e in out_e:
             by_rel[e["relation"]].append(e["target"])
         for e in in_e:
             by_rel[f"IN_{e['relation']}"].append(e["source"])
 
-        budget = max(8, min(32, max_neighbors))
+        budget = max(12, min(42, density * 2))
+        cap_main = max(8, min(18, density))
         for rel, nlist in by_rel.items():
-            cap = 8 if "Cases" in str(rel) or "RELATES_TO_LAW" in rel else 6
-            for nid in nlist[:cap]:
+            # Sort by PageRank/degree rather than raw insertion order
+            ranked = sorted(
+                nlist,
+                key=lambda x: float((self.nodes.get(x) or {}).get("pagerank") or 0) + self._law_case_counts.get(x, 0) * 0.001,
+                reverse=True,
+            )
+            cap = cap_main if ("Cases" in str(rel) or "RELATES_TO_LAW" in rel or "SIMILAR_TO" in rel) else 6
+            for nid in ranked[:cap]:
                 if len(node_ids) < budget:
                     node_ids.add(nid)
 
-        # Bridge 2nd hop so all 3 layers are visible
+        # Bridge 2nd hop so all 3 layers (Ontology / Fact / Rule) appear
         snapshot = list(node_ids)
+        law_ids_found: list[str] = []
         for nid in snapshot:
             nt = (self.nodes.get(nid) or {}).get("type")
             if nt == "Cases":
@@ -970,27 +1137,42 @@ class HierarGraphVizStore:
                         node_ids.add(e["target"])
                     elif e["relation"] == "RELATES_TO_LAW" and len(node_ids) < budget + 8:
                         node_ids.add(e["target"])
+                        if e["target"] not in law_ids_found:
+                            law_ids_found.append(e["target"])
             elif nt == "Laws":
+                if nid not in law_ids_found:
+                    law_ids_found.append(nid)
                 for e in self.out_edges.get(nid, []):
-                    if e["relation"] == "RELATED_CRIME" and len(node_ids) < budget + 12:
+                    if e["relation"] == "RELATED_CRIME" and len(node_ids) < budget + 10:
                         node_ids.add(e["target"])
+                # For Crimes center, pull representative cases for its Laws
+                if ctype == "Crimes":
+                    law_cases = [e["source"] for e in self.in_edges.get(nid, []) if e["relation"] == "RELATES_TO_LAW"]
+                    for lc in law_cases[: max(4, density // 2)]:
+                        if len(node_ids) < budget + 10:
+                            node_ids.add(lc)
+                            cl = self._case_cluster_map.get(lc)
+                            if cl:
+                                node_ids.add(cl)
+
+        if law_ids_found:
+            rule_nodes, rule_edges = self._build_rule_elements(law_ids_found[:2], max_per_law=3, max_total=6)
 
         return self._pack_subgraph(
             node_ids,
             center_id=node_id,
-            title=f"{center.get('label', node_id)}（{ctype} 层关系子图）",
-            subtitle=f"展示节点「{center.get('label', node_id)}」跨层相邻节点与有向关系边",
+            extra_nodes=rule_nodes,
+            extra_edges=rule_edges,
+            title=f"{center.get('label', node_id)} · 三层关联子图",
+            subtitle=f"展示「{center.get('label', node_id)}」跨 Ontology / Fact / Rule 三层相邻节点与有向关系边",
         )
 
-    def search_subgraph(self, query: str) -> dict[str, Any]:
+    def search_subgraph(self, query: str, limit: int = 16) -> dict[str, Any]:
         if not self.ensure_loaded():
             return {"nodes": [], "edges": [], "title": "图谱未就绪"}
         q = str(query or "").strip()
         if not q:
-            # Default to largest community
-            ov = self.overview()
-            top = (ov.get("clusters") or [{}])[0].get("id")
-            return self.cluster_subgraph(top) if top else {"nodes": [], "edges": [], "title": "空图"}
+            return self.panorama_subgraph()
 
         # 1. Exact article number match (e.g. "266" or "第266条")
         m_art = _ENTRY_RE.fullmatch(q.replace("刑法", "").strip())
@@ -998,30 +1180,30 @@ class HierarGraphVizStore:
             entry = int(m_art.group(1))
             lids = self.laws_by_entry.get(entry) or []
             if lids:
-                return self.node_subgraph(lids[0], max_neighbors=22)
+                return self.node_subgraph(lids[0], max_neighbors=limit)
 
         # 2. Crime exact / substring match
         crime_hits = [nid for nid, n in self.nodes.items() if n.get("type") == "Crimes" and q in str(n.get("label", ""))]
         if crime_hits:
             crime_hits.sort(key=lambda nid: len(str(self.nodes[nid].get("label", ""))))
-            return self.node_subgraph(crime_hits[0], max_neighbors=22)
+            return self.node_subgraph(crime_hits[0], max_neighbors=limit)
 
         # 3. Cluster summary / top_crimes match
         for nid, n in self.nodes.items():
             if n.get("type") == "Cluster":
                 blob = str(n.get("summary", "")) + " " + " ".join(n.get("top_crimes") or [])
                 if q in blob:
-                    return self.cluster_subgraph(nid, max_cases=10)
+                    return self.cluster_subgraph(nid, max_cases=limit)
 
         # 4. Law description match
         for nid, n in self.nodes.items():
             if n.get("type") == "Laws" and q in str(n.get("description", "")):
-                return self.node_subgraph(nid, max_neighbors=20)
+                return self.node_subgraph(nid, max_neighbors=limit)
 
         # 5. Case description match
         for nid, n in self.nodes.items():
             if n.get("type") == "Cases" and q in str(n.get("description", "")):
-                return self.node_subgraph(nid, max_neighbors=18)
+                return self.node_subgraph(nid, max_neighbors=limit)
 
         return {"nodes": [], "edges": [], "title": f"未检索到包含「{q}」的节点"}
 
@@ -1486,9 +1668,9 @@ class GraphExplorerService:
         if mode == "repro_case" and target_id:
             return self.hierar.repro_case_subgraph(target_id)
         if mode == "node" and target_id:
-            return self.hierar.node_subgraph(target_id, max_neighbors=max(14, limit * 2))
+            return self.hierar.node_subgraph(target_id, max_neighbors=limit)
         if mode == "search" and query:
-            return self.hierar.search_subgraph(query)
+            return self.hierar.search_subgraph(query, limit=limit)
         if target_id:
             return self.hierar.cluster_subgraph(target_id, max_cases=limit)
         return self.hierar.panorama_subgraph()

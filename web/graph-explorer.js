@@ -17,15 +17,16 @@
   "use strict";
 
   const NODE_STYLES = {
-    Cluster:        { color: "#a78bfa", light: "#6d28d9", glow: "rgba(167,139,250,0.45)", label: "社区层",     lane: 0, shape: "orb-ring" },
-    Cases:          { color: "#2dd4bf", light: "#0d9488", glow: "rgba(45,212,191,0.40)",  label: "案例层",     lane: 1, shape: "orb" },
-    Case:           { color: "#2dd4bf", light: "#0d9488", glow: "rgba(45,212,191,0.40)",  label: "最高法案例", lane: 0, shape: "orb" },
-    JudicialInterp: { color: "#a78bfa", light: "#6d28d9", glow: "rgba(167,139,250,0.42)", label: "司法解释",   lane: 1, shape: "orb-ring" },
-    Laws:           { color: "#60a5fa", light: "#2563eb", glow: "rgba(96,165,250,0.50)",  label: "刑法条文",   lane: 2, shape: "hex" },
-    Statute:        { color: "#60a5fa", light: "#2563eb", glow: "rgba(96,165,250,0.50)",  label: "现行法条",   lane: 2, shape: "hex" },
-    Crimes:         { color: "#fbbf24", light: "#b45309", glow: "rgba(251,191,36,0.44)",  label: "罪名层",     lane: 3, shape: "diamond" },
-    LegacyStatute:  { color: "#fbbf24", light: "#b45309", glow: "rgba(251,191,36,0.44)",  label: "旧法 / 罚则", lane: 3, shape: "diamond" },
-    QueryCase:      { color: "#fb7185", light: "#e11d48", glow: "rgba(251,113,133,0.65)", label: "案情起点",   lane: 0, shape: "beacon" },
+    Cluster:        { color: "#a78bfa", light: "#6d28d9", glow: "rgba(167,139,250,0.45)", label: "Ontology 社区", lane: 0, shape: "orb-ring" },
+    Cases:          { color: "#2dd4bf", light: "#0d9488", glow: "rgba(45,212,191,0.40)",  label: "Fact 案例",     lane: 1, shape: "orb" },
+    Case:           { color: "#2dd4bf", light: "#0d9488", glow: "rgba(45,212,191,0.40)",  label: "最高法案例",    lane: 0, shape: "orb" },
+    JudicialInterp: { color: "#a78bfa", light: "#6d28d9", glow: "rgba(167,139,250,0.42)", label: "司法解释",      lane: 1, shape: "orb-ring" },
+    Laws:           { color: "#60a5fa", light: "#2563eb", glow: "rgba(96,165,250,0.50)",  label: "Fact 刑法条文", lane: 2, shape: "hex" },
+    Statute:        { color: "#60a5fa", light: "#2563eb", glow: "rgba(96,165,250,0.50)",  label: "现行法条",      lane: 2, shape: "hex" },
+    Crimes:         { color: "#fbbf24", light: "#b45309", glow: "rgba(251,191,36,0.44)",  label: "Fact 罪名锚点", lane: 2, shape: "diamond" },
+    RuleElement:    { color: "#34d399", light: "#059669", glow: "rgba(52,211,153,0.48)",  label: "Rule 构成要件", lane: 3, shape: "rule" },
+    LegacyStatute:  { color: "#fbbf24", light: "#b45309", glow: "rgba(251,191,36,0.44)",  label: "旧法 / 罚则",   lane: 3, shape: "diamond" },
+    QueryCase:      { color: "#fb7185", light: "#e11d48", glow: "rgba(251,113,133,0.65)", label: "案情起点",      lane: 0, shape: "beacon" },
   };
 
   const EDGE_STYLES = {
@@ -35,6 +36,7 @@
     SIMILAR_TO:           { color: "#2dd4bf", light: "#0d9488", label: "语义相似",     dash: "4 3" },
     RELATES_TO_LAW:       { color: "#60a5fa", light: "#2563eb", label: "适用法条",     dash: "" },
     RELATED_CRIME:        { color: "#fbbf24", light: "#d97706", label: "规定罪名",     dash: "" },
+    HAS_ELEMENT:          { color: "#34d399", light: "#059669", label: "构成要件规则", dash: "" },
     CASE_APPLIES_STATUTE: { color: "#2dd4bf", light: "#0d9488", label: "案例适用",     dash: "" },
     INTERPRETS:           { color: "#a78bfa", light: "#6d28d9", label: "司法解释",     dash: "" },
     SUPERSEDES:           { color: "#fbbf24", light: "#d97706", label: "替代旧法",     dash: "" },
@@ -139,27 +141,59 @@
   function parse4DCaseDescription(raw) {
     const text = cleanStatuteText(raw);
     const defs = [
-      { key: "Defendant Info", label: "被告人特征", color: "#8b5cf6" },
-      { key: "Criminal Acts", label: "犯罪行为", color: "#0d9488" },
-      { key: "Victim/Property Characteristics", label: "被害人与财物", color: "#2563eb" },
-      { key: "Intent/Remorse", label: "主观意图与悔罪", color: "#d97706" },
+      { keys: ["Defendant Info"], label: "被告人特征", color: "#8b5cf6" },
+      { keys: ["Criminal Acts"], label: "犯罪行为", color: "#0d9488" },
+      { keys: ["Victim/Property Characteristics", "Victim and Property Characteristics"], label: "被害人与财物", color: "#2563eb" },
+      { keys: ["Intent/Remorse", "Intent and Remorse"], label: "主观意图与悔罪", color: "#d97706" },
     ];
     const hits = [];
     for (const d of defs) {
-      const idx = text.indexOf(d.key + ":");
-      if (idx !== -1) hits.push({ ...d, idx });
+      for (const k of d.keys) {
+        const idx = text.indexOf(k + ":");
+        if (idx !== -1) {
+          hits.push({ label: d.label, color: d.color, idx, len: k.length + 1 });
+          break;
+        }
+      }
     }
     if (!hits.length) return null;
     hits.sort((a, b) => a.idx - b.idx);
     return hits.map((h, i) => {
-      const start = h.idx + h.key.length + 1;
+      const start = h.idx + h.len;
       const end = i + 1 < hits.length ? hits[i + 1].idx : text.length;
       return { label: h.label, color: h.color, value: text.slice(start, end).trim() };
     });
   }
 
+  function extractDistinctCaseAct(n) {
+    const dims = parse4DCaseDescription(n.description || "");
+    if (dims) {
+      const actDim = dims.find((d) => d.label === "犯罪行为");
+      const vicDim = dims.find((d) => d.label === "被害人与财物");
+      const rawActs = (actDim?.value || "")
+        .replace(/\.$/, "")
+        .split(/[,，、;；]/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const crimeSet = new Set((n.crime || []).map((c) => c.replace(/罪$/, "")));
+      const specific = rawActs.filter((a) => !crimeSet.has(a));
+      const picks = (specific.length ? specific : rawActs).slice(0, 2);
+      if (picks.length < 2 && vicDim) {
+        const vTok = vicDim.value
+          .replace(/\.$/, "")
+          .split(/[,，、;；]/)
+          .map((s) => s.trim())
+          .find((s) => s && !/^数额(较大|巨大|特别巨大)$/.test(s));
+        if (vTok) picks.push(vTok);
+      }
+      if (picks.length) return picks.join(" · ");
+    }
+    return ((n.crime || []).slice(0, 2).join("·")) || String(n.label || n.id || "");
+  }
+
   function nodeRadius(n) {
     if (n.type === "QueryCase") return 26;
+    if (n.type === "RuleElement") return 15;
     if (n.type === "Cluster") {
       const cc = Number(n.case_count || 60);
       return Math.max(15, Math.min(34, 12 + Math.sqrt(cc) * 0.78));
@@ -180,11 +214,13 @@
 
   function cardMeta(n) {
     const artSuffix = n.article_number ? ` · 第 ${n.article_number} 条` : "";
+    const caseCrimeTag = (n.crime || []).slice(0, 2).map((c) => c.replace(/罪$/, "")).join("+");
     const eyebrow =
       n.type === "QueryCase" ? "实时案情起点"
+      : n.type === "RuleElement" ? `Rule 要件 #${n.element_index || ""}`
       : n.type === "Laws" ? `刑法 · 第 ${n.entry} 条`
       : n.type === "Cluster" ? `社区 #${n.id}${n.case_count ? ` · ${n.case_count}案` : ""}`
-      : n.type === "Cases" ? `案例 #${n.caseId || n.id}`
+      : n.type === "Cases" ? `案例 #${n.caseId || n.id}${caseCrimeTag ? ` · ${caseCrimeTag.slice(0, 8)}` : ""}`
       : n.type === "Statute" ? `现行法${artSuffix}`
       : n.type === "LegacyStatute" ? `旧法 / 罚则${artSuffix}`
       : n.type === "JudicialInterp" ? `司法解释${artSuffix}`
@@ -192,12 +228,14 @@
       : "刑法罪名";
 
     let title = String(n.label || n.id || "").trim();
-    if (n.type === "Laws" && (n.crimes || []).length) {
+    if (n.type === "RuleElement") {
+      title = title.replace(/^是否/, "");
+    } else if (n.type === "Laws" && (n.crimes || []).length) {
       title = n.crimes.slice(0, 2).join(" / ");
     } else if (n.type === "Cluster") {
       title = (n.top_crimes || [])[0] || title.replace(/^社区\s*#\d+\s*[·:]?\s*/, "");
     } else if (n.type === "Cases") {
-      title = ((n.crime || []).slice(0, 2).join("·")) || title;
+      title = extractDistinctCaseAct(n);
     } else if (n.type === "JudicialInterp" || n.type === "Statute" || n.type === "LegacyStatute") {
       const baseLaw = n.law_key || title.replace(/第[零〇一二两三四五六七八九十百千0-9]+条.*$/, "");
       title = compactLegalName(baseLaw);
@@ -208,6 +246,7 @@
 
   function orbBadgeCode(n) {
     if (n.type === "QueryCase") return "问";
+    if (n.type === "RuleElement") return `R${n.element_index || ""}`;
     if (n.type === "Cluster") return `#${n.id}`;
     if (n.type === "Laws") return `§${n.entry}`;
     if (n.type === "Statute") return n.article_number ? `§${n.article_number}` : "法";
@@ -365,6 +404,7 @@
     if (!sub) return;
     const titleEl = document.getElementById("graphCanvasTitle");
     const subEl = document.getElementById("graphSubTitle");
+    const inSubDrill = state.history.length > 1;
     const compactTitle =
       sub.mode === "panorama"
         ? state.graphId === "hierar"
@@ -372,11 +412,12 @@
           : "统一单图谱生态全景"
         : String(sub.title || "知识图谱").replace(/^ACL 2026\s*[·:]\s*/, "").replace(/^本平台\s*[·:]\s*/, "");
     if (titleEl) {
-      titleEl.textContent = compactTitle;
+      // Avoid repeating the breadcrumb name when drilled into a node/cluster so header never clips at 1280px
+      titleEl.textContent = inSubDrill ? `${(sub.nodes || []).length} 节点 · ${(sub.edges || []).length} 边` : compactTitle;
       titleEl.title = sub.title || compactTitle;
     }
     if (subEl) {
-      subEl.textContent = `${(sub.nodes || []).length} 节点 · ${(sub.edges || []).length} 关系边`;
+      subEl.textContent = inSubDrill ? "" : `${(sub.nodes || []).length} 节点 · ${(sub.edges || []).length} 关系边`;
       subEl.title = sub.subtitle || "";
     }
   }
@@ -1166,9 +1207,9 @@
       minY = Math.min(minY, h.cy - h.ry - 24);
       maxY = Math.max(maxY, h.cy + h.ry + 16);
     }
-    const padX = state.layout === "layered" ? 36 : 56;
+    const padX = state.layout === "layered" ? 40 : 56;
     const padTop = state.layout === "layered" ? 64 : 46;
-    const padBot = state.layout === "panorama" ? 158 : 66;
+    const padBot = state.layout === "panorama" ? 158 : state.layout === "layered" ? 136 : 92;
     const contentW = Math.max(660, maxX - minX + padX * 2);
     const contentH = Math.max(440, maxY - minY + padTop + padBot);
     state.viewBox = { x: minX - padX, y: minY - padTop, w: contentW, h: contentH };
@@ -1288,7 +1329,7 @@
     } else if (isCardMode) {
       const laneTitles =
         state.graphId === "hierar"
-          ? { 0: "Ontology · 社区层", 1: "Fact · 案例特征层", 2: "Rule · 刑法条文层", 3: "Fact · 罪名锚点层" }
+          ? { 0: "① Ontology · 主题社区层", 1: "② Fact · 案例行为层", 2: "② Fact · 刑法与罪名层", 3: "③ Rule · 构成要件规则层" }
           : { 0: "最高法案例层", 1: "司法解释 / 过渡规则", 2: "现行法条核心层", 3: "旧法 / 反向罚则层" };
 
       const laneCenters = new Map();
@@ -1313,7 +1354,7 @@
             <rect x="${(x - colW / 2).toFixed(1)}" y="${yTop.toFixed(1)}" width="${colW}" height="${yH.toFixed(1)}" rx="16"
               fill="${dark ? "rgba(15,23,42,0.58)" : "rgba(255,255,255,0.62)"}"
               stroke="${dark ? "rgba(148,163,184,0.16)" : "#e8e5dc"}" stroke-width="1"/>
-            <rect x="${(x - 76).toFixed(1)}" y="${(yTop + 10).toFixed(1)}" width="152" height="24" rx="12"
+            <rect x="${(x - 86).toFixed(1)}" y="${(yTop + 10).toFixed(1)}" width="172" height="24" rx="12"
               fill="${dark ? "#1e293b" : "#f3f1ea"}" stroke="${dark ? "#334155" : "#e4e0d5"}"/>
             <text x="${x.toFixed(1)}" y="${(yTop + 26).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="650" fill="${dark ? "#cbd5e1" : "#4f5868"}">${esc(laneTitles[lk] || `Layer ${lk}`)}</text>
           </g>`;
@@ -1328,6 +1369,37 @@
       return mt * mt * mt * p0 + 3 * mt * mt * t * p1 + 3 * mt * t * t * p2 + t * t * t * p3;
     };
 
+    // Precompute smooth vertical port offsets for Layered cards so multiple edges fan out like silk ribbons!
+    const portOffsets = new Map();
+    if (isCardMode) {
+      const sideBuckets = new Map();
+      edges.forEach((e, idx) => {
+        const p1 = state.positions.get(e.source);
+        const p2 = state.positions.get(e.target);
+        if (!p1 || !p2) return;
+        const sameCol = Math.abs(p2.x - p1.x) < 40;
+        if (sameCol) return;
+        const sSide = p2.x > p1.x ? "R" : "L";
+        const tSide = p2.x > p1.x ? "L" : "R";
+        const ks = `${e.source}:${sSide}`;
+        const kt = `${e.target}:${tSide}`;
+        if (!sideBuckets.has(ks)) sideBuckets.set(ks, []);
+        if (!sideBuckets.has(kt)) sideBuckets.set(kt, []);
+        sideBuckets.get(ks).push({ idx, end: "s", otherY: p2.y });
+        sideBuckets.get(kt).push({ idx, end: "t", otherY: p1.y });
+      });
+      for (const [bucketKey, list] of sideBuckets.entries()) {
+        list.sort((a, b) => a.otherY - b.otherY);
+        const nid = bucketKey.slice(0, -2);
+        const p = state.positions.get(nid);
+        const span = Math.min((p?.h || CARD_H) * 0.64, Math.max(0, (list.length - 1) * 6.5));
+        list.forEach((item, i) => {
+          const frac = list.length === 1 ? 0 : i / (list.length - 1) - 0.5;
+          portOffsets.set(`${item.idx}:${item.end}`, frac * span);
+        });
+      }
+    }
+
     const edgeSvg = edges
       .map((e, idx) => {
         const p1 = state.positions.get(e.source);
@@ -1341,16 +1413,17 @@
         let pathD = "";
         let lx = 0, ly = 0;
         let sameCol = false;
+        let suppressArrow = false;
 
         if (isCardMode) {
           sameCol = Math.abs(p2.x - p1.x) < 40;
           if (sameCol) {
-            const side = idx % 2 === 0 ? -1 : 1;
+            const side = e.relation === "RELATED_CRIME" ? 1 : -1;
             const sx = p1.x + side * (p1.w / 2);
             const sy = p1.y;
             const tx = p2.x + side * (p2.w / 2 + 4);
             const ty = p2.y;
-            const bulge = side * Math.min(76, 38 + Math.abs(ty - sy) * 0.16);
+            const bulge = side * Math.min(62, 28 + Math.abs(ty - sy) * 0.14);
             const cx = sx + bulge;
             pathD = `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${cx.toFixed(1)} ${sy.toFixed(1)}, ${cx.toFixed(1)} ${ty.toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}`;
             const t = [0.42, 0.50, 0.58][idx % 3];
@@ -1358,15 +1431,18 @@
             ly = evalCubic(sy, sy, ty, ty, t);
           } else {
             const goRight = p2.x > p1.x;
+            const sOff = portOffsets.get(`${idx}:s`) || 0;
+            const tOff = portOffsets.get(`${idx}:t`) || 0;
             const sx = p1.x + (goRight ? p1.w / 2 : -p1.w / 2);
-            const sy = p1.y;
+            const sy = p1.y + sOff;
             const tx = p2.x + (goRight ? -(p2.w / 2 + 5) : p2.w / 2 + 5);
-            const ty = p2.y;
+            const ty = p2.y + tOff;
             const midX = (sx + tx) / 2;
             pathD = `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${midX.toFixed(1)} ${sy.toFixed(1)}, ${midX.toFixed(1)} ${ty.toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}`;
             const t = [0.36, 0.50, 0.64][idx % 3];
             lx = evalCubic(sx, midX, midX, tx, t);
             ly = evalCubic(sy, sy, ty, ty, t);
+            suppressArrow = !goRight && e.relation === "BELONGS_TO";
           }
         } else {
           const dx = p2.x - p1.x;
@@ -1405,7 +1481,7 @@
         const baseW = (isQueryEdge ? 2.1 : state.layout === "panorama" ? 1.25 : 1.55) + wBoost;
 
         return `<g class="gx-edge" data-source="${esc(e.source)}" data-target="${esc(e.target)}" data-edge-key="${esc(edgeKey)}" data-query="${isQueryEdge ? "1" : "0"}" data-base-op="${baseOp}" data-base-w="${baseW.toFixed(2)}" opacity="${baseOp}">
-          <path class="gx-edge-path ${isQueryEdge ? "gx-edge-flow" : ""}" d="${pathD}" fill="none" stroke="${st.activeColor}" stroke-width="${baseW.toFixed(2)}" stroke-linecap="round" ${st.dash ? `stroke-dasharray="${st.dash}"` : ""} marker-end="${marker}"/>
+          <path class="gx-edge-path ${isQueryEdge ? "gx-edge-flow" : ""}" d="${pathD}" fill="none" stroke="${st.activeColor}" stroke-width="${baseW.toFixed(2)}" stroke-linecap="round" ${st.dash ? `stroke-dasharray="${st.dash}"` : ""} ${suppressArrow ? "" : `marker-end="${marker}"`}/>
           <g class="gx-edge-label" transform="translate(${lx.toFixed(1)},${ly.toFixed(1)})" style="display:${state.showAllLabels ? "inline" : "none"};pointer-events:none">
             <rect x="${(-pillW / 2).toFixed(1)}" y="-9" width="${pillW.toFixed(1)}" height="18" rx="9" fill="${dark ? "#0f172a" : "#ffffff"}" stroke="${st.activeColor}" stroke-width="1" opacity="0.96"/>
             <text y="3.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="${st.activeColor}">${esc(pillText)}</text>
@@ -1479,6 +1555,12 @@
             <polygon class="gx-node-halo" points="${hexPoints(r + 6)}" fill="${accent}" opacity="${isSelected ? 0.30 : 0.12}"/>
             <polygon class="gx-node-card" points="${hexPoints(r)}" fill="${fillBody}" stroke="${accent}" stroke-width="${isSelected || n.is_center || n.is_hub ? 2.4 : 1.7}" filter="${dark ? "url(#gxGlowSoft)" : "url(#gxCardShadow)"}"/>
             <text y="3.8" text-anchor="middle" font-size="${r >= 22 ? 10.5 : 9.5}" font-weight="750" fill="${accent}">${esc(code)}</text>
+          `;
+        } else if (st.shape === "rule") {
+          shapeHtml = `
+            <rect class="gx-node-halo" x="${(-r - 4).toFixed(1)}" y="${(-r * 0.85 - 4).toFixed(1)}" width="${((r + 4) * 2).toFixed(1)}" height="${((r * 0.85 + 4) * 2).toFixed(1)}" rx="10" fill="${accent}" opacity="${isSelected ? 0.30 : 0.12}"/>
+            <rect class="gx-node-card" x="${(-r).toFixed(1)}" y="${(-r * 0.85).toFixed(1)}" width="${(r * 2).toFixed(1)}" height="${(r * 1.7).toFixed(1)}" rx="7" fill="${fillBody}" stroke="${accent}" stroke-width="${isSelected ? 2.2 : 1.6}" filter="${dark ? "url(#gxGlowSoft)" : "url(#gxCardShadow)"}"/>
+            <text y="3.5" text-anchor="middle" font-size="9.5" font-weight="750" fill="${accent}">${esc(code)}</text>
           `;
         } else if (st.shape === "diamond") {
           shapeHtml = `
@@ -1864,7 +1946,15 @@
     const kpiLabel2 = node.pagerank ? "PageRank‰" : node.community_span ? "跨社区覆盖" : "当前连边";
 
     let extraHtml = "";
-    if (node.type === "QueryCase") {
+    if (node.type === "RuleElement") {
+      extraHtml = `
+        <div class="turn-badges" style="margin:6px 0">
+          <span class="mini-badge teal">ACL 2026 Rule Layer</span>
+          ${node.law_label ? `<span class="mini-badge">${esc(node.law_label)}</span>` : ""}
+        </div>
+        <div class="gx-text-box">${esc(node.description || node.label || "")}</div>
+      `;
+    } else if (node.type === "QueryCase") {
       const ch = node.matched_channels || {};
       extraHtml = `
         <div class="gx-text-box">${esc(node.description || "")}</div>

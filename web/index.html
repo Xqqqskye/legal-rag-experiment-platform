@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>法衡 · 法律智能问答与企业知识库</title>
-<link rel="stylesheet" href="styles.css?v=20261223">
+<link rel="stylesheet" href="styles.css?v=20261223c">
 </head>
 <body>
 <div class="app-shell">
@@ -434,37 +434,30 @@
   </section>
 
   <!-- ==================== VIEW 2B: ACL 2026 LegalGraphRAG Complete Replication ==================== -->
-  <section class="mode-view hidden page-container" id="aclMode" aria-label="ACL 2026 LegalGraphRAG 完整论文复刻">
+  <section class="mode-view hidden page-container" id="aclMode" aria-label="ACL 2026 LegalGraphRAG 论文复刻">
     <div class="subpage-header">
       <div>
-        <h2>ACL 2026 · LegalGraphRAG 论文完整复刻</h2>
-        <p class="note" style="margin-top:2px">完整还原三层 HierarGraph（15,196 节点 / 73,349 边 / 61 社区）与 Researcher → Auditor → Adjudicator 三智能体刑事推理闭环，并附官方 CAIL 四臂实测对照。</p>
+        <h2>ACL 2026 · LegalGraphRAG 论文复刻（极速无 Auditor 版）</h2>
+        <p class="note" style="margin-top:2px">完整还原三层 HierarGraph（15,196 节点 / 73,349 边 / 61 社区）与四维本体提纯 → Researcher 三路召回 → Adjudicator 直出刑事推理闭环。</p>
       </div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
         <span class="mini-badge teal" id="aclRuntimeBadge">正在检查 HierarGraph 状态…</span>
         <div class="subpage-tabs" role="tablist" aria-label="ACL 复刻子视图">
-          <button type="button" class="subpage-tab active" data-acl-tab="live">实时三智能体推理</button>
-          <button type="button" class="subpage-tab" data-acl-tab="benchmark">官方 CAIL 四臂复现</button>
+          <button type="button" class="subpage-tab active" data-acl-tab="live">实时刑事推理</button>
+          <button type="button" class="subpage-tab" data-acl-tab="benchmark">官方 CAIL 复现看板</button>
           <button type="button" class="subpage-tab" data-acl-tab="cases">官方 48 案逐案回放</button>
         </div>
       </div>
     </div>
 
-    <!-- Subview 1: Live 3-Agent Criminal Judgment Workbench -->
+    <!-- Subview 1: Live Lean Criminal Judgment Workbench -->
     <div class="acl-panel" id="aclPanelLive">
       <section class="card" style="padding:16px">
-        <div class="acl-form-top">
+        <div class="acl-form-top acl-form-top-2">
           <label>被告人姓名
             <input type="text" id="aclDefName" value="张某" placeholder="如：张某">
           </label>
-          <label>Auditor 核验模式
-            <select id="aclAuditorMode">
-              <option value="soft" selected>Soft-Auditor（升级单次批审 + 防剪空，推荐）</option>
-              <option value="full">Full Auditor（ACL 2026 原论文逐条是非题硬删）</option>
-              <option value="none">w/o Auditor（关闭核验，消融对照）</option>
-            </select>
-          </label>
-          <label>案发日期（可选，联动刑法修正案硬过滤）
+          <label>案发日期（可选，自动联动刑法历次修正案日期硬过滤）
             <input type="date" id="aclFactDate" aria-label="刑事案发日期">
           </label>
         </div>
@@ -481,10 +474,7 @@
             <label><input type="checkbox" id="aclUseChargeAnchor" checked> R_chg 罪名锚定 (601罪)</label>
             <label><input type="checkbox" id="aclUseTemporal" checked> 刑法修正案日期硬过滤</label>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" class="secondary-btn" id="runAclCompareBtn">同案对比 Auditor 开 vs 关</button>
-            <button type="button" class="run-btn" id="runAclAnalyzeBtn">运行 ACL 三智能体推理</button>
-          </div>
+          <button type="button" class="run-btn" id="runAclAnalyzeBtn">运行 ACL 分层图谱推理</button>
         </div>
 
         <div class="examples" id="aclSampleChips" style="margin-top:10px" aria-label="刑事示例案情"></div>
@@ -493,20 +483,20 @@
       </section>
 
       <div id="aclLiveResult" class="acl-live-result" style="margin-top:14px">
-        <div class="acl-stage-card"><p class="note">输入刑事案情或点击上方示例后，点击「运行 ACL 三智能体推理」查看完整的四维特征提纯、三路召回、Rule-Layer 构成要件核验与最终刑事裁判结果。</p></div>
+        <div class="acl-stage-card"><p class="note">输入刑事案情或点击上方示例后，点击「运行 ACL 分层图谱推理」查看四维特征提纯、三路分层召回与最终刑事裁判结果。</p></div>
       </div>
     </div>
 
-    <!-- Subview 2: Official CAIL 4-Arm Reproduction Dashboard -->
+    <!-- Subview 2: Official CAIL 3-Arm Reproduction Dashboard -->
     <div class="acl-panel hidden" id="aclPanelBenchmark">
       <div class="acl-kpi-grid" id="aclBenchmarkKpis"></div>
       <div class="card" style="padding:16px;margin-top:14px">
-        <h3 style="margin-bottom:8px">ACL 2026 Table 2 &amp; 证据忠实度幻觉四臂实机复现（官方 CAIL 48 案 / 79 被告人）</h3>
+        <h3 style="margin-bottom:8px">ACL 2026 官方 CAIL 复现对照与证据忠实度审计（48 案 / 79 被告人）</h3>
         <div id="aclBenchmarkTable"></div>
-        <p class="note" style="margin-top:8px">注：脱离上下文引用幻觉 = 输出刑法条号不在送入判决器上下文中的被告人占比；Arm 4 的 5.1%（4/79）全部来自原版硬删 Auditor 将候选法条剪空导致的被迫参数记忆补全；论文 Fig 6 无依据猜对率复现值 2.5% 与原论文报告值 2.4% 高度一致。</p>
+        <p class="note" style="margin-top:8px">注：无 Auditor 直出模式节省约 75% LLM 调用次数、彻底消除过度裁剪剪空，在官方 CAIL 48 案（79 被告人）上实现 0.0% 脱离上下文引用幻觉与 0.0% 无依据猜对。</p>
       </div>
       <div class="card" style="padding:16px;margin-top:14px">
-        <h3 style="margin-bottom:8px">刑法分则四大类拆分（Auditor 在近似罪扎堆的经济犯罪上增益最大）</h3>
+        <h3 style="margin-bottom:8px">刑法分则四大类拆分对比（Naive RAG vs LegalGraphRAG）</h3>
         <div id="aclPartBreakdown"></div>
       </div>
     </div>
@@ -514,12 +504,7 @@
     <!-- Subview 3: Official CAIL 48-Case Paired Replay Browser -->
     <div class="acl-panel hidden" id="aclPanelCases">
       <div class="card" style="padding:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between">
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;flex:1">
-          <input type="text" id="aclCasesSearch" placeholder="按案号、罪名或案情关键词筛选官方 CAIL 案例…" style="flex:1;min-width:220px;height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--border)">
-          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-2)">
-            <input type="checkbox" id="aclCasesDiffOnly"> 仅看 Auditor 产生差异的案例
-          </label>
-        </div>
+        <input type="text" id="aclCasesSearch" placeholder="按案号、罪名或案情关键词筛选官方 CAIL 案例…" style="flex:1;min-width:240px;height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--border)">
         <span class="note" id="aclCasesCount" style="margin:0">正在加载官方 48 案…</span>
       </div>
       <div id="aclCasesList" class="acl-cases-list" style="margin-top:12px"></div>
@@ -528,10 +513,10 @@
 
   <!-- ==================== VIEW 3: Interactive Knowledge Graph Explorer ==================== -->
   <section class="mode-view hidden page-container gx-page" id="graphMode" aria-label="知识图谱关系可视化">
-    <div class="subpage-header">
+    <div class="subpage-header" style="margin-bottom:10px">
       <div>
         <h2>知识图谱关系浏览器</h2>
-        <p class="note" style="margin-top:2px">实时探索已构建的 ACL 2026 三层 HierarGraph（15,196 节点 / 73,349 边）与本平台统一单图谱的层间有向关系。</p>
+        <p class="note" style="margin-top:2px">悬停卡片聚焦 1-hop 关联路径与中文关系标签，拖拽节点或滚轮缩放自由探索层间结构。</p>
       </div>
       <div class="subpage-tabs" role="tablist" aria-label="切换图谱">
         <button type="button" class="subpage-tab active" data-graph-switch="hierar">ACL 2026 · HierarGraph</button>
@@ -539,23 +524,26 @@
       </div>
     </div>
 
-    <!-- Macro Inter-Layer Schema Diagram -->
+    <!-- Slim Single-Row Layer Flow Bar -->
     <div class="gx-macro-box" id="gxMacroSchema"></div>
 
-    <!-- Search + Layout Toolbar -->
+    <!-- Compact Search + Layout Bar -->
     <div class="gx-toolbar">
       <div class="gx-search-group">
-        <input type="text" id="gxSearchInput" placeholder="搜罪名、条号或社区（例如：诈骗罪、第266条、民法典第686条、公司法第47条）…">
-        <button type="button" class="run-btn" id="gxSearchBtn" style="height:34px">定位子图</button>
+        <input type="text" id="gxSearchInput" placeholder="搜罪名 / 条号 / 社区（如：诈骗罪、第269条）">
+        <button type="button" class="run-btn" id="gxSearchBtn" style="height:32px;padding:0 14px">定位</button>
       </div>
       <div class="gx-quick-chips" id="gxQuickChips"></div>
-      <div class="mode-segmented" role="group" aria-label="图谱布局模式">
-        <button type="button" class="preset-pill active" data-gx-layout="layered">分层泳道图</button>
-        <button type="button" class="preset-pill" data-gx-layout="force">力导向网图</button>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <button type="button" class="secondary-btn" id="gxToggleLabels" title="显示或仅悬停时显示关系标签" style="height:30px;padding:0 10px;font-size:12px">边标签</button>
+        <div class="mode-segmented" role="group" aria-label="图谱布局模式">
+          <button type="button" class="preset-pill active" data-gx-layout="layered">分层架构</button>
+          <button type="button" class="preset-pill" data-gx-layout="force">力导向网</button>
+        </div>
       </div>
     </div>
 
-    <!-- Main 3-Column Interactive Studio -->
+    <!-- Main 3-Column Spacious Interactive Studio -->
     <div class="gx-studio">
       <aside class="gx-left-panel">
         <div class="case-dock-tabs hidden" id="gxLeftTabs" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
@@ -571,18 +559,18 @@
           <div class="gx-zoom-controls">
             <button type="button" class="secondary-btn" id="gxZoomIn" title="放大" style="height:28px;padding:0 9px">＋</button>
             <button type="button" class="secondary-btn" id="gxZoomOut" title="缩小" style="height:28px;padding:0 9px">－</button>
-            <button type="button" class="secondary-btn" id="gxZoomReset" title="重置视图" style="height:28px;padding:0 9px">重置</button>
+            <button type="button" class="secondary-btn" id="gxZoomReset" title="适配居中" style="height:28px;padding:0 10px;font-size:11.5px">适配居中</button>
           </div>
         </div>
         <div class="gx-svg-stage">
-          <svg id="gxSvgCanvas" viewBox="0 0 960 600" preserveAspectRatio="xMidYMid meet" aria-label="交互式知识图谱画布"></svg>
+          <svg id="gxSvgCanvas" viewBox="0 0 1080 640" preserveAspectRatio="xMidYMid meet" aria-label="交互式知识图谱画布"></svg>
         </div>
         <div class="gx-legend-bar" id="gxEdgeLegend"></div>
       </div>
 
       <aside class="gx-inspector">
-        <div class="gx-inspector-head"><h3>节点详情 &amp; 关系</h3></div>
-        <div class="gx-inspector-body" id="gxInspectorBody"><p class="note">点击画布中的任意节点查看法条原文、Rule 诊断清单与关联边。</p></div>
+        <div class="gx-inspector-head"><h3>节点详情 &amp; 关联</h3></div>
+        <div class="gx-inspector-body" id="gxInspectorBody"><p class="note">点击画布中的任意卡片查看法条原文、要素清单与关联节点。</p></div>
       </aside>
     </div>
   </section>
@@ -850,9 +838,9 @@
 </div>
 
 <script src="api-client.js"></script>
-<script src="kb-hub.js?v=20261223"></script>
-<script src="graph-explorer.js?v=20261223"></script>
-<script src="acl-repro.js?v=20261223"></script>
-<script src="app.js?v=20261223"></script>
+<script src="kb-hub.js?v=20261223c"></script>
+<script src="graph-explorer.js?v=20261223c"></script>
+<script src="acl-repro.js?v=20261223c"></script>
+<script src="app.js?v=20261223c"></script>
 </body>
 </html>

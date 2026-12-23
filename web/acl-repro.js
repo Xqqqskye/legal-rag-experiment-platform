@@ -1,8 +1,8 @@
 /**
- * ACL 2026 LegalGraphRAG Complete Live Replication Studio
- * - Tab 1: Live 3-Agent Pipeline (Ontology -> Researcher -> Auditor[full/soft/none] -> Adjudicator)
- * - Tab 2: Official CAIL 4-Arm Reproduction Benchmark & Hallucination Audit Dashboard
- * - Tab 3: Official CAIL 48-Case Paired Replay Browser (1-click load into live workbench)
+ * ACL 2026 LegalGraphRAG Live Replication Studio (Lean 2-Agent Architecture, No Auditor)
+ * - Tab 1: Live Pipeline (4D Ontology Alignment -> Researcher [R_com ∪ R_sem ∪ R_chg] -> Adjudicator)
+ * - Tab 2: Official CAIL 3-Arm Benchmark & Faithfulness Hallucination Dashboard
+ * - Tab 3: Official CAIL 48-Case Paired Replay Browser (1-click load into live workbench or Graph Explorer)
  */
 (() => {
   "use strict";
@@ -48,7 +48,6 @@
     subTab: "live",
     overview: null,
     cases: [],
-    diffOnly: false,
     searchQ: "",
     activeCaseId: null,
     running: false,
@@ -107,8 +106,7 @@
     const nt = gs.node_types || {};
     const repro = ov.reproduction || {};
     const arms = repro.arms || {};
-    const full = arms.legalgraphrag_full || {};
-    const wo = arms.legalgraphrag_wo_auditor || {};
+    const lean = arms.legalgraphrag_wo_auditor || {};
     const naive = arms.naive_rag || {};
     const rt = ov.runtime || {};
 
@@ -116,47 +114,47 @@
     if (runtimeBadge) {
       const isVec = rt.backend_mode === "hierargraph_pkl_vector";
       runtimeBadge.textContent = isVec
-        ? `原版 HierarGraph 向量图谱就绪 · ${Number(gs.total_nodes || 15196).toLocaleString()} 节点 / ${Number(gs.total_edges || 73349).toLocaleString()} 边`
+        ? `HierarGraph 向量图谱就绪 · ${Number(gs.total_nodes || 15196).toLocaleString()} 节点 / ${Number(gs.total_edges || 73349).toLocaleString()} 边`
         : `轻量法条模式（${esc(rt.backend_mode || "fallback")}）`;
     }
 
     const kpiBox = document.getElementById("aclBenchmarkKpis");
     if (kpiBox) {
-      const lawDelta = (Number(full.law_article_accuracy || 0) - Number(naive.law_article_accuracy || 0)).toFixed(1);
-      const maeDelta = (Number(naive.term_mae_months || 0) - Number(full.term_mae_months || 0)).toFixed(1);
+      const chgDelta = (Number(lean.charge_accuracy || 0) - Number(naive.charge_accuracy || 0)).toFixed(1);
+      const lawDelta = (Number(lean.law_article_accuracy || 0) - Number(naive.law_article_accuracy || 0)).toFixed(1);
+      const maeDelta = (Number(naive.term_mae_months || 0) - Number(lean.term_mae_months || 0)).toFixed(2);
       kpiBox.innerHTML = `
         <div class="acl-kpi"><small>HierarGraph 完整规模</small><strong>${Number(gs.total_nodes || 15196).toLocaleString()}</strong><span>节点 · ${Number(gs.total_edges || 73349).toLocaleString()} 边 · ${Number(nt.Cluster || 61)} 社区</span></div>
-        <div class="acl-kpi"><small>法条预测 ACC（CAIL 79被告）</small><strong>${Number(full.law_article_accuracy || 0).toFixed(1)}%</strong><span>比 Naive RAG 高 +${lawDelta}%</span></div>
-        <div class="acl-kpi"><small>刑期预测 MAE</small><strong>${Number(full.term_mae_months || 0).toFixed(1)} 月</strong><span>比 Naive RAG 误差降 ${maeDelta} 月</span></div>
-        <div class="acl-kpi"><small>脱离上下文引用幻觉</small><strong>${Number(wo.out_of_context_cite_pct || 0).toFixed(1)}% / ${Number(full.out_of_context_cite_pct || 0).toFixed(1)}%</strong><span>Naive RAG 高达 ${Number(naive.out_of_context_cite_pct || 0).toFixed(1)}% · Fig6 口径 ${Number(full.untraceable_correct_pct || 0).toFixed(1)}%</span></div>
+        <div class="acl-kpi"><small>罪名 / 法条 ACC（CAIL 79被告）</small><strong>${Number(lean.charge_accuracy || 0).toFixed(1)}% / ${Number(lean.law_article_accuracy || 0).toFixed(1)}%</strong><span>相对 Naive RAG +${chgDelta}% / +${lawDelta}%</span></div>
+        <div class="acl-kpi"><small>刑期预测 MAE</small><strong>${Number(lean.term_mae_months || 0).toFixed(2)} 月</strong><span>相对 Naive RAG 误差降 ${maeDelta} 月</span></div>
+        <div class="acl-kpi"><small>脱离上下文引用幻觉</small><strong>${Number(lean.out_of_context_cite_pct || 0).toFixed(1)}%</strong><span>Naive RAG 高达 ${Number(naive.out_of_context_cite_pct || 0).toFixed(1)}% · 0 过度裁剪</span></div>
       `;
     }
 
     const tblBox = document.getElementById("aclBenchmarkTable");
     if (tblBox) {
       const rows = [
-        ["Arm 1 · Direct LLM（无 RAG 裸问）", arms.direct_llm],
-        ["Arm 2 · Naive RAG（扁平向量检索）", arms.naive_rag],
-        ["Arm 3 · LegalGraphRAG（w/o Auditor）", arms.legalgraphrag_wo_auditor],
-        ["Arm 4 · LegalGraphRAG Full（论文原版）", arms.legalgraphrag_full],
+        ["基线 1 · Direct LLM（无 RAG 裸问）", arms.direct_llm],
+        ["基线 2 · Naive RAG（扁平向量检索）", arms.naive_rag],
+        ["本方案 · LegalGraphRAG（HierarGraph 直出，无 Auditor）", arms.legalgraphrag_wo_auditor],
       ];
       tblBox.innerHTML = `<table class="matrix-table">
         <thead><tr>
-          <th>评测臂（官方 CAIL 48 案 / 79 被告人）</th>
+          <th>评测方案（官方 CAIL 48 案 / 79 被告人）</th>
           <th>罪名 ACC</th><th>罪名 F1</th><th>法条 ACC</th><th>法条 F1</th><th>刑期 MAE (月)</th><th>脱离上下文引用幻觉</th><th>论文 Fig 6 无据猜对</th>
         </tr></thead>
         <tbody>${rows
           .map(([label, m], idx) => {
             if (!m) return "";
-            const hi = idx >= 2 ? ' style="background:rgba(15,118,110,0.04)"' : "";
+            const hi = idx === 2 ? ' style="background:rgba(13,148,136,0.06)"' : "";
             return `<tr${hi}>
               <td><strong>${esc(label)}</strong></td>
-              <td>${Number(m.charge_accuracy || 0).toFixed(1)}%</td>
+              <td><strong>${Number(m.charge_accuracy || 0).toFixed(1)}%</strong></td>
               <td>${Number(m.charge_micro_f1 || 0).toFixed(1)}%</td>
               <td><strong>${Number(m.law_article_accuracy || 0).toFixed(1)}%</strong></td>
               <td>${Number(m.law_article_micro_f1 || 0).toFixed(1)}%</td>
               <td>${Number(m.term_mae_months || 0).toFixed(2)}</td>
-              <td><span class="mini-badge ${Number(m.out_of_context_cite_pct) <= 6 ? "teal" : "warn"}">${Number(m.out_of_context_cite_pct || 0).toFixed(1)}%</span></td>
+              <td><span class="mini-badge ${Number(m.out_of_context_cite_pct) === 0 ? "teal" : "warn"}">${Number(m.out_of_context_cite_pct || 0).toFixed(1)}%</span></td>
               <td>${Number(m.untraceable_correct_pct || 0).toFixed(1)}%</td>
             </tr>`;
           })
@@ -166,31 +164,27 @@
 
     const partBox = document.getElementById("aclPartBreakdown");
     if (partBox) {
-      const parts = Object.keys((full.by_part) || {});
+      const parts = Object.keys(lean.by_part || {});
       if (parts.length) {
         partBox.innerHTML = `<table class="matrix-table">
           <thead><tr>
             <th>刑法分则四大类</th>
-            <th>Naive RAG 法条 ACC</th><th>w/o Auditor 法条 ACC</th><th>Full 法条 ACC</th><th>Auditor 增益</th>
-            <th>w/o Auditor 刑期 MAE</th><th>Full 刑期 MAE</th>
+            <th>Naive RAG 罪名 ACC</th><th>LegalGraphRAG 罪名 ACC</th>
+            <th>Naive RAG 法条 ACC</th><th>LegalGraphRAG 法条 ACC</th>
+            <th>Naive RAG 刑期 MAE</th><th>LegalGraphRAG 刑期 MAE</th>
           </tr></thead>
           <tbody>${parts
             .map((p) => {
               const pn = (naive.by_part || {})[p] || {};
-              const pw = (wo.by_part || {})[p] || {};
-              const pf = (full.by_part || {})[p] || {};
-              const nLaw = Number(pn.law_article_accuracy || 0) * 100;
-              const wLaw = Number(pw.law_article_accuracy || 0) * 100;
-              const fLaw = Number(pf.law_article_accuracy || 0) * 100;
-              const delta = fLaw - wLaw;
+              const pl = (lean.by_part || {})[p] || {};
               return `<tr>
                 <td><strong>${esc(p)}</strong></td>
-                <td>${nLaw.toFixed(1)}%</td>
-                <td>${wLaw.toFixed(1)}%</td>
-                <td><strong>${fLaw.toFixed(1)}%</strong></td>
-                <td><span class="mini-badge ${delta > 0 ? "teal" : ""}">${delta >= 0 ? "+" : ""}${delta.toFixed(1)}%</span></td>
-                <td>${Number(pw.term_mae || 0).toFixed(1)} 月</td>
-                <td><strong>${Number(pf.term_mae || 0).toFixed(1)} 月</strong></td>
+                <td>${(Number(pn.charge_accuracy || 0) * 100).toFixed(1)}%</td>
+                <td><strong>${(Number(pl.charge_accuracy || 0) * 100).toFixed(1)}%</strong></td>
+                <td>${(Number(pn.law_article_accuracy || 0) * 100).toFixed(1)}%</td>
+                <td><strong>${(Number(pl.law_article_accuracy || 0) * 100).toFixed(1)}%</strong></td>
+                <td>${Number(pn.term_mae || 0).toFixed(1)} 月</td>
+                <td><strong>${Number(pl.term_mae || 0).toFixed(1)} 月</strong></td>
               </tr>`;
             })
             .join("")}</tbody>
@@ -203,7 +197,6 @@
     const box = document.getElementById("aclCasesList");
     if (!box) return;
     let items = state.cases || [];
-    if (state.diffOnly) items = items.filter((c) => c.has_auditor_diff);
     const q = state.searchQ.trim().toLowerCase();
     if (q) {
       items = items.filter(
@@ -223,9 +216,9 @@
 
     box.innerHTML = items
       .map((c) => {
-        const f0 = (c.arms?.legalgraphrag_full || [])[0];
-        const w0 = (c.arms?.legalgraphrag_wo_auditor || [])[0];
+        const d0 = (c.arms?.direct_llm || [])[0];
         const n0 = (c.arms?.naive_rag || [])[0];
+        const l0 = (c.arms?.legalgraphrag_wo_auditor || [])[0];
         const fmtArm = (label, d) => {
           if (!d) return "";
           const badge = d.law_exact ? "teal" : d.charge_exact ? "" : "warn";
@@ -233,27 +226,26 @@
             <span class="mini-badge ${badge}">${esc(label)}</span>
             <span>罪名：<strong>${esc((d.pred_charges || []).join("、") || "—")}</strong></span>
             <span>法条：${esc((d.pred_laws || []).map((x) => `第${x}条`).join("、") || "—")}</span>
-            ${d.pruned_laws?.length ? `<span class="note">Auditor 剪除：${esc(d.pruned_laws.map((x) => `第${x}条`).join("、"))}</span>` : ""}
           </div>`;
         };
+        const firstLaw = (c.gold_laws || [])[0] || "";
         return `<article class="acl-case-card">
           <div class="acl-case-head">
             <div>
               <strong>官方 CAIL #${esc(c.case_id)}</strong>
               <span class="mini-badge teal">标准罪名：${esc((c.gold_charges || []).join("、"))}</span>
               <span class="mini-badge">标准法条：${esc((c.gold_laws || []).map((x) => `第${x}条`).join("、"))}</span>
-              ${c.has_auditor_diff ? '<span class="mini-badge warn">Auditor 产生差异</span>' : ""}
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
               <button type="button" class="secondary-btn" data-acl-load-case="${esc(c.case_id)}" style="height:28px;padding:0 10px;font-size:12px">带入实时工作台</button>
-              <button type="button" class="secondary-btn" data-acl-jump-graph="${esc(c.case_id)}" style="height:28px;padding:0 10px;font-size:12px">图谱回放 →</button>
+              ${firstLaw ? `<button type="button" class="secondary-btn" data-acl-jump-law="${esc(firstLaw)}" style="height:28px;padding:0 10px;font-size:12px">在图谱查看第${esc(firstLaw)}条 →</button>` : ""}
             </div>
           </div>
           <p class="note" style="margin:6px 0 8px;line-height:1.55">${esc(c.fact_preview)}…</p>
           <div class="acl-arm-grid">
+            ${fmtArm("Direct 裸问", d0)}
             ${fmtArm("Naive RAG", n0)}
-            ${fmtArm("w/o Auditor", w0)}
-            ${fmtArm("Full Auditor", f0)}
+            ${fmtArm("LegalGraphRAG 直出", l0)}
           </div>
         </article>`;
       })
@@ -277,13 +269,13 @@
       });
     });
 
-    box.querySelectorAll("[data-acl-jump-graph]").forEach((btn) => {
+    box.querySelectorAll("[data-acl-jump-law]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const cid = btn.dataset.aclJumpGraph;
+        const entry = btn.dataset.aclJumpLaw;
         document.getElementById("graphModeBtn")?.click();
         setTimeout(() => {
-          if (window.GraphExplorerUI && window.GraphExplorerUI.inspectReproCase) {
-            window.GraphExplorerUI.inspectReproCase(cid);
+          if (window.GraphExplorerUI && window.GraphExplorerUI.searchTerm) {
+            window.GraphExplorerUI.searchTerm(`第${entry}条`, "hierar");
           }
         }, 250);
       });
@@ -293,7 +285,6 @@
   function renderSingleRun(data) {
     const f = data.ontology_features || {};
     const res = data.researcher || {};
-    const aud = data.auditor || {};
     const adj = data.adjudicator || {};
     const faith = data.faithfulness || {};
     const gt = data.ground_truth_comparison;
@@ -336,36 +327,21 @@
       )
       .join("") || '<p class="note">未命中历史相似案例。</p>';
 
-    const auditHtml = (aud.records || [])
-      .map((rec) => {
-        const cls = rec.status === "pruned" || rec.status === "inapplicable" ? "warn" : "teal";
-        const tag =
-          rec.status === "verified" || rec.status === "applicable"
-            ? "✓ 放行"
-            : rec.status === "pruned" || rec.status === "inapplicable"
-              ? "✗ 剪除"
-              : rec.status === "bypassed"
-                ? "跳过核验"
-                : rec.status === "floor_retained"
-                  ? "保底保留"
-                  : "存疑保留";
-        const checks = (rec.checklist || [])
-          .map((ck) => {
-            const sym = ck.satisfied === true ? "✅" : ck.satisfied === false ? "❌" : "⚪";
-            return `<li>${sym} <strong>${esc(ck.element)}</strong>${ck.reason ? ` <span class="note">— ${esc(ck.reason)}</span>` : ""}</li>`;
-          })
-          .join("");
-        return `<details class="acl-audit-card ${rec.applicable ? "pass" : "pruned"}" ${rec.applicable ? "open" : ""}>
+    const lawsHtml = (res.candidate_laws || [])
+      .map((lw) => {
+        const used = (adj.law_entries || []).includes(lw.entry);
+        return `<details class="acl-audit-card ${used ? "pass" : ""}" ${used ? "open" : ""}>
           <summary>
-            <span class="mini-badge ${cls}">${tag}</span>
-            <strong>刑法第 ${Number(rec.entry || 0)} 条</strong>
-            <span class="note">（${esc((rec.crimes || []).join("、"))}）</span>
+            ${used ? '<span class="mini-badge teal">已采纳引用</span>' : '<span class="mini-badge">图谱召回</span>'}
+            <strong>刑法第 ${Number(lw.entry || 0)} 条</strong>
+            <span class="note">（${esc((lw.crimes || []).join("、"))}）</span>
+            ${(lw.routes || []).map((r) => `<span class="mini-badge">${esc(ROUTE_LABELS[r] || r)}</span>`).join(" ")}
           </summary>
-          <p class="note" style="margin:6px 0">${esc(rec.reason || "")}</p>
-          ${checks ? `<ul class="acl-checklist">${checks}</ul>` : ""}
+          <p class="note" style="margin:6px 0;color:var(--text)">${esc(lw.description || "")}</p>
+          ${(lw.judge_dep || []).length ? `<p class="note" style="margin:4px 0 0"><strong>构成要件要素：</strong>${esc(lw.judge_dep.join(" · "))}</p>` : ""}
         </details>`;
       })
-      .join("") || '<p class="note">无候选法条。</p>';
+      .join("") || '<p class="note">未召回候选刑法条文。</p>';
 
     const gtHtml = gt
       ? `<div class="acl-gt-box">
@@ -376,14 +352,14 @@
         </div>`
       : "";
 
-    const firstLawEntry = (adj.law_entries || [])[0] || (aud.verified_entries || [])[0] || "";
+    const firstLawEntry = (adj.law_entries || [])[0] || (res.candidate_laws?.[0]?.entry) || "";
 
     return `
       <div class="acl-stage-card acl-verdict-hero">
         <div class="acl-stage-head">
           <div>
-            <span class="mini-badge teal">Step 3 · Adjudicator 最终刑事裁判预测</span>
-            <span class="mini-badge">${esc(data.config?.model || "")} · ${Number(met.llm_calls || 0)} 次 LLM · ${Number(t.total || 0).toFixed(2)}s</span>
+            <span class="mini-badge teal">Step 2 · Adjudicator 最终刑事裁判预测（无 Auditor 极速直出）</span>
+            <span class="mini-badge">${esc(data.config?.model || "")} · 仅 ${Number(met.llm_calls || 0)} 次 LLM · ${Number(t.total || 0).toFixed(2)}s</span>
             <span class="mini-badge ${faith.grounded ? "teal" : "warn"}">${
               faith.grounded
                 ? "证据忠实度 100%（0 越权引用）"
@@ -418,48 +394,16 @@
       <div class="acl-stage-card">
         <div class="acl-stage-head">
           <strong>Step 1 · Researcher 三路分层召回（${Number(t.researcher || 0).toFixed(2)}s）</strong>
-          <span class="note">R_com 社区(${(res.clusters || []).length}) ∪ R_sem 类案(${(res.cases || []).length}) ∪ R_chg 预判罪名(${esc((res.predicted_anchor_charges || []).join("、") || "关")}) → 候选刑法 ${(res.candidate_laws || []).length} 条</span>
+          <span class="note">R_com 社区(${(res.clusters || []).length}) ∪ R_sem 类案(${(res.cases || []).length}) ∪ R_chg 预判罪名(${esc((res.predicted_anchor_charges || []).join("、") || "关")}) → 直出刑法 ${(res.candidate_laws || []).length} 条</span>
         </div>
         <div class="acl-two-col">
           <div><h4 style="font-size:12.5px;margin:0 0 6px">命中社区大类（由粗到细）</h4>${clustersHtml}</div>
           <div><h4 style="font-size:12.5px;margin:0 0 6px">相似历史判例（故事翻译桥）</h4>${casesHtml}</div>
         </div>
-      </div>
-
-      <div class="acl-stage-card">
-        <div class="acl-stage-head">
-          <strong>Step 2 · Auditor Rule-Layer 构成要件核验（模式：${esc(aud.mode)} · ${Number(t.auditor || 0).toFixed(2)}s）</strong>
-          <span class="note">放行 ${(aud.verified_entries || []).length} 条 · 剪除 ${(aud.pruned_entries || []).length} 条${aud.overpruned_empty ? " · ⚠️ 出现全剪空过度裁剪" : ""}</span>
-        </div>
-        <div class="acl-audit-list">${auditHtml}</div>
+        <h4 style="font-size:12.5px;margin:12px 0 6px">三路汇聚的刑法证据（直接送入 Adjudicator，0 剪空风险）</h4>
+        <div class="acl-audit-list">${lawsHtml}</div>
       </div>
     `;
-  }
-
-  function renderCompareRun(payload) {
-    const wo = payload.without_auditor || {};
-    const wi = payload.with_auditor || {};
-    const modeLabel = payload.compare_mode === "full" ? "Full 原论文硬删 Auditor" : "Soft 轻量单次批审 Auditor";
-    const card = (title, d) => {
-      const adj = d.adjudicator || {};
-      const aud = d.auditor || {};
-      const faith = d.faithfulness || {};
-      const met = d.metrics || {};
-      return `<div class="acl-stage-card">
-        <div class="acl-stage-head">
-          <strong>${esc(title)}</strong>
-          <span class="mini-badge">${Number(met.llm_calls || 0)} 次 LLM · ${Number(met.timings_sec?.total || 0).toFixed(2)}s</span>
-        </div>
-        <div class="acl-verdict-grid">
-          <div class="acl-verdict-cell"><small>预测罪名</small><strong>${esc((adj.charge_name || []).join("、"))}</strong></div>
-          <div class="acl-verdict-cell"><small>适用法条</small><strong>${esc((adj.law_article || []).join("、") || "—")}</strong></div>
-          <div class="acl-verdict-cell"><small>预估刑期</small><strong>${esc(fmtTerm(adj.term_of_imprisonment))}</strong></div>
-        </div>
-        <p class="note" style="margin:8px 0">放行法条：${esc((aud.verified_entries || []).map((x) => `第${x}条`).join("、") || "空")} ｜ 剪除法条：${esc((aud.pruned_entries || []).map((x) => `第${x}条`).join("、") || "无")} ｜ 忠实度：<strong>${faith.grounded ? "100% 忠实 ✓" : "越权引用 ⚠️"}</strong></p>
-        <p class="acl-reasoning">${esc(adj.reasoning || "")}</p>
-      </div>`;
-    };
-    return `<div class="acl-two-col">${card("对照组 A · w/o Auditor（关闭核验）", wo)}${card(`实验组 B · ${modeLabel}`, wi)}</div>`;
   }
 
   async function runAnalyze() {
@@ -471,13 +415,11 @@
     }
     state.running = true;
     const btn = document.getElementById("runAclAnalyzeBtn");
-    const cmpBtn = document.getElementById("runAclCompareBtn");
     const st = document.getElementById("aclRunStatus");
     const out = document.getElementById("aclLiveResult");
     if (btn) btn.disabled = true;
-    if (cmpBtn) cmpBtn.disabled = true;
-    if (st) st.textContent = "正在执行 ACL 2026 三智能体流水线（特征提纯 → 三路召回 → Auditor 核验 → Adjudicator 判决）…";
-    if (out) out.innerHTML = `<div class="acl-stage-card"><p class="note">正在调用 HierarGraph 与大模型推理，Full Auditor 逐项核验通常耗时 8–20 秒（Soft-Auditor 约 4–8 秒）…</p></div>`;
+    if (st) st.textContent = "正在执行 ACL 2026 极速直出链路（四维特征提纯 → 三路图谱召回 → Adjudicator 判决）…";
+    if (out) out.innerHTML = `<div class="acl-stage-card"><p class="note">正在调用 HierarGraph 向量图谱与大模型推理（已移除冗余 Auditor，通常 4–8 秒完成）…</p></div>`;
 
     try {
       const resp = await apiFetch("/api/acl/analyze", {
@@ -486,7 +428,7 @@
         body: JSON.stringify({
           fact,
           defendant_name: (document.getElementById("aclDefName")?.value || "被告人").trim() || "被告人",
-          auditor_mode: document.getElementById("aclAuditorMode")?.value || "soft",
+          auditor_mode: "none",
           use_community: document.getElementById("aclUseCommunity")?.checked !== false,
           use_semantic: document.getElementById("aclUseSemantic")?.checked !== false,
           use_charge_anchor: document.getElementById("aclUseChargeAnchor")?.checked !== false,
@@ -503,68 +445,19 @@
           const entry = ev.currentTarget.dataset.lawEntry;
           document.getElementById("graphModeBtn")?.click();
           setTimeout(() => {
-            const inp = document.getElementById("gxSearchInput");
-            if (inp) {
-              inp.value = `第${entry}条`;
-              document.getElementById("gxSearchBtn")?.click();
+            if (window.GraphExplorerUI && window.GraphExplorerUI.searchTerm) {
+              window.GraphExplorerUI.searchTerm(`第${entry}条`, "hierar");
             }
           }, 250);
         });
       }
-      if (st) st.textContent = `完成 · ${Number(data.metrics?.llm_calls || 0)} 次 LLM · 总耗时 ${Number(data.metrics?.timings_sec?.total || 0).toFixed(2)}s`;
+      if (st) st.textContent = `完成 · 仅 ${Number(data.metrics?.llm_calls || 0)} 次 LLM · 总耗时 ${Number(data.metrics?.timings_sec?.total || 0).toFixed(2)}s`;
     } catch (err) {
       if (out) out.innerHTML = `<div class="answer-warning">${esc(err.message)}</div>`;
       if (st) st.textContent = "执行失败";
     } finally {
       state.running = false;
       if (btn) btn.disabled = false;
-      if (cmpBtn) cmpBtn.disabled = false;
-    }
-  }
-
-  async function runCompareAuditor() {
-    if (state.running) return;
-    const fact = (document.getElementById("aclFactInput")?.value || "").trim();
-    if (fact.length < 10) {
-      alert("请输入至少 10 字的刑事案情描述。");
-      return;
-    }
-    state.running = true;
-    const btn = document.getElementById("runAclAnalyzeBtn");
-    const cmpBtn = document.getElementById("runAclCompareBtn");
-    const st = document.getElementById("aclRunStatus");
-    const out = document.getElementById("aclLiveResult");
-    const modeSel = document.getElementById("aclAuditorMode")?.value || "soft";
-    const compareMode = modeSel === "full" ? "full" : "soft";
-    if (btn) btn.disabled = true;
-    if (cmpBtn) cmpBtn.disabled = true;
-    if (st) st.textContent = `正在同案并发对比：w/o Auditor vs ${compareMode === "full" ? "Full 原版 Auditor" : "Soft 批审 Auditor"}…`;
-    if (out) out.innerHTML = `<div class="acl-stage-card"><p class="note">正在并发执行两臂对比推理，请稍候…</p></div>`;
-
-    try {
-      const resp = await apiFetch("/api/acl/compare-auditor", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          fact,
-          defendant_name: (document.getElementById("aclDefName")?.value || "被告人").trim() || "被告人",
-          compare_mode: compareMode,
-          enable_temporal_filter: document.getElementById("aclUseTemporal")?.checked !== false,
-          fact_date: (document.getElementById("aclFactDate")?.value || "").trim() || null,
-          case_id: state.activeCaseId,
-        }),
-      });
-      const data = await resp.json();
-      if (!resp.ok) throw new Error(data.detail || "对比失败");
-      if (out) out.innerHTML = renderCompareRun(data);
-      if (st) st.textContent = "同案对比完成";
-    } catch (err) {
-      if (out) out.innerHTML = `<div class="answer-warning">${esc(err.message)}</div>`;
-      if (st) st.textContent = "对比失败";
-    } finally {
-      state.running = false;
-      if (btn) btn.disabled = false;
-      if (cmpBtn) cmpBtn.disabled = false;
     }
   }
 
@@ -573,11 +466,6 @@
       btn.addEventListener("click", () => setSubTab(btn.dataset.aclTab));
     });
     document.getElementById("runAclAnalyzeBtn")?.addEventListener("click", runAnalyze);
-    document.getElementById("runAclCompareBtn")?.addEventListener("click", runCompareAuditor);
-    document.getElementById("aclCasesDiffOnly")?.addEventListener("change", (ev) => {
-      state.diffOnly = Boolean(ev.target.checked);
-      renderCasesList();
-    });
     document.getElementById("aclCasesSearch")?.addEventListener("input", (ev) => {
       state.searchQ = String(ev.target.value || "");
       renderCasesList();

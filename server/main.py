@@ -291,7 +291,7 @@ class TemporalSliceSearchRequest(BaseModel):
 class ACLAnalyzeRequest(BaseModel):
     fact: str = Field(min_length=10, max_length=4000)
     defendant_name: str = Field(default="被告人", max_length=60)
-    auditor_mode: str = Field(default="full", max_length=20)
+    auditor_mode: str = Field(default="none", max_length=20)
     use_community: bool = True
     use_semantic: bool = True
     use_charge_anchor: bool = True

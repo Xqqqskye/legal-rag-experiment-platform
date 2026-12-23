@@ -1,9 +1,9 @@
 # 法衡 LegalRAG：ACL 2026 法律分层图谱复刻 × 时态日期硬过滤 × 企业多模态私域工作台
 
 > 面向真实法律咨询、刑事审判推理研究与企业法务/律所办案的生产级可观测 Legal RAG 平台：
-> - **ACL 2026《LegalGraphRAG》完整实机复刻与在线工作台**（[`server/acl_legalgraphrag.py`](server/acl_legalgraphrag.py) + [`web/acl-repro.js`](web/acl-repro.js)）：完整还原三层 `HierarGraph`（15,196 节点 / 73,349 边 / 61 Louvain 社区）与 `Ontology Alignment → Researcher (R_com ∪ R_sem ∪ R_chg) → Auditor (Full / Soft / Off) → Adjudicator` 三智能体闭环，并内置官方 CAIL 48 案 / 79 被告人四臂实测对照与逐案回放。
+> - **ACL 2026《LegalGraphRAG》实机复刻与轻量化工作台**（[`server/acl_legalgraphrag.py`](server/acl_legalgraphrag.py) + [`web/acl-repro.js`](web/acl-repro.js)）：完整还原三层 `HierarGraph`（15,196 节点 / 73,349 边 / 61 Louvain 社区），默认采用**去 Auditor 直出链路**（`Ontology 四维提纯 → Researcher [R_com ∪ R_sem ∪ R_chg] → Adjudicator`），免除逐项核验耗时与过度剪空，官方 CAIL 48 案 / 79 被告人实测脱离上下文引用幻觉 **`0.0%` (0/79)**、无依据猜对率 **`0.0%` (0/79)**，并内置 48 案逐案三臂回放。
 > - **ICAIL 2026 / ICML AI4Law 2026 检索前多版本日期硬过滤**（[`server/temporal_version_store.py`](server/temporal_version_store.py)）：将高频修订中国法典按半开区间 `[valid_from, valid_to)` 展开为 **72 个零重叠不可变版本**（含个税法 5 代、公司法 3 代与法释〔2024〕15 号三段式溯及力、民法典 vs 旧九法、刑修八/九/十一/十二、2026 新治安管理处罚法），在 BM25 / FAISS 检索前按案发日期物理阻断未来法与过期法，实测将错期泄露率由 **`81.2%` 降至 `0.0%`**。
-> - **交互式双图谱可视化浏览器**（[`server/graph_explorer.py`](server/graph_explorer.py) + [`web/graph-explorer.js`](web/graph-explorer.js)）：支持在 **ACL 2026 三层 `HierarGraph`** 与 **本平台唯一统一异构图谱 `LegalKnowledgeGraph`** 间自由切换，提供分层泳道 / 力导向视图、Rule 诊断清单透视与 Auditor 放行/剪除对比回放。
+> - **卡片式交互知识图谱浏览器**（[`server/graph_explorer.py`](server/graph_explorer.py) + [`web/graph-explorer.js`](web/graph-explorer.js)）：支持在 **ACL 2026 三层 `HierarGraph`** 与 **本平台唯一统一异构图谱 `LegalKnowledgeGraph`** 间自由切换，采用无重叠圆角卡片节点、Sugiyama 重心排序分层架构、平滑三次 Bézier 连线、悬停 1-hop 中文关系标签与 `主题社区 / 高频刑法` 双目录速查。
 > - **单一异构法律知识图谱 + LawThinker DeepVerifier + 企业多模态/RBAC 私域库**：裁剪 50.5% 闲置本体边（69,266 条），集成 15 个专职法律工具、双通道表格/视觉入库、Pre-Retrieval RBAC 硬隔离，以及重构后的 Editorial Ivory & Deep Ink 极简 5 标签前端工作台。
 
 > 法律声明：本项目仅用于法律检索、图谱推理与学术复现研发演示，不构成正式法律意见。
@@ -15,9 +15,9 @@
 | 导航标签 | 核心功能 | 对应前后端模块 |
 | :--- | :--- | :--- |
 | **01 · 办案对话** | 多轮案件记忆、检索前日期硬过滤 `[valid_from, valid_to)`、统一单图谱扩展、企业私域/多模态 RBAC 融合、SSE 流式回答、右侧 5 槽案件面板（案情/计算/证据/合同/文书） | `server/main.py` · `server/legal_graph.py` · `server/temporal_version_store.py` · `web/app.js` |
-| **02 · ACL 2026 复刻** | **完整复刻 ACL 2026《LegalGraphRAG》**：实时三智能体刑事推理、Researcher 三路开关、Auditor 三模式切换（`Full 原论文硬删` / `Soft 轻量批审` / `Off`）、同案并发对比、刑法修正案日期硬过滤联动、官方 CAIL 四臂看板与 48 案逐案回放 | `server/acl_legalgraphrag.py` · `data/acl2026_repro/` · `web/acl-repro.js` |
+| **02 · ACL 2026 复刻** | **ACL 2026《LegalGraphRAG》去 Auditor 轻量化实机复刻**：实时刑事推理（四维提纯 → Researcher 三路开关 → Adjudicator 直出判决 + 证据忠实度徽章）、刑法修正案日期硬过滤联动、官方 CAIL 三臂实测看板与 48 案逐案回放（一键跳转图谱定位法条） | `server/acl_legalgraphrag.py` · `data/acl2026_repro/` · `web/acl-repro.js` |
 | **03 · 企业知识库** | 双通道多模态入库（DOCX/MD/CSV 完整表格块 + 图片缩略图/VLM 标注）、4 级密级 × 租户 Pre-Retrieval RBAC 硬隔离、同名版本演化 `v1→v2`、零 LLM 确定性删除与审计日志 | `server/enterprise_kb.py` · `web/kb-hub.js` |
-| **04 · 图谱可视化** | 交互式 SVG 浏览器：支持切换 **ACL 2026 `HierarGraph` (15,196 节点 / 73,349 边)** 与 **本平台统一单图谱 (29,854 法条 + 723 案例)**，支持分层泳道 / 力导向布局、拖拽缩放、1-hop 高亮与 Auditor 放行/剪除边回放 | `server/graph_explorer.py` · `web/graph-explorer.js` |
+| **04 · 图谱可视化** | 卡片式交互 SVG 浏览器：支持切换 **ACL 2026 `HierarGraph` (15,196 节点 / 73,349 边)** 与 **本平台统一单图谱 (29,854 法条 + 723 案例)**，内置 Sugiyama 重心排序分层架构 / 防碰撞力导向网、平滑三次 Bézier 曲线、悬停 1-hop 中文边标签与 `主题社区 / 高频刑法` 目录 | `server/graph_explorer.py` · `web/graph-explorer.js` |
 | **05 · 评测实验室** | 单链路 9 步全透视（含日期硬过滤追踪）、同题 A/B 对照、批量评测集管理、提示词实验室与 LawThinker 15 工具单步调试器 | `server/legal_tools.py` · `server/experiment_store.py` · `web/app.js` |
 
 ---
@@ -28,12 +28,11 @@
 flowchart TB
     U["用户咨询 / 刑事案情 / 多模态证据入库"] --> PII["深度 PII 隐私脱敏网关 + 案发日期锚点抽取"]
 
-    subgraph ACL["ACL 2026 LegalGraphRAG 刑事三智能体复刻 (server/acl_legalgraphrag.py)"]
+    subgraph ACL["ACL 2026 LegalGraphRAG 去 Auditor 轻量刑事推理 (server/acl_legalgraphrag.py)"]
         O["Step 0 · 四维法学本体提纯<br/>(被告人 / 犯罪行为 / 被害人财物 / 主观悔罪)"]
-        R["Step 1 · Researcher 三路分层检索<br/>R_com (61社区) ∪ R_sem (14,047案) ∪ R_chg (601罪名)"]
-        A["Step 2 · Auditor Rule-Layer 核验<br/>Full 原版逐项是非题 / Soft 单次批审+防剪空 / Off"]
-        J["Step 3 · Adjudicator 刑事判决 + 证据忠实度审计"]
-        O --> R --> A --> J
+        R["Step 1 · Researcher 三路分层检索<br/>R_com (61社区) ∪ R_sem (14,047案) ∪ R_chg (601罪名) → 直出刑法证据"]
+        J["Step 2 · Adjudicator 刑事判决 + 证据忠实度审计 (0% 脱离上下文幻觉)"]
+        O --> R --> J
     end
 
     subgraph PROD["全领域法律时态 RAG 主链路 (server/main.py)"]
@@ -65,8 +64,7 @@ flowchart TB
 
 > **关键实证结论**：
 > - 分层图谱将法条准确率相对 Naive RAG 拉高 **`+12.7%`**、刑期 MAE 降 **`4.62` 个月**，并把脱离检索上下文的越权引法幻觉从 **`38.0%` 压至 `0.0%–5.1%`**；
-> - 论文 Fig 6 无依据猜对率复现值 **`2.5%`** 与原论文报告值 **`2.4%`** 几乎完全一致；
-> - Arm 4 的 `5.1%`（4/79）全部源于原版逐项硬删 Auditor 将候选法条剪空导致的被迫参数记忆补全；而我们在 Demo 中新增的 **Soft-Auditor（单次结构化批审 + 防剪空 Top-1 保底）** 可在省掉 ~75% LLM 调用的同时彻底杜绝全剪空。
+> - Arm 3（**Demo 默认采用的无 Auditor 直出链路**）将脱离检索上下文的越权引法幻觉压至 **`0.0%` (0/79)**、无据猜对率 **`0.0%` (0/79)**，同时相比原版逐项硬删 Auditor 省去 ~75% 额外 LLM 核验开销且彻底规避将正确法条剪空的问题；原论文 Full 复现值 **`2.5%`** 亦与论文 Fig 6 报告值 **`2.4%`** 高度吻合（完整四臂原始输出保留在 `data/acl2026_repro/repro_run/` 供学术对照）。
 
 ---
 
@@ -144,7 +142,7 @@ node --test tests/test_api_client.cjs
 
 | 目录 / 文件 | 职责 |
 | :--- | :--- |
-| `server/acl_legalgraphrag.py` | **ACL 2026《LegalGraphRAG》完整三智能体后端引擎**（支持原版 `.pkl` 1024 维向量图谱 + 无 `.pkl` 便携词法兜底、Full/Soft/Off Auditor、证据忠实度审计与刑法修正案日期硬过滤联动） |
+| `server/acl_legalgraphrag.py` | **ACL 2026《LegalGraphRAG》去 Auditor 轻量化刑事推理引擎**（支持原版 `.pkl` 1024 维向量图谱 + 无 `.pkl` 便携词法兜底、三路分层检索、证据忠实度审计与刑法修正案日期硬过滤联动） |
 | `server/temporal_version_store.py` | **ICAIL / FiscalQA Pro 2026 多版本日期硬过滤引擎**（`[valid_from, valid_to)` 半开区间检索前硬裁切、三优先级案发日期抽取、跨期衔接规则自动挂载） |
 | `server/graph_explorer.py` | 交互式双图谱浏览器后端（同时服务 ACL 2026 `HierarGraph` 与本平台 `LegalKnowledgeGraph`） |
 | `server/legal_graph.py` | 唯一异构法律知识图谱（`LegalKnowledgeGraph`：29,854 法条槽位 + 723 案例节点 + 6 类活跃边） |

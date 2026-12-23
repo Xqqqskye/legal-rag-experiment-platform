@@ -823,7 +823,7 @@ class ACLLegalGraphRAGEngine:
         fact: str,
         *,
         defendant_name: str = "被告人",
-        auditor_mode: str = "full",  # "full" | "soft" | "none"
+        auditor_mode: str = "none",  # default: direct Researcher -> Adjudicator (no Auditor)
         use_community: bool = True,
         use_semantic: bool = True,
         use_charge_anchor: bool = True,

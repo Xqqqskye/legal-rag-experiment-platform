@@ -233,6 +233,33 @@ class HierarGraphVizStore:
             )
         clusters.sort(key=lambda c: c["case_count"], reverse=True)
 
+        top_laws = []
+        seen_entries: set[int] = set()
+        law_ranked = []
+        for nid, n in self.nodes.items():
+            if n.get("type") != "Laws" or not n.get("entry"):
+                continue
+            in_cnt = sum(1 for e in (self.in_edges.get(nid) or []) if e.get("relation") == "RELATES_TO_LAW")
+            law_ranked.append((in_cnt, int(n["entry"]), nid, n))
+        law_ranked.sort(key=lambda row: (-row[0], row[1]))
+        for in_cnt, entry_num, nid, n in law_ranked:
+            if entry_num in seen_entries:
+                continue
+            seen_entries.add(entry_num)
+            crimes = [str(c) for c in (n.get("crimes") or []) if str(c).strip()]
+            top_laws.append(
+                {
+                    "id": nid,
+                    "entry": entry_num,
+                    "label": f"刑法第{entry_num}条",
+                    "crimes": crimes[:3],
+                    "case_count": in_cnt,
+                    "dep_count": len(n.get("judge_dep") or []),
+                }
+            )
+            if len(top_laws) >= 32:
+                break
+
         return {
             "available": True,
             "graph_id": "hierar",
@@ -258,11 +285,11 @@ class HierarGraphVizStore:
                 },
                 {
                     "id": "rule_law",
-                    "name": "Fact + Rule 法条与诊断层",
+                    "name": "Fact + Rule 法条层",
                     "node_type": "Laws",
                     "count": int(nc.get("Laws", 0)),
-                    "color": "#1d4ed8",
-                    "desc": "刑法分则条文节点，内嵌 Auditor 逐项核验清单 judge_dep 与关联司法解释",
+                    "color": "#2563eb",
+                    "desc": "刑法分则条文节点，附带构成要件清单与关联司法解释",
                 },
                 {
                     "id": "fact_crime",
@@ -308,6 +335,7 @@ class HierarGraphVizStore:
                 },
             ],
             "clusters": clusters,
+            "top_laws": top_laws,
             "repro_cases": self.repro_cases[:30],
             "repro_summary": self.repro_summary,
         }
@@ -591,6 +619,13 @@ class UnifiedLegalGraphExplorer:
             return {"available": False, "error": "LegalKnowledgeGraph 尚未加载"}
         st = g.diagnostics()
         active = st.get("active_edge_breakdown") or {}
+        edge_counts = {
+            "SUPERSEDES": int(active.get("supersedes_edges", 0)),
+            "INTERPRETS": int(active.get("interprets_edges", 0)),
+            "REFERENCES": int(active.get("citation_edges", 0)),
+            "CASE_APPLIES_STATUTE": int(active.get("case_to_article_edges", 0)),
+            "LEGACY_MAP": int(active.get("legacy_to_civil_code_edges", 0)),
+        }
         return {
             "available": True,
             "graph_id": "unified",
@@ -598,17 +633,12 @@ class UnifiedLegalGraphExplorer:
             "subtitle": "2 类实体（法条槽位 + 最高法案例）× 6 大高价值有向边，已裁剪 69,266 条闲置本体边（-50.5%）",
             "stats": {
                 "total_nodes": int(st.get("statute_slots", 0)) + int(st.get("case_nodes", 0)),
+                "total_edges": int(sum(edge_counts.values())),
                 "node_counts": {
                     "Statute": int(st.get("statute_slots", 0)),
                     "Case": int(st.get("case_nodes", 0)),
                 },
-                "edge_counts": {
-                    "SUPERSEDES": int(active.get("supersedes_edges", 0)),
-                    "INTERPRETS": int(active.get("interprets_edges", 0)),
-                    "REFERENCES": int(active.get("citation_edges", 0)),
-                    "CASE_APPLIES_STATUTE": int(active.get("case_to_article_edges", 0)),
-                    "LEGACY_MAP": int(active.get("legacy_to_civil_code_edges", 0)),
-                },
+                "edge_counts": edge_counts,
                 "pruned_ontology_edges": int(st.get("pruned_ghost_ontology_edges", 0)),
             },
             "layers": [

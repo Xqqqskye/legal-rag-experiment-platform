@@ -32,10 +32,12 @@ class TestACLLegalGraphRAGIntegration(unittest.TestCase):
         cases_res = engine.list_official_cases()
         self.assertEqual(cases_res["count"], 48)
 
-    def test_soft_auditor_and_temporal_synergy_end_to_end_mocked_llm(self) -> None:
+    def test_default_auditor_free_and_temporal_synergy_mocked_llm(self) -> None:
         engine = ACLLegalGraphRAGEngine(ROOT, temporal_store=TemporalVersionStore())
+        seen_systems: list[str] = []
 
         def fake_call_json(client, model, system, user, *, max_tokens=800, call_counter=None):
+            seen_systems.append(system)
             if call_counter is not None:
                 call_counter[0] += 1
             if "四维法学本体特征" in system:
@@ -49,19 +51,6 @@ class TestACLLegalGraphRAGIntegration(unittest.TestCase):
                 return {"charges": ["故意伤害罪", "故意杀人罪"]}
             if "社区重排器" in system:
                 return {"rank": [0, 1]}
-            if "Soft-Auditor" in system:
-                return {
-                    "verdicts": [
-                        {
-                            "entry": 234,
-                            "status": "applicable",
-                            "confidence": 90,
-                            "satisfied_elements": ["故意伤害他人身体", "致人死亡"],
-                            "unsatisfied_elements": [],
-                            "reason": "行为符合故意伤害致死要件，但需结合案发时间核对刑事责任年龄。",
-                        }
-                    ]
-                }
             return {
                 "charge_name": ["无罪"],
                 "law_article": ["第17条", "第12条"],
@@ -72,18 +61,21 @@ class TestACLLegalGraphRAGIntegration(unittest.TestCase):
         with patch.object(engine, "_acl_llm_client", return_value=(object(), "mock-deepseek", "deepseek")), patch.object(
             engine, "_call_json", side_effect=fake_call_json
         ), patch.object(engine, "_embed_text", return_value=None):
+            # Default call omits auditor_mode -> must run clean Auditor-free pipeline
             res = engine.analyze_case(
                 "2019年6月，13周岁未成年人李某因口角持刀故意伤害他人致人死亡，刑修十一后能否追诉？",
                 defendant_name="李某",
-                auditor_mode="soft",
                 enable_temporal_filter=True,
             )
+        self.assertEqual(res["config"]["auditor_mode"], "none")
+        self.assertEqual(res["auditor"]["mode"], "none")
+        self.assertFalse(any("Auditor" in s for s in seen_systems))
         self.assertTrue(res["temporal_criminal"]["active"])
         self.assertEqual(res["temporal_criminal"]["fact_date"], "2019-06-01")
         self.assertTrue(res["faithfulness"]["grounded"])
         self.assertGreaterEqual(res["metrics"]["llm_calls"], 3)
 
-    def test_acl_api_endpoints_via_testclient(self) -> None:
+    def test_acl_and_graph_overview_endpoints_via_testclient(self) -> None:
         import server.main as demo_main
 
         with patch.object(demo_main.runtime, "initialize", lambda: None), patch.object(
@@ -94,9 +86,18 @@ class TestACLLegalGraphRAGIntegration(unittest.TestCase):
             self.assertEqual(r1.status_code, 200)
             self.assertEqual(r1.json()["reproduction"]["cases"], 48)
 
-            r2 = client.get("/api/acl/cases", params={"diff_only": True})
+            r2 = client.get("/api/acl/cases")
             self.assertEqual(r2.status_code, 200)
-            self.assertGreater(r2.json()["count"], 0)
+            self.assertEqual(r2.json()["count"], 48)
+
+            r3 = client.get("/api/graph/overview", params={"graph": "hierar"})
+            self.assertEqual(r3.status_code, 200)
+            g_ov = r3.json()
+            if g_ov.get("available"):
+                self.assertIn("top_laws", g_ov)
+                self.assertGreater(len(g_ov["top_laws"]), 0)
+                for layer in g_ov.get("schema", {}).get("layers", []):
+                    self.assertNotIn("Auditor", layer.get("desc", ""))
 
 
 if __name__ == "__main__":

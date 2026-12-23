@@ -64,9 +64,9 @@
     ],
   };
 
-  const CARD_W = 188;
+  const CARD_W = 204;
   const CARD_H = 54;
-  const CENTER_W = 200;
+  const CENTER_W = 214;
   const CENTER_H = 60;
 
   const state = {
@@ -237,18 +237,18 @@
     } else if (n.type === "RuleElement") {
       title = title.replace(/^是否/, "");
     } else if (n.type === "Laws" && (n.crimes || []).length) {
-      title = n.crimes.slice(0, 2).join(" / ");
+      title = n.crimes.slice(0, 2).map((c) => String(c).replace(/的处罚规定$/, "")).join(" / ");
     } else if (n.type === "Cluster") {
-      title = (n.scene_tags || []).length
-        ? `${(n.top_crimes || [""])[0].replace(/罪$/, "").slice(0, 4)}：${n.scene_tags.slice(0, 2).join("·")}`
-        : (n.top_crimes || [])[0] || title.replace(/^社区\s*#\d+\s*[·:]?\s*/, "");
+      title = n.display_title || (n.top_crimes || [])[0] || title.replace(/^社区\s*#\d+\s*[·:]?\s*/, "");
     } else if (n.type === "Cases") {
       title = n.fact_headline || extractDistinctCaseAct(n);
+    } else if (n.type === "Crimes") {
+      title = title.replace(/的处罚规定$/, "");
     } else if (n.type === "JudicialInterp" || n.type === "Statute" || n.type === "LegacyStatute") {
       const baseLaw = n.law_key || title.replace(/第[零〇一二两三四五六七八九十百千0-9]+条.*$/, "");
       title = compactLegalName(baseLaw);
     }
-    const shortTitle = title.length > 13 ? title.slice(0, 12) + "…" : title;
+    const shortTitle = title.length > 15 ? title.slice(0, 14) + "…" : title;
     return { eyebrow, title: shortTitle, fullTitle: title };
   }
 
@@ -746,15 +746,14 @@
       listBox.innerHTML = filtered
         .map((c) => {
           const pct = Math.max(6, Math.round((Number(c.case_count || 0) / maxCases) * 100));
-          const sceneLine = (c.scene_tags || []).length
-            ? `典型场景：${c.scene_tags.slice(0, 4).join(" · ")}`
-            : (c.summary || "").slice(0, 38);
+          const titleTxt = c.display_title || (c.top_crimes || [])[0] || "综合社区";
+          const descTxt = c.summary || (c.top_crimes || []).slice(0, 3).join(" · ");
           return `<button type="button" class="gx-list-item" data-cluster-id="${esc(c.id)}">
             <div class="gx-list-top">
-              <strong>#${esc(c.id)} ${esc((c.top_crimes || [])[0] || "综合社区")}</strong>
+              <strong>#${esc(c.id)} ${esc(titleTxt)}</strong>
               <span class="mini-badge">${Number(c.case_count)} 案</span>
             </div>
-            <small>${esc(sceneLine)}</small>
+            <small>${esc(descTxt)}</small>
             <div class="gx-bar-track"><div class="gx-bar-fill" style="width:${pct}%;background:${esc(c.domain_color || "#8b5cf6")}"></div></div>
           </button>`;
         })
@@ -1156,15 +1155,15 @@
     const laneKeys = [...lanes.keys()].sort((a, b) => a - b);
     const maxColCount = Math.max(...laneKeys.map((k) => lanes.get(k).length), 1);
 
-    const W = Math.max(1140, laneKeys.length * 288);
+    const W = Math.max(1220, laneKeys.length * 308);
     const rowGap = 76;
     const topPad = 82;
     const botPad = 52;
     const H = Math.max(580, topPad + botPad + (maxColCount - 1) * rowGap + CENTER_H);
     state.stageBounds = { w: W, h: H };
 
-    const leftMargin = 132;
-    const rightMargin = 132;
+    const leftMargin = 140;
+    const rightMargin = 140;
     const colSpan = laneKeys.length > 1 ? (W - leftMargin - rightMargin) / (laneKeys.length - 1) : 0;
 
     const yById = new Map();
@@ -1223,7 +1222,7 @@
     }
     const padX = state.layout === "layered" ? 40 : 56;
     const padTop = state.layout === "layered" ? 64 : 46;
-    const padBot = state.layout === "panorama" ? 158 : state.layout === "layered" ? 215 : 108;
+    const padBot = state.layout === "panorama" ? 158 : state.layout === "layered" ? 248 : 112;
     const contentW = Math.max(660, maxX - minX + padX * 2);
     const contentH = Math.max(440, maxY - minY + padTop + padBot);
     state.viewBox = { x: minX - padX, y: minY - padTop, w: contentW, h: contentH };
@@ -1361,7 +1360,7 @@
         .sort((a, b) => a[0] - b[0])
         .map(([lk, xs]) => {
           const x = xs.reduce((s, v) => s + v, 0) / xs.length;
-          const colW = 232;
+          const colW = 248;
           const yTop = minTop - 50;
           const yH = Math.max(240, maxBot - minTop + 74);
           return `<g class="gx-lane-col">
@@ -1536,7 +1535,7 @@
             <rect x="${(-hw + 1).toFixed(1)}" y="${(-hh + 8).toFixed(1)}" width="4" height="${(p.h - 16).toFixed(1)}" rx="2" fill="${accent}"/>
             <circle cx="${(-hw + 15).toFixed(1)}" cy="${(-hh + 16).toFixed(1)}" r="3.2" fill="${accent}"/>
             <text x="${(-hw + 23).toFixed(1)}" y="${(-hh + 19.5).toFixed(1)}" font-size="9.5" font-weight="650" fill="${accent}">${esc(eyebrow)}</text>
-            <text x="${(-hw + 13).toFixed(1)}" y="${(hh - 12).toFixed(1)}" font-size="${n.is_center ? 12.5 : 12}" font-weight="${n.is_center || isSelected ? 700 : 600}" fill="${textMain}">${esc(title)}</text>
+            <text x="${(-hw + 13).toFixed(1)}" y="${(hh - 12).toFixed(1)}" font-size="${n.is_center ? 11.8 : 11.2}" font-weight="${n.is_center || isSelected ? 700 : 600}" fill="${textMain}">${esc(title)}</text>
           </g>`;
         }
 
@@ -1745,7 +1744,7 @@
         : "单击看详情 · 双击增量展开邻居";
     const extra =
       node.type === "Cluster"
-        ? `${node.case_count || 0} 案 · ${(node.scene_tags || []).length ? node.scene_tags.slice(0, 3).join(" / ") : (node.top_crimes || []).slice(0, 2).join(" / ")}`
+        ? `${node.case_count || 0} 案 · ${node.summary || (node.top_crimes || []).slice(0, 2).join(" / ")}`
         : node.type === "Laws"
         ? `${node.case_count || 0} 案适用 · ${(node.judicial_explanations || []).length} 条司法解释 · ${(node.judge_dep || []).length} 项要件`
         : node.type === "JudicialRule"
@@ -1989,12 +1988,11 @@
         ${(ch.candidate_laws || []).length ? `<h4 style="margin-top:10px">汇聚候选法条</h4><div class="turn-badges" style="margin-top:5px">${ch.candidate_laws.map((l) => `<span class="mini-badge teal">${esc(l)}</span>`).join("")}</div>` : ""}
       `;
     } else if (node.type === "Cluster") {
-      const scenes = (node.scene_tags || []).map((s) => `<span class="mini-badge teal">${esc(s)}</span>`).join("");
       const crimes = (node.top_crimes || [])
         .map((c, i) => `<span class="mini-badge">${esc(c)}${node.top_crime_counts?.[i] ? ` (${node.top_crime_counts[i]})` : ""}</span>`)
         .join("");
       const samplesHtml = (node.sample_cases || []).length
-        ? `<h4 style="margin-top:11px">典型真实案情举例</h4><div class="gx-sample-list">${node.sample_cases
+        ? `<h4 style="margin-top:10px">典型真实案情举例</h4><div class="gx-sample-list">${node.sample_cases
             .map(
               (sc) => `<button type="button" class="gx-sample-case" data-drill-case="${esc(sc.id)}">
                 <strong>#${esc(sc.caseId)} · ${esc(sc.headline)}</strong>
@@ -2004,7 +2002,7 @@
             .join("")}</div>`
         : "";
       extraHtml = `
-        ${scenes ? `<div class="turn-badges" style="margin:6px 0">${scenes}</div>` : ""}
+        ${node.summary ? `<div class="gx-text-box" style="margin-top:6px">${esc(node.summary)}</div>` : ""}
         ${samplesHtml}
         ${crimes ? `<h4 style="margin-top:11px">高频关联罪名</h4><div class="turn-badges" style="margin-top:5px">${crimes}</div>` : ""}
       `;

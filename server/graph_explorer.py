@@ -23,7 +23,7 @@ _ENTRY_RE = re.compile(r"第?\s*(\d{1,4})\s*条?")
 _ZH_TOKEN_RE = re.compile(r"[\u4e00-\u9fff]{2,}|[A-Za-z0-9]+")
 
 _AMT_RE = re.compile(
-    r"(?:价值|共计|人民币|现金|赃款|骗取|盗窃|赔偿|损失|金额|获利|受贿|贪污|虚开|税额|金额达|价款|折合|余额|涉案)[^\d]{0,4}(\d+(?:\.\d+)?\s*余?\s*万?元)"
+    r"(?:共计|价值|收受|收取|索取|骗取|盗窃|窃取|贪污|挪用|侵占|赔偿|损失|金额|获利|回扣款|赃款|人民币|现金)[^\d]{0,6}(\d+(?:\.\d+)?\s*余?\s*万?元)"
 )
 _FALLBACK_AMT_RE = re.compile(r"(\d{3,}(?:\.\d+)?\s*余?\s*万?元|\d+(?:\.\d+)?\s*余?万元)")
 _INJURY_RE = re.compile(r"(重伤[一二]级|轻伤[一二]级|轻微伤|致人死亡|死亡|流产|鼻骨骨折|颅骨骨折|肋骨骨折|截肢|失明)")
@@ -32,19 +32,57 @@ _DRUG_RE = re.compile(
     r"(?:冰毒|海洛因|甲基苯丙胺|氯胺酮|K粉|麻古)\s*\d+(?:\.\d+)?\s*余?(?:千克|公斤|克))"
 )
 _YEAR_RE = re.compile(r"(20\d{2}|199\d)年")
-_CONCRETE_METHOD_RE = re.compile(
-    r"(砸车窗玻璃|砸碎车窗|撬窗爬窗|撬窗|爬窗|撬锁|撬门|溜门入室|技术开锁|翻墙入室|入室盗窃|多次盗窃|扒窃|"
-    r"手机银行|微信转账|支付宝转账|支付宝|银行卡盗刷|信用卡套现|POS机|网吧|宾馆|地下停车场|超市|医院|宿舍|工地|加油站|"
-    r"电动三轮车|电动自行车|电动车|摩托车|小轿车|轿车|面包车|货车|数码相机|笔记本电脑|黄金项链|女士挎包|手机|钱包|电缆|变压器|"
-    r"水果刀|菜刀|尖刀|匕首|瓷碗|啤酒瓶|铁棍|木棒|砖块|持刀|持械|持枪|踢踹|砍伤|捅伤|刺伤|殴打|推倒|"
-    r"醉酒驾驶|酒后驾车|无证驾驶|肇事逃逸|追尾|碰撞行人|"
-    r"容留.{0,4}吸毒|贩卖冰毒|贩卖海洛因|贩卖毒品|运输毒品|制造毒品|非法持有毒品|"
-    r"冒充军人|冒充警察|冒充客服|冒充公检法|冒充领导|虚假合同|虚开增值税|伪造印章|伪造证件|伪造公文|伪造货币|"
-    r"开设赌场|网络赌博|微信群赌博|组织卖淫|介绍卖淫|强行发生性关系|盗伐林木|滥伐林木|非法狩猎|非法捕捞|非法行医|"
-    r"收购赃车|掩饰、隐瞒|销赃|提供银行卡|非法吸收公众存款|集资诈骗|非法拘禁|聚众斗殴|寻衅滋事|妨害公务|拒不执行)"
+_PROSECUTION_PREFIX_RE = re.compile(
+    r"^.*?(?:起诉书指控[：:，,]?|起诉指控[：:，,]?|人民检察院指控[：:，,]?|公诉机关指控[：:，,]?|经审理查明[：:，,]?|审理查明[：:，,]?)"
 )
-_PROSECUTION_PREFIX_RE = re.compile(r"^.*?(?:起诉书指控[：:，,]?|人民检察院指控[：:，,]?|公诉机关指控[：:，,]?|经审理查明[：:，,]?|审理查明[：:，,]?)")
-_ADDR_STRIP_RE = re.compile(r"在[^，。；]{2,22}(?:市|区|县|镇|乡|街道|村|社区|路|号|小区|附近|门口|内|处)")
+
+_ACTOR_ROLE_RULES: list[tuple[str, str]] = [
+    (r"村党支部书记|村主任|村委会主任|村文书|村委会委员", "村干部"),
+    (r"医院副院长|中医院副院长|卫生院副院长", "医院副院长"),
+    (r"医院院长|中医院院长|卫生院院长", "医院院长"),
+    (r"骨伤科主任|科室主任|主治医师|医生", "医院医师"),
+    (r"卫生局[^，。；]{0,6}科长", "卫生局科长"),
+    (r"国土所所长|国土资源所所长", "国土所长"),
+    (r"巡逻警察支队支队长|公安局[^，。；]{0,8}支队长", "警队支队长"),
+    (r"公安局[^，。；]{0,10}(?:主任科员|民警|所长|副局长|局长)", "公安人员"),
+    (r"建筑业管理处主任|城建办主任|规划局|住建局", "城建官员"),
+    (r"采购部[^，。；]{0,8}(?:管理师|经理|主管|部长)", "国企采购员"),
+    (r"电信[^，。；]{0,10}(?:经理|主管)|分公司[^，。；]{0,8}经理", "公司经理"),
+    (r"出纳|会计|财务(?:总监|经理|主管)", "财务人员"),
+    (r"镇长|乡长|副镇长|街道办", "乡镇干部"),
+    (r"局长|副局长|处长|科长|主任|所长|站长", "公职人员"),
+]
+
+
+def _clean_crime_name(crime: str) -> str:
+    s = re.sub(r"\s+", "", str(crime or ""))
+    s = re.sub(r"的处罚规定$", "", s)
+    s = re.sub(r"^单位犯", "", s)
+    return s
+
+
+def _build_cluster_display(top_crimes: list[str], raw_summary: str) -> tuple[str, str]:
+    cleaned_crimes: list[str] = []
+    for c in top_crimes or []:
+        cc = _clean_crime_name(c)
+        if cc and cc not in cleaned_crimes:
+            cleaned_crimes.append(cc)
+    if len(cleaned_crimes) >= 2:
+        c1 = re.sub(r"罪$", "", cleaned_crimes[0])[:8]
+        c2 = re.sub(r"罪$", "", cleaned_crimes[1])[:8]
+        title = f"{c1}与{c2}" if len(c1) + len(c2) <= 11 else cleaned_crimes[0][:12]
+    elif cleaned_crimes:
+        title = cleaned_crimes[0][:12]
+    else:
+        title = "综合刑事社区"
+
+    desc = re.sub(r"\s+", "", str(raw_summary or ""))
+    desc = re.sub(r"^犯罪行为[：:]\s*", "", desc)
+    if cleaned_crimes and (not desc or len(desc) < 4):
+        desc = "、".join(cleaned_crimes[:3])
+    elif cleaned_crimes and len(desc) <= 8:
+        desc = f"{desc}（含{'、'.join(cleaned_crimes[:2])}）"
+    return title, desc
 
 
 def _compact_amount(raw: str) -> str:
@@ -54,18 +92,30 @@ def _compact_amount(raw: str) -> str:
         val = float(m.group(1))
         if val >= 10000:
             w = val / 10000.0
-            return f"{w:.1f}万元" if w < 100 else f"{w:.0f}万元"
+            return f"{w:.1f}万" if w < 100 else f"{w:.0f}万"
         return f"{int(val)}元" if val.is_integer() else f"{val:g}元"
-    return s
+    return s.replace("万元", "万")
+
+
+def _extract_actor_role(body: str) -> str:
+    head = body[:200]
+    for pat, lbl in _ACTOR_ROLE_RULES:
+        if re.search(pat, head):
+            return lbl
+    return ""
 
 
 def _extract_concrete_case_info(fact: str, crimes: list[str]) -> tuple[str, list[str], list[str]]:
-    """Extract a vivid, concrete Chinese factual headline + tags from raw court judgment text."""
+    """Extract a natural, grammatical Chinese Subject+Verb+Object+Figure headline from real court text."""
     clean = re.sub(r"\s+", "", str(fact or ""))
+    cleaned_crimes = [_clean_crime_name(c) for c in (crimes or []) if _clean_crime_name(c)]
+    c0 = cleaned_crimes[0] if cleaned_crimes else "刑事案件"
+    all_crimes_str = " ".join(cleaned_crimes)
     if not clean:
-        fallback = (crimes or ["刑事案件"])[0]
-        return fallback, [], []
+        return c0, [], []
+
     body = _PROSECUTION_PREFIX_RE.sub("", clean, count=1)
+    role = _extract_actor_role(body)
 
     m_yr = _YEAR_RE.search(body)
     yr = f"{m_yr.group(1)}年" if m_yr else ""
@@ -76,61 +126,172 @@ def _extract_concrete_case_info(fact: str, crimes: list[str]) -> tuple[str, list
     m_inj = _INJURY_RE.search(body)
     inj = m_inj.group(1) if m_inj else ""
 
-    methods: list[str] = []
-    for m in _CONCRETE_METHOD_RE.findall(body):
-        # Skip sub-token if a longer phrase already includes it (e.g. 手机银行 already contains 手机)
-        if any(m in existing for existing in methods):
-            continue
-        methods = [ex for ex in methods if ex not in m]
-        methods.append(m)
-        if len(methods) >= 3:
-            break
-
     tags: list[str] = []
-    for t in (yr, drug, inj, amt, *methods[:2]):
+    for t in (yr, role, drug, inj, amt):
         if t and t not in tags:
             tags.append(t)
 
-    parts: list[str] = []
-    if methods:
-        parts.append("·".join(methods[:2]))
-    else:
-        stripped = _ADDR_STRIP_RE.sub("", body)
-        m_act = re.search(r"(?:盗窃|窃取|骗取|抢劫|抢夺|殴打|砍伤|贩卖|容留|伪造|虚开|驾驶|收受|贪污|挪用|侵占|生产|销售|走私|非法)[^，。；]{2,14}", stripped)
-        if m_act:
-            parts.append(m_act.group(0).strip("，。、 "))
+    # 1) Corruption / Bribery / Duty / Embezzlement (check ANY crime in list so 诈骗+贪污 / 诈骗+职务侵占 land here!)
+    if any(k in all_crimes_str for k in ("受贿", "贪污", "行贿", "挪用", "职务侵占", "滥用职权", "玩忽职守")):
+        if re.search(r"耗材|药品|医疗器械", body) and re.search(r"回扣|收受|贿赂", body):
+            core = f"{role or '医院人员'}采购收受回扣"
+        elif re.search(r"公路修建|道路修建|修路", body) and re.search(r"收取|收受", body):
+            core = f"{role or '村干部'}修公路受贿"
+        elif re.search(r"招投标|投标", body) and re.search(r"收受|收取|贿赂", body):
+            core = f"{role or '公职人员'}项目招投标受贿"
+        elif re.search(r"建工险|意外伤害保险|保险公司", body) and re.search(r"要求|收受|贿赂", body):
+            core = f"{role or '城建官员'}指定保险受贿"
+        elif re.search(r"承接工程|改造工程|工程项目|装潢", body) and re.search(r"收受|收取|贿赂", body):
+            core = f"{role or '公职人员'}承揽工程受贿"
+        elif re.search(r"虚报([^，。；]{2,12}).*?骗取([^，。；]{2,8})", body):
+            m = re.search(r"虚报([^，。；]{2,12}).*?骗取([^，。；]{2,8})", body)
+            obj = re.sub(r"微型|建设来?", "", m.group(1))[:6]
+            tgt = re.sub(r"^骗取?", "", m.group(2))[:6]
+            core = f"虚报{obj}骗取{tgt}"
+        elif re.search(r"逃避(?:或减轻)?(?:刑事)?处罚|减轻处罚", body):
+            core = f"{role or '公职人员'}收钱帮嫌犯脱罪"
+        elif re.search(r"非法养殖和捕捞|非法养殖", body) and re.search(r"提供帮助|收受", body):
+            core = f"{role or '警队官员'}助非法养殖受贿"
+        elif re.search(r"采购|备件|供应商", body) and re.search(r"收受|收取|贿赂", body):
+            core = f"{role or '采购人员'}收供应商贿赂"
+        elif re.search(r"购物卡", body) and re.search(r"收受|收取", body):
+            core = f"{role or '公职人员'}收现金购物卡受贿"
+        elif re.search(r"索取([^，。；]{2,8}?)(?:\d+余?[部台辆套个])?[,，]?(?:低价卖|变卖|出售)", body):
+            m = re.search(r"索取([^，。；]{2,6}?)(?:\d+余?[部台辆套个])?[,，]?(?:低价卖|变卖|出售)", body)
+            core = f"{role or '员工'}索取{m.group(1)}变卖"
+        elif re.search(r"骗取国家补贴|套取国家|侵吞公款|挪用公款|挪用资金", body):
+            m = re.search(r"(骗取国家补贴|套取国家[^，。；]{2,6}|侵吞公款|挪用公款|挪用资金)", body)
+            core = f"{role}{m.group(1)}" if role and len(role) <= 4 else m.group(1)
+        else:
+            act = "职务侵占" if "职务侵占" in all_crimes_str else ("挪用公款" if "挪用" in all_crimes_str else ("贪污公款" if "贪污" in all_crimes_str else "利用职权受贿"))
+            core = f"{role}{act}" if role else act
+        hl = f"{core} {amt}".strip() if amt and amt not in core else core
+        return hl, tags[:5], []
 
-    metric = drug or inj or amt
-    if metric and (not parts or metric not in parts[0]):
-        parts.append(metric)
+    # 2) Theft / Robbery / Fraud / Extortion
+    if any(k in all_crimes_str for k in ("盗窃", "抢劫", "抢夺", "诈骗", "敲诈")):
+        if re.search(r"砸车窗|砸碎车窗", body):
+            m_obj = re.search(r"(?:盗窃|窃取|盗走)[^，。；]{0,14}?(女士挎包|手提包|挎包|钱包|手机|现金|财物)", body)
+            core = f"砸车窗盗{m_obj.group(1) if m_obj else '车内财物'}"
+        elif re.search(r"撬窗|爬窗|撬锁|撬门|溜门入室|技术开锁", body):
+            m_way = re.search(r"(撬窗|爬窗|撬锁|撬门|溜门入室|技术开锁)", body)
+            m_obj = re.search(r"(?:盗窃|窃取|盗走|窃取得)[^，。；]{0,14}?(数码相机|相机|笔记本电脑|手机|现金|首饰|财物|摩托车|电动车)", body)
+            core = f"{m_way.group(1)}盗{m_obj.group(1) if m_obj else '室内财物'}"
+        elif re.search(r"手机银行|支付宝|微信转账|银行卡", body) and re.search(r"盗走|盗刷|窃取|转走", body):
+            core = "盗转手机银行/支付账户"
+        elif re.search(r"网吧|网咖", body) and re.search(r"盗窃|窃取", body):
+            core = "网吧多次盗窃手机财物"
+        elif re.search(r"停车场|车棚|路边", body) and re.search(r"摩托车|电动三轮车|电动车", body):
+            m_v = re.search(r"(摩托车|电动三轮车|电动车)", body)
+            core = f"停车场盗走{m_v.group(1)}"
+        elif re.search(r"黄杨树|电缆|变压器|原油|家禽|耕牛", body):
+            m_o = re.search(r"(黄杨树|电缆|变压器|原油|家禽|耕牛)", body)
+            core = f"盗窃{m_o.group(1)}"
+        elif re.search(r"冒充(军人|警察|客服|公检法|领导)", body):
+            m_r = re.search(r"冒充(军人|警察|客服|公检法|领导)", body)
+            core = f"冒充{m_r.group(1)}实施诈骗"
+        elif re.search(r"收购[^，。；]{0,6}(?:赃车|被盗)", body) or "掩饰、隐瞒" in all_crimes_str:
+            core = "收购/销赃被盗财物"
+        elif re.search(r"持刀|水果刀|菜刀|威胁|殴打", body) and "抢劫" in all_crimes_str:
+            core = "持械威胁抢劫财物"
+        elif "抢夺" in all_crimes_str and re.search(r"摩托车|电动车", body):
+            core = "骑车飞车抢夺财物"
+        else:
+            m_o = re.search(r"(?:盗窃|窃取|盗走|骗取|抢走)[^，。；]{0,14}?(摩托车|电动车|手机|钱包|现金|挎包|汽车|财物|货款|款项)", body)
+            verb = "诈骗" if "诈骗" in c0 else ("抢劫" if "抢劫" in c0 else ("抢夺" if "抢夺" in c0 else "盗窃"))
+            core = f"{verb}{m_o.group(1)}" if m_o else f"{verb}他人财物"
+        hl = f"{core} {amt}".strip() if amt and amt not in core else core
+        return hl, tags[:5], []
 
-    headline = " · ".join(parts) if parts else (crimes or ["刑事案件"])[0]
-    return headline, tags[:5], methods
+    # 3) Violent / Assault / Injury
+    if any(k in all_crimes_str for k in ("伤害", "杀人", "寻衅滋事", "聚众斗殴")):
+        if re.search(r"孕妇|怀孕", body) and re.search(r"踢|殴打|流产", body):
+            core = "口角踢打孕妇致流产"
+        elif re.search(r"停车", body) and re.search(r"殴打|打伤", body):
+            core = f"停车纠纷殴打致{inj or '受伤'}"
+        elif re.search(r"(瓷碗|啤酒瓶|水果刀|菜刀|尖刀|铁棍|木棒|砖块)", body):
+            m_w = re.search(r"(瓷碗|啤酒瓶|水果刀|菜刀|尖刀|铁棍|木棒|砖块)", body)
+            w = m_w.group(1)
+            verb = "砸伤" if w in ("瓷碗", "啤酒瓶", "砖块") else ("砍刺" if "刀" in w else "打伤")
+            core = f"持{w}{verb}·{inj}" if inj else f"口角持{w}{verb}他人"
+        else:
+            core = f"纠纷殴打致{inj}" if inj else f"{c0.replace('罪', '')}案"
+        return core, tags[:5], []
+
+    # 4) Drugs
+    if "毒品" in all_crimes_str or "吸毒" in all_crimes_str:
+        if "容留" in all_crimes_str and "贩卖" in all_crimes_str:
+            act = "贩卖毒品并容留吸毒"
+        elif "容留" in all_crimes_str:
+            act = "容留多人吸食毒品"
+        elif "运输" in c0:
+            act = "运输毒品"
+        else:
+            act = "贩卖毒品"
+        tail = drug or amt
+        return f"{act} {tail}".strip(), tags[:5], []
+
+    # 5) Traffic / Forgery / Tax / Smuggling / Environment
+    if "交通" in all_crimes_str or "危险驾驶" in all_crimes_str:
+        if "醉酒" in body:
+            return f"醉酒驾驶机动车 {inj}".strip(), tags[:5], []
+        if "逃逸" in body:
+            return f"交通肇事后逃逸 {inj}".strip(), tags[:5], []
+        return f"违章驾驶致事故 {inj or amt}".strip(), tags[:5], []
+
+    if re.search(r"(伪造|变造|虚开)([^，。；]{2,10})", body):
+        m_f = re.search(r"(伪造|变造|虚开)([^，。；]{2,10})", body)
+        obj = re.sub(r"了?一?[本张份个套]", "", m_f.group(2))[:8]
+        core = f"{m_f.group(1)}{obj}"
+        return f"{core} {amt}".strip() if amt else core, tags[:5], []
+
+    # 6) Clean grammatical fallback (NEVER bare noun or bare number!)
+    base = re.sub(r"罪$", "", c0)[:10] or "刑事案件"
+    tail = drug or inj or amt
+    hl = f"{role}{base} {tail}".strip() if role else f"{base} {tail}".strip()
+    return hl, tags[:5], []
 
 
 def _format_judicial_explanation(item: dict[str, Any]) -> dict[str, Any]:
     raw_from = re.sub(r"\.txt$", "", str(item.get("from") or "")).strip()
-    short_src = re.sub(r"^最高人民法院(?:、最高人民检察院)?(?:、公安部)?关于办理", "", raw_from)
-    short_src = re.sub(r"^最高人民法院(?:、最高人民检察院)?关于审理", "", short_src)
-    short_src = re.sub(r"^最高人民法院(?:、最高人民检察院)?关于", "", short_src)
-    short_src = re.sub(r"刑事案件适用法律若干问题的解释$", "解释", short_src)
-    short_src = re.sub(r"适用法律若干问题的解释$", "解释", short_src)
-    short_src = re.sub(r"若干问题的解释$", "解释", short_src)
-    short_src = short_src[:14]
+    if "直接受理立案侦查案件立案标准" in raw_from:
+        short_src = "高检立案标准"
+    else:
+        short_src = re.sub(r"^最高人民法院(?:、最高人民检察院)?(?:、公安部)?关于(?:办理|审理)?", "", raw_from)
+        short_src = re.sub(r"(?:刑事)?案件(?:具体)?(?:适用|应用)法律若干问题的解释$", "解释", short_src)
+        short_src = re.sub(r"若干问题的(?:解释|规定)$", "解释", short_src)
+        short_src = short_src[:12]
 
     raw_text = str(item.get("explain") or "").strip()
     clean_text = re.sub(r"[ \t\u3000]+", " ", raw_text).replace("\r\n", "\n").strip()
-    m_art = re.match(r"^(第[零〇一二两三四五六七八九十百千0-9]+条)\s*", clean_text)
+    compact = re.sub(r"\s+", "", clean_text)
+    m_art = re.match(r"^(第[零〇一二两三四五六七八九十百千0-9]+条)", compact)
     art_str = m_art.group(1) if m_art else ""
-    body_only = clean_text[m_art.end():] if m_art else clean_text
+    body_only = compact[len(art_str):]
 
-    # Pull concrete numbers/standards into a crisp 1-line summary for the graph node card
-    compact_body = re.sub(r"\s+", "", body_only)
-    m_nums = re.findall(r"[一二三四五六七八九十百千万0-9]+(?:元|万元|克|千克|年以上|次以上)", compact_body)
-    if len(m_nums) >= 2:
-        card_gist = "/".join(m_nums[:3]) + "标准"
+    # Build a crisp, human-readable Chinese rule meaning (never raw slash numbers or broken prefixes!)
+    m_sec = re.match(r"^（[一二三四五六七八九十]+）([\u4e00-\u9fff]{2,10}案)", body_only)
+    m_bribe = re.search(
+        r"(贪污或者受贿)数额在(三万元以上不满二十万元|二十万元以上不满三百万元|三百万元以上).*?(“数额(?:较大|巨大|特别巨大)”)",
+        body_only,
+    )
+    if m_sec:
+        card_gist = f"{m_sec.group(1)}立案与职务便利界定"
+    elif m_bribe:
+        tier = (
+            m_bribe.group(2)
+            .replace("以上不满", "~")
+            .replace("三百万元", "300万")
+            .replace("二十万元", "20万")
+            .replace("三万元", "3万")
+        )
+        card_gist = f"贪污受贿 {tier}（{m_bribe.group(3).strip('“”')}）"
+    elif "一千元至三千元以上" in body_only and "三万元至十万元以上" in body_only:
+        card_gist = "盗窃 1千/3万/30万三档标准"
     else:
-        card_gist = re.sub(r"^刑法第[一二三四五六七八九十百千]+条(?:规定的)?", "", compact_body)[:16]
+        clause = re.sub(r"^刑法第[一二三四五六七八九十百千]+条(?:第[一二三四]款)?(?:规定的)?", "", body_only)
+        clause = re.split(r"[。；]", clause)[0]
+        card_gist = clause[:16] + ("…" if len(clause) > 16 else "")
 
     return {
         "source_title": raw_from,
@@ -281,8 +442,14 @@ class HierarGraphVizStore:
                 for rec in raw_list:
                     cid = str(rec.get("id") or "")
                     if cid:
+                        raw_name = rec.get("name")
+                        if isinstance(raw_name, list):
+                            clean_name = "、".join(str(x).strip() for x in raw_name if str(x).strip())
+                        else:
+                            clean_name = str(raw_name or "").strip()
+                        clean_name = re.sub(r"^被告人\s*", "", clean_name)
                         self.raw_cases_by_id[cid] = {
-                            "name": str(rec.get("name") or ""),
+                            "name": clean_name,
                             "fact": str(rec.get("fact") or "").replace("\r\n", "\n").strip(),
                         }
             except Exception:
@@ -319,24 +486,25 @@ class HierarGraphVizStore:
             except Exception:
                 pass
 
-        # 3) Precompute concrete real-world scenes + 3 vivid sample cases per community
+        # 3) Precompute readable community display titles, descriptions & 3 vivid sample cases per community
         for cid, members in self.cluster_members.items():
+            cnode = self.nodes.get(cid) or {}
+            d_title, d_desc = _build_cluster_display(cnode.get("top_crimes") or [], cnode.get("summary") or "")
             ranked = sorted(
                 members,
                 key=lambda m: float((self.nodes.get(m) or {}).get("pagerank") or 0),
                 reverse=True,
             )[:18]
-            scene_cnt: Counter[str] = Counter()
             samples: list[dict[str, Any]] = []
+            seen_hl: set[str] = set()
             for mid in ranked:
                 mnode = self.nodes.get(mid) or {}
                 raw = self.raw_cases_by_id.get(str(mnode.get("caseId") or ""))
                 if not raw:
                     continue
-                hl, tags, methods = _extract_concrete_case_info(raw["fact"], mnode.get("crime") or [])
-                for mt in methods:
-                    scene_cnt[mt] += 1
-                if len(samples) < 3 and hl:
+                hl, tags, _ = _extract_concrete_case_info(raw["fact"], mnode.get("crime") or [])
+                if len(samples) < 3 and hl and hl not in seen_hl:
+                    seen_hl.add(hl)
                     samples.append(
                         {
                             "id": mid,
@@ -347,7 +515,8 @@ class HierarGraphVizStore:
                         }
                     )
             self._cluster_scenes[cid] = {
-                "scene_tags": [k for k, _ in scene_cnt.most_common(5)],
+                "display_title": d_title,
+                "display_desc": d_desc,
                 "sample_cases": samples,
             }
 
@@ -493,13 +662,14 @@ class HierarGraphVizStore:
                 " ".join(n.get("top_crimes") or []) + " " + str(n.get("summary") or "")
             )
             sc_info = self._cluster_scenes.get(nid) or {}
+            d_title, d_desc = _build_cluster_display(n.get("top_crimes") or [], n.get("summary") or "")
             clusters.append(
                 {
                     "id": nid,
                     "label": n.get("label") or f"社区 #{nid}",
-                    "summary": n.get("summary") or "",
-                    "scene_tags": sc_info.get("scene_tags") or [],
-                    "top_crimes": (n.get("top_crimes") or [])[:5],
+                    "display_title": sc_info.get("display_title") or d_title,
+                    "summary": sc_info.get("display_desc") or d_desc,
+                    "top_crimes": [_clean_crime_name(c) for c in (n.get("top_crimes") or [])[:5]],
                     "case_count": len(members),
                     "domain": dom_id,
                     "domain_label": dom_label,
@@ -644,7 +814,10 @@ class HierarGraphVizStore:
                 item["domain_label"] = dom_label
                 item["domain_color"] = dom_color
                 sc_info = self._cluster_scenes.get(nid) or {}
-                item["scene_tags"] = sc_info.get("scene_tags") or []
+                d_title, d_desc = _build_cluster_display(item.get("top_crimes") or [], item.get("summary") or "")
+                item["display_title"] = sc_info.get("display_title") or d_title
+                item["summary"] = sc_info.get("display_desc") or d_desc
+                item["top_crimes"] = [_clean_crime_name(c) for c in (item.get("top_crimes") or [])]
                 item["sample_cases"] = sc_info.get("sample_cases") or []
             elif ntype == "Cases":
                 raw = self.raw_cases_by_id.get(str(item.get("caseId") or ""))
@@ -760,7 +933,10 @@ class HierarGraphVizStore:
             c["degree"] = len(cl_law_counts.get(cid) or {})
             c["is_center"] = False
             sc_info = self._cluster_scenes.get(cid) or {}
-            c["scene_tags"] = sc_info.get("scene_tags") or []
+            d_title, d_desc = _build_cluster_display(c.get("top_crimes") or [], c.get("summary") or "")
+            c["display_title"] = sc_info.get("display_title") or d_title
+            c["summary"] = sc_info.get("display_desc") or d_desc
+            c["top_crimes"] = [_clean_crime_name(x) for x in (c.get("top_crimes") or [])]
             c["sample_cases"] = sc_info.get("sample_cases") or []
             packed_nodes.append(c)
 
@@ -866,8 +1042,10 @@ class HierarGraphVizStore:
                 )
                 rule_edges.append({"source": lid, "target": jid, "relation": "HAS_JUDICIAL_RULE"})
 
-            # 2) Core constituent-element diagnostic rules (judge_dep)
-            deps = [str(d).strip() for d in (lnode.get("judge_dep") or []) if str(d).strip()]
+            # 2) Core constituent-element diagnostic rules (skip tautologies like "犯贪污罪")
+            raw_deps = [str(d).strip() for d in (lnode.get("judge_dep") or []) if str(d).strip()]
+            meaningful_deps = [d for d in raw_deps if not re.fullmatch(r"(?:是否)?犯[\u4e00-\u9fff]{2,8}罪", d)]
+            deps = meaningful_deps or raw_deps
             dep_cap = max(2, max_per_law - min(len(je_items), je_cap))
             for idx, dep in enumerate(deps[:dep_cap]):
                 if len(rule_nodes) >= max_total:

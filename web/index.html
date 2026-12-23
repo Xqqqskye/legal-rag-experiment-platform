@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>法衡 · 法律智能问答与企业知识库</title>
-<link rel="stylesheet" href="styles.css?v=20261223l">
+<link rel="stylesheet" href="styles.css?v=20261223m">
 </head>
 <body>
 <div class="app-shell">
@@ -20,10 +20,6 @@
       <button type="button" class="nav-tab active" id="chatModeBtn" role="tab" aria-selected="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
         办案对话
-      </button>
-      <button type="button" class="nav-tab" id="aclModeBtn" role="tab" aria-selected="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-        ACL 2026 复刻
       </button>
       <button type="button" class="nav-tab" id="kbModeBtn" role="tab" aria-selected="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
@@ -433,84 +429,6 @@
     </div>
   </section>
 
-  <!-- ==================== VIEW 2B: ACL 2026 LegalGraphRAG Complete Replication ==================== -->
-  <section class="mode-view hidden page-container" id="aclMode" aria-label="ACL 2026 LegalGraphRAG 论文复刻">
-    <div class="subpage-header">
-      <div>
-        <h2>ACL 2026 · LegalGraphRAG 论文复刻（极速无 Auditor 版）</h2>
-        <p class="note" style="margin-top:2px">完整还原三层 HierarGraph（15,196 节点 / 73,349 边 / 61 社区）与四维本体提纯 → Researcher 三路召回 → Adjudicator 直出刑事推理闭环。</p>
-      </div>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <span class="mini-badge teal" id="aclRuntimeBadge">正在检查 HierarGraph 状态…</span>
-        <div class="subpage-tabs" role="tablist" aria-label="ACL 复刻子视图">
-          <button type="button" class="subpage-tab active" data-acl-tab="live">实时刑事推理</button>
-          <button type="button" class="subpage-tab" data-acl-tab="benchmark">官方 CAIL 复现看板</button>
-          <button type="button" class="subpage-tab" data-acl-tab="cases">官方 48 案逐案回放</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Subview 1: Live Lean Criminal Judgment Workbench -->
-    <div class="acl-panel" id="aclPanelLive">
-      <section class="card" style="padding:16px">
-        <div class="acl-form-top acl-form-top-2">
-          <label>被告人姓名
-            <input type="text" id="aclDefName" value="张某" placeholder="如：张某">
-          </label>
-          <label>案发日期（可选，自动联动刑法历次修正案日期硬过滤）
-            <input type="date" id="aclFactDate" aria-label="刑事案发日期">
-          </label>
-        </div>
-
-        <label style="display:block;margin-top:10px;font-size:12px;color:var(--text-2)">
-          刑事案情描述（支持大白话口语剧情，或从「官方 48 案逐案回放」一键载入真实 CAIL 案卷）
-          <textarea id="aclFactInput" rows="4" style="width:100%;margin-top:6px" placeholder="输入刑事案情经过…"></textarea>
-        </label>
-
-        <div class="acl-controls-row">
-          <div class="acl-checks">
-            <label><input type="checkbox" id="aclUseCommunity" checked> R_com 社区扩展 (61簇)</label>
-            <label><input type="checkbox" id="aclUseSemantic" checked> R_sem 语义直配 (1.4万案)</label>
-            <label><input type="checkbox" id="aclUseChargeAnchor" checked> R_chg 罪名锚定 (601罪)</label>
-            <label><input type="checkbox" id="aclUseTemporal" checked> 刑法修正案日期硬过滤</label>
-          </div>
-          <button type="button" class="run-btn" id="runAclAnalyzeBtn">运行 ACL 分层图谱推理</button>
-        </div>
-
-        <div class="examples" id="aclSampleChips" style="margin-top:10px" aria-label="刑事示例案情"></div>
-        <p class="note" id="aclLoadedCaseHint" style="margin:6px 0 0"></p>
-        <p class="note" id="aclRunStatus" role="status" style="margin:4px 0 0"></p>
-      </section>
-
-      <div id="aclLiveResult" class="acl-live-result" style="margin-top:14px">
-        <div class="acl-stage-card"><p class="note">输入刑事案情或点击上方示例后，点击「运行 ACL 分层图谱推理」查看四维特征提纯、三路分层召回与最终刑事裁判结果。</p></div>
-      </div>
-    </div>
-
-    <!-- Subview 2: Official CAIL 3-Arm Reproduction Dashboard -->
-    <div class="acl-panel hidden" id="aclPanelBenchmark">
-      <div class="acl-kpi-grid" id="aclBenchmarkKpis"></div>
-      <div class="card" style="padding:16px;margin-top:14px">
-        <h3 style="margin-bottom:8px">ACL 2026 官方 CAIL 复现对照与证据忠实度审计（48 案 / 79 被告人）</h3>
-        <div id="aclBenchmarkTable"></div>
-        <p class="note" style="margin-top:8px">注：无 Auditor 直出模式节省约 75% LLM 调用次数、彻底消除过度裁剪剪空，在官方 CAIL 48 案（79 被告人）上实现 0.0% 脱离上下文引用幻觉与 0.0% 无依据猜对。</p>
-      </div>
-      <div class="card" style="padding:16px;margin-top:14px">
-        <h3 style="margin-bottom:8px">刑法分则四大类拆分对比（Naive RAG vs LegalGraphRAG）</h3>
-        <div id="aclPartBreakdown"></div>
-      </div>
-    </div>
-
-    <!-- Subview 3: Official CAIL 48-Case Paired Replay Browser -->
-    <div class="acl-panel hidden" id="aclPanelCases">
-      <div class="card" style="padding:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between">
-        <input type="text" id="aclCasesSearch" placeholder="按案号、罪名或案情关键词筛选官方 CAIL 案例…" style="flex:1;min-width:240px;height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--border)">
-        <span class="note" id="aclCasesCount" style="margin:0">正在加载官方 48 案…</span>
-      </div>
-      <div id="aclCasesList" class="acl-cases-list" style="margin-top:12px"></div>
-    </div>
-  </section>
-
   <!-- ==================== VIEW 3: Interactive Knowledge Graph Studio ==================== -->
   <section class="mode-view hidden gx-shell" id="graphMode" aria-label="知识图谱关系可视化">
     <!-- Slim Single-Row Command Bar (zero topbar overlap, maximizes graph canvas height) -->
@@ -871,9 +789,8 @@
 </div>
 
 <script src="api-client.js"></script>
-<script src="kb-hub.js?v=20261223l"></script>
-<script src="graph-explorer.js?v=20261223l"></script>
-<script src="acl-repro.js?v=20261223l"></script>
-<script src="app.js?v=20261223l"></script>
+<script src="kb-hub.js?v=20261223m"></script>
+<script src="graph-explorer.js?v=20261223m"></script>
+<script src="app.js?v=20261223m"></script>
 </body>
 </html>

@@ -54,10 +54,10 @@
   let activeToolCategory = "all";
   let activeToolId = "law_check";
 
-  /* ==================== Navigation (3 Top Views + Lab Subtabs) ==================== */
+  /* ==================== Navigation (4 Top Views + Lab Subtabs) ==================== */
   function setMode(mode) {
-    const valid = ["chat", "acl", "kb", "graph", "lab"].includes(mode) ? mode : "chat";
-    ["chat", "acl", "kb", "graph", "lab"].forEach((name) => {
+    const valid = ["chat", "kb", "graph", "lab"].includes(mode) ? mode : "chat";
+    ["chat", "kb", "graph", "lab"].forEach((name) => {
       document.getElementById(`${name}Mode`)?.classList.toggle("hidden", name !== valid);
       const btn = document.getElementById(`${name}ModeBtn`);
       if (btn) {
@@ -76,7 +76,6 @@
         }
       });
     }
-    if (valid === "acl" && window.ACLReproStudio) window.ACLReproStudio.load();
     if (valid === "kb" && window.EnterpriseKbHub) window.EnterpriseKbHub.load();
     if (valid === "graph" && window.GraphExplorerUI) window.GraphExplorerUI.load();
     if (valid === "lab") setLabTab(activeLabTab);
@@ -1547,7 +1546,6 @@
 
   /* ==================== Event Bindings ==================== */
   document.getElementById("chatModeBtn")?.addEventListener("click", () => setMode("chat"));
-  document.getElementById("aclModeBtn")?.addEventListener("click", () => setMode("acl"));
   document.getElementById("kbModeBtn")?.addEventListener("click", () => setMode("kb"));
   document.getElementById("graphModeBtn")?.addEventListener("click", () => setMode("graph"));
   document.getElementById("labModeBtn")?.addEventListener("click", () => setMode("lab"));

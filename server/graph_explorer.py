@@ -22,6 +22,124 @@ from server.legal_graph import (
 _ENTRY_RE = re.compile(r"第?\s*(\d{1,4})\s*条?")
 _ZH_TOKEN_RE = re.compile(r"[\u4e00-\u9fff]{2,}|[A-Za-z0-9]+")
 
+_AMT_RE = re.compile(
+    r"(?:价值|共计|人民币|现金|赃款|骗取|盗窃|赔偿|损失|金额|获利|受贿|贪污|虚开|税额|金额达|价款|折合|余额|涉案)[^\d]{0,4}(\d+(?:\.\d+)?\s*余?\s*万?元)"
+)
+_FALLBACK_AMT_RE = re.compile(r"(\d{3,}(?:\.\d+)?\s*余?\s*万?元|\d+(?:\.\d+)?\s*余?万元)")
+_INJURY_RE = re.compile(r"(重伤[一二]级|轻伤[一二]级|轻微伤|致人死亡|死亡|流产|鼻骨骨折|颅骨骨折|肋骨骨折|截肢|失明)")
+_DRUG_RE = re.compile(
+    r"(\d+(?:\.\d+)?\s*余?(?:千克|公斤|克)(?:的)?(?:冰毒|海洛因|甲基苯丙胺|氯胺酮|K粉|麻古|大麻|鸦片|毒品)?|"
+    r"(?:冰毒|海洛因|甲基苯丙胺|氯胺酮|K粉|麻古)\s*\d+(?:\.\d+)?\s*余?(?:千克|公斤|克))"
+)
+_YEAR_RE = re.compile(r"(20\d{2}|199\d)年")
+_CONCRETE_METHOD_RE = re.compile(
+    r"(砸车窗玻璃|砸碎车窗|撬窗爬窗|撬窗|爬窗|撬锁|撬门|溜门入室|技术开锁|翻墙入室|入室盗窃|多次盗窃|扒窃|"
+    r"手机银行|微信转账|支付宝转账|支付宝|银行卡盗刷|信用卡套现|POS机|网吧|宾馆|地下停车场|超市|医院|宿舍|工地|加油站|"
+    r"电动三轮车|电动自行车|电动车|摩托车|小轿车|轿车|面包车|货车|数码相机|笔记本电脑|黄金项链|女士挎包|手机|钱包|电缆|变压器|"
+    r"水果刀|菜刀|尖刀|匕首|瓷碗|啤酒瓶|铁棍|木棒|砖块|持刀|持械|持枪|踢踹|砍伤|捅伤|刺伤|殴打|推倒|"
+    r"醉酒驾驶|酒后驾车|无证驾驶|肇事逃逸|追尾|碰撞行人|"
+    r"容留.{0,4}吸毒|贩卖冰毒|贩卖海洛因|贩卖毒品|运输毒品|制造毒品|非法持有毒品|"
+    r"冒充军人|冒充警察|冒充客服|冒充公检法|冒充领导|虚假合同|虚开增值税|伪造印章|伪造证件|伪造公文|伪造货币|"
+    r"开设赌场|网络赌博|微信群赌博|组织卖淫|介绍卖淫|强行发生性关系|盗伐林木|滥伐林木|非法狩猎|非法捕捞|非法行医|"
+    r"收购赃车|掩饰、隐瞒|销赃|提供银行卡|非法吸收公众存款|集资诈骗|非法拘禁|聚众斗殴|寻衅滋事|妨害公务|拒不执行)"
+)
+_PROSECUTION_PREFIX_RE = re.compile(r"^.*?(?:起诉书指控[：:，,]?|人民检察院指控[：:，,]?|公诉机关指控[：:，,]?|经审理查明[：:，,]?|审理查明[：:，,]?)")
+_ADDR_STRIP_RE = re.compile(r"在[^，。；]{2,22}(?:市|区|县|镇|乡|街道|村|社区|路|号|小区|附近|门口|内|处)")
+
+
+def _compact_amount(raw: str) -> str:
+    s = re.sub(r"\s+|余", "", str(raw or ""))
+    m = re.fullmatch(r"(\d+(?:\.\d+)?)元", s)
+    if m:
+        val = float(m.group(1))
+        if val >= 10000:
+            w = val / 10000.0
+            return f"{w:.1f}万元" if w < 100 else f"{w:.0f}万元"
+        return f"{int(val)}元" if val.is_integer() else f"{val:g}元"
+    return s
+
+
+def _extract_concrete_case_info(fact: str, crimes: list[str]) -> tuple[str, list[str], list[str]]:
+    """Extract a vivid, concrete Chinese factual headline + tags from raw court judgment text."""
+    clean = re.sub(r"\s+", "", str(fact or ""))
+    if not clean:
+        fallback = (crimes or ["刑事案件"])[0]
+        return fallback, [], []
+    body = _PROSECUTION_PREFIX_RE.sub("", clean, count=1)
+
+    m_yr = _YEAR_RE.search(body)
+    yr = f"{m_yr.group(1)}年" if m_yr else ""
+    m_amt = _AMT_RE.search(body) or _FALLBACK_AMT_RE.search(body)
+    amt = _compact_amount(m_amt.group(1)) if m_amt else ""
+    m_drug = _DRUG_RE.search(body)
+    drug = re.sub(r"\s+|的", "", m_drug.group(1)) if m_drug else ""
+    m_inj = _INJURY_RE.search(body)
+    inj = m_inj.group(1) if m_inj else ""
+
+    methods: list[str] = []
+    for m in _CONCRETE_METHOD_RE.findall(body):
+        # Skip sub-token if a longer phrase already includes it (e.g. 手机银行 already contains 手机)
+        if any(m in existing for existing in methods):
+            continue
+        methods = [ex for ex in methods if ex not in m]
+        methods.append(m)
+        if len(methods) >= 3:
+            break
+
+    tags: list[str] = []
+    for t in (yr, drug, inj, amt, *methods[:2]):
+        if t and t not in tags:
+            tags.append(t)
+
+    parts: list[str] = []
+    if methods:
+        parts.append("·".join(methods[:2]))
+    else:
+        stripped = _ADDR_STRIP_RE.sub("", body)
+        m_act = re.search(r"(?:盗窃|窃取|骗取|抢劫|抢夺|殴打|砍伤|贩卖|容留|伪造|虚开|驾驶|收受|贪污|挪用|侵占|生产|销售|走私|非法)[^，。；]{2,14}", stripped)
+        if m_act:
+            parts.append(m_act.group(0).strip("，。、 "))
+
+    metric = drug or inj or amt
+    if metric and (not parts or metric not in parts[0]):
+        parts.append(metric)
+
+    headline = " · ".join(parts) if parts else (crimes or ["刑事案件"])[0]
+    return headline, tags[:5], methods
+
+
+def _format_judicial_explanation(item: dict[str, Any]) -> dict[str, Any]:
+    raw_from = re.sub(r"\.txt$", "", str(item.get("from") or "")).strip()
+    short_src = re.sub(r"^最高人民法院(?:、最高人民检察院)?(?:、公安部)?关于办理", "", raw_from)
+    short_src = re.sub(r"^最高人民法院(?:、最高人民检察院)?关于审理", "", short_src)
+    short_src = re.sub(r"^最高人民法院(?:、最高人民检察院)?关于", "", short_src)
+    short_src = re.sub(r"刑事案件适用法律若干问题的解释$", "解释", short_src)
+    short_src = re.sub(r"适用法律若干问题的解释$", "解释", short_src)
+    short_src = re.sub(r"若干问题的解释$", "解释", short_src)
+    short_src = short_src[:14]
+
+    raw_text = str(item.get("explain") or "").strip()
+    clean_text = re.sub(r"[ \t\u3000]+", " ", raw_text).replace("\r\n", "\n").strip()
+    m_art = re.match(r"^(第[零〇一二两三四五六七八九十百千0-9]+条)\s*", clean_text)
+    art_str = m_art.group(1) if m_art else ""
+    body_only = clean_text[m_art.end():] if m_art else clean_text
+
+    # Pull concrete numbers/standards into a crisp 1-line summary for the graph node card
+    compact_body = re.sub(r"\s+", "", body_only)
+    m_nums = re.findall(r"[一二三四五六七八九十百千万0-9]+(?:元|万元|克|千克|年以上|次以上)", compact_body)
+    if len(m_nums) >= 2:
+        card_gist = "/".join(m_nums[:3]) + "标准"
+    else:
+        card_gist = re.sub(r"^刑法第[一二三四五六七八九十百千]+条(?:规定的)?", "", compact_body)[:16]
+
+    return {
+        "source_title": raw_from,
+        "short_title": f"{short_src}{art_str}",
+        "article_ref": art_str,
+        "card_gist": card_gist,
+        "text": clean_text,
+    }
+
 _CRIMINAL_DOMAINS: list[tuple[str, str, str, tuple[str, ...]]] = [
     (
         "property",
@@ -110,6 +228,9 @@ class HierarGraphVizStore:
         self._panorama_cache: dict[int, dict[str, Any]] = {}
         self._law_case_counts: dict[str, int] = {}
         self._case_cluster_map: dict[str, str] = {}
+        self.raw_cases_by_id: dict[str, dict[str, Any]] = {}
+        self.je_by_entry: dict[int, list[dict[str, Any]]] = defaultdict(list)
+        self._cluster_scenes: dict[str, dict[str, Any]] = {}
 
     @property
     def available(self) -> bool:
@@ -144,8 +265,91 @@ class HierarGraphVizStore:
             if n.get("type") == "Laws" and n.get("entry"):
                 self.laws_by_entry[int(n["entry"])].append(nid)
 
+        self._load_concrete_legal_assets()
         self._load_repro_comparison()
         return bool(self.nodes)
+
+    def _load_concrete_legal_assets(self) -> None:
+        """Load 14,049 raw CAIL court fact narratives and 657 SPC/SPP judicial explanations for concrete non-generic display."""
+        if self.repro_root is None:
+            return
+        # 1) Full court judgment facts
+        big_path = self.repro_root / "datas" / "main_experiment" / "cases_with_feature_big.json"
+        if big_path.exists():
+            try:
+                raw_list = json.loads(big_path.read_text(encoding="utf-8"))
+                for rec in raw_list:
+                    cid = str(rec.get("id") or "")
+                    if cid:
+                        self.raw_cases_by_id[cid] = {
+                            "name": str(rec.get("name") or ""),
+                            "fact": str(rec.get("fact") or "").replace("\r\n", "\n").strip(),
+                        }
+            except Exception:
+                pass
+
+        # 2) 657 real SPC/SPP judicial explanation articles indexed by Criminal Law article entry
+        je_path = self.repro_root / "raw_data" / "judicial_explanations.json"
+        if je_path.exists():
+            try:
+                je_list = json.loads(je_path.read_text(encoding="utf-8"))
+                for raw_item in je_list:
+                    formatted = _format_judicial_explanation(raw_item)
+                    for entry in raw_item.get("laws") or []:
+                        try:
+                            self.je_by_entry[int(entry)].append(formatted)
+                        except (TypeError, ValueError):
+                            continue
+                # Rank explanations whose source filename directly matches the statute's main crime first!
+                for entry, items in self.je_by_entry.items():
+                    lids = self.laws_by_entry.get(entry) or []
+                    crime_stems = []
+                    if lids:
+                        for c in (self.nodes[lids[0]].get("crimes") or []):
+                            stem = re.sub(r"罪$", "", str(c)).strip()
+                            if len(stem) >= 2:
+                                crime_stems.append(stem[:4])
+                    items.sort(
+                        key=lambda it: (
+                            0 if any(st in it["source_title"] for st in crime_stems) else 1,
+                            0 if "第一条" in it["article_ref"] or "第二条" in it["article_ref"] else 1,
+                            len(it["source_title"]),
+                        )
+                    )
+            except Exception:
+                pass
+
+        # 3) Precompute concrete real-world scenes + 3 vivid sample cases per community
+        for cid, members in self.cluster_members.items():
+            ranked = sorted(
+                members,
+                key=lambda m: float((self.nodes.get(m) or {}).get("pagerank") or 0),
+                reverse=True,
+            )[:18]
+            scene_cnt: Counter[str] = Counter()
+            samples: list[dict[str, Any]] = []
+            for mid in ranked:
+                mnode = self.nodes.get(mid) or {}
+                raw = self.raw_cases_by_id.get(str(mnode.get("caseId") or ""))
+                if not raw:
+                    continue
+                hl, tags, methods = _extract_concrete_case_info(raw["fact"], mnode.get("crime") or [])
+                for mt in methods:
+                    scene_cnt[mt] += 1
+                if len(samples) < 3 and hl:
+                    samples.append(
+                        {
+                            "id": mid,
+                            "caseId": str(mnode.get("caseId") or ""),
+                            "headline": hl,
+                            "tags": tags[:3],
+                            "excerpt": re.sub(r"\s+", " ", raw["fact"])[:110],
+                        }
+                    )
+            self._cluster_scenes[cid] = {
+                "scene_tags": [k for k, _ in scene_cnt.most_common(5)],
+                "sample_cases": samples,
+            }
 
     def _load_repro_comparison(self) -> None:
         repro_dir = None
@@ -288,11 +492,13 @@ class HierarGraphVizStore:
             dom_id, dom_label, dom_color = _classify_criminal_domain(
                 " ".join(n.get("top_crimes") or []) + " " + str(n.get("summary") or "")
             )
+            sc_info = self._cluster_scenes.get(nid) or {}
             clusters.append(
                 {
                     "id": nid,
                     "label": n.get("label") or f"社区 #{nid}",
                     "summary": n.get("summary") or "",
+                    "scene_tags": sc_info.get("scene_tags") or [],
                     "top_crimes": (n.get("top_crimes") or [])[:5],
                     "case_count": len(members),
                     "domain": dom_id,
@@ -362,11 +568,12 @@ class HierarGraphVizStore:
                 },
                 {
                     "id": "rule_elements",
-                    "name": "Rule 构成要件层",
+                    "name": "Rule 司法解释&要件",
                     "node_type": "RuleElement",
-                    "count": sum(len(n.get("judge_dep") or []) for n in self.nodes.values() if n.get("type") == "Laws"),
+                    "count": sum(len(n.get("judge_dep") or []) for n in self.nodes.values() if n.get("type") == "Laws")
+                    + sum(len(v) for v in self.je_by_entry.values()),
                     "color": "#34d399",
-                    "desc": "挂载在每条刑法上的构成要件诊断规则清单（ACL 2026 Rule Layer）",
+                    "desc": "两高司法解释具体入罪数额/裁判细则 + 刑法构成要件诊断清单（ACL 2026 Rule Layer）",
                 },
             ],
             "schema_links": [
@@ -436,8 +643,25 @@ class HierarGraphVizStore:
                 item["domain"] = dom_id
                 item["domain_label"] = dom_label
                 item["domain_color"] = dom_color
+                sc_info = self._cluster_scenes.get(nid) or {}
+                item["scene_tags"] = sc_info.get("scene_tags") or []
+                item["sample_cases"] = sc_info.get("sample_cases") or []
+            elif ntype == "Cases":
+                raw = self.raw_cases_by_id.get(str(item.get("caseId") or ""))
+                if raw and raw.get("fact"):
+                    hl, ftags, _ = _extract_concrete_case_info(raw["fact"], item.get("crime") or [])
+                    item["fact_headline"] = hl
+                    item["fact_tags"] = ftags
+                    item["fact_full"] = raw["fact"][:1400]
+                    item["defendant_name"] = raw.get("name") or ""
             elif ntype == "Laws":
                 item["case_count"] = self._law_case_counts.get(nid, 0)
+                entry_num = int(item.get("entry") or 0)
+                je_items = self.je_by_entry.get(entry_num) or []
+                if je_items:
+                    item["judicial_explanations"] = je_items[:12]
+                    if not item.get("related_laws"):
+                        item["related_laws"] = [f"《{x['source_title']}》{x['text'][:240]}" for x in je_items[:10]]
             item["degree"] = int(item.get("degree") or (len(self.out_edges.get(nid, [])) + len(self.in_edges.get(nid, []))))
             packed_nodes.append(item)
         if extra_nodes:
@@ -535,6 +759,9 @@ class HierarGraphVizStore:
             c["domain_color"] = dom_color
             c["degree"] = len(cl_law_counts.get(cid) or {})
             c["is_center"] = False
+            sc_info = self._cluster_scenes.get(cid) or {}
+            c["scene_tags"] = sc_info.get("scene_tags") or []
+            c["sample_cases"] = sc_info.get("sample_cases") or []
             packed_nodes.append(c)
 
         for lid in hub_law_ids:
@@ -549,6 +776,9 @@ class HierarGraphVizStore:
             lw["domain_color"] = dom_color
             lw["is_center"] = False
             lw["is_hub"] = True
+            je_items = self.je_by_entry.get(int(lw.get("entry") or 0)) or []
+            if je_items:
+                lw["judicial_explanations"] = je_items[:10]
             packed_nodes.append(lw)
 
         packed_edges: list[dict[str, Any]] = []
@@ -599,7 +829,7 @@ class HierarGraphVizStore:
         max_per_law: int = 6,
         max_total: int = 8,
     ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-        """Materialize ACL 2026 Rule Layer constituent-element nodes (judge_dep) attached to Laws."""
+        """Materialize ACL 2026 Rule Layer: real SPC/SPP judicial explanations FIRST + concrete constituent elements."""
         rule_nodes: list[dict[str, Any]] = []
         rule_edges: list[dict[str, Any]] = []
         for lid in law_ids:
@@ -608,10 +838,38 @@ class HierarGraphVizStore:
             lnode = self.nodes.get(lid)
             if not lnode or lnode.get("type") != "Laws":
                 continue
-            deps = [str(d).strip() for d in (lnode.get("judge_dep") or []) if str(d).strip()]
-            entry = lnode.get("entry")
+            entry = int(lnode.get("entry") or 0)
             llabel = lnode.get("label") or f"刑法第{entry}条"
-            for idx, dep in enumerate(deps[:max_per_law]):
+
+            # 1) Real SPC/SPP Judicial Interpretation articles (concrete thresholds & sentencing standards!)
+            je_items = self.je_by_entry.get(entry) or []
+            je_cap = min(3, max(2, max_per_law // 2))
+            for jidx, je in enumerate(je_items[:je_cap]):
+                if len(rule_nodes) >= max_total:
+                    break
+                jid = f"jrule:{lid}:{jidx}"
+                rule_nodes.append(
+                    {
+                        "id": jid,
+                        "type": "JudicialRule",
+                        "label": je["short_title"],
+                        "card_gist": je["card_gist"],
+                        "source_title": je["source_title"],
+                        "article_ref": je["article_ref"],
+                        "law_id": lid,
+                        "law_label": llabel,
+                        "entry": entry,
+                        "description": je["text"],
+                        "degree": 1,
+                        "is_center": False,
+                    }
+                )
+                rule_edges.append({"source": lid, "target": jid, "relation": "HAS_JUDICIAL_RULE"})
+
+            # 2) Core constituent-element diagnostic rules (judge_dep)
+            deps = [str(d).strip() for d in (lnode.get("judge_dep") or []) if str(d).strip()]
+            dep_cap = max(2, max_per_law - min(len(je_items), je_cap))
+            for idx, dep in enumerate(deps[:dep_cap]):
                 if len(rule_nodes) >= max_total:
                     break
                 rid = f"rule:{lid}:{idx}"
@@ -983,8 +1241,8 @@ class HierarGraphVizStore:
         if not self.ensure_loaded():
             return {"nodes": [], "edges": [], "title": "图谱未加载"}
 
-        # Clicking a virtual RuleElement node re-centers on its parent Law cleanly
-        if node_id.startswith("rule:") and node_id not in self.nodes:
+        # Clicking a virtual RuleElement / JudicialRule node re-centers on its parent Law cleanly
+        if (node_id.startswith("rule:") or node_id.startswith("jrule:")) and node_id not in self.nodes:
             parts = node_id.split(":")
             if len(parts) >= 2 and parts[1] in self.nodes:
                 node_id = parts[1]

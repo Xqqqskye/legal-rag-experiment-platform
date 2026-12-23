@@ -23,10 +23,11 @@
     JudicialInterp: { color: "#a78bfa", light: "#6d28d9", glow: "rgba(167,139,250,0.42)", label: "司法解释",      lane: 1, shape: "orb-ring" },
     Laws:           { color: "#60a5fa", light: "#2563eb", glow: "rgba(96,165,250,0.50)",  label: "Fact 刑法条文", lane: 2, shape: "hex" },
     Statute:        { color: "#60a5fa", light: "#2563eb", glow: "rgba(96,165,250,0.50)",  label: "现行法条",      lane: 2, shape: "hex" },
-    Crimes:         { color: "#fbbf24", light: "#b45309", glow: "rgba(251,191,36,0.44)",  label: "Fact 罪名锚点", lane: 2, shape: "diamond" },
-    RuleElement:    { color: "#34d399", light: "#059669", glow: "rgba(52,211,153,0.48)",  label: "Rule 构成要件", lane: 3, shape: "rule" },
-    LegacyStatute:  { color: "#fbbf24", light: "#b45309", glow: "rgba(251,191,36,0.44)",  label: "旧法 / 罚则",   lane: 3, shape: "diamond" },
-    QueryCase:      { color: "#fb7185", light: "#e11d48", glow: "rgba(251,113,133,0.65)", label: "案情起点",      lane: 0, shape: "beacon" },
+    Crimes:         { color: "#fbbf24", light: "#b45309", glow: "rgba(251,191,36,0.44)",  label: "Fact 罪名锚点",   lane: 2, shape: "diamond" },
+    JudicialRule:   { color: "#38bdf8", light: "#0284c7", glow: "rgba(56,189,248,0.52)",  label: "Rule 两高司法解释", lane: 3, shape: "rule" },
+    RuleElement:    { color: "#34d399", light: "#059669", glow: "rgba(52,211,153,0.48)",  label: "Rule 构成要件",   lane: 3, shape: "rule" },
+    LegacyStatute:  { color: "#fbbf24", light: "#b45309", glow: "rgba(251,191,36,0.44)",  label: "旧法 / 罚则",     lane: 3, shape: "diamond" },
+    QueryCase:      { color: "#fb7185", light: "#e11d48", glow: "rgba(251,113,133,0.65)", label: "案情起点",        lane: 0, shape: "beacon" },
   };
 
   const EDGE_STYLES = {
@@ -36,6 +37,7 @@
     SIMILAR_TO:           { color: "#2dd4bf", light: "#0d9488", label: "语义相似",     dash: "4 3" },
     RELATES_TO_LAW:       { color: "#60a5fa", light: "#2563eb", label: "适用法条",     dash: "" },
     RELATED_CRIME:        { color: "#fbbf24", light: "#d97706", label: "规定罪名",     dash: "" },
+    HAS_JUDICIAL_RULE:    { color: "#38bdf8", light: "#0284c7", label: "两高司法解释", dash: "" },
     HAS_ELEMENT:          { color: "#34d399", light: "#059669", label: "构成要件规则", dash: "" },
     CASE_APPLIES_STATUTE: { color: "#2dd4bf", light: "#0d9488", label: "案例适用",     dash: "" },
     INTERPRETS:           { color: "#a78bfa", light: "#6d28d9", label: "司法解释",     dash: "" },
@@ -62,10 +64,10 @@
     ],
   };
 
-  const CARD_W = 166;
-  const CARD_H = 52;
-  const CENTER_W = 182;
-  const CENTER_H = 58;
+  const CARD_W = 188;
+  const CARD_H = 54;
+  const CENTER_W = 200;
+  const CENTER_H = 60;
 
   const state = {
     graphId: "hierar",        // "hierar" | "unified"
@@ -193,6 +195,7 @@
 
   function nodeRadius(n) {
     if (n.type === "QueryCase") return 26;
+    if (n.type === "JudicialRule") return 18;
     if (n.type === "RuleElement") return 15;
     if (n.type === "Cluster") {
       const cc = Number(n.case_count || 60);
@@ -217,10 +220,11 @@
     const caseCrimeTag = (n.crime || []).slice(0, 2).map((c) => c.replace(/罪$/, "")).join("+");
     const eyebrow =
       n.type === "QueryCase" ? "实时案情起点"
-      : n.type === "RuleElement" ? `Rule 要件 #${n.element_index || ""}`
+      : n.type === "JudicialRule" ? `两高解释 · ${(n.label || "").slice(0, 10)}`
+      : n.type === "RuleElement" ? `构成要件 #${n.element_index || ""}`
       : n.type === "Laws" ? `刑法 · 第 ${n.entry} 条`
       : n.type === "Cluster" ? `社区 #${n.id}${n.case_count ? ` · ${n.case_count}案` : ""}`
-      : n.type === "Cases" ? `案例 #${n.caseId || n.id}${caseCrimeTag ? ` · ${caseCrimeTag.slice(0, 8)}` : ""}`
+      : n.type === "Cases" ? `#${n.caseId || n.id}${caseCrimeTag ? ` · ${caseCrimeTag.slice(0, 9)}` : ""}`
       : n.type === "Statute" ? `现行法${artSuffix}`
       : n.type === "LegacyStatute" ? `旧法 / 罚则${artSuffix}`
       : n.type === "JudicialInterp" ? `司法解释${artSuffix}`
@@ -228,24 +232,29 @@
       : "刑法罪名";
 
     let title = String(n.label || n.id || "").trim();
-    if (n.type === "RuleElement") {
+    if (n.type === "JudicialRule") {
+      title = n.card_gist || title;
+    } else if (n.type === "RuleElement") {
       title = title.replace(/^是否/, "");
     } else if (n.type === "Laws" && (n.crimes || []).length) {
       title = n.crimes.slice(0, 2).join(" / ");
     } else if (n.type === "Cluster") {
-      title = (n.top_crimes || [])[0] || title.replace(/^社区\s*#\d+\s*[·:]?\s*/, "");
+      title = (n.scene_tags || []).length
+        ? `${(n.top_crimes || [""])[0].replace(/罪$/, "").slice(0, 4)}：${n.scene_tags.slice(0, 2).join("·")}`
+        : (n.top_crimes || [])[0] || title.replace(/^社区\s*#\d+\s*[·:]?\s*/, "");
     } else if (n.type === "Cases") {
-      title = extractDistinctCaseAct(n);
+      title = n.fact_headline || extractDistinctCaseAct(n);
     } else if (n.type === "JudicialInterp" || n.type === "Statute" || n.type === "LegacyStatute") {
       const baseLaw = n.law_key || title.replace(/第[零〇一二两三四五六七八九十百千0-9]+条.*$/, "");
       title = compactLegalName(baseLaw);
     }
-    const shortTitle = title.length > 11 ? title.slice(0, 10) + "…" : title;
+    const shortTitle = title.length > 13 ? title.slice(0, 12) + "…" : title;
     return { eyebrow, title: shortTitle, fullTitle: title };
   }
 
   function orbBadgeCode(n) {
     if (n.type === "QueryCase") return "问";
+    if (n.type === "JudicialRule") return "释";
     if (n.type === "RuleElement") return `R${n.element_index || ""}`;
     if (n.type === "Cluster") return `#${n.id}`;
     if (n.type === "Laws") return `§${n.entry}`;
@@ -285,10 +294,12 @@
     const backBtn = document.getElementById("gxBackBtn");
     if (backBtn) backBtn.classList.toggle("hidden", state.history.length <= 1);
     if (!box) return;
-    box.innerHTML = state.history
-      .map((item, idx) => {
-        const isLast = idx === state.history.length - 1;
-        const sep = idx > 0 ? `<span class="gx-crumb-sep">›</span>` : "";
+    const visibleCrumbs = state.history.length > 2 ? [state.history[0], state.history[state.history.length - 1]] : state.history;
+    box.innerHTML = visibleCrumbs
+      .map((item, vIdx) => {
+        const idx = state.history.indexOf(item);
+        const isLast = vIdx === visibleCrumbs.length - 1;
+        const sep = vIdx > 0 ? `<span class="gx-crumb-sep">${state.history.length > 2 ? "› … ›" : "›"}</span>` : "";
         return `${sep}<button type="button" class="gx-crumb ${isLast ? "current" : ""}" data-crumb-idx="${idx}">${esc(item.label)}</button>`;
       })
       .join("");
@@ -735,12 +746,15 @@
       listBox.innerHTML = filtered
         .map((c) => {
           const pct = Math.max(6, Math.round((Number(c.case_count || 0) / maxCases) * 100));
+          const sceneLine = (c.scene_tags || []).length
+            ? `典型场景：${c.scene_tags.slice(0, 4).join(" · ")}`
+            : (c.summary || "").slice(0, 38);
           return `<button type="button" class="gx-list-item" data-cluster-id="${esc(c.id)}">
             <div class="gx-list-top">
               <strong>#${esc(c.id)} ${esc((c.top_crimes || [])[0] || "综合社区")}</strong>
               <span class="mini-badge">${Number(c.case_count)} 案</span>
             </div>
-            <small>${esc((c.summary || "").slice(0, 38))}</small>
+            <small>${esc(sceneLine)}</small>
             <div class="gx-bar-track"><div class="gx-bar-fill" style="width:${pct}%;background:${esc(c.domain_color || "#8b5cf6")}"></div></div>
           </button>`;
         })
@@ -1142,15 +1156,15 @@
     const laneKeys = [...lanes.keys()].sort((a, b) => a - b);
     const maxColCount = Math.max(...laneKeys.map((k) => lanes.get(k).length), 1);
 
-    const W = Math.max(1060, laneKeys.length * 268);
-    const rowGap = 74;
+    const W = Math.max(1140, laneKeys.length * 288);
+    const rowGap = 76;
     const topPad = 82;
     const botPad = 52;
     const H = Math.max(580, topPad + botPad + (maxColCount - 1) * rowGap + CENTER_H);
     state.stageBounds = { w: W, h: H };
 
-    const leftMargin = 122;
-    const rightMargin = 122;
+    const leftMargin = 132;
+    const rightMargin = 132;
     const colSpan = laneKeys.length > 1 ? (W - leftMargin - rightMargin) / (laneKeys.length - 1) : 0;
 
     const yById = new Map();
@@ -1209,7 +1223,7 @@
     }
     const padX = state.layout === "layered" ? 40 : 56;
     const padTop = state.layout === "layered" ? 64 : 46;
-    const padBot = state.layout === "panorama" ? 158 : state.layout === "layered" ? 136 : 92;
+    const padBot = state.layout === "panorama" ? 158 : state.layout === "layered" ? 215 : 108;
     const contentW = Math.max(660, maxX - minX + padX * 2);
     const contentH = Math.max(440, maxY - minY + padTop + padBot);
     state.viewBox = { x: minX - padX, y: minY - padTop, w: contentW, h: contentH };
@@ -1329,7 +1343,7 @@
     } else if (isCardMode) {
       const laneTitles =
         state.graphId === "hierar"
-          ? { 0: "① Ontology · 主题社区层", 1: "② Fact · 案例行为层", 2: "② Fact · 刑法与罪名层", 3: "③ Rule · 构成要件规则层" }
+          ? { 0: "① Ontology · 主题社区层", 1: "② Fact · 真实案情层", 2: "② Fact · 刑法与罪名层", 3: "③ Rule · 司法解释与要件层" }
           : { 0: "最高法案例层", 1: "司法解释 / 过渡规则", 2: "现行法条核心层", 3: "旧法 / 反向罚则层" };
 
       const laneCenters = new Map();
@@ -1347,14 +1361,14 @@
         .sort((a, b) => a[0] - b[0])
         .map(([lk, xs]) => {
           const x = xs.reduce((s, v) => s + v, 0) / xs.length;
-          const colW = 214;
+          const colW = 232;
           const yTop = minTop - 50;
           const yH = Math.max(240, maxBot - minTop + 74);
           return `<g class="gx-lane-col">
             <rect x="${(x - colW / 2).toFixed(1)}" y="${yTop.toFixed(1)}" width="${colW}" height="${yH.toFixed(1)}" rx="16"
               fill="${dark ? "rgba(15,23,42,0.58)" : "rgba(255,255,255,0.62)"}"
               stroke="${dark ? "rgba(148,163,184,0.16)" : "#e8e5dc"}" stroke-width="1"/>
-            <rect x="${(x - 86).toFixed(1)}" y="${(yTop + 10).toFixed(1)}" width="172" height="24" rx="12"
+            <rect x="${(x - 92).toFixed(1)}" y="${(yTop + 10).toFixed(1)}" width="184" height="24" rx="12"
               fill="${dark ? "#1e293b" : "#f3f1ea"}" stroke="${dark ? "#334155" : "#e4e0d5"}"/>
             <text x="${x.toFixed(1)}" y="${(yTop + 26).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="650" fill="${dark ? "#cbd5e1" : "#4f5868"}">${esc(laneTitles[lk] || `Layer ${lk}`)}</text>
           </g>`;
@@ -1731,14 +1745,17 @@
         : "单击看详情 · 双击增量展开邻居";
     const extra =
       node.type === "Cluster"
-        ? `${node.case_count || 0} 件刑事案例 · ${(node.top_crimes || []).slice(0, 2).join(" / ")}`
+        ? `${node.case_count || 0} 案 · ${(node.scene_tags || []).length ? node.scene_tags.slice(0, 3).join(" / ") : (node.top_crimes || []).slice(0, 2).join(" / ")}`
         : node.type === "Laws"
-        ? `${node.case_count || 0} 案适用 · ${(node.judge_dep || []).length} 项构成要件`
+        ? `${node.case_count || 0} 案适用 · ${(node.judicial_explanations || []).length} 条司法解释 · ${(node.judge_dep || []).length} 项要件`
+        : node.type === "JudicialRule"
+        ? `${node.card_gist || ""} · ${(node.description || "").slice(0, 56)}…`
         : node.type === "Cases"
-        ? (node.crime || []).join(" / ") || "历史刑事案例"
+        ? (node.fact_full ? node.fact_full.replace(/\s+/g, " ").slice(0, 74) + "…" : (node.crime || []).join(" / "))
         : node.domain_label || st.label;
 
-    tip.innerHTML = `<strong>${esc(node.label || node.id)}</strong><div>${esc(extra)}</div><span>${hint}</span>`;
+    const tipTitle = node.type === "Cases" && node.fact_headline ? `#${node.caseId || node.id} · ${node.fact_headline}` : node.label || node.id;
+    tip.innerHTML = `<strong>${esc(tipTitle)}</strong><div>${esc(extra)}</div><span>${hint}</span>`;
     const rect = stage.getBoundingClientRect();
     const left = Math.min(rect.width - 268, Math.max(10, ev.clientX - rect.left + 14));
     const top = Math.min(rect.height - 90, Math.max(10, ev.clientY - rect.top - 12));
@@ -1946,7 +1963,18 @@
     const kpiLabel2 = node.pagerank ? "PageRank‰" : node.community_span ? "跨社区覆盖" : "当前连边";
 
     let extraHtml = "";
-    if (node.type === "RuleElement") {
+    if (node.type === "JudicialRule") {
+      extraHtml = `
+        <div class="turn-badges" style="margin:6px 0">
+          <span class="mini-badge teal">两高司法解释 · Rule Layer</span>
+          ${node.law_label ? `<span class="mini-badge">${esc(node.law_label)}</span>` : ""}
+        </div>
+        <div class="gx-je-card">
+          <strong>《${esc(node.source_title || node.label || "")}》${esc(node.article_ref || "")}</strong>
+          ${esc(cleanStatuteText(node.description || ""))}
+        </div>
+      `;
+    } else if (node.type === "RuleElement") {
       extraHtml = `
         <div class="turn-badges" style="margin:6px 0">
           <span class="mini-badge teal">ACL 2026 Rule Layer</span>
@@ -1961,28 +1989,57 @@
         ${(ch.candidate_laws || []).length ? `<h4 style="margin-top:10px">汇聚候选法条</h4><div class="turn-badges" style="margin-top:5px">${ch.candidate_laws.map((l) => `<span class="mini-badge teal">${esc(l)}</span>`).join("")}</div>` : ""}
       `;
     } else if (node.type === "Cluster") {
+      const scenes = (node.scene_tags || []).map((s) => `<span class="mini-badge teal">${esc(s)}</span>`).join("");
       const crimes = (node.top_crimes || [])
         .map((c, i) => `<span class="mini-badge">${esc(c)}${node.top_crime_counts?.[i] ? ` (${node.top_crime_counts[i]})` : ""}</span>`)
         .join("");
-      extraHtml = `<div class="gx-text-box" style="margin-top:6px">${esc(node.summary || "")}</div>
-        ${crimes ? `<div class="turn-badges" style="margin-top:8px">${crimes}</div>` : ""}`;
+      const samplesHtml = (node.sample_cases || []).length
+        ? `<h4 style="margin-top:11px">典型真实案情举例</h4><div class="gx-sample-list">${node.sample_cases
+            .map(
+              (sc) => `<button type="button" class="gx-sample-case" data-drill-case="${esc(sc.id)}">
+                <strong>#${esc(sc.caseId)} · ${esc(sc.headline)}</strong>
+                <small>${esc(sc.excerpt)}…</small>
+              </button>`
+            )
+            .join("")}</div>`
+        : "";
+      extraHtml = `
+        ${scenes ? `<div class="turn-badges" style="margin:6px 0">${scenes}</div>` : ""}
+        ${samplesHtml}
+        ${crimes ? `<h4 style="margin-top:11px">高频关联罪名</h4><div class="turn-badges" style="margin-top:5px">${crimes}</div>` : ""}
+      `;
     } else if (node.type === "Laws") {
       const deps = (node.judge_dep || []).map((d) => `<li>${esc(d)}</li>`).join("");
-      const rels = (node.related_laws || []).map((r) => `<li>${esc(cleanStatuteText(r))}</li>`).join("");
+      const jeList = node.judicial_explanations || [];
+      const jeHtml = jeList.length
+        ? `<h4 style="margin-top:12px">两高司法解释具体标准（${jeList.length} 条）</h4>${jeList
+            .slice(0, 4)
+            .map(
+              (je) => `<div class="gx-je-card"><strong>${esc(je.short_title)}${je.card_gist ? ` · ${esc(je.card_gist)}` : ""}</strong>${esc(cleanStatuteText(je.text).slice(0, 260))}${je.text.length > 260 ? "…" : ""}</div>`
+            )
+            .join("")}`
+        : "";
       extraHtml = `
         <div class="turn-badges" style="margin:6px 0">${(node.crimes || []).slice(0, 5).map((c) => `<span class="mini-badge teal">${esc(c)}</span>`).join("")}</div>
         <div class="gx-text-box">${esc(cleanStatuteText(node.description || ""))}</div>
-        ${deps ? `<h4 style="margin-top:12px">构成要件要素（${node.judge_dep.length} 项）</h4><ol class="gx-check-list">${deps}</ol>` : ""}
-        ${rels ? `<details class="turn-details"><summary>关联司法解释（${node.related_laws.length} 条）</summary><ul>${rels}</ul></details>` : ""}
+        ${jeHtml}
+        ${deps ? `<details class="turn-details" style="margin-top:10px" ${jeList.length ? "" : "open"}><summary>构成要件清单（${node.judge_dep.length} 项）</summary><ol class="gx-check-list">${deps}</ol></details>` : ""}
       `;
     } else if (node.type === "Cases") {
       const charges = (node.crime || []).map((c) => `<span class="mini-badge warn">${esc(c)}</span>`).join("");
       const laws = (node.law || []).map((l) => `<span class="mini-badge">刑法第${esc(l)}条</span>`).join("");
+      const ftags = (node.fact_tags || []).map((t) => `<span class="mini-badge teal">${esc(t)}</span>`).join("");
+      const cleanDef = String(node.defendant_name || "").replace(/^被告人\s*/, "");
+      const fullFactHtml = node.fact_full
+        ? `<div class="gx-fact-card"><div class="gx-fact-card-head"><span>原案裁判/指控事实全文</span>${cleanDef ? `<span>被告人：${esc(cleanDef)}</span>` : ""}</div>${esc(cleanStatuteText(node.fact_full))}</div>`
+        : "";
       const dims = parse4DCaseDescription(node.description || "");
       const bodyHtml = dims
-        ? `<div class="gx-4d-grid">${dims.map((d) => `<div class="gx-4d-card" style="border-left-color:${d.color}"><strong>${esc(d.label)}</strong>${esc(d.value)}</div>`).join("")}</div>`
-        : `<div class="gx-text-box">${esc(cleanStatuteText(node.description || ""))}</div>`;
-      extraHtml = `<div class="turn-badges" style="margin:6px 0">${charges}${laws}</div>${bodyHtml}`;
+        ? `<details class="turn-details" style="margin-top:10px" ${node.fact_full ? "" : "open"}><summary>四维本体提纯特征</summary><div class="gx-4d-grid">${dims.map((d) => `<div class="gx-4d-card" style="border-left-color:${d.color}"><strong>${esc(d.label)}</strong>${esc(d.value)}</div>`).join("")}</div></details>`
+        : !node.fact_full
+        ? `<div class="gx-text-box">${esc(cleanStatuteText(node.description || ""))}</div>`
+        : "";
+      extraHtml = `<div class="turn-badges" style="margin:6px 0">${charges}${laws}${ftags}</div>${fullFactHtml}${bodyHtml}`;
     } else if (node.type === "Statute" || node.type === "LegacyStatute" || node.type === "JudicialInterp") {
       extraHtml = `
         <div class="turn-badges" style="margin:6px 0">
@@ -2025,8 +2082,14 @@
         const out = e.source === node.id;
         const other = nodeMap.get(out ? e.target : e.source);
         const est = edgeStyle(e.relation);
-        const shortOther = other ? compactLegalName(other.label || other.id) : "";
-        return `<div class="gx-edge-item" data-jump-node="${esc(other?.id || "")}" title="${esc(other?.label || "")}">
+        const shortOther = other
+          ? other.type === "Cases" && other.fact_headline
+            ? `#${other.caseId} · ${other.fact_headline}`
+            : other.type === "JudicialRule" && other.card_gist
+            ? `${other.label} · ${other.card_gist}`
+            : compactLegalName(other.label || other.id)
+          : "";
+        return `<div class="gx-edge-item" data-jump-node="${esc(other?.id || "")}" title="${esc(other?.fact_headline || other?.label || "")}">
           <span class="gx-rel-dot" style="background:${esc(est.light)}"></span>
           <span class="gx-edge-dir">${out ? "→" : "←"} ${esc(est.label)}</span>
           <strong>${esc(shortOther)}</strong>
@@ -2034,13 +2097,20 @@
       })
       .join("");
 
+    const inspTitle =
+      node.type === "Cases" && node.fact_headline
+        ? `案例 #${node.caseId || node.id} · ${node.fact_headline}`
+        : node.type === "JudicialRule" && node.card_gist
+        ? `${node.label}（${node.card_gist}）`
+        : node.label || node.id;
+
     box.innerHTML = `
       <div class="gx-insp-head">
         <span class="gx-layer-dot" style="background:${esc(st.light)}"></span>
         <span class="mini-badge">${esc(st.label)}</span>
         ${node.domain_label ? `<span class="mini-badge teal">${esc(node.domain_label)}</span>` : ""}
       </div>
-      <h3 style="margin:6px 0 2px;font-size:15px">${esc(node.label || node.id)}</h3>
+      <h3 style="margin:6px 0 2px;font-size:15px">${esc(inspTitle)}</h3>
       <div class="gx-metric-row">
         <div class="gx-metric-tile"><small>${kpiLabel1}</small><strong>${kpiMetric1}</strong></div>
         <div class="gx-metric-tile"><small>${kpiLabel2}</small><strong>${kpiMetric2}</strong></div>
@@ -2084,6 +2154,16 @@
         state.selectedNodeId = el.dataset.jumpNode;
         applyGraphFocusState();
         renderInspector();
+      });
+    });
+    box.querySelectorAll("[data-drill-case]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!btn.dataset.drillCase) return;
+        if (state.layout === "panorama") {
+          state.layout = "force";
+          syncLayoutButtons();
+        }
+        loadSubgraph({ mode: "node", id: btn.dataset.drillCase });
       });
     });
   }

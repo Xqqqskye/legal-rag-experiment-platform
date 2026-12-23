@@ -71,7 +71,7 @@
 
   const state = {
     graphId: "hierar",        // "hierar" | "unified"
-    layout: "panorama",       // "panorama" | "force" | "radial" | "layered"
+    layout: "panorama",       // "panorama" | "layered"
     theme: "dark",            // "dark" | "light"
     leftTab: "clusters",      // "clusters" | "laws" | "trace"
     domainFilter: "all",
@@ -90,7 +90,6 @@
     currentReq: { mode: "panorama", id: "", q: "" },
     positions: new Map(),     // id -> {x, y, w, h, r}
     domainHulls: [],          // [{id, label, color, cx, cy, rx, ry}]
-    radialRings: [],          // [{r, label}]
     stageBounds: { w: 1280, h: 760 },
     viewBox: { x: 0, y: 0, w: 1280, h: 760 },
     draggingNode: null,
@@ -370,12 +369,8 @@
       state.hiddenEdges.clear();
       if (!opts.keepPath) clearPathHighlight(false);
 
-      // Smart layout sync: Panorama stays panorama; drill-down switches to force/radial/layered
-      if (mode === "panorama") {
-        state.layout = "panorama";
-      } else if (state.layout === "panorama") {
-        state.layout = "force";
-      }
+      // Smart layout sync: Panorama stays panorama; all drill-downs open directly in crisp Layered Architecture
+      state.layout = mode === "panorama" ? "panorama" : "layered";
       syncLayoutButtons();
 
       const defaultSel =
@@ -494,11 +489,7 @@
       for (const e of state.subgraph.edges) counts[e.relation] = (counts[e.relation] || 0) + 1;
       state.subgraph.edge_type_counts = counts;
 
-      if (state.layout === "layered" || state.layout === "radial") {
-        computeLayout();
-      } else {
-        relaxPositions(40);
-      }
+      computeLayout();
       fitViewBox();
       renderEdgeLegend();
       renderSvgGraph();
@@ -537,10 +528,10 @@
       if (data.subgraph) {
         state.subgraph = data.subgraph;
         state.hiddenEdges.clear();
-        state.layout = "force";
+        state.layout = "layered";
         syncLayoutButtons();
         state.selectedNodeId = targetId;
-        pushBreadcrumb(`路径(${data.hop_count}跳)`, { mode: "path", id: `${sourceId}->${targetId}`, q: "" }, "force");
+        pushBreadcrumb(`路径(${data.hop_count}跳)`, { mode: "path", id: `${sourceId}->${targetId}`, q: "" }, "layered");
         updateCanvasHeader();
         computeLayout();
         fitViewBox();
@@ -618,10 +609,10 @@
       state.subgraph = sub;
       state.hiddenEdges.clear();
       state.activePathNodes = new Set(sub.path_node_ids || []);
-      state.layout = "radial";
+      state.layout = "layered";
       syncLayoutButtons();
       state.selectedNodeId = sub.center_id || (sub.nodes || [])[0]?.id || null;
-      pushBreadcrumb("案情追踪", { mode: "trace", id: "", q }, "radial");
+      pushBreadcrumb("案情追踪", { mode: "trace", id: "", q }, "layered");
       updateCanvasHeader();
       computeLayout();
       fitViewBox();
@@ -760,10 +751,8 @@
         .join("");
       listBox.querySelectorAll("[data-cluster-id]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          if (state.layout === "panorama") {
-            state.layout = "force";
-            syncLayoutButtons();
-          }
+          state.layout = "layered";
+          syncLayoutButtons();
           loadSubgraph({ mode: "cluster", id: btn.dataset.clusterId });
         });
       });
@@ -786,10 +775,8 @@
         .join("");
       listBox.querySelectorAll("[data-law-id]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          if (state.layout === "panorama") {
-            state.layout = "radial";
-            syncLayoutButtons();
-          }
+          state.layout = "layered";
+          syncLayoutButtons();
           loadSubgraph({ mode: "node", id: btn.dataset.lawId });
         });
       });
@@ -805,10 +792,8 @@
         .join("");
       listBox.querySelectorAll("[data-hub-id]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          if (state.layout === "panorama") {
-            state.layout = "radial";
-            syncLayoutButtons();
-          }
+          state.layout = "layered";
+          syncLayoutButtons();
           loadSubgraph({ mode: "node", id: btn.dataset.hubId });
         });
       });
@@ -868,7 +853,6 @@
     const sub = state.subgraph;
     state.positions.clear();
     state.domainHulls = [];
-    state.radialRings = [];
     if (!sub || !(sub.nodes || []).length) return;
     const nodes = sub.nodes;
     const edges = sub.edges || [];
@@ -877,15 +861,7 @@
       computePanoramaLayout(nodes, edges, sub.domains || []);
       return;
     }
-    if (state.layout === "radial") {
-      computeRadialLayout(nodes, edges, sub.center_id);
-      return;
-    }
-    if (state.layout === "layered") {
-      computeLayeredLayout(nodes, edges);
-      return;
-    }
-    computeForceLayout(nodes, edges);
+    computeLayeredLayout(nodes, edges);
   }
 
   function computePanoramaLayout(nodes, edges, domains) {
@@ -1010,132 +986,6 @@
         ry: maxRy,
       });
     }
-  }
-
-  function computeRadialLayout(nodes, edges, centerId) {
-    const W = 1280;
-    const H = 820;
-    const cx = W / 2;
-    const cy = H / 2;
-    state.stageBounds = { w: W, h: H };
-
-    const anchorId = centerId && nodes.some((n) => n.id === centerId) ? centerId : nodes[0].id;
-    const adj = new Map();
-    for (const n of nodes) adj.set(n.id, []);
-    for (const e of edges) {
-      adj.get(e.source)?.push(e.target);
-      adj.get(e.target)?.push(e.source);
-    }
-
-    const hops = new Map([[anchorId, 0]]);
-    const q = [anchorId];
-    while (q.length) {
-      const cur = q.shift();
-      const d = hops.get(cur);
-      for (const nb of adj.get(cur) || []) {
-        if (!hops.has(nb)) {
-          hops.set(nb, Math.min(3, d + 1));
-          q.push(nb);
-        }
-      }
-    }
-
-    const rings = new Map();
-    for (const n of nodes) {
-      const h = hops.has(n.id) ? hops.get(n.id) : 2;
-      if (!rings.has(h)) rings.set(h, []);
-      rings.get(h).push(n);
-    }
-
-    const ringRadii = { 0: 0, 1: 205, 2: 375, 3: 515 };
-    const ringLabels = { 1: "1-hop 核心直连", 2: "2-hop 跨层扩展", 3: "外围关联层" };
-    for (const [hop, arr] of rings.entries()) {
-      const rad = ringRadii[hop] ?? 420;
-      if (hop > 0) state.radialRings.push({ cx, cy, r: rad, label: ringLabels[hop] || `${hop}-hop` });
-      // Group by layer lane so similar legal entities stay clustered in angular arcs
-      arr.sort((a, b) => nodeStyle(a.type).lane - nodeStyle(b.type).lane);
-      arr.forEach((n, idx) => {
-        const angle = (2 * Math.PI * idx) / Math.max(1, arr.length) - Math.PI / 2;
-        state.positions.set(n.id, {
-          x: cx + Math.cos(angle) * rad,
-          y: cy + Math.sin(angle) * rad,
-          w: CARD_W,
-          h: CARD_H,
-          r: nodeRadius(n),
-        });
-      });
-    }
-    relaxPositions(18);
-  }
-
-  function computeForceLayout(nodes, edges) {
-    const W = 1340;
-    const H = 840;
-    const cx = W / 2;
-    const cy = H / 2;
-    state.stageBounds = { w: W, h: H };
-
-    const pos = new Map();
-    const vel = new Map();
-    nodes.forEach((n, idx) => {
-      const r = nodeRadius(n);
-      if (n.is_center) {
-        pos.set(n.id, { x: cx, y: cy, w: CENTER_W, h: CENTER_H, r });
-      } else {
-        const angle = (2 * Math.PI * idx) / Math.max(1, nodes.length) - Math.PI / 2;
-        const rad = 165 + nodeStyle(n.type).lane * 52 + (idx % 3) * 24;
-        pos.set(n.id, { x: cx + Math.cos(angle) * rad, y: cy + Math.sin(angle) * rad, w: CARD_W, h: CARD_H, r });
-      }
-      vel.set(n.id, { vx: 0, vy: 0 });
-    });
-
-    const ids = nodes.map((n) => n.id);
-    for (let iter = 0; iter < 180; iter += 1) {
-      for (let i = 0; i < ids.length; i += 1) {
-        for (let j = i + 1; j < ids.length; j += 1) {
-          const a = pos.get(ids[i]);
-          const b = pos.get(ids[j]);
-          let dx = a.x - b.x;
-          let dy = a.y - b.y;
-          let dist = Math.hypot(dx, dy) || 0.1;
-          const rep = 16500 / (dist * dist);
-          dx /= dist;
-          dy /= dist;
-          vel.get(ids[i]).vx += dx * rep;
-          vel.get(ids[i]).vy += dy * rep;
-          vel.get(ids[j]).vx -= dx * rep;
-          vel.get(ids[j]).vy -= dy * rep;
-        }
-      }
-      for (const e of edges) {
-        const a = pos.get(e.source);
-        const b = pos.get(e.target);
-        if (!a || !b) continue;
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const dist = Math.hypot(dx, dy) || 0.1;
-        const ideal = e.relation === "SIMILAR_TO" ? 130 : 190;
-        const k = (dist - ideal) * 0.032;
-        const fx = (dx / dist) * k;
-        const fy = (dy / dist) * k;
-        vel.get(e.source).vx += fx;
-        vel.get(e.source).vy += fy;
-        vel.get(e.target).vx -= fx;
-        vel.get(e.target).vy -= fy;
-      }
-      for (const n of nodes) {
-        const p = pos.get(n.id);
-        const v = vel.get(n.id);
-        v.vx = (v.vx + (cx - p.x) * 0.01) * 0.74;
-        v.vy = (v.vy + (cy - p.y) * 0.01) * 0.74;
-        if (!n.is_center) {
-          p.x += Math.max(-24, Math.min(24, v.vx));
-          p.y += Math.max(-24, Math.min(24, v.vy));
-        }
-      }
-    }
-    for (const [id, p] of pos.entries()) state.positions.set(id, p);
-    relaxPositions(30);
   }
 
   function computeLayeredLayout(nodes, edges) {
@@ -1328,16 +1178,6 @@
             <text x="${h.cx.toFixed(1)}" y="${(badgeY + 18.5).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="${h.color}">${esc(h.label)} (${h.count})</text>
           </g>`;
         })
-        .join("");
-    } else if (state.layout === "radial" && state.radialRings.length) {
-      backdropHtml = state.radialRings
-        .map(
-          (rg) => `<g class="gx-radial-guide">
-            <circle cx="${rg.cx.toFixed(1)}" cy="${rg.cy.toFixed(1)}" r="${rg.r.toFixed(1)}"
-              fill="none" stroke="${dark ? "rgba(148,163,184,0.16)" : "rgba(100,116,139,0.18)"}" stroke-width="1.2" stroke-dasharray="5 5"/>
-            <text x="${rg.cx.toFixed(1)}" y="${(rg.cy - rg.r - 7).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${dark ? "#64748b" : "#94a3b8"}">${esc(rg.label)}</text>
-          </g>`
-        )
         .join("");
     } else if (isCardMode) {
       const laneTitles =
@@ -1799,7 +1639,7 @@
         hideHoverTip();
         if (!nodeObj || nodeObj.type === "QueryCase") return;
         if (state.layout === "panorama") {
-          state.layout = nodeObj.type === "Cluster" ? "force" : "radial";
+          state.layout = "layered";
           syncLayoutButtons();
           loadSubgraph({ mode: nodeObj.type === "Cluster" ? "cluster" : "node", id: nid });
         } else {
@@ -2120,15 +1960,13 @@
     `;
 
     document.getElementById("gxRecenterBtn")?.addEventListener("click", () => {
-      if (state.layout === "panorama") {
-        state.layout = node.type === "Cluster" ? "force" : "radial";
-        syncLayoutButtons();
-      }
+      state.layout = "layered";
+      syncLayoutButtons();
       loadSubgraph({ mode: node.type === "Cluster" ? "cluster" : "node", id: node.id });
     });
     document.getElementById("gxExpandNodeBtn")?.addEventListener("click", () => {
       if (state.layout === "panorama") {
-        state.layout = "force";
+        state.layout = "layered";
         syncLayoutButtons();
         loadSubgraph({ mode: node.type === "Cluster" ? "cluster" : "node", id: node.id });
       } else {
@@ -2157,10 +1995,8 @@
     box.querySelectorAll("[data-drill-case]").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (!btn.dataset.drillCase) return;
-        if (state.layout === "panorama") {
-          state.layout = "force";
-          syncLayoutButtons();
-        }
+        state.layout = "layered";
+        syncLayoutButtons();
         loadSubgraph({ mode: "node", id: btn.dataset.drillCase });
       });
     });
@@ -2261,10 +2097,8 @@
     const doSearch = () => {
       const q = (searchInput?.value || "").trim();
       if (!q) return;
-      if (state.layout === "panorama") {
-        state.layout = "radial";
-        syncLayoutButtons();
-      }
+      state.layout = "layered";
+      syncLayoutButtons();
       loadSubgraph({ mode: "search", q });
     };
     searchBtn?.addEventListener("click", doSearch);
@@ -2308,7 +2142,7 @@
       }
       const inp = document.getElementById("gxSearchInput");
       if (inp) inp.value = term;
-      state.layout = "radial";
+      state.layout = "layered";
       syncLayoutButtons();
       await loadSubgraph({ mode: "search", q: term });
     },

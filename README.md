@@ -3,7 +3,7 @@
 > 面向真实法律咨询、刑事审判推理研究与企业法务/律所办案的生产级可观测 Legal RAG 平台：
 > - **ACL 2026《LegalGraphRAG》实机复刻与轻量化工作台**（[`server/acl_legalgraphrag.py`](server/acl_legalgraphrag.py) + [`web/acl-repro.js`](web/acl-repro.js)）：完整还原三层 `HierarGraph`（15,196 节点 / 73,349 边 / 61 Louvain 社区），默认采用**去 Auditor 直出链路**（`Ontology 四维提纯 → Researcher [R_com ∪ R_sem ∪ R_chg] → Adjudicator`），免除逐项核验耗时与过度剪空，官方 CAIL 48 案 / 79 被告人实测脱离上下文引用幻觉 **`0.0%` (0/79)**、无依据猜对率 **`0.0%` (0/79)**，并内置 48 案逐案三臂回放。
 > - **ICAIL 2026 / ICML AI4Law 2026 检索前多版本日期硬过滤**（[`server/temporal_version_store.py`](server/temporal_version_store.py)）：将高频修订中国法典按半开区间 `[valid_from, valid_to)` 展开为 **72 个零重叠不可变版本**（含个税法 5 代、公司法 3 代与法释〔2024〕15 号三段式溯及力、民法典 vs 旧九法、刑修八/九/十一/十二、2026 新治安管理处罚法），在 BM25 / FAISS 检索前按案发日期物理阻断未来法与过期法，实测将错期泄露率由 **`81.2%` 降至 `0.0%`**。
-> - **交互式星座知识图谱工作台**（[`server/graph_explorer.py`](server/graph_explorer.py) + [`web/graph-explorer.js`](web/graph-explorer.js)）：支持在 **ACL 2026 三层 `HierarGraph`** 与 **本平台唯一统一异构图谱 `LegalKnowledgeGraph`** 间自由切换；提供 **全景星座（61 主题社区 × 18 刑法枢纽四大分则星团）/ 力导向星图 / 同心放射 / 分层架构** 四视图、暗夜星图与浅色瓷白双画布、实时缩略小地图、双击增量展开邻居、全图 15,196 节点跨层最短路径高亮与口语案情三路召回路径实时追踪。
+> - **交互式星座知识图谱工作台**（[`server/graph_explorer.py`](server/graph_explorer.py) + [`web/graph-explorer.js`](web/graph-explorer.js)）：支持在 **ACL 2026 三层 `HierarGraph`** 与 **本平台唯一统一异构图谱 `LegalKnowledgeGraph`** 间自由切换；提供 **全景星座（61 主题社区 × 18 刑法枢纽四大分则星团）** 与 **分层架构（严格 `Ontology → Fact 真实案情 → Fact 法条/罪名 → Rule 司法解释与要件` 四泳道）** 双视图、暗夜星图与浅色瓷白双画布、实时缩略小地图、双击增量展开邻居、全图 15,196 节点跨层最短路径高亮与口语案情三路召回路径实时追踪。
 > - **单一异构法律知识图谱 + LawThinker DeepVerifier + 企业多模态/RBAC 私域库**：裁剪 50.5% 闲置本体边（69,266 条），集成 15 个专职法律工具、双通道表格/视觉入库、Pre-Retrieval RBAC 硬隔离，以及重构后的 Editorial Ivory & Deep Ink 极简 4 标签前端工作台。
 
 > 法律声明：本项目仅用于法律检索、图谱推理与学术复现研发演示，不构成正式法律意见。
@@ -16,7 +16,7 @@
 | :--- | :--- | :--- |
 | **01 · 办案对话** | 多轮案件记忆、检索前日期硬过滤 `[valid_from, valid_to)`、统一单图谱扩展、企业私域/多模态 RBAC 融合、SSE 流式回答、右侧 5 槽案件面板（案情/计算/证据/合同/文书） | `server/main.py` · `server/legal_graph.py` · `server/temporal_version_store.py` · `web/app.js` |
 | **02 · 企业知识库** | 双通道多模态入库（DOCX/MD/CSV 完整表格块 + 图片缩略图/VLM 标注）、4 级密级 × 租户 Pre-Retrieval RBAC 硬隔离、同名版本演化 `v1→v2`、零 LLM 确定性删除与审计日志 | `server/enterprise_kb.py` · `web/kb-hub.js` |
-| **03 · 图谱可视化** | 交互式星座知识图谱工作台：支持切换 **ACL 2026 `HierarGraph` (15,196 节点 / 73,349 边，接入 14,049 真实案情与 657 条两高司法解释)** 与 **本平台统一单图谱 (29,854 法条 + 723 案例)**，内置 **全景星座 / 力导向星图 / 同心放射 / 分层架构** 四视图、暗夜/浅色双主题画布、密度滑块、缩略小地图、双击增量展开、跨层最短路径高亮与实时案情检索追踪 | `server/graph_explorer.py` · `web/graph-explorer.js` |
+| **03 · 图谱可视化** | 交互式星座知识图谱工作台：支持切换 **ACL 2026 `HierarGraph` (15,196 节点 / 73,349 边，接入 14,049 真实案情与 657 条两高司法解释)** 与 **本平台统一单图谱 (29,854 法条 + 723 案例)**，内置 **全景星座 / 分层架构** 双视图、暗夜/浅色双主题画布、密度滑块、缩略小地图、双击增量展开、跨层最短路径高亮与实时案情检索追踪 | `server/graph_explorer.py` · `web/graph-explorer.js` |
 | **04 · 评测实验室** | 单链路 9 步全透视（含日期硬过滤追踪）、同题 A/B 对照、批量评测集管理、提示词实验室与 LawThinker 15 工具单步调试器 | `server/legal_tools.py` · `server/experiment_store.py` · `web/app.js` |
 
 ---

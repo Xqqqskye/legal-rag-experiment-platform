@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>法衡 · 法律智能问答与企业知识库</title>
-<link rel="stylesheet" href="styles.css?v=20261223c">
+<link rel="stylesheet" href="styles.css?v=20261223f">
 </head>
 <body>
 <div class="app-shell">
@@ -511,66 +511,99 @@
     </div>
   </section>
 
-  <!-- ==================== VIEW 3: Interactive Knowledge Graph Explorer ==================== -->
-  <section class="mode-view hidden page-container gx-page" id="graphMode" aria-label="知识图谱关系可视化">
-    <div class="subpage-header" style="margin-bottom:10px">
-      <div>
-        <h2>知识图谱关系浏览器</h2>
-        <p class="note" style="margin-top:2px">悬停卡片聚焦 1-hop 关联路径与中文关系标签，拖拽节点或滚轮缩放自由探索层间结构。</p>
-      </div>
-      <div class="subpage-tabs" role="tablist" aria-label="切换图谱">
-        <button type="button" class="subpage-tab active" data-graph-switch="hierar">ACL 2026 · HierarGraph</button>
-        <button type="button" class="subpage-tab" data-graph-switch="unified">本平台 · 统一单图谱</button>
-      </div>
-    </div>
-
-    <!-- Slim Single-Row Layer Flow Bar -->
-    <div class="gx-macro-box" id="gxMacroSchema"></div>
-
-    <!-- Compact Search + Layout Bar -->
-    <div class="gx-toolbar">
-      <div class="gx-search-group">
-        <input type="text" id="gxSearchInput" placeholder="搜罪名 / 条号 / 社区（如：诈骗罪、第269条）">
-        <button type="button" class="run-btn" id="gxSearchBtn" style="height:32px;padding:0 14px">定位</button>
-      </div>
-      <div class="gx-quick-chips" id="gxQuickChips"></div>
-      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-        <button type="button" class="secondary-btn" id="gxToggleLabels" title="显示或仅悬停时显示关系标签" style="height:30px;padding:0 10px;font-size:12px">边标签</button>
-        <div class="mode-segmented" role="group" aria-label="图谱布局模式">
-          <button type="button" class="preset-pill active" data-gx-layout="layered">分层架构</button>
-          <button type="button" class="preset-pill" data-gx-layout="force">力导向网</button>
+  <!-- ==================== VIEW 3: Interactive Knowledge Graph Studio ==================== -->
+  <section class="mode-view hidden gx-shell" id="graphMode" aria-label="知识图谱关系可视化">
+    <!-- Slim Single-Row Command Bar (zero topbar overlap, maximizes graph canvas height) -->
+    <div class="gx-topbar">
+      <div class="gx-topbar-left">
+        <div class="subpage-tabs gx-dataset-tabs" role="tablist" aria-label="切换图谱">
+          <button type="button" class="subpage-tab active" data-graph-switch="hierar">ACL 2026 · HierarGraph</button>
+          <button type="button" class="subpage-tab" data-graph-switch="unified">本平台 · 统一单图谱</button>
         </div>
+        <div class="gx-inline-stats" id="gxMacroSchema"></div>
+      </div>
+
+      <div class="gx-topbar-right">
+        <div class="gx-search-group">
+          <input type="text" id="gxSearchInput" placeholder="搜罪名 / 条号 / 社区">
+          <button type="button" class="run-btn" id="gxSearchBtn" style="height:30px;padding:0 12px;font-size:12px">定位</button>
+        </div>
+        <div class="mode-segmented gx-layout-seg" role="group" aria-label="图谱视图模式">
+          <button type="button" class="preset-pill active" data-gx-layout="panorama" title="全局社区与核心法条星座总览">全景星座</button>
+          <button type="button" class="preset-pill" data-gx-layout="force" title="物理引力星图（节点按中心度缩放）">力导向星图</button>
+          <button type="button" class="preset-pill" data-gx-layout="radial" title="中心辐射同心环（1-hop / 2-hop）">同心放射</button>
+          <button type="button" class="preset-pill" data-gx-layout="layered" title="四层泳道结构视图">分层架构</button>
+        </div>
+        <button type="button" class="secondary-btn gx-icon-pill" id="gxThemeToggle" title="切换暗夜星图 / 浅色瓷白画布">浅色画布</button>
+        <button type="button" class="secondary-btn gx-icon-pill" id="gxToggleLeft" title="展开或收起左侧导航栏">收起目录</button>
+        <button type="button" class="secondary-btn gx-icon-pill" id="gxFullscreenBtn" title="全屏沉浸探索画布">⛶ 全屏</button>
       </div>
     </div>
 
-    <!-- Main 3-Column Spacious Interactive Studio -->
-    <div class="gx-studio">
-      <aside class="gx-left-panel">
-        <div class="case-dock-tabs hidden" id="gxLeftTabs" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+    <!-- Main Full-Height 3-Column Graph Workbench -->
+    <div class="gx-studio" id="gxStudioGrid">
+      <!-- Left Explorer Sidebar: Communities / High-Freq Laws / Live Query Path Trace -->
+      <aside class="gx-left-panel" id="gxLeftPanel">
+        <div class="case-dock-tabs" id="gxLeftTabs" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+        <div class="gx-left-subbar hidden" id="gxDomainFilterBar"></div>
         <div class="gx-left-list" id="gxLeftList"><p class="note" style="padding:10px">正在加载图谱目录…</p></div>
+        <div class="gx-trace-pane hidden" id="gxTracePane">
+          <label class="gx-trace-label" for="gxTraceInput">输入口语案情，实时点亮三路检索子图</label>
+          <textarea id="gxTraceInput" rows="4" placeholder="例：深夜盗窃电动车被车主发现后，持刀威胁抢走手机逃跑…"></textarea>
+          <button type="button" class="run-btn" id="gxRunTraceBtn" style="width:100%;height:34px;font-size:12.5px">追踪检索路径</button>
+          <div class="gx-trace-presets" id="gxTracePresets"></div>
+          <p class="note" style="font-size:11px;margin-top:6px">实时映射 ACL 2026 Researcher 三路召回：社区 <code>R_com</code> + 相似案 <code>R_sem</code> + 罪名 <code>R_chg</code> → 汇聚候选刑法条文。</p>
+        </div>
       </aside>
 
-      <div class="gx-canvas-wrap">
+      <!-- Center Living Graph Canvas -->
+      <div class="gx-canvas-wrap gx-theme-dark" id="gxCanvasWrap">
         <div class="gx-canvas-head">
-          <div style="min-width:0">
-            <h3 id="graphCanvasTitle" style="font-size:14px">知识图谱子图</h3>
-            <p class="note" id="graphSubTitle" style="margin-top:1px"></p>
+          <div class="gx-head-left">
+            <button type="button" class="gx-hud-btn hidden" id="gxBackBtn" title="返回上一视图">← 返回</button>
+            <div class="gx-breadcrumbs" id="gxBreadcrumbs"></div>
+            <div class="gx-title-meta">
+              <strong id="graphCanvasTitle">知识图谱全景</strong>
+              <span id="graphSubTitle">正在加载…</span>
+            </div>
           </div>
-          <div class="gx-zoom-controls">
-            <button type="button" class="secondary-btn" id="gxZoomIn" title="放大" style="height:28px;padding:0 9px">＋</button>
-            <button type="button" class="secondary-btn" id="gxZoomOut" title="缩小" style="height:28px;padding:0 9px">－</button>
-            <button type="button" class="secondary-btn" id="gxZoomReset" title="适配居中" style="height:28px;padding:0 10px;font-size:11.5px">适配居中</button>
+          <div class="gx-head-controls">
+            <label class="gx-density-box" title="调节子图展示密度（节点数量）">
+              <span>密度</span>
+              <input type="range" id="gxDensitySlider" min="8" max="28" step="2" value="16">
+              <strong id="gxDensityVal">16</strong>
+            </label>
+            <button type="button" class="gx-hud-btn" id="gxToggleLabels" title="全局显示或仅悬停时显示中文关系标签">边标签</button>
+            <div class="gx-zoom-group">
+              <button type="button" class="gx-hud-btn" id="gxZoomIn" title="放大">＋</button>
+              <button type="button" class="gx-hud-btn" id="gxZoomOut" title="缩小">－</button>
+              <button type="button" class="gx-hud-btn" id="gxZoomReset" title="适配居中">适配</button>
+            </div>
+            <button type="button" class="gx-hud-btn" id="gxExportSvgBtn" title="导出高清 SVG 矢量图">导出</button>
           </div>
         </div>
-        <div class="gx-svg-stage">
-          <svg id="gxSvgCanvas" viewBox="0 0 1080 640" preserveAspectRatio="xMidYMid meet" aria-label="交互式知识图谱画布"></svg>
+
+        <!-- Active Path / Query Trace Banner -->
+        <div class="gx-path-banner hidden" id="gxPathBanner"></div>
+
+        <!-- Interactive SVG Canvas + Floating HUD + Minimap + Tooltip -->
+        <div class="gx-svg-stage" id="gxSvgStage">
+          <svg id="gxSvgCanvas" viewBox="0 0 1280 760" preserveAspectRatio="xMidYMid meet" aria-label="交互式知识图谱画布"></svg>
+          <div class="gx-hover-tip hidden" id="gxHoverTip"></div>
+          <div class="gx-floating-legend" id="gxEdgeLegend"></div>
+          <div class="gx-minimap-box" id="gxMinimapBox" title="实时缩略小地图（点击可快速平移视野）">
+            <svg id="gxMinimapSvg" viewBox="0 0 160 100"></svg>
+          </div>
         </div>
-        <div class="gx-legend-bar" id="gxEdgeLegend"></div>
       </div>
 
+      <!-- Right Node Topology & Legal Text Inspector -->
       <aside class="gx-inspector">
-        <div class="gx-inspector-head"><h3>节点详情 &amp; 关联</h3></div>
-        <div class="gx-inspector-body" id="gxInspectorBody"><p class="note">点击画布中的任意卡片查看法条原文、要素清单与关联节点。</p></div>
+        <div class="gx-inspector-head">
+          <h3>节点详情 &amp; 拓扑操作</h3>
+          <span class="gx-hint-chip">双击节点下钻/展开</span>
+        </div>
+        <div class="gx-inspector-body" id="gxInspectorBody"><p class="note">点击画布中任意节点查看法条原文、四维案情、构成要件与关联路径。</p></div>
       </aside>
     </div>
   </section>
@@ -838,9 +871,9 @@
 </div>
 
 <script src="api-client.js"></script>
-<script src="kb-hub.js?v=20261223c"></script>
-<script src="graph-explorer.js?v=20261223c"></script>
-<script src="acl-repro.js?v=20261223c"></script>
-<script src="app.js?v=20261223c"></script>
+<script src="kb-hub.js?v=20261223f"></script>
+<script src="graph-explorer.js?v=20261223f"></script>
+<script src="acl-repro.js?v=20261223f"></script>
+<script src="app.js?v=20261223f"></script>
 </body>
 </html>

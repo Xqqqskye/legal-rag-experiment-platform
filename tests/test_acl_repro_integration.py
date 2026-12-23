@@ -99,6 +99,34 @@ class TestACLLegalGraphRAGIntegration(unittest.TestCase):
                 for layer in g_ov.get("schema", {}).get("layers", []):
                     self.assertNotIn("Auditor", layer.get("desc", ""))
 
+                r_pan = client.get("/api/graph/subgraph", params={"graph": "hierar", "mode": "panorama", "limit": 16})
+                self.assertEqual(r_pan.status_code, 200)
+                pan = r_pan.json()
+                self.assertEqual(pan.get("mode"), "panorama")
+                self.assertGreaterEqual(len(pan.get("nodes") or []), 60)
+
+                r_trace = client.post(
+                    "/api/graph/trace-query",
+                    json={"graph": "hierar", "query": "深夜盗窃电动车被发现后持刀威胁抢走手机", "limit": 14},
+                )
+                self.assertEqual(r_trace.status_code, 200)
+                tr = r_trace.json()
+                self.assertEqual(tr.get("mode"), "trace")
+                self.assertTrue(any(n.get("type") == "QueryCase" for n in (tr.get("nodes") or [])))
+
+                first_cluster = g_ov["clusters"][0]["id"]
+                first_law = g_ov["top_laws"][0]["id"]
+                r_path = client.get("/api/graph/path", params={"graph": "hierar", "source": first_cluster, "target": first_law})
+                self.assertEqual(r_path.status_code, 200)
+                self.assertTrue(r_path.json().get("found"))
+
+                r_exp = client.post(
+                    "/api/graph/expand",
+                    json={"graph": "hierar", "node_id": first_law, "existing_ids": [first_law], "limit": 8},
+                )
+                self.assertEqual(r_exp.status_code, 200)
+                self.assertGreater(len(r_exp.json().get("new_nodes") or []), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

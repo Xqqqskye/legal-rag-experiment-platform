@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +20,63 @@ from server.legal_graph import (
 
 
 _ENTRY_RE = re.compile(r"第?\s*(\d{1,4})\s*条?")
+_ZH_TOKEN_RE = re.compile(r"[\u4e00-\u9fff]{2,}|[A-Za-z0-9]+")
+
+_CRIMINAL_DOMAINS: list[tuple[str, str, str, tuple[str, ...]]] = [
+    (
+        "property",
+        "侵犯财产罪",
+        "#f59e0b",
+        ("盗窃", "诈骗", "抢劫", "抢夺", "敲诈勒索", "侵占", "毁坏财物", "挪用资金", "职务侵占"),
+    ),
+    (
+        "person",
+        "人身与公共安全",
+        "#f43f5e",
+        ("伤害", "杀人", "强奸", "交通肇事", "危险驾驶", "寻衅滋事", "拘禁", "拐卖", "放火", "失火", "爆炸", "枪支", "弹药", "猥亵", "遗弃", "虐待"),
+    ),
+    (
+        "economy",
+        "经济与职务犯罪",
+        "#06b6d4",
+        ("贪污", "受贿", "行贿", "挪用公款", "滥用职权", "玩忽职守", "走私", "虚开", "增值税", "发票", "商标", "假药", "劣药", "非法吸收", "信用卡", "集资", "合同诈骗", "生产、销售", "伪劣"),
+    ),
+    (
+        "society",
+        "妨害社会管理",
+        "#8b5cf6",
+        ("毒品", "贩卖", "容留", "吸毒", "赌博", "赌场", "伪造", "变造", "证件", "印章", "妨害公务", "卖淫", "掩饰", "盗伐", "滥伐", "猎捕", "野生动物", "聚众斗殴", "污染", "计算机", "偷越"),
+    ),
+]
+
+
+def _classify_criminal_domain(text: str) -> tuple[str, str, str]:
+    blob = str(text or "")
+    best_id, best_label, best_color, best_hits = "society", "妨害社会管理", "#8b5cf6", 0
+    for did, dlabel, dcolor, kws in _CRIMINAL_DOMAINS:
+        hits = sum(1 for kw in kws if kw in blob)
+        if hits > best_hits:
+            best_id, best_label, best_color, best_hits = did, dlabel, dcolor, hits
+    return best_id, best_label, best_color
+
+
+def _extract_zh_terms(text: str) -> list[str]:
+    terms: list[str] = []
+    seen: set[str] = set()
+    for m in _ZH_TOKEN_RE.findall(str(text or "")):
+        if len(m) <= 4:
+            if m not in seen:
+                seen.add(m)
+                terms.append(m)
+        else:
+            # Sliding 2-char and 3-char windows for colloquial Chinese matching
+            for n in (2, 3, 4):
+                for i in range(0, len(m) - n + 1):
+                    sub = m[i : i + n]
+                    if sub not in seen:
+                        seen.add(sub)
+                        terms.append(sub)
+    return terms[:120]
 
 
 def _find_repro_root(platform_root: Path) -> Path | None:
@@ -50,6 +107,9 @@ class HierarGraphVizStore:
         self.repro_summary: dict[str, Any] = {}
         self.repro_cases: list[dict[str, Any]] = []
         self.repro_cases_by_id: dict[str, dict[str, Any]] = {}
+        self._panorama_cache: dict[int, dict[str, Any]] = {}
+        self._law_case_counts: dict[str, int] = {}
+        self._case_cluster_map: dict[str, str] = {}
 
     @property
     def available(self) -> bool:
@@ -76,6 +136,9 @@ class HierarGraphVizStore:
             self.in_edges[v].append(e)
             if rel == "BELONGS_TO":
                 self.cluster_members[v].append(u)
+                self._case_cluster_map[u] = v
+            elif rel == "RELATES_TO_LAW":
+                self._law_case_counts[v] = self._law_case_counts.get(v, 0) + 1
 
         for nid, n in self.nodes.items():
             if n.get("type") == "Laws" and n.get("entry"):
@@ -222,6 +285,9 @@ class HierarGraphVizStore:
             if n.get("type") != "Cluster":
                 continue
             members = self.cluster_members.get(nid) or []
+            dom_id, dom_label, dom_color = _classify_criminal_domain(
+                " ".join(n.get("top_crimes") or []) + " " + str(n.get("summary") or "")
+            )
             clusters.append(
                 {
                     "id": nid,
@@ -229,6 +295,9 @@ class HierarGraphVizStore:
                     "summary": n.get("summary") or "",
                     "top_crimes": (n.get("top_crimes") or [])[:5],
                     "case_count": len(members),
+                    "domain": dom_id,
+                    "domain_label": dom_label,
+                    "domain_color": dom_color,
                 }
             )
         clusters.sort(key=lambda c: c["case_count"], reverse=True)
@@ -358,6 +427,18 @@ class HierarGraphVizStore:
                 continue
             item = dict(n)
             item["is_center"] = (nid == center_id)
+            ntype = item.get("type")
+            if ntype == "Cluster":
+                item["case_count"] = len(self.cluster_members.get(nid) or [])
+                dom_id, dom_label, dom_color = _classify_criminal_domain(
+                    " ".join(item.get("top_crimes") or []) + " " + str(item.get("summary") or "")
+                )
+                item["domain"] = dom_id
+                item["domain_label"] = dom_label
+                item["domain_color"] = dom_color
+            elif ntype == "Laws":
+                item["case_count"] = self._law_case_counts.get(nid, 0)
+            item["degree"] = int(item.get("degree") or (len(self.out_edges.get(nid, [])) + len(self.in_edges.get(nid, []))))
             packed_nodes.append(item)
         if extra_nodes:
             packed_nodes.extend(extra_nodes)
@@ -389,7 +470,129 @@ class HierarGraphVizStore:
             "repro_detail": repro_detail,
         }
 
-    def cluster_subgraph(self, cluster_id: str, max_cases: int = 10) -> dict[str, Any]:
+    def panorama_subgraph(self, max_laws: int = 18) -> dict[str, Any]:
+        """Macro Constellation Panorama: all 61 Louvain communities + top bridge criminal laws + cross-community bridges."""
+        if not self.ensure_loaded():
+            return {"nodes": [], "edges": [], "title": "未加载"}
+        k_laws = max(8, min(28, int(max_laws)))
+        if k_laws in self._panorama_cache:
+            return self._panorama_cache[k_laws]
+
+        cluster_ids = [nid for nid, n in self.nodes.items() if n.get("type") == "Cluster"]
+        cluster_set = set(cluster_ids)
+
+        # Compute cluster -> law weights & community span per law
+        cl_law_counts: dict[str, Counter[str]] = defaultdict(Counter)
+        law_clusters: dict[str, set[str]] = defaultdict(set)
+        cross_sim_weights: Counter[tuple[str, str]] = Counter()
+
+        for e in self.edges:
+            rel = e["relation"]
+            u, v = e["source"], e["target"]
+            if rel == "RELATES_TO_LAW":
+                cid = self._case_cluster_map.get(u)
+                if cid and cid in cluster_set:
+                    cl_law_counts[cid][v] += 1
+                    law_clusters[v].add(cid)
+            elif rel == "SIMILAR_TO":
+                cu = self._case_cluster_map.get(u)
+                cv = self._case_cluster_map.get(v)
+                if cu and cv and cu != cv:
+                    pair = (cu, cv) if cu < cv else (cv, cu)
+                    cross_sim_weights[pair] += 1
+
+        # Pick top bridge statutes ranked by (community span, total cited cases)
+        law_candidates = []
+        seen_entries: set[int] = set()
+        for lid, cset in law_clusters.items():
+            lnode = self.nodes.get(lid) or {}
+            entry = int(lnode.get("entry") or 0)
+            if not entry:
+                continue
+            law_candidates.append((len(cset), self._law_case_counts.get(lid, 0), entry, lid))
+        law_candidates.sort(key=lambda row: (-row[0], -row[1], row[2]))
+
+        hub_law_ids: list[str] = []
+        for _, _, entry, lid in law_candidates:
+            if entry in seen_entries:
+                continue
+            seen_entries.add(entry)
+            hub_law_ids.append(lid)
+            if len(hub_law_ids) >= k_laws:
+                break
+        hub_law_set = set(hub_law_ids)
+
+        packed_nodes: list[dict[str, Any]] = []
+        for cid in cluster_ids:
+            c = dict(self.nodes[cid])
+            members = self.cluster_members.get(cid) or []
+            dom_id, dom_label, dom_color = _classify_criminal_domain(
+                " ".join(c.get("top_crimes") or []) + " " + str(c.get("summary") or "")
+            )
+            c["case_count"] = len(members)
+            c["domain"] = dom_id
+            c["domain_label"] = dom_label
+            c["domain_color"] = dom_color
+            c["degree"] = len(cl_law_counts.get(cid) or {})
+            c["is_center"] = False
+            packed_nodes.append(c)
+
+        for lid in hub_law_ids:
+            lw = dict(self.nodes[lid])
+            dom_id, dom_label, dom_color = _classify_criminal_domain(
+                " ".join(lw.get("crimes") or []) + " " + str(lw.get("description") or "")[:120]
+            )
+            lw["case_count"] = self._law_case_counts.get(lid, 0)
+            lw["community_span"] = len(law_clusters.get(lid) or set())
+            lw["domain"] = dom_id
+            lw["domain_label"] = dom_label
+            lw["domain_color"] = dom_color
+            lw["is_center"] = False
+            lw["is_hub"] = True
+            packed_nodes.append(lw)
+
+        packed_edges: list[dict[str, Any]] = []
+        # Connect each cluster to its top 2 hub statutes (ensures clean bridge skeleton)
+        for cid in cluster_ids:
+            added = 0
+            for lid, w in cl_law_counts[cid].most_common(6):
+                if lid in hub_law_set and w >= 2:
+                    packed_edges.append({"source": cid, "target": lid, "relation": "CLUSTER_LAW_BRIDGE", "weight": int(w)})
+                    added += 1
+                    if added >= 2:
+                        break
+
+        # Add top cross-community semantic similarity bridges so constellation feels organically connected
+        cl_sim_deg: Counter[str] = Counter()
+        for (cu, cv), w in cross_sim_weights.most_common(140):
+            if w < 3:
+                break
+            if cl_sim_deg[cu] >= 3 and cl_sim_deg[cv] >= 3:
+                continue
+            packed_edges.append({"source": cu, "target": cv, "relation": "CROSS_COMMUNITY_SIM", "weight": int(w)})
+            cl_sim_deg[cu] += 1
+            cl_sim_deg[cv] += 1
+            if len([e for e in packed_edges if e["relation"] == "CROSS_COMMUNITY_SIM"]) >= 68:
+                break
+
+        result = {
+            "graph_id": "hierar",
+            "mode": "panorama",
+            "title": "ACL 2026 · HierarGraph 全景星座图（61 主题社区 × 核心刑法枢纽）",
+            "subtitle": f"浓缩 15,196 节点 / 73,349 边全貌：按刑法四大领域分区展示全部 {len(cluster_ids)} 个社区与 {len(hub_law_ids)} 条高频枢纽法条 · 双击任意节点下钻",
+            "center_id": None,
+            "nodes": packed_nodes,
+            "edges": packed_edges,
+            "edge_type_counts": dict(Counter(e["relation"] for e in packed_edges)),
+            "domains": [
+                {"id": did, "label": dlabel, "color": dcolor}
+                for did, dlabel, dcolor, _ in _CRIMINAL_DOMAINS
+            ],
+        }
+        self._panorama_cache[k_laws] = result
+        return result
+
+    def cluster_subgraph(self, cluster_id: str, max_cases: int = 12) -> dict[str, Any]:
         if not self.ensure_loaded():
             return {"nodes": [], "edges": [], "title": "未加载"}
         cid = str(cluster_id)
@@ -397,28 +600,67 @@ class HierarGraphVizStore:
             return {"nodes": [], "edges": [], "title": f"未找到社区 {cid}"}
 
         members = list(self.cluster_members.get(cid) or [])
+        member_set = set(members)
         members.sort(
             key=lambda m: (
                 float(self.nodes[m].get("pagerank") or 0) * 0.7 + int(self.nodes[m].get("degree") or 0) * 0.3
             ),
             reverse=True,
         )
-        chosen_cases = members[: max(4, min(18, max_cases))]
+        target_cases = max(6, min(28, max_cases))
+
+        # Similarity-connected sampling so real SIMILAR_TO case webs appear instead of an isolated tree!
+        chosen_cases: list[str] = []
+        chosen_set: set[str] = set()
+        seed_count = max(4, target_cases // 2)
+        for m in members[:seed_count]:
+            chosen_cases.append(m)
+            chosen_set.add(m)
+
+        for seed in list(chosen_cases):
+            if len(chosen_cases) >= target_cases:
+                break
+            sim_neighbors = [
+                e["target"] for e in self.out_edges.get(seed, []) if e["relation"] == "SIMILAR_TO"
+            ] + [
+                e["source"] for e in self.in_edges.get(seed, []) if e["relation"] == "SIMILAR_TO"
+            ]
+            # Prefer same-community similar cases first so community cohesion is clear
+            sim_neighbors.sort(key=lambda x: (0 if x in member_set else 1, -float((self.nodes.get(x) or {}).get("pagerank") or 0)))
+            for nb in sim_neighbors[:2]:
+                if nb not in chosen_set and nb in self.nodes and len(chosen_cases) < target_cases:
+                    chosen_cases.append(nb)
+                    chosen_set.add(nb)
+
+        for m in members:
+            if len(chosen_cases) >= target_cases:
+                break
+            if m not in chosen_set:
+                chosen_cases.append(m)
+                chosen_set.add(m)
+
         node_ids: set[str] = {cid, *chosen_cases}
 
-        # Pull connected Laws and Crimes for those cases
+        # Pull connected Laws and Crimes for those cases (plus up to 2 neighbor communities bridged by similar cases)
         law_freq: Counter[str] = Counter()
+        bridge_clusters: Counter[str] = Counter()
         for m in chosen_cases:
             for e in self.out_edges.get(m, []):
                 if e["relation"] == "RELATES_TO_LAW":
                     law_freq[e["target"]] += 1
-        top_laws = [lid for lid, _ in law_freq.most_common(8)]
+                elif e["relation"] == "BELONGS_TO" and e["target"] != cid:
+                    bridge_clusters[e["target"]] += 1
+
+        for bc, _ in bridge_clusters.most_common(2):
+            node_ids.add(bc)
+
+        top_laws = [lid for lid, _ in law_freq.most_common(min(10, max(6, target_cases // 2 + 2)))]
         node_ids.update(top_laws)
 
         crime_ids: list[str] = []
         for lid in top_laws:
             for e in self.out_edges.get(lid, []):
-                if e["relation"] == "RELATED_CRIME" and len(crime_ids) < 10:
+                if e["relation"] == "RELATED_CRIME" and len(crime_ids) < 12:
                     crime_ids.append(e["target"])
         node_ids.update(crime_ids)
 
@@ -427,8 +669,269 @@ class HierarGraphVizStore:
             node_ids,
             center_id=cid,
             title=f"社区 #{cid} · {cnode.get('summary', '')[:42]}",
-            subtitle=f"该社区共 {len(members)} 件历史案例，展示 PageRank 最高的 {len(chosen_cases)} 案与关联法条/罪名",
+            subtitle=f"该社区共 {len(members)} 件历史案例，展示 {len(chosen_cases)} 件代表性相似案例网、{len(top_laws)} 条核心刑法与 {len(crime_ids)} 项罪名",
         )
+
+    def expand_node(self, node_id: str, existing_ids: list[str], limit: int = 10) -> dict[str, Any]:
+        """Incrementally bloom unvisited neighbors of a node onto the live canvas."""
+        if not self.ensure_loaded() or node_id not in self.nodes:
+            return {"new_nodes": [], "new_edges": []}
+        existing = set(existing_ids or [])
+        existing.add(node_id)
+
+        candidates: list[tuple[int, float, str]] = []
+        seen_c: set[str] = set()
+        rel_priority = {
+            "RELATES_TO_LAW": 0,
+            "RELATED_CRIME": 1,
+            "SIMILAR_TO": 2,
+            "BELONGS_TO": 3,
+        }
+        for e in self.out_edges.get(node_id, []):
+            nb = e["target"]
+            if nb not in existing and nb not in seen_c and nb in self.nodes:
+                seen_c.add(nb)
+                pr = float(self.nodes[nb].get("pagerank") or 0) + self._law_case_counts.get(nb, 0) * 0.001
+                candidates.append((rel_priority.get(e["relation"], 5), -pr, nb))
+        for e in self.in_edges.get(node_id, []):
+            nb = e["source"]
+            if nb not in existing and nb not in seen_c and nb in self.nodes:
+                seen_c.add(nb)
+                pr = float(self.nodes[nb].get("pagerank") or 0) + self._law_case_counts.get(nb, 0) * 0.001
+                candidates.append((rel_priority.get(e["relation"], 5) + 1, -pr, nb))
+
+        candidates.sort()
+        picked = [nid for _, _, nid in candidates[: max(4, min(16, limit))]]
+        if not picked:
+            return {"new_nodes": [], "new_edges": []}
+
+        all_ids = existing | set(picked)
+        packed = self._pack_subgraph(all_ids, center_id=node_id)
+        picked_set = set(picked)
+        new_nodes = [n for n in packed["nodes"] if n["id"] in picked_set]
+        new_edges = [e for e in packed["edges"] if e["source"] in picked_set or e["target"] in picked_set]
+        return {"new_nodes": new_nodes, "new_edges": new_edges}
+
+    def shortest_path(self, source_id: str, target_id: str) -> dict[str, Any]:
+        """Compute cross-layer shortest reasoning path across the full 15,196-node HierarGraph."""
+        if not self.ensure_loaded():
+            return {"found": False, "error": "图谱未加载"}
+        if source_id not in self.nodes or target_id not in self.nodes:
+            return {"found": False, "error": "起点或终点节点不存在"}
+        if source_id == target_id:
+            return {"found": True, "path_node_ids": [source_id], "path_edge_keys": [], "hop_count": 0}
+
+        q: deque[str] = deque([source_id])
+        parent: dict[str, tuple[str, dict[str, Any]] | None] = {source_id: None}
+        depth: dict[str, int] = {source_id: 0}
+        found = False
+
+        while q:
+            cur = q.popleft()
+            d = depth[cur]
+            if d >= 6:
+                continue
+            # Traverse both outgoing and incoming edges across all layers
+            neighbors: list[tuple[str, dict[str, Any]]] = []
+            for e in self.out_edges.get(cur, []):
+                neighbors.append((e["target"], e))
+            for e in self.in_edges.get(cur, []):
+                neighbors.append((e["source"], e))
+            for nb, edge in neighbors:
+                if nb in parent:
+                    continue
+                parent[nb] = (cur, edge)
+                depth[nb] = d + 1
+                if nb == target_id:
+                    found = True
+                    break
+                # Avoid exploding through giant 700-case clusters unless target is directly inside
+                if self.nodes.get(nb, {}).get("type") == "Cluster" and d >= 2:
+                    continue
+                q.append(nb)
+            if found:
+                break
+
+        if not found:
+            return {"found": False, "error": "两节点在 6 跳内无连通路径"}
+
+        path_nodes: list[str] = []
+        path_edges: list[dict[str, Any]] = []
+        cur = target_id
+        while cur is not None:
+            path_nodes.append(cur)
+            prev = parent[cur]
+            if prev is None:
+                break
+            prev_id, edge = prev
+            path_edges.append(edge)
+            cur = prev_id
+        path_nodes.reverse()
+        path_edges.reverse()
+
+        # Enrich context around the path so the path sits naturally inside its neighborhood
+        ctx_ids: set[str] = set(path_nodes)
+        for pid in path_nodes:
+            for e in self.out_edges.get(pid, [])[:4]:
+                if len(ctx_ids) < 26:
+                    ctx_ids.add(e["target"])
+            for e in self.in_edges.get(pid, [])[:3]:
+                if len(ctx_ids) < 26:
+                    ctx_ids.add(e["source"])
+
+        src_lbl = self.nodes[source_id].get("label", source_id)
+        tgt_lbl = self.nodes[target_id].get("label", target_id)
+        sub = self._pack_subgraph(
+            ctx_ids,
+            center_id=source_id,
+            title=f"跨层路径追踪 · {src_lbl} → {tgt_lbl}（{len(path_edges)} 跳）",
+            subtitle="高亮展示 ACL 2026 HierarGraph 全图最短跨层推理路径及其 1-hop 上下文",
+        )
+        sub["path_node_ids"] = path_nodes
+        sub["path_edge_keys"] = [f"{e['source']}->{e['target']}:{e['relation']}" for e in path_edges]
+        return {
+            "found": True,
+            "hop_count": len(path_edges),
+            "path_node_ids": path_nodes,
+            "path_edge_keys": sub["path_edge_keys"],
+            "path_steps": [
+                {
+                    "id": nid,
+                    "type": self.nodes[nid].get("type"),
+                    "label": self.nodes[nid].get("label", nid),
+                }
+                for nid in path_nodes
+            ],
+            "subgraph": sub,
+        }
+
+    def trace_query(self, query_text: str, limit: int = 14) -> dict[str, Any]:
+        """Simulate live ACL 2026 Researcher 3-channel graph retrieval (R_com ∪ R_sem ∪ R_chg -> Rule Laws) directly on the graph."""
+        if not self.ensure_loaded():
+            return {"nodes": [], "edges": [], "title": "图谱未就绪"}
+        q = str(query_text or "").strip()
+        if not q:
+            return self.panorama_subgraph()
+        terms = _extract_zh_terms(q)
+        if not terms:
+            terms = [q]
+
+        def _score_blob(blob: str) -> float:
+            if not blob:
+                return 0.0
+            s = 0.0
+            for t in terms:
+                if t in blob:
+                    s += 1.0 + 0.45 * min(len(t), 4)
+            return s
+
+        # 1. R_com: rank 61 communities
+        cl_scored = []
+        for nid, n in self.nodes.items():
+            if n.get("type") != "Cluster":
+                continue
+            blob = " ".join(n.get("top_crimes") or []) * 2 + " " + str(n.get("summary") or "")
+            sc = _score_blob(blob)
+            if sc > 0:
+                cl_scored.append((sc, len(self.cluster_members.get(nid) or []), nid))
+        cl_scored.sort(reverse=True)
+        top_clusters = [nid for _, _, nid in cl_scored[:3]]
+
+        # 2. R_chg: rank 601 crimes
+        chg_scored = []
+        for nid, n in self.nodes.items():
+            if n.get("type") != "Crimes":
+                continue
+            sc = _score_blob(str(n.get("label") or ""))
+            if sc > 0:
+                chg_scored.append((sc, -len(str(n.get("label") or "")), nid))
+        chg_scored.sort(reverse=True)
+        top_crimes = [nid for _, _, nid in chg_scored[:4]]
+
+        # 3. R_sem: rank cases (focus on top communities + direct scan of highest-degree cases for speed)
+        case_pool: set[str] = set()
+        for cid in top_clusters:
+            case_pool.update((self.cluster_members.get(cid) or [])[:120])
+        if len(case_pool) < 120:
+            for nid, n in self.nodes.items():
+                if n.get("type") == "Cases":
+                    case_pool.add(nid)
+                    if len(case_pool) >= 2500:
+                        break
+        case_scored = []
+        for nid in case_pool:
+            n = self.nodes.get(nid) or {}
+            blob = " ".join(n.get("crime") or []) * 2 + " " + str(n.get("description") or "")
+            sc = _score_blob(blob)
+            if sc > 0:
+                case_scored.append((sc, float(n.get("pagerank") or 0), nid))
+        case_scored.sort(reverse=True)
+        top_cases = [nid for _, _, nid in case_scored[: max(5, min(10, limit // 2))]]
+
+        # 4. Also score Laws directly (entry mention or constituent keywords)
+        law_scores: Counter[str] = Counter()
+        for m in _ENTRY_RE.findall(q):
+            for lid in self.laws_by_entry.get(int(m), []):
+                law_scores[lid] += 25
+        for cid_case in top_cases:
+            for e in self.out_edges.get(cid_case, []):
+                if e["relation"] == "RELATES_TO_LAW":
+                    law_scores[e["target"]] += 4
+        for cr_id in top_crimes:
+            for e in self.in_edges.get(cr_id, []):
+                if e["relation"] == "RELATED_CRIME":
+                    law_scores[e["source"]] += 6
+        for nid, n in self.nodes.items():
+            if n.get("type") == "Laws":
+                sc = _score_blob(" ".join(n.get("crimes") or []) + " " + str(n.get("description") or "")[:240])
+                if sc >= 3.0:
+                    law_scores[nid] += int(sc)
+
+        top_laws = [lid for lid, _ in law_scores.most_common(6)]
+
+        # Include crimes attached to top_laws so right column is complete
+        for lid in top_laws:
+            for e in self.out_edges.get(lid, []):
+                if e["relation"] == "RELATED_CRIME" and e["target"] not in top_crimes and len(top_crimes) < 7:
+                    top_crimes.append(e["target"])
+
+        node_ids: set[str] = set(top_clusters) | set(top_cases) | set(top_laws) | set(top_crimes)
+        if not node_ids:
+            return self.search_subgraph(q)
+
+        qnode_id = "query:live"
+        qnode = {
+            "id": qnode_id,
+            "type": "QueryCase",
+            "label": "输入案情起点",
+            "description": q,
+            "is_center": True,
+            "matched_channels": {
+                "R_com": len(top_clusters),
+                "R_sem": len(top_cases),
+                "R_chg": len(top_crimes),
+                "candidate_laws": [self.nodes[lid].get("label", lid) for lid in top_laws],
+            },
+        }
+        extra_edges: list[dict[str, Any]] = []
+        for cid in top_clusters:
+            extra_edges.append({"source": qnode_id, "target": cid, "relation": "QUERY_R_COM"})
+        for case_id in top_cases[:6]:
+            extra_edges.append({"source": qnode_id, "target": case_id, "relation": "QUERY_R_SEM"})
+        for cr_id in top_crimes[:3]:
+            extra_edges.append({"source": qnode_id, "target": cr_id, "relation": "QUERY_R_CHG"})
+
+        sub = self._pack_subgraph(
+            node_ids,
+            center_id=qnode_id,
+            extra_nodes=[qnode],
+            extra_edges=extra_edges,
+            title=f"案情检索路径追踪 · 命中 {len(top_laws)} 条候选刑法",
+            subtitle=f"三路召回点亮：{len(top_clusters)} 个社区 (R_com) + {len(top_cases)} 件相似案例 (R_sem) + {len(top_crimes)} 项罪名 (R_chg) → 汇聚候选刑法条文",
+        )
+        sub["mode"] = "trace"
+        sub["path_node_ids"] = [qnode_id, *top_clusters[:2], *top_cases[:4], *top_laws[:4]]
+        return sub
 
     def node_subgraph(self, node_id: str, max_neighbors: int = 20) -> dict[str, Any]:
         if not self.ensure_loaded() or node_id not in self.nodes:
@@ -841,6 +1344,123 @@ class UnifiedLegalGraphExplorer:
             "edge_type_counts": dict(Counter(e["relation"] for e in edges)),
         }
 
+    def panorama_subgraph(self) -> dict[str, Any]:
+        """Macro panorama across all curated core legal hubs, legacy laws, judicial interpretations, and Supreme Court cases."""
+        g = self.graph
+        if g is None:
+            return {"nodes": [], "edges": [], "title": "图谱未加载"}
+
+        nodes_map: dict[str, dict[str, Any]] = {}
+        edges: list[dict[str, Any]] = []
+        seen_e: set[tuple[str, str, str]] = set()
+
+        def _add_edge(u: str, v: str, rel: str, note: str = "") -> None:
+            k = (u, v, rel)
+            if k not in seen_e:
+                seen_e.add(k)
+                edges.append({"source": u, "target": v, "relation": rel, "note": note})
+
+        domain_of_law = {
+            "民法典": ("civil", "民法典与合同担保", "#3b82f6"),
+            "公司法": ("company", "公司法与股权治理", "#06b6d4"),
+            "劳动合同法": ("labor", "劳动用工与保障", "#10b981"),
+        }
+
+        for hub in self.CURATED_HUBS:
+            sub = self.subgraph(hub["id"])
+            # Keep center hub + top 5 diverse neighbors per hub
+            h_nodes = sub.get("nodes") or []
+            h_edges = sub.get("edges") or []
+            picked_ids: set[str] = {hub["id"]}
+            rel_cap: Counter[str] = Counter()
+            for e in h_edges:
+                other = e["target"] if e["source"] == hub["id"] else e["source"]
+                if rel_cap[e["relation"]] < 2:
+                    picked_ids.add(other)
+                    rel_cap[e["relation"]] += 1
+            for n in h_nodes:
+                if n["id"] not in picked_ids:
+                    continue
+                item = dict(n)
+                item["is_center"] = False
+                if n["id"] == hub["id"]:
+                    item["is_hub"] = True
+                lk = str(item.get("law_key") or "")
+                dom_id, dom_label, dom_color = domain_of_law.get(lk, ("other", "司法解释与案例", "#8b5cf6"))
+                item["domain"] = dom_id
+                item["domain_label"] = dom_label
+                item["domain_color"] = dom_color
+                nodes_map.setdefault(item["id"], item)
+            for e in h_edges:
+                if e["source"] in picked_ids and e["target"] in picked_ids:
+                    _add_edge(e["source"], e["target"], e["relation"], e.get("note", ""))
+
+        return {
+            "graph_id": "unified",
+            "mode": "panorama",
+            "title": "本平台 · 统一单图谱生态全景（跨法典 × 司法解释 × 最高法案例）",
+            "subtitle": f"汇聚 {len(self.CURATED_HUBS)} 大高频枢纽法条及其新旧法替代、司法解释与最高法裁判案例（共 {len(nodes_map)} 节点 / {len(edges)} 边）· 双击节点深度下钻",
+            "center_id": None,
+            "nodes": list(nodes_map.values()),
+            "edges": edges,
+            "edge_type_counts": dict(Counter(e["relation"] for e in edges)),
+            "domains": [
+                {"id": "civil", "label": "民法典与合同担保", "color": "#3b82f6"},
+                {"id": "company", "label": "公司法与股权治理", "color": "#06b6d4"},
+                {"id": "labor", "label": "劳动用工与保障", "color": "#10b981"},
+                {"id": "other", "label": "司法解释与案例", "color": "#8b5cf6"},
+            ],
+        }
+
+    def expand_node(self, node_id: str, existing_ids: list[str], limit: int = 10) -> dict[str, Any]:
+        sub = self.subgraph(node_id)
+        existing = set(existing_ids or [])
+        existing.add(node_id)
+        new_nodes = [n for n in (sub.get("nodes") or []) if n["id"] not in existing][: max(4, min(14, limit))]
+        picked_ids = {n["id"] for n in new_nodes}
+        all_ids = existing | picked_ids
+        new_edges = [
+            e
+            for e in (sub.get("edges") or [])
+            if (e["source"] in picked_ids or e["target"] in picked_ids)
+            and e["source"] in all_ids
+            and e["target"] in all_ids
+        ]
+        return {"new_nodes": new_nodes, "new_edges": new_edges}
+
+    def trace_query(self, query_text: str) -> dict[str, Any]:
+        g = self.graph
+        if g is None:
+            return {"nodes": [], "edges": [], "title": "图谱未加载"}
+        q = str(query_text or "").strip()
+        terms = _extract_zh_terms(q) or [q]
+
+        # Try matching curated hubs + statutes + cases
+        best_target = ""
+        best_sc = 0.0
+        for (lk, an), doc in g.by_key.items():
+            blob = f"{lk} 第{an}条 {doc.get('title', '')} {str(doc.get('text', ''))[:160]}"
+            sc = sum(1.0 + 0.4 * min(len(t), 4) for t in terms if t in blob)
+            if sc > best_sc:
+                best_sc = sc
+                best_target = f"statute:{lk}:{an}"
+        if not best_target:
+            best_target = "statute:民法典:686"
+
+        sub = self.subgraph(best_target)
+        qnode_id = "query:live"
+        qnode = {"id": qnode_id, "type": "QueryCase", "label": "用户法律问题", "description": q, "is_center": True}
+        sub["nodes"] = [qnode, *(sub.get("nodes") or [])]
+        sub["edges"] = [
+            {"source": qnode_id, "target": sub.get("center_id") or best_target, "relation": "QUERY_R_SEM"},
+            *(sub.get("edges") or []),
+        ]
+        sub["center_id"] = qnode_id
+        sub["mode"] = "trace"
+        sub["title"] = f"问题检索定位 · {sub.get('title', '')}"
+        sub["edge_type_counts"] = dict(Counter(e["relation"] for e in sub["edges"]))
+        return sub
+
 
 class GraphExplorerService:
     def __init__(self, platform_root: Path, legal_graph_getter) -> None:
@@ -856,17 +1476,41 @@ class GraphExplorerService:
             return self.unified.overview()
         return self.hierar.overview()
 
-    def subgraph(self, *, graph: str = "hierar", mode: str = "cluster", target_id: str = "", query: str = "", limit: int = 10) -> dict[str, Any]:
+    def subgraph(self, *, graph: str = "hierar", mode: str = "cluster", target_id: str = "", query: str = "", limit: int = 12) -> dict[str, Any]:
         if graph == "unified":
+            if mode == "panorama":
+                return self.unified.panorama_subgraph()
             return self.unified.subgraph(target_id or query or "statute:民法典:686")
+        if mode == "panorama":
+            return self.hierar.panorama_subgraph(max_laws=max(12, min(26, limit)))
         if mode == "repro_case" and target_id:
             return self.hierar.repro_case_subgraph(target_id)
         if mode == "node" and target_id:
-            return self.hierar.node_subgraph(target_id, max_neighbors=max(12, limit * 2))
+            return self.hierar.node_subgraph(target_id, max_neighbors=max(14, limit * 2))
         if mode == "search" and query:
             return self.hierar.search_subgraph(query)
         if target_id:
             return self.hierar.cluster_subgraph(target_id, max_cases=limit)
-        ov = self.hierar.overview()
-        first_cid = (ov.get("clusters") or [{}])[0].get("id")
-        return self.hierar.cluster_subgraph(first_cid, max_cases=limit) if first_cid else {"nodes": [], "edges": [], "title": "空图"}
+        return self.hierar.panorama_subgraph()
+
+    def expand(self, *, graph: str = "hierar", node_id: str, existing_ids: list[str], limit: int = 10) -> dict[str, Any]:
+        if graph == "unified":
+            return self.unified.expand_node(node_id, existing_ids, limit=limit)
+        return self.hierar.expand_node(node_id, existing_ids, limit=limit)
+
+    def shortest_path(self, *, graph: str = "hierar", source_id: str, target_id: str) -> dict[str, Any]:
+        if graph == "unified":
+            # Lightweight 1-2 hop path check via subgraphs
+            s1 = self.unified.subgraph(source_id)
+            if any(n["id"] == target_id for n in (s1.get("nodes") or [])):
+                edge = next((e for e in (s1.get("edges") or []) if {e["source"], e["target"]} == {source_id, target_id}), None)
+                s1["path_node_ids"] = [source_id, target_id]
+                s1["path_edge_keys"] = [f"{edge['source']}->{edge['target']}:{edge['relation']}"] if edge else []
+                return {"found": True, "hop_count": 1, "path_node_ids": [source_id, target_id], "path_edge_keys": s1["path_edge_keys"], "subgraph": s1}
+            return {"found": False, "error": "统一单图谱暂支持直接关联路径追踪"}
+        return self.hierar.shortest_path(source_id, target_id)
+
+    def trace_query(self, *, graph: str = "hierar", query: str, limit: int = 16) -> dict[str, Any]:
+        if graph == "unified":
+            return self.unified.trace_query(query)
+        return self.hierar.trace_query(query, limit=limit)

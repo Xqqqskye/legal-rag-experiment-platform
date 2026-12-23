@@ -3415,6 +3415,19 @@ async def temporal_slice_search(payload: TemporalSliceSearchRequest) -> dict[str
     return {"anchor": anchor, **result}
 
 
+class GraphExpandRequest(BaseModel):
+    graph: str = "hierar"
+    node_id: str
+    existing_ids: list[str] = Field(default_factory=list)
+    limit: int = Field(default=10, ge=3, le=20)
+
+
+class GraphTraceRequest(BaseModel):
+    graph: str = "hierar"
+    query: str
+    limit: int = Field(default=16, ge=6, le=30)
+
+
 @app.get("/api/graph/overview")
 async def graph_overview(graph: str = "hierar") -> dict[str, Any]:
     return await asyncio.to_thread(graph_explorer.overview, graph)
@@ -3423,12 +3436,12 @@ async def graph_overview(graph: str = "hierar") -> dict[str, Any]:
 @app.get("/api/graph/subgraph")
 async def graph_subgraph(
     graph: str = "hierar",
-    mode: str = "cluster",
+    mode: str = "panorama",
     id: str = "",
     q: str = "",
-    limit: int = 10,
+    limit: int = 16,
 ) -> dict[str, Any]:
-    safe_limit = max(4, min(24, int(limit)))
+    safe_limit = max(4, min(42, int(limit)))
     return await asyncio.to_thread(
         graph_explorer.subgraph,
         graph=graph,
@@ -3436,6 +3449,41 @@ async def graph_subgraph(
         target_id=id,
         query=q,
         limit=safe_limit,
+    )
+
+
+@app.post("/api/graph/expand")
+async def graph_expand(payload: GraphExpandRequest) -> dict[str, Any]:
+    return await asyncio.to_thread(
+        graph_explorer.expand,
+        graph=payload.graph,
+        node_id=payload.node_id,
+        existing_ids=payload.existing_ids,
+        limit=payload.limit,
+    )
+
+
+@app.get("/api/graph/path")
+async def graph_shortest_path(
+    graph: str = "hierar",
+    source: str = "",
+    target: str = "",
+) -> dict[str, Any]:
+    return await asyncio.to_thread(
+        graph_explorer.shortest_path,
+        graph=graph,
+        source_id=source,
+        target_id=target,
+    )
+
+
+@app.post("/api/graph/trace-query")
+async def graph_trace_query(payload: GraphTraceRequest) -> dict[str, Any]:
+    return await asyncio.to_thread(
+        graph_explorer.trace_query,
+        graph=payload.graph,
+        query=payload.query,
+        limit=payload.limit,
     )
 
 

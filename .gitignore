@@ -46,3 +46,6 @@ wandb/
 runs/
 *.zip
 *.7z
+*.pkl
+*.faiss
+.DS_Store

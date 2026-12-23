@@ -1,0 +1,56 @@
+{
+  "name": "FiscalQA-CN",
+  "version": "1.0.0",
+  "papers": [
+    "FiscalQA Pro: Temporal Misgrounding in Legal RAG (ICML AI4Law 2026, arXiv:2608.09393)",
+    "Asking For An Old Friend (ICAIL 2026)"
+  ],
+  "corpus": {
+    "total_versions": 72,
+    "active_versions": 38,
+    "historical_versions": 34,
+    "transitional_rules": 11,
+    "legacy_families": 38,
+    "law_codes": [
+      "个人所得税法",
+      "侵权责任法",
+      "全国人民代表大会常务委员会关于实施渐进式延迟法定退休年龄的决定",
+      "全国法院民商事审判工作会议纪要（九民纪要）",
+      "公司法",
+      "刑法",
+      "劳动合同法",
+      "合同法",
+      "国务院关于实施《中华人民共和国公司法》注册资本登记管理制度的规定",
+      "国务院关于工人退休、退职的暂行办法",
+      "婚姻法",
+      "担保法",
+      "最高人民法院关于《中华人民共和国公司法》第八十八条第一款不溯及适用的批复",
+      "最高人民法院关于审理劳动争议案件适用法律问题的解释（二）",
+      "最高人民法院关于审理民间借贷案件适用法律若干问题的规定",
+      "最高人民法院关于适用《中华人民共和国公司法》时间效力的若干规定",
+      "最高人民法院关于适用《中华人民共和国民法典》时间效力的若干规定",
+      "民法典",
+      "民法总则",
+      "民法通则",
+      "治安管理处罚法",
+      "消费者权益保护法",
+      "物权法",
+      "继承法",
+      "著作权法",
+      "行政处罚法",
+      "财政部税务总局关于2018年第四季度个人所得税减除费用和税率适用问题的通知"
+    ],
+    "earliest_valid_from": "1978-06-02",
+    "latest_valid_from": "2026-01-01",
+    "interval_overlaps": 0
+  },
+  "benchmark": {
+    "total_questions": 32,
+    "by_split": {
+      "pre_amendment_single": 12,
+      "post_amendment_current": 6,
+      "cross_period_transition": 8,
+      "multi_provision_temporal": 6
+    }
+  }
+}

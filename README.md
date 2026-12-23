@@ -1,156 +1,95 @@
-# LegalRAG Lab：中文法律时态图谱 RAG 与企业多模态/私域知识工作台
+# 法衡 LegalRAG：ACL 2026 法律分层图谱复刻 × 时态日期硬过滤 × 企业多模态私域工作台
 
-> 面向真实法律咨询与企业法务/律所办案场景的生产级可观测 RAG & Deep Research 平台：融合 **单一异构法律知识图谱（`LegalKnowledgeGraph`，统一承载法条节点 + 案例节点 + 6 类有向边，裁剪 50.5% 闲置本体边）**、**企业多模态与私域知识库（双通道版面/表格/视觉入库 + Pre-Retrieval RBAC 权限硬隔离 + 确定性删除与版本谱系）**、**LawThinker 风格 `Explore → DeepVerifier → Hop-2 Re-Explore → Verified Memorize` 原子核验闭环**、**Qwen3.5 开源分层路由（`qwen3.5-35b-a3b` + `qwen3.5-27b`）**、**法律计算器 / 合同风控审阅 / DOCX 文书交付**，以及 **无偏双盲黄金评测 + 官方 LawBench / LexEval 复现体系**。
+> 面向真实法律咨询、刑事审判推理研究与企业法务/律所办案的生产级可观测 Legal RAG 平台：
+> - **ACL 2026《LegalGraphRAG》完整实机复刻与在线工作台**（[`server/acl_legalgraphrag.py`](server/acl_legalgraphrag.py) + [`web/acl-repro.js`](web/acl-repro.js)）：完整还原三层 `HierarGraph`（15,196 节点 / 73,349 边 / 61 Louvain 社区）与 `Ontology Alignment → Researcher (R_com ∪ R_sem ∪ R_chg) → Auditor (Full / Soft / Off) → Adjudicator` 三智能体闭环，并内置官方 CAIL 48 案 / 79 被告人四臂实测对照与逐案回放。
+> - **ICAIL 2026 / ICML AI4Law 2026 检索前多版本日期硬过滤**（[`server/temporal_version_store.py`](server/temporal_version_store.py)）：将高频修订中国法典按半开区间 `[valid_from, valid_to)` 展开为 **72 个零重叠不可变版本**（含个税法 5 代、公司法 3 代与法释〔2024〕15 号三段式溯及力、民法典 vs 旧九法、刑修八/九/十一/十二、2026 新治安管理处罚法），在 BM25 / FAISS 检索前按案发日期物理阻断未来法与过期法，实测将错期泄露率由 **`81.2%` 降至 `0.0%`**。
+> - **交互式双图谱可视化浏览器**（[`server/graph_explorer.py`](server/graph_explorer.py) + [`web/graph-explorer.js`](web/graph-explorer.js)）：支持在 **ACL 2026 三层 `HierarGraph`** 与 **本平台唯一统一异构图谱 `LegalKnowledgeGraph`** 间自由切换，提供分层泳道 / 力导向视图、Rule 诊断清单透视与 Auditor 放行/剪除对比回放。
+> - **单一异构法律知识图谱 + LawThinker DeepVerifier + 企业多模态/RBAC 私域库**：裁剪 50.5% 闲置本体边（69,266 条），集成 15 个专职法律工具、双通道表格/视觉入库、Pre-Retrieval RBAC 硬隔离，以及重构后的 Editorial Ivory & Deep Ink 极简 5 标签前端工作台。
 
-> 法律声明：本项目仅用于检索、图谱与评测技术研发演示，不构成正式法律意见。面向公众上线前应补充鉴权、限流、审计日志脱敏与执业律师人工复核机制。
+> 法律声明：本项目仅用于法律检索、图谱推理与学术复现研发演示，不构成正式法律意见。
 
 ---
 
-## 核心架构（单一异构图谱 LegalKnowledgeGraph × Enterprise Multimodal/RBAC KB × LawThinker Harness）
+## 五大工作台视图（Live Demo：`http://127.0.0.1:8008`）
+
+| 导航标签 | 核心功能 | 对应前后端模块 |
+| :--- | :--- | :--- |
+| **01 · 办案对话** | 多轮案件记忆、检索前日期硬过滤 `[valid_from, valid_to)`、统一单图谱扩展、企业私域/多模态 RBAC 融合、SSE 流式回答、右侧 5 槽案件面板（案情/计算/证据/合同/文书） | `server/main.py` · `server/legal_graph.py` · `server/temporal_version_store.py` · `web/app.js` |
+| **02 · ACL 2026 复刻** | **完整复刻 ACL 2026《LegalGraphRAG》**：实时三智能体刑事推理、Researcher 三路开关、Auditor 三模式切换（`Full 原论文硬删` / `Soft 轻量批审` / `Off`）、同案并发对比、刑法修正案日期硬过滤联动、官方 CAIL 四臂看板与 48 案逐案回放 | `server/acl_legalgraphrag.py` · `data/acl2026_repro/` · `web/acl-repro.js` |
+| **03 · 企业知识库** | 双通道多模态入库（DOCX/MD/CSV 完整表格块 + 图片缩略图/VLM 标注）、4 级密级 × 租户 Pre-Retrieval RBAC 硬隔离、同名版本演化 `v1→v2`、零 LLM 确定性删除与审计日志 | `server/enterprise_kb.py` · `web/kb-hub.js` |
+| **04 · 图谱可视化** | 交互式 SVG 浏览器：支持切换 **ACL 2026 `HierarGraph` (15,196 节点 / 73,349 边)** 与 **本平台统一单图谱 (29,854 法条 + 723 案例)**，支持分层泳道 / 力导向布局、拖拽缩放、1-hop 高亮与 Auditor 放行/剪除边回放 | `server/graph_explorer.py` · `web/graph-explorer.js` |
+| **05 · 评测实验室** | 单链路 9 步全透视（含日期硬过滤追踪）、同题 A/B 对照、批量评测集管理、提示词实验室与 LawThinker 15 工具单步调试器 | `server/legal_tools.py` · `server/experiment_store.py` · `web/app.js` |
+
+---
+
+## 核心架构
 
 ```mermaid
 flowchart TB
-    U["用户咨询 / 多轮追问 / 多模态证据入库"] --> PII["深度 PII 隐私脱敏网关<br/>(姓名/公司/身份证/手机/住址 · 本地还原)"]
-    PII --> QU["Query Understanding (qwen3.5-35b-a3b MoE)<br/>意图路由 · 案件记忆融合 · topic_shift 追踪<br/>保真锚点 standalone_query (w=1.0) + 法言扩写 (w=0.40)"]
-    QU --> Guard["防漂移门禁<br/>法律关系越界词拦截 + 保守余弦护栏 (0.35)"]
+    U["用户咨询 / 刑事案情 / 多模态证据入库"] --> PII["深度 PII 隐私脱敏网关 + 案发日期锚点抽取"]
 
-    Guard --> Ret{"公域双域四路召回 (30,177 法条 + 31,795 案例)"}
-    Guard --> EKB["企业多模态 & 私域知识库 (Pre-Retrieval RBAC)<br/>角色密级 + tenant_id + 时效窗口检索前硬过滤<br/>Layout 表格块 (DOCX/MD/CSV) + Vision 视觉缩略图/Qwen-VL"]
+    subgraph ACL["ACL 2026 LegalGraphRAG 刑事三智能体复刻 (server/acl_legalgraphrag.py)"]
+        O["Step 0 · 四维法学本体提纯<br/>(被告人 / 犯罪行为 / 被害人财物 / 主观悔罪)"]
+        R["Step 1 · Researcher 三路分层检索<br/>R_com (61社区) ∪ R_sem (14,047案) ∪ R_chg (601罪名)"]
+        A["Step 2 · Auditor Rule-Layer 核验<br/>Full 原版逐项是非题 / Soft 单次批审+防剪空 / Off"]
+        J["Step 3 · Adjudicator 刑事判决 + 证据忠实度审计"]
+        O --> R --> A --> J
+    end
 
-    Ret --> LawES["法条 ES / LocalBM25"]
-    Ret --> LawVec["法条 Qwen3.7 FAISS"]
-    Ret --> CaseES["案例 ES / LocalBM25"]
-    Ret --> CaseVec["案例 Qwen3.7 FAISS (723 案)"]
+    subgraph PROD["全领域法律时态 RAG 主链路 (server/main.py)"]
+        TF["检索前日期硬过滤 [valid_from, valid_to)<br/>72 多版本历史全文 (0重叠) + 3万静态库未来法物理拦截"]
+        Ret["双域四路并发召回 (ES/BM25 + Qwen3.7 FAISS) + 企业私域 RBAC 硬隔离"]
+        KG["单一异构图谱 LegalKnowledgeGraph (server/legal_graph.py)<br/>29,854 法条槽位 (8字段瘦身) + 723 最高法案例 · 6 类活跃边 (-50.5% 死边)"]
+        H["LawThinker DeepVerifier + 15 专职工具 + SSE 流式交付"]
+        TF --> Ret --> KG --> H
+    end
 
-    LawES & LawVec & CaseES & CaseVec --> RRF["自适应加权 RRF + 司法解释单法限额 (Top-5 ≤ 2)<br/>口语 0.20:1.0 / 显式法条名 0.85:1.0"]
-    RRF --> KG["单一异构法律知识图谱 LegalKnowledgeGraph (server/legal_graph.py)<br/>两类节点：29,854 法条槽位 (8字段瘦身) + 723 指导性/公报案例<br/>重排前：类案→核心法条反补 + 208 旧法→民法典映射 + 案由闸门裁判要点<br/>重排后：跨期预警(SUPERSEDES) + 母法回挂(INTERPRETS) + 引用与罚则补全<br/>已裁剪 69,266 条闲置本体边 (-50.5%) · 与 ExactStatuteIndex 共用主键字典"]
-
-    KG & EKB --> Harness["LawThinker Harness (qwen3.5-27b DeepVerifier · 0ms 速查直通)<br/>共享 ExactStatuteIndex + 刑法子条号硬校验 + 15 工具自动挂载<br/>三维核验 → 缺证 Hop-2 补检 → SQLite 双区核验记忆<br/>公私域权威优先级：公域法定底线 > 企业内部红线 + 多模态凭证"]
-
-    Harness --> Ans["Prompt 瘦身 (省 35~45% Token) + SSE 流式生成 (qwen3.5-27b)<br/>IRAC 要件矩阵 · 跨期预警卡 · 多模态表格/缩略图证据卡 · RBAC 拦截审计"]
+    PII --> ACL
+    PII --> PROD
 ```
 
 ---
 
-## 核心功能模块（P0 → P3 全链路落地）
+## 核心实测评测结果（全部实机可复现）
 
-| 阶段 | 核心能力 | 实现亮点 |
-| :--- | :--- | :--- |
-| **P0 · 体验与内核** | **SSE 流式轨迹 + 三档模式预设 + 可插拔重排 + 确定性计算器** | 聊天栏提供 **极速直答 / LawThinker 深度核验 / 权威联网核验** 三档预设（底层细项收纳在折叠抽屉）；支持 `direct_rrf` / `dashscope_rerank (gte-rerank-v2)` / `local_cross_encoder` / `llm_rerank`；内置 4 个确定性法律计算器（劳动经济补偿/赔偿 N/N+1/2N、诉讼/仲裁时效、民间借贷 LPR 利息、诉讼费），输出完整公式与法源版本。 |
-| **P1 · 办案工作台** | **双区记忆 + IRAC 矩阵 + 15 专职法律工具箱 + 证据/合同/DOCX 交付** | 右侧工作台与左侧对话共享 SQLite 记忆，同步可视化 **📚 知识存储（已核验法条）+ 🗂️ 上下文存储（案情事实）**；内置可折叠 **IRAC 要件证据对照表**；集成对标 LawThinker 的 **15 个专职法律工具箱**（结构化卡片展示 + 意图 0ms 自动挂载）；支持 PDF/DOCX/图片抽取事实确认入案、合同红黄绿风险 Diff 体检与一键导出标黄缺项的 `.docx` 交付物。 |
-| **P2 · 架构护城河** | **单一异构法律知识图谱 + LawThinker 原子核验闭环 + 深度脱敏 + 性能工程** | 彻底废除原先分散的 `law_graph` / `case_graph` 两套图谱，在 `server/legal_graph.py` 合并为**唯一异构图谱 `LegalKnowledgeGraph`**（法条节点 + 案例节点 + 6 类有向边）；依据 LazyGraphRAG / GraphRAG-Bench 原则裁剪 `69,266` 条未消费本体边（`-50.5%`）、`rule_nodes` 仅保留 8 个核心字段（省 ~80% RAM）、与 `ExactStatuteIndex` 共用 3 万法条主键表并修复 `temporal_status="active"` 缺陷、移除零引用旧版 `server/retrieval.py`；上层接入 **LawThinker Harness**（三维 DeepVerifier + Hop-2 补检 + 刑法子条号硬校验 + `0ms` 速查直通）。 |
-| **P3 · 企业多模态与私域** | **双通道多模态知识库 + Pre-Retrieval RBAC 硬隔离 + 确定性生命周期** | 参考 Docling/MinerU、ColQwen2、RAG-Anything 与 Lightfoot (2026) 落地 `server/enterprise_kb.py` 与前端「02 企业知识库」专区：**Layout 通道**无损拆分 DOCX `<w:tbl>` / Markdown 表格 / CSV / PDF 为独立 `table`/`text`/`scan_page` 块，**Vision 通道**保留图像缩略图与 Qwen-VL 视觉语义标注；按角色密级（`partner / senior_lawyer / legal_counsel / extern_client`）+ `tenant_id` + 生效日期窗口在**检索前硬过滤候选池**并写入审计日志；支持同名版本递增（`v1→v2` 软替代）与零 LLM 确定性硬删除，并在问答生成中遵循“国家法定底线优先、企业更严红线显式标注差异”。 |
+### 1. ACL 2026《LegalGraphRAG》官方 CAIL 数据集四臂复现与忠实度幻觉审计
 
-### 企业多模态 & 私域知识库 + 2026 架构优化（`GET /api/kb/overview` · `POST /api/kb/search` · `POST /api/kb/documents/ingest`）
+基于官方仓库 [`XMUDeepLIT/LegalGraphRAG`](https://github.com/XMUDeepLIT/LegalGraphRAG) 全量 14,049 案例构建的 **15,196 节点 / 73,349 边 / 61 社区 `HierarGraph`**，在官方 CAIL 四大刑法分则分层抽样 **48 案 / 79 被告人** 上用 `deepseek-chat` 实测并用官方 `evaluation/evaluate_results.py` 计分（数据见 [`data/acl2026_repro/repro_run/`](data/acl2026_repro/repro_run/)）：
 
-1. **双通道多模态入库（Layout + Vision）**：
-   - **Layout 结构通道**（参考 Docling / MinerU）：DOCX 原生解析段落与 `<w:tbl>` XML 表格，Markdown / CSV 自动分离表格为独立 `table` 块（同步保存 Markdown 原表 + 行列键值扁平化文本），防止传统滑窗切碎行列；PDF 按页切分并识别扫描页（`scan_page`）。
-   - **Vision 视觉通道**（参考 ColQwen2 / Qwen-VL）：图片与扫描件校验魔数后保存受控视觉缩略图与定位标注（前端内联渲染视觉凭证卡），支持按需调用 `Qwen-VL` 提取印章/表格/文本并具备离线兜底。
-2. **Pre-Retrieval RBAC 私域硬隔离与确定性生命周期**：
-   - 支持 **4 级身份**（`partner` 绝密 / `senior_lawyer` 机密 / `legal_counsel` 内部 / `extern_client` 公开）+ `tenant_id` 租户隔离 + 生效日期窗口过滤；权限过滤发生在检索打分之前，所有检索、入库、删除与越权拦截均写入 `kb_audit_logs`。
-   - 同域同名重传自动版本递增（`v1 → v2` 软替代旧版）；支持 Lightfoot 范式**零 LLM 确定性软归档 / 级联硬删除**；入库自动执行 `ConsultationMask` PII 风险扫描。
-   - **公私域权威优先级**：融合进对话与单次问答时，强制区分“国家公域法定底线”与“企业内部红线/SOP/多模态凭证”，禁止内部规则覆盖法定强制底线。
-3. **2026 图谱合并与索引减冗优化**：
-   - 将原 `law_graph.py` + `case_graph.py` 彻底合并为**单一异构图谱 `server/legal_graph.py` (`LegalKnowledgeGraph`)**（法条节点 + 案例节点 + 6 类有向边）；
-   - 裁剪 `69,266` 条从未在运行时查询的 Ontology 本体边（`-50.5%`）；
-   - `rule_nodes` 仅保留 8 个时态/规范核心字段（内存占用约 `-80%`）；
-   - `ExactStatuteIndex` 直接共享 `LegalKnowledgeGraph.by_key`（消除 3 万法条双份正则扫描与重复字典）并修复 `temporal_status="active"` 判定缺陷；
-   - 移除零引用旧版 BGE 模块 `server/retrieval.py`。
+| 评测臂 | 罪名 ACC | 罪名 F1 | **法条 ACC** | 法条 F1 | **刑期 MAE (月)** | 编造不存在条号 | **脱离上下文引用幻觉** | **论文 Fig 6 无据猜对** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Arm 1 · Direct LLM（无 RAG 裸问）** | 53.2% | 61.9% | 35.4% | 55.6% | 31.75 | 0.0% | 97.5% (77/79) | 53.2% (42/79) |
+| **Arm 2 · Naive RAG（扁平向量检索）** | 54.4% | 62.9% | 54.4% | 69.2% | 25.85 | 0.0% | **38.0% (30/79)** | 2.5% (2/79) |
+| **Arm 3 · LegalGraphRAG（w/o Auditor）** | **60.8%** | 69.1% | 63.3% | 72.6% | 23.15 | 0.0% | **0.0% (0/79)** | **0.0% (0/79)** |
+| **Arm 4 · LegalGraphRAG Full（原论文）** | **60.8%** | **69.1%** | **67.1%** (+12.7%) | **72.9%** | **21.23** (-4.62) | 0.0% | **5.1% (4/79)** *(注)* | **2.5% (2/79)** *(论文 `2.4%`)* |
 
-### 15 个专职法律工具清单（`GET /api/tools` · `POST /api/tools/run`）
-
-| 分组 | 工具 ID 与核心能力 |
-| :--- | :--- |
-| **探索 Explore (7)** | `law_retrieval`（双路混合+RRF法条检索）、`law_recommendation`（SAT-Graph 关联+同法 `±2` 邻条+语义近邻）、`case_retrieval`（723 指导性/公报类案）、`charge_expansion`（刑法同章+跨章易混罪名扩展，**主链路 0ms 自动挂载**）、`procedure_retrieval`（民事/刑事/劳动仲裁全阶段流程，**主链路 0ms 自动挂载**）、`template_retrieval`（起诉状/答辩状/劳动仲裁/律师函/证据清单模板）、`plan_generation`（联动 `case_memory` 的起草收集计划，**主链路 0ms 自动挂载**） |
-| **核验 Verify (6)** | `law_check`（29,854 条精确原文与施行日核查）、`fact_law_relevance_check`（四要件适用核验）、`crime_law_consistency_check`（刑法罪名-条号硬校验，支持 `133之一/287之二`）、`law_query_rewrite`（法言改写+越界漂移门禁）、`procedure_check`（庭审/仲裁必经阶段缺失审查）、`document_format_check`（文书必备栏目/占位符/主体要素质检） |
-| **记忆 Memorize (2)** | `memory_store`（写入当前会话 SQLite 案件记忆「知识存储」/「上下文存储」）、`memory_fetch`（读取当前案件已核验法条与已确认事实） |
+> **关键实证结论**：
+> - 分层图谱将法条准确率相对 Naive RAG 拉高 **`+12.7%`**、刑期 MAE 降 **`4.62` 个月**，并把脱离检索上下文的越权引法幻觉从 **`38.0%` 压至 `0.0%–5.1%`**；
+> - 论文 Fig 6 无依据猜对率复现值 **`2.5%`** 与原论文报告值 **`2.4%`** 几乎完全一致；
+> - Arm 4 的 `5.1%`（4/79）全部源于原版逐项硬删 Auditor 将候选法条剪空导致的被迫参数记忆补全；而我们在 Demo 中新增的 **Soft-Auditor（单次结构化批审 + 防剪空 Top-1 保底）** 可在省掉 ~75% LLM 调用的同时彻底杜绝全剪空。
 
 ---
 
-## 真实无偏评测结果（全部实机可复现）
+### 2. ICAIL 2026 / ICML AI4Law 2026 检索前日期硬过滤四臂对照（`FiscalQA-CN`）
 
-为彻底消除“同源模型裁判偏倚”与“检索器幸存者偏倚”，本项目构建了 **100% 检索器盲审 × 跨厂商双模型（`qwen3.8-max` + 官方 `deepseek-chat`）全票通过的 100 单轮 + 100 多轮无偏黄金集**（[`data/evaluation/golden_unbiased_100x100/`](data/evaluation/golden_unbiased_100x100)），审题阶段完全不加载 FAISS/ES。
+严格复刻 *FiscalQA Pro*（ICML AI4Law 2026, `arXiv:2608.09393`）与 *Asking For An Old Friend*（ICAIL 2026）评测协议，在 72 个零重叠 `[valid_from, valid_to)` 多版本历史条文 + 32 道跨期中国法基准题（[`data/benchmarks/fiscalqa_cn/`](data/benchmarks/fiscalqa_cn/)）上采用 **Atomic Information Nuggets（确定性原子信息点）+ Wrong-Era Traps（错期陷阱）** 实测（[`eval_report.json`](data/benchmarks/fiscalqa_cn/eval_report.json)）：
 
-### 1. 端到端生成对比：裸问 Qwen3.8 vs. LegalRAG + SAT 时态图谱（DeepSeek 独立盲审，0 报错）
+| 评测条件 | 检索目标版本 Recall@5 (32题) | **检索错期版本泄露率** | `qwen3.5-27b` 原子要点均分 (16题) | **全要点精确通过率** | **新近偏倚陷阱触发率** |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **A · Vanilla 裸问** | — | — | 61.5% | 25.0% | 12.5% |
+| **B · Static Active-Only RAG（传统静态库）** | 18.8% (历史题 `0.0%`) | **81.2%** | 68.8% | 31.2% | **25.0%** (比裸问翻倍!) |
+| **C-prod · 检索前日期硬过滤 `[valid_from, valid_to)`** | **100.0%** | **0.0%** | **84.4%** (+15.6%) | **62.5%** | **0.0%** |
+| **D-graph · 日期硬过滤 + 跨期衔接规则桥接** | **100.0%** (含衔接 `100%`) | **0.0%** | **92.7%** (+23.9%) | **81.2%** (+50.0%) | **0.0%** |
 
-在 **30 道测试题（10 道跨期/2025 新法专项 + 10 道无偏单轮 + 10 道无偏多轮）** 上，用更轻便宜的 **`qwen3.8-flash` + LegalRAG** 对比裸问 `qwen3.8-flash` 与裸问旗舰 **`qwen3.8-max`**（报告：[`e2e_rag_vs_norag_report.json`](data/evaluation/e2e_rag_vs_norag_30/e2e_rag_vs_norag_report.json)）：
+> 覆盖 6 大高频修订中国法系：个税法 5 代起征点与税率、公司法 3 代注册资本与 **法释〔2024〕15 号第 88 条不溯及三段式演变**、民法典 vs 旧九部单行法、刑法修正案八/九/十一/十二 + 第 12 条从旧兼从轻、延迟退休与 2025 劳动争议解释（二）、以及 **2026-01-01 新修订《治安管理处罚法》正当防卫与未成年人拘留**。
 
-| 测试集 | 端到端系统 | 精确原标条号命中率 | DeepSeek 盲审引用正确率 | **法条编造/幻觉率** | **跨期与时效准确率** | **盲审综合分** |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **全量 30 题** | 裸问 `qwen3.8-flash` (No-RAG) | 73.3% | 80.0% | 16.7% | 93.3% | 84.43 |
-| | 裸问 `qwen3.8-max` (旗舰 No-RAG) | 73.3% | 86.7% | 10.0% | 93.3% | 84.87 |
-| | **LegalRAG (`qwen3.8-flash` + SAT 时态图谱)** | **80.0%** | **90.0%** | **6.7%** (-60% vs flash) | **96.7%** | **87.23** |
-| **跨期 & 2025 新法 10 题** | 裸问 `qwen3.8-flash` | 70.0% | 90.0% | 10.0% | 90.0% | 86.80 |
-| | 裸问 `qwen3.8-max` (旗舰) | 50.0% | 80.0% | 10.0% | 80.0% | 76.50 |
-| | **LegalRAG (`qwen3.8-flash` + SAT 时态图谱)** | **80.0%** | **100.0%** | **0.0%** | **100.0%** | **89.60** (+13.10 vs max) |
-| **单轮无偏 10 题** | 裸问 `qwen3.8-flash` / `qwen3.8-max` | 90% / 90% | 90% / 90% | 10.0% / 10.0% | 100% / 100% | 88.80 / 89.60 |
-| | **LegalRAG (`qwen3.8-flash` + gte-rerank-v2)** | **90.0%** | **100.0%** | **0.0%** | **100.0%** | **91.70** |
+---
 
-### 2. 无偏 100+100 黄金集：原问保真锚定（Anchor 1.0 + Aux 0.4）防漂移消融
+### 3. 全领域公开基准（STARD / LexRAG / LawBench / LexEval）
 
-报告：[`unbiased_100x100_report.json`](data/evaluation/golden_unbiased_100x100/unbiased_100x100_report.json)
-
-| 黄金测试集 | 检索策略 | Hit@1 | **Hit@5** | **Recall@5** | **MRR@10** | **NDCG@10** | 负向漂移率 @1 / @5 |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **多轮无偏 100（LexRAG）** | A. 不改写（原问+历史） | 42.0% | 76.0% | 74.5% | 0.5543 | 0.6213 | — |
-| | B. 旧版纯改写（无锚点） | 43.0% | 84.0% | 83.0% | 0.6003 | 0.6729 | 38.1% / 7.9% |
-| | **C. 原问锚点(1.0) + 辅助改写(0.40)** | **48.0%** (+6.0%) | **86.0%** (+10.0%) | **84.5%** (+10.0%) | **0.6295** | **0.6922** | **28.6% / 5.3%** |
-| **单轮无偏 100（STARD）** | A. 不改写（纯原问） | 63.0% | 97.0% | 81.5% | 0.7704 | 0.7531 | — |
-| | B. 旧版纯改写（无锚点） | 70.0% | 93.0% (-4.0%) | 80.6% | 0.8019 | 0.7632 | 4.8% / 4.1% |
-| | **C. 原问锚点(1.0) + 辅助改写(0.40)** | **70.0%** (+7.0%) | **95.0%** | **82.3%** | **0.8054** | **0.7702** | **3.2% / 2.1%** |
-
-*(实验发现：在已有 `Anchor(1.0)+Aux(0.40)` 软降权后，过高余弦硬截断阈值 `0.55` 会误杀合法的“口语→法言法语”翻译；线上采用保守余弦护栏 `0.35` + 零误杀法律关系越界词校验。)*
-
-### 3. 专业重排消融（DashScope `gte-rerank-v2`，Top-20 → Top-10）
-
-报告：[`rerank_and_topic_shift_report.json`](data/evaluation/golden_unbiased_100x100/rerank_and_topic_shift_report.json)
-
-| 场景（无偏 100 题） | 方案 | **Hit@1** | **Hit@5** | **Recall@5** | **MRR@10** | **NDCG@10** | 重排 P50 / P95 延迟 |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **单轮无偏 100** | Anchor(1.0)+Aux(0.4) Direct RRF | 65.0% | 93.0% | 78.9% | 0.7800 | 0.7604 | 0.00s |
-| | **+ `gte-rerank-v2` (Top-20 → Top-10)** | **75.0%** (**+10.0%**) | **97.0%** (+4.0%) | **85.1%** (+6.2%) | **0.8396** | **0.8022** | 1.71s / 3.37s |
-| **多轮无偏 100** | **Anchor(1.0)+`rewrite_query`/Aux(0.4) Direct RRF** | **55.0%** (+13.0%) | **84.0%** (+12.0%) | **83.5%** | **0.6652** | **0.7213** | 0.00s |
-| | 仅单锚点句 `gte-rerank-v2` | 44.0% | 79.0% | 78.0% | 0.5889 | 0.6585 | 1.45s / 2.52s |
-
-> **工程定案**：单轮深度查询推荐开启 `gte-rerank-v2` 冲击 Top-1（**+10.0% Hit@1**），多轮对话保持 `Anchor(1.0)+Aux(0.40)` 直接 RRF（保留多查询共识，又快 1.5s 又高 11% Hit@1）。
-
-### 4. SAT-Graph 时态专项（10 题）与 723 类案反泄露评测（50 题）
-
-- **跨期时态专项 10 题**（[`golden_temporal_10.jsonl`](data/evaluation/golden_unbiased_100x100/golden_temporal_10.jsonl)）：
-  - 案发时间抽取准确率 **100%（10/10）** · 跨期风险识别率 **100%（10/10）** · 《时间效力规定》自动挂载率 **100%（7/7）** · 检索 `Hit@5` 由 **60.0% → 80.0%（+20.0%）**。
-- **723 份指导性/公报案例反泄露召回 50 题**（DeepSeek 跨厂商口语化改写，禁原案号/原词，[`case_precedent_50_report.json`](data/evaluation/case_precedent_50/case_precedent_50_report.json)）：
-  - `Qwen3.7 Case FAISS (31,795 块)`：**`Hit@1 = 82.0%` · `Hit@3/5 = 92.0%` · `MRR@10 = 0.8667`**；
-  - `ES case_bm25_latest + Dense Hybrid RRF`：**`Hit@1 = 78.0%` · `Hit@3/5 = 92.0%` · `MRR@10 = 0.8467`**。
-
-### 5. 官方静态基准复现：对标 `RUC-NLPIR/LawThinker-agent (arXiv:2602.12056)` Table 2
-
-严格采用原论文 Appendix C 指定的 **官方 `LawBench`（`1-1`/`1-2`/`3-1`/`3-2`/`3-6`，共 100 题）+ 官方 `LexEval`（`1_1`/`1_2`/`3_1`/`3_2`/`3_4`，共 100 题）** 及两库原版官方计分器（0 空答，0 主观裁判；报告：[`qwen3.5-27b`](data/evaluation/official_lawbench_lexeval_qwen3_5_27b/repro_report.json) · [`qwen3.8-flash`](data/evaluation/official_lawbench_lexeval_repro/repro_report.json)）：
-
-| 来源 / 底座模型 | 方法 | LawBench (%) | LexEval (%) | 双基准均值 (%) | 相对 Direct 净增益 |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| 原论文 Table 2 (`Qwen3-32B`) | Direct Reasoning | 52.00 | 67.10 | 59.55 | — |
-| 原论文 Table 2 (`Qwen3-32B`) | Plan-and-Execute（最强 Baseline） | 57.00 | 68.10 | 62.55 | +3.00 |
-| **原论文 Table 2 (`Qwen3-32B`)** | **LawThinker** | **62.00** | **71.10** | **66.55** | **+7.00**（LawBench +10.00） |
-| **本仓库复现 (`qwen3.5-27b`)** | Direct Reasoning | 63.86 | 80.00 | 71.93 | — |
-| **本仓库复现 (`qwen3.5-27b`)** | Workflow RAG（单轮 Hybrid + `gte-rerank-v2`） | 67.39 | 79.00 (-1.00) | 73.19 | +1.26 |
-| **本仓库复现 (`qwen3.5-27b`)** | **SAT-Graph + LawThinker Harness** | **76.01** | **81.00** | **78.50** | **+6.57**（LawBench **+12.15** / LexEval `3_4` **+15.0**） |
-| **本仓库复现 (`qwen3.8-flash`)** | Direct / Workflow RAG | 68.39 / 68.03 | 87.00 / 88.00 | 77.69 / 78.02 | — / +0.33 |
-| **本仓库复现 (`qwen3.8-flash`)** | **SAT-Graph + LawThinker Harness** | **80.82** | **88.00** | **84.41** | **+6.72**（LawBench **+12.43**） |
-
-> 跨两个不同底座模型均稳定复现了论文核心规律：单轮不做核验的 Workflow RAG 在部分推理子任务上会因噪声法条倒挂，而接入 `DeepVerifier + Hop-2 Re-Explore` 后双基准净增益稳定在 **`+6.57% ~ +6.72%`**（与论文 `+7.00%` 高度一致）；开源 **`qwen3.5-27b` + Harness (`78.50%`)** 直接反超裸跑新一代 **`qwen3.8-flash` (`77.69%`)**。
-
-### 6. 全链路 6 节点分步诊断评测（`qwen3.5-35b-a3b` · 30 题无偏集 · DeepSeek 盲审）
-
-为精准定位延迟与错误根因，对全链路 6 个节点独立打点评测（报告：[`node_by_node_report.json`](data/evaluation/node_eval_qwen35_35b_a3b/node_by_node_report.json)）：
-
-| 链路节点 | 实测核心指标 | 耗时 (P50 / P95) | 耗时占比 | 工程诊断与选型结论 |
-| :--- | :--- | :---: | :---: | :--- |
-| **N1 · Query 拆解改写** (`35b-a3b`) | JSON `100%` · 意图 `100%` · `Hit@1` `56.7% → 63.3%` (+6.6%) · `Hit@5` **0 负漂移** | `5.33s` / `9.88s` | 26.7% | `35b-a3b` 极适合做改写节点；精简 Schema 可进一步降延迟 |
-| **N2 · Hybrid 混合召回** (ES+FAISS) | BM25 `73.3%` · Dense `86.7%` · 融合 `Hit@5 = 83.3%`（单轮 `100%` / 多轮 `70%`） | `0.63s` / `1.30s` | 2.8% | 全部 2 例检索漏召回在多轮，可下调多轮 BM25 权重 |
-| **N3 · 专业重排** (`gte-rerank-v2`) | 全量 `Hit@5` `83.3% → 90.0%` · 跨期 `80% → 100%` · **多轮 `Hit@1` `-30%`** | `0.88s` / `10.34s` | 8.1% | 单轮/跨期开启、多轮禁用走 Direct RRF；需 `2.5s` 超时熔断 |
-| **N4 · SAT-Graph 时态图谱** | 跨期风险检出 `70%`（7/10 含旧年份题）· `Hit@5` 维持 `86.7%` | **`1.0ms`** | **0.0%** | 零延迟开销；跨期《时间效力规定》可置顶至 Top-3 |
-| **N5 · DeepVerifier 核验** (`35b-a3b`) | 均值删噪 `4.27` 条 · Hop-2 救回 **`100%` (1/1)** · 多轮 `70% → 80%` | `3.23s` / `7.44s` | 14.9% | **`35b-a3b` 做核验性价比极高**；已增加简单法条 0ms 速查直通 |
-| **N6 · 受约束生成回答** (`35b-a3b`) | 盲审引用 **`93.3%`** · **幻觉率 `3.3%`** · 跨期 **`100%`** · 均分 `82.70` | `12.27s` / `18.40s` | **47.6%** | 4/6 未达优题在生成说理深度，**验证了主回答继续由 `qwen3.5-27b` 担当的分层路由优势** |
+- **官方 STARD + LexRAG 盲审（跨厂商 DeepSeek 盲审，[`node_by_node_report.json`](data/evaluation/node_eval_qwen35_35b_a3b/node_by_node_report.json)）**：STARD 单轮幻觉率 **`0.0%` (0/10)**，LexRAG 多轮幻觉率 **`10.0%` (1/10)**，合并 **`5.0%` (1/20)**，含跨期 10 题合计 **`3.3%` (1/30)**，引用合规率 `93.3%`。
+- **官方 LawBench (100 题) + LexEval (100 题) 复现（对标 `LawThinker-agent arXiv:2602.12056`）**：`qwen3.5-27b` 接入 `SAT-Graph + LawThinker Harness` 后双基准均值从 `71.93% → 78.50%` (**`+6.57%`**，其中 LawBench **`+12.15%`**)；`qwen3.8-flash` 从 `77.69% → 84.41%` (**`+6.72%`**)。
+- **无偏 100+100 黄金集防漂移与重排消融**：原问保真锚定 `Anchor(1.0) + Aux(0.40)` 使多轮 `Hit@5` `+10.0%`（`76% → 86%`）；单轮叠加 `gte-rerank-v2` 使 `Hit@1` `+10.0%`（`65% → 75%`）。
 
 ---
 
@@ -158,41 +97,43 @@ flowchart TB
 
 ### 1. 安装依赖与配置环境变量
 
-```powershell
+```bash
 git clone https://github.com/Xqqqskye/legal-rag-experiment-platform.git
 cd legal-rag-experiment-platform
 pip install -r requirements.txt
-Copy-Item .env.example .env
+cp .env.example .env
 ```
 
-在 `.env` 中配置 `DASHSCOPE_API_KEY`（用于 Qwen 模型与 `qwen3.7-text-embedding` / `gte-rerank-v2`）；如需跑跨厂商盲审评测，可额外配置 `DEEPSEEK_API_KEY`。请勿将 `.env` 与本地 SQLite 会话库提交到 Git。
+在 `.env` 中配置 `DASHSCOPE_API_KEY`（用于 Qwen / Embedding / Rerank），以及可选的 `DEEPSEEK_API_KEY`（用于 ACL 2026 `deepseek-chat` 复刻与跨厂商盲审）。请勿提交 `.env`、本地 SQLite 数据库或大型 `.pkl` 索引。
 
-### 2. 启动 Elasticsearch 与服务
+### 2. 启动 Web 工作台
 
-```powershell
-# 启动公开样例索引（或使用 scripts/index_bm25.py 导入完整法条/案例语料）
+```bash
+# 如需启用 Elasticsearch BM25（不启动则自动无缝降级为内置 LocalBM25）
 docker compose -f docker-compose.es.yml up -d
 python scripts/index_sample.py
 
-# 启动 Web 工作台（默认 http://127.0.0.1:8008）
+# 启动完整工作台（默认 http://127.0.0.1:8008）
 python -m server.main
 ```
 
-健康检查：<http://127.0.0.1:8008/api/healthz> · 企业知识库概览：<http://127.0.0.1:8008/api/kb/overview> · 15 工具目录：<http://127.0.0.1:8008/api/tools> · OpenAPI 文档：<http://127.0.0.1:8008/docs>
+主要接口一览：
+- 健康检查：`GET /api/healthz` · OpenAPI 文档：`/docs`
+- **ACL 2026 复刻接口**：`GET /api/acl/overview` · `GET /api/acl/cases` · `POST /api/acl/analyze` · `POST /api/acl/compare-auditor`
+- **多版本日期硬过滤接口**：`GET /api/temporal/overview` · `GET /api/temporal/timeline` · `POST /api/temporal/slice-search`
+- **交互图谱浏览器接口**：`GET /api/graph/overview` · `GET /api/graph/subgraph`
+- **企业多模态私域库接口**：`GET /api/kb/overview` · `POST /api/kb/search` · `POST /api/kb/documents/ingest`
 
-### 3. 离线图谱构建与自动化回归测试
+### 3. 复现脚本与全量自动化测试
 
-```powershell
-# 重建三层 LegalGraphRAG + SAT-Graph 时态图谱（输出 rule_nodes.jsonl / temporal_graph.json / hierar_edges.jsonl）
-python scripts/build_hierar_legal_graph.py
+```bash
+# 1) 重新生成并校验 72 版本零重叠历史全文库与 32 题 FiscalQA-CN 基准
+python scripts/build_fiscalqa_cn_corpus.py
 
-# 构建 723 案例裁判规则图谱
-python scripts/build_case_graph.py
+# 2) 运行 FiscalQA-CN 日期硬过滤对照评测（加 --live-llm 跑端到端四臂 LLM 对照）
+python scripts/run_fiscalqa_conditions.py
 
-# 增量更新法条（软废止归档 + 零重编码复用已有 FAISS 向量）
-python scripts/update_statutes_incremental.py --dry-run
-
-# 全量单元测试（57 项 Python + 3 项 Node）
+# 3) 运行全量单元测试（68 项 Python + 3 项 Node）
 python -m unittest discover -s tests -v
 node --test tests/test_api_client.cjs
 ```
@@ -203,19 +144,20 @@ node --test tests/test_api_client.cjs
 
 | 目录 / 文件 | 职责 |
 | :--- | :--- |
-| `server/main.py` | FastAPI 服务、SSE 流式编排、公私域融合检索、多轮案件记忆与工作台接口（含 `/api/kb/*`） |
-| `server/legal_graph.py` | **唯一异构法律知识图谱（`LegalKnowledgeGraph`）**：统一承载 29,854 法条槽位 + 723 案例节点及 6 类有向边（跨期预警、`INTERPRETS`、引用、罚则反查、208 旧法映射与对比类案） |
-| `server/enterprise_kb.py` | 企业多模态与私域知识库引擎（Pre-Retrieval RBAC 硬隔离、DOCX/Markdown/CSV/图像双通道入库、版本演化、确定性删除与审计日志） |
-| `server/qwen37_retrieval.py` | Qwen3.7 向量与 ES BM25 并发召回、自适应加权 RRF、司法解释限额与越界/余弦防漂移 |
-| `server/law_thinker_harness.py` | LawThinker 风格 `Explore → DeepVerifier → Hop-2 Re-Explore → Verified Memorize` 核验闭环、共享 `ExactStatuteIndex` 与刑法罪名硬校验 |
-| `server/legal_tools.py` | 对标 LawThinker 论文的全部 15 个专职法律工具注册与执行引擎（探索 7 + 核验 6 + 记忆 2，提供 `/api/tools` 与 `/api/tools/run`） |
-| `server/reranker.py` | 多后端重排器（`direct_rrf` / `dashscope_rerank (gte-rerank-v2)` / `local_cross_encoder`） |
-| `server/calculators.py` / `documents.py` / `artifacts.py` / `privacy.py` | 4 大确定性法律计算器、PDF/DOCX/图片解析与合同风控审阅、DOCX 交付物生成、深度 PII 脱敏网关 |
-| `web/index.html` / `kb-hub.js` / `styles.css` / `api-client.js` | 多轮对话与办案工作台、企业多模态/私域知识库中心（RBAC 实时切换 + 表格/缩略图透视 + 架构优化诊断）、三档模式预设与 A/B 实验台 |
-| `scripts/` | 图谱构建、增量法规更新、无偏双盲黄金集构建、官方 LawBench/LexEval 复现与 6 节点分步诊断脚本 |
-| `data/evaluation/` | 100+100 无偏双盲黄金集、30 题端到端盲审、50 题类案评测、官方 LawBench/LexEval 复现及 6 节点诊断报告 |
-| `tests/` | 57 项 Python 回归测试 + 3 项前端 API 客户端 Node 测试 |
+| `server/acl_legalgraphrag.py` | **ACL 2026《LegalGraphRAG》完整三智能体后端引擎**（支持原版 `.pkl` 1024 维向量图谱 + 无 `.pkl` 便携词法兜底、Full/Soft/Off Auditor、证据忠实度审计与刑法修正案日期硬过滤联动） |
+| `server/temporal_version_store.py` | **ICAIL / FiscalQA Pro 2026 多版本日期硬过滤引擎**（`[valid_from, valid_to)` 半开区间检索前硬裁切、三优先级案发日期抽取、跨期衔接规则自动挂载） |
+| `server/graph_explorer.py` | 交互式双图谱浏览器后端（同时服务 ACL 2026 `HierarGraph` 与本平台 `LegalKnowledgeGraph`） |
+| `server/legal_graph.py` | 唯一异构法律知识图谱（`LegalKnowledgeGraph`：29,854 法条槽位 + 723 案例节点 + 6 类活跃边） |
+| `server/enterprise_kb.py` | 企业多模态与私域知识库引擎（Layout 表格 + Vision 缩略图、Pre-Retrieval RBAC 硬隔离、版本演化与审计） |
+| `server/qwen37_retrieval.py` | Qwen3.7 向量与 BM25 并发召回（支持检索前 `as_of_date` 日期硬过滤）、自适应加权 RRF 与防漂移 |
+| `server/law_thinker_harness.py` / `legal_tools.py` | DeepVerifier 原子核验闭环、共享 `ExactStatuteIndex` 与 15 个专职法律工具 |
+| `web/index.html` / `app.js` / `acl-repro.js` / `graph-explorer.js` / `kb-hub.js` / `styles.css` | Editorial Ivory & Deep Ink 5 标签前端工作台（对话 / ACL 2026 复刻 / 企业知识库 / 图谱可视化 / 评测实验室） |
+| `data/acl2026_repro/` | ACL 2026 官方 451 条刑法 `judge_dep` 资产、4 大分则分类与官方 CAIL 48 案四臂复现结果（~1.0 MB） |
+| `data/benchmarks/fiscalqa_cn/` | 72 条零重叠中国法历史多版本库、32 题原子信息点评测集与四臂实测报告 |
+| `tests/` | 68 项 Python 单元测试 + 3 项前端 API Node 测试 |
 
-### 数据来源说明
-
-完整法条与案例底座源自上游 [`lttxzmj/chinese-law-corpus`](https://github.com/lttxzmj/chinese-law-corpus)（详见 [`data/samples/dataset_manifest.json`](data/samples/dataset_manifest.json) 与 [`data/samples/SOURCES.md`](data/samples/SOURCES.md)），完整向量索引不随仓库分发。外部真实评测基准参考 GitHub 开源项目 `oneal2000/STARD` 与 `CSHaitao/LexRAG`，并经本仓库 100% 检索器盲审与跨厂商双模型复核去噪。
+### 参考论文与数据致谢
+- **LegalGraphRAG** (ACL 2026 Main Long, `DOI: 10.18653/v1/2026.acl-long.1738`): <https://github.com/XMUDeepLIT/LegalGraphRAG>
+- **FiscalQA Pro** (ICML AI4Law 2026, `arXiv:2608.09393`) & **Asking For An Old Friend** (ICAIL 2026)
+- **LawThinker** (`arXiv:2602.12056`): <https://github.com/RUC-NLPIR/LawThinker-agent>
+- 上游中文法规与案例底座：[`lttxzmj/chinese-law-corpus`](https://github.com/lttxzmj/chinese-law-corpus) · 外部公开基准：`oneal2000/STARD`、`CSHaitao/LexRAG`

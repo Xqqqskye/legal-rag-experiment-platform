@@ -31,6 +31,8 @@ from elasticsearch import Elasticsearch
 from elasticsearch import NotFoundError
 from elastic_transport import ConnectionError as ESConnectionError, ConnectionTimeout
 
+from server.temporal_version_store import is_in_force_on
+
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKSPACE_ROOT = ROOT.parents[1]
@@ -84,18 +86,44 @@ class Qwen37FaissIndex:
             )
         self.dim = self.index.d
 
-    def search(self, vector: np.ndarray, topk: int) -> list[dict[str, Any]]:
+    def search(
+        self,
+        vector: np.ndarray,
+        topk: int,
+        *,
+        as_of_date: str | None = None,
+        temporal_stats: dict[str, int] | None = None,
+    ) -> list[dict[str, Any]]:
         query = np.asarray(vector, dtype="float32").reshape(1, -1)
         if query.shape[1] != self.dim:
             raise ValueError(f"Qwen3.7 query dimension {query.shape[1]} != index dimension {self.dim}")
-        scores, ids = self.index.search(query, min(max(1, topk), self.index.ntotal))
+        want = max(1, int(topk))
+        apply_date_filter = bool(as_of_date and self.corpus == "law")
+        fetch_k = min(self.index.ntotal, max(want * 8, 96) if apply_date_filter else want)
+        scores, ids = self.index.search(query, fetch_k)
         hits: list[dict[str, Any]] = []
+        excluded_future = 0
+        excluded_expired = 0
         for score, row_id in zip(scores[0], ids[0]):
             if row_id < 0:
                 continue
-            source = dict(self.metadata[int(row_id)])
+            raw_meta = self.metadata[int(row_id)]
+            if apply_date_filter:
+                ok, status = is_in_force_on(raw_meta.get("effective_date"), raw_meta.get("expiry_date"), as_of_date)
+                if not ok:
+                    if status == "future":
+                        excluded_future += 1
+                    else:
+                        excluded_expired += 1
+                    continue
+            source = dict(raw_meta)
             source.setdefault("corpus", self.corpus)
             hits.append({"_id": source.get("chunk_id", str(row_id)), "_score": float(score), "_source": source})
+            if len(hits) >= want:
+                break
+        if temporal_stats is not None and apply_date_filter:
+            temporal_stats["dense_excluded_future"] = temporal_stats.get("dense_excluded_future", 0) + excluded_future
+            temporal_stats["dense_excluded_expired"] = temporal_stats.get("dense_excluded_expired", 0) + excluded_expired
         return hits
 
 
@@ -135,10 +163,20 @@ class LocalBM25Index:
                 self.term_postings.setdefault(token, {})[doc_id] = frequency
         self.average_length = sum(self.lengths) / max(1, len(self.lengths))
 
-    def search(self, query: str, topk: int) -> list[dict[str, Any]]:
+    def search(
+        self,
+        query: str,
+        topk: int,
+        *,
+        as_of_date: str | None = None,
+        temporal_stats: dict[str, int] | None = None,
+    ) -> list[dict[str, Any]]:
         query_tokens = set(self._tokenize(query))
         scores: dict[int, float] = {}
         total = len(self.documents)
+        apply_date_filter = bool(as_of_date and self.corpus == "law")
+        excluded_future_ids: set[int] = set()
+        excluded_expired_ids: set[int] = set()
         for token in query_tokens:
             postings = self.term_postings.get(token)
             if not postings:
@@ -146,10 +184,24 @@ class LocalBM25Index:
             document_frequency = len(postings)
             inverse_document_frequency = math.log(1.0 + (total - document_frequency + 0.5) / (document_frequency + 0.5))
             for doc_id, term_frequency in postings.items():
+                if apply_date_filter:
+                    if doc_id in excluded_future_ids or doc_id in excluded_expired_ids:
+                        continue
+                    doc = self.documents[doc_id]
+                    ok, status = is_in_force_on(doc.get("effective_date"), doc.get("expiry_date"), as_of_date)
+                    if not ok:
+                        if status == "future":
+                            excluded_future_ids.add(doc_id)
+                        else:
+                            excluded_expired_ids.add(doc_id)
+                        continue
                 length_norm = 1.2 * (1.0 - 0.75 + 0.75 * self.lengths[doc_id] / max(1.0, self.average_length))
                 scores[doc_id] = scores.get(doc_id, 0.0) + inverse_document_frequency * (
                     term_frequency * 2.2 / (term_frequency + length_norm)
                 )
+        if temporal_stats is not None and apply_date_filter:
+            temporal_stats["bm25_excluded_future"] = temporal_stats.get("bm25_excluded_future", 0) + len(excluded_future_ids)
+            temporal_stats["bm25_excluded_expired"] = temporal_stats.get("bm25_excluded_expired", 0) + len(excluded_expired_ids)
         hits: list[dict[str, Any]] = []
         for score, doc_id in heapq.nlargest(max(1, topk), ((score, doc_id) for doc_id, score in scores.items())):
             source = dict(self.documents[doc_id])
@@ -280,24 +332,58 @@ class Qwen37APIEmbedder:
 
 
 def retrieve(
-    es: Elasticsearch | None, model: Qwen37APIEmbedder, query: str, include_dense: bool = True
+    es: Elasticsearch | None,
+    model: Qwen37APIEmbedder,
+    query: str,
+    include_dense: bool = True,
+    *,
+    as_of_date: str | None = None,
+    temporal_stats: dict[str, int] | None = None,
 ) -> tuple[list[dict], list[dict]]:
     topk = int(os.getenv("BM25_TOPK", "10"))
     if es is not None:
         try:
-            bm25 = es.search(
+            fetch_size = topk * 5 if as_of_date else topk
+            raw_hits = es.search(
                 index=os.getenv("ES_BM25_INDEX", "law_bm25_latest"),
-                size=topk,
+                size=fetch_size,
                 query={"multi_match": {"query": query, "fields": ["title^1.5", "text"]}},
             )["hits"]["hits"]
+            if as_of_date:
+                bm25 = []
+                for h in raw_hits:
+                    src = h.get("_source") or {}
+                    ok, status = is_in_force_on(src.get("effective_date"), src.get("expiry_date"), as_of_date)
+                    if ok:
+                        bm25.append(h)
+                        if len(bm25) >= topk:
+                            break
+                    elif temporal_stats is not None:
+                        key = "bm25_excluded_future" if status == "future" else "bm25_excluded_expired"
+                        temporal_stats[key] = temporal_stats.get(key, 0) + 1
+            else:
+                bm25 = raw_hits
         except (NotFoundError, ESConnectionError, ConnectionTimeout):
-            bm25 = model.local_bm25.search(query, topk)
+            bm25 = (
+                model.local_bm25.search(query, topk, as_of_date=as_of_date, temporal_stats=temporal_stats)
+                if as_of_date
+                else model.local_bm25.search(query, topk)
+            )
     else:
-        bm25 = model.local_bm25.search(query, topk)
+        bm25 = (
+            model.local_bm25.search(query, topk, as_of_date=as_of_date, temporal_stats=temporal_stats)
+            if as_of_date
+            else model.local_bm25.search(query, topk)
+        )
     if not include_dense:
         return bm25, []
     vector = model.encode(query, normalize_embeddings=True)
-    dense = model.law_index.search(vector, int(os.getenv("QWEN37_LAW_TOPK", "10")))
+    law_topk = int(os.getenv("QWEN37_LAW_TOPK", "10"))
+    dense = (
+        model.law_index.search(vector, law_topk, as_of_date=as_of_date, temporal_stats=temporal_stats)
+        if as_of_date
+        else model.law_index.search(vector, law_topk)
+    )
     return bm25, dense
 
 
@@ -336,8 +422,14 @@ def retrieve_cases_hybrid(
 
 
 def retrieve_evidence(
-    es: Elasticsearch | None, model: Qwen37APIEmbedder, query: str,
-    *, include_dense: bool = True, include_bm25: bool = True, include_cases: bool = True,
+    es: Elasticsearch | None,
+    model: Qwen37APIEmbedder,
+    query: str,
+    *,
+    include_dense: bool = True,
+    include_bm25: bool = True,
+    include_cases: bool = True,
+    as_of_date: str | None = None,
 ) -> tuple[list[dict], list[dict], list[dict], list[dict], dict[str, float]]:
     """Overlap lexical work with one shared query encoding; time each branch.
 
@@ -346,6 +438,7 @@ def retrieve_evidence(
     """
     timings: dict[str, Any] = {}
     degraded: dict[str, str] = {}
+    temporal_stats: dict[str, int] = {}
     lexical_timeout = float(os.getenv("LEXICAL_TIMEOUT_SECONDS", "8"))
     dense_timeout = float(os.getenv("DENSE_TIMEOUT_SECONDS", "15"))
 
@@ -360,7 +453,16 @@ def retrieve_evidence(
     try:
         jobs = {}
         if include_bm25:
-            jobs["law_bm25"] = (lexical_timeout, pool.submit(measured, "law_bm25", lambda: retrieve(es, model, query, include_dense=False)[0]))
+            jobs["law_bm25"] = (
+                lexical_timeout,
+                pool.submit(
+                    measured,
+                    "law_bm25",
+                    lambda: retrieve(
+                        es, model, query, include_dense=False, as_of_date=as_of_date, temporal_stats=temporal_stats
+                    )[0],
+                ),
+            )
             if include_cases:
                 jobs["case_bm25"] = (lexical_timeout, pool.submit(measured, "case_bm25", lambda: retrieve_case_bm25(es, model, query)))
         if include_dense:
@@ -385,7 +487,15 @@ def retrieve_evidence(
     if include_dense and "query_embedding" in values:
         vector = values["query_embedding"]
         try:
-            law_dense, elapsed = measured("law_dense", lambda: model.law_index.search(vector, int(os.getenv("QWEN37_LAW_TOPK", "10"))))
+            law_topk = int(os.getenv("QWEN37_LAW_TOPK", "10"))
+            law_dense, elapsed = measured(
+                "law_dense",
+                lambda: (
+                    model.law_index.search(vector, law_topk, as_of_date=as_of_date, temporal_stats=temporal_stats)
+                    if as_of_date
+                    else model.law_index.search(vector, law_topk)
+                ),
+            )
             timings["law_dense"] = round(elapsed, 4)
         except Exception as exc:
             degraded["law_dense"] = str(exc)[:180]
@@ -397,6 +507,8 @@ def retrieve_evidence(
                 degraded["case_dense"] = str(exc)[:180]
     if degraded:
         timings["degraded_branches"] = degraded
+    if as_of_date:
+        timings["temporal_prefilter"] = {"as_of_date": as_of_date, **temporal_stats}
     return law_bm25, law_dense, case_bm25, case_dense, timings
 
 
@@ -507,11 +619,15 @@ def rrf_candidates(
             # group chunks, render citations, and evaluate parent-level hits.
             for field in (
                 "parent_id", "article_ids", "article_number", "article_display",
-                "law_id", "law_name", "law_group", "rel_path", "path", "status",
-                "hierarchy_rank", "effective_date", "expiry_date", "is_procedural",
-                "norm_slot_id", "version_id", "temporal_status", "parent_law_key",
-                "case_id", "section_parent_id", "chunk_type", "case_type",
-                "section", "summary_type", "source",
+                "law_id", "law_name", "law_code", "law_group", "rel_path", "path", "status",
+                "hierarchy_rank", "effective_date", "expiry_date", "valid_from", "valid_to",
+                "is_active", "version_uri", "legacy_family", "is_transitional_rule",
+                "superseded_by_uri", "transitional_uris", "amendment_note",
+                "temporal_slice_status", "temporal_window", "temporal_anchor_date",
+                "relation_type", "expanded_from", "applicability",
+                "is_procedural", "norm_slot_id", "version_id", "temporal_status",
+                "parent_law_key", "case_id", "section_parent_id", "chunk_type",
+                "case_type", "section", "summary_type", "source",
             ):
                 value = source.get(field)
                 if value is not None and value != "":
@@ -585,12 +701,18 @@ def retrieve_multiple_queries(
     include_cases,
     query_weights: list[float] | None = None,
     drift_threshold: float | None = None,
+    as_of_date: str | None = None,
 ):
     """Batch dense encoding and fuse each retrieval branch across query ranks with anchor weighting and cosine drift gating."""
     if len(queries) == 1:
         return retrieve_evidence(
-            es, model, queries[0], include_dense=include_dense,
-            include_bm25=include_bm25, include_cases=include_cases,
+            es,
+            model,
+            queries[0],
+            include_dense=include_dense,
+            include_bm25=include_bm25,
+            include_cases=include_cases,
+            as_of_date=as_of_date,
         )
 
     def measured(call):
@@ -599,6 +721,8 @@ def retrieve_multiple_queries(
 
     timings: dict[str, Any] = {}
     degraded: dict[str, str] = {}
+    temporal_stats: dict[str, int] = {}
+    temporal_stats_lock = threading.Lock()
     lexical_timeout = float(os.getenv("LEXICAL_TIMEOUT_SECONDS", "8"))
     dense_timeout = float(os.getenv("DENSE_TIMEOUT_SECONDS", "15"))
     default_exp_weight = float(os.getenv("MULTI_QUERY_EXPANSION_WEIGHT", "0.40"))
@@ -624,9 +748,16 @@ def retrieve_multiple_queries(
         lexical_jobs = []
         if include_bm25:
             for q_idx, query in enumerate(queries):
-                lexical_jobs.append((q_idx, "law_bm25", pool.submit(
-                    measured, lambda query=query: retrieve(es, model, query, include_dense=False)[0]
-                )))
+                def _run_bm25(query=query):
+                    local_stats: dict[str, int] = {}
+                    res = retrieve(es, model, query, include_dense=False, as_of_date=as_of_date, temporal_stats=local_stats)[0]
+                    if local_stats:
+                        with temporal_stats_lock:
+                            for k, v in local_stats.items():
+                                temporal_stats[k] = temporal_stats.get(k, 0) + v
+                    return res
+
+                lexical_jobs.append((q_idx, "law_bm25", pool.submit(measured, _run_bm25)))
                 if include_cases:
                     lexical_jobs.append((q_idx, "case_bm25", pool.submit(measured, lambda query=query: retrieve_case_bm25(es, model, query))))
         for q_idx, name, job in lexical_jobs:
@@ -657,17 +788,20 @@ def retrieve_multiple_queries(
                                 drift_filtered.append(
                                     {"query": queries[q_idx], "cosine": round(sim, 4), "threshold": eff_threshold, "action": "dropped"}
                                 )
-                indexes = [("law_dense", model.law_index, int(os.getenv("QWEN37_LAW_TOPK", "10")))]
+                indexes = [("law_dense", model.law_index, int(os.getenv("QWEN37_LAW_TOPK", "10")), True)]
                 if include_cases:
-                    indexes.append(("case_dense", model.case_index, int(os.getenv("QWEN37_CASE_TOPK", "8"))))
-                for name, index, top_k in indexes:
+                    indexes.append(("case_dense", model.case_index, int(os.getenv("QWEN37_CASE_TOPK", "8")), False))
+                for name, index, top_k, is_law_idx in indexes:
                     try:
-                        def _search_active(index=index, top_k=top_k):
+                        def _search_active(index=index, top_k=top_k, is_law_idx=is_law_idx):
                             out = []
                             for q_idx, vector in enumerate(vectors):
                                 if effective_weights[q_idx] <= 0:
                                     continue
-                                out.append((q_idx, index.search(vector, top_k)))
+                                if is_law_idx and as_of_date:
+                                    out.append((q_idx, index.search(vector, top_k, as_of_date=as_of_date, temporal_stats=temporal_stats)))
+                                else:
+                                    out.append((q_idx, index.search(vector, top_k)))
                             return out
                         branches[name], timings[name] = measured(_search_active)
                     except Exception as exc:
@@ -683,6 +817,8 @@ def retrieve_multiple_queries(
         timings["degraded_branches"] = degraded
     if drift_filtered:
         timings["drift_filtered"] = drift_filtered
+    if as_of_date:
+        timings["temporal_prefilter"] = {"as_of_date": as_of_date, **temporal_stats}
     timings["query_cosines"] = query_cosines
 
     rrf_k = max(1, int(os.getenv("RRF_K", "60")))

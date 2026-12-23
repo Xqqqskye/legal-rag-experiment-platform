@@ -1,0 +1,332 @@
+{
+  "meta": {
+    "paper": "LegalGraphRAG (ACL 2026, 2026.acl-long.1738)",
+    "llm_model": "deepseek-chat",
+    "embed_model": "text-embedding-v3",
+    "num_cases": 48,
+    "full_cail": false,
+    "per_part": 12,
+    "seed": 42,
+    "graph_stats": {
+      "graph_built_this_run": true,
+      "graph_time_sec": 89.06,
+      "total_nodes": 15196,
+      "total_edges": 73349,
+      "cases_nodes": 14047,
+      "laws_nodes": 487,
+      "crimes_nodes": 601,
+      "cluster_nodes": 61,
+      "build_llm_usage": {
+        "calls": 61,
+        "prompt_tokens": 42302,
+        "completion_tokens": 551,
+        "total_tokens": 42853,
+        "errors": 0
+      }
+    }
+  },
+  "arms": {
+    "direct_llm": {
+      "elapsed_sec": 61.19,
+      "usage": {
+        "calls": 79,
+        "prompt_tokens": 43164,
+        "completion_tokens": 60810,
+        "total_tokens": 103974,
+        "errors": 0
+      },
+      "metrics": {
+        "judgment_count": 79,
+        "charge_accuracy": 0.5316455696202531,
+        "charge_micro_f1": 0.6192893401015228,
+        "law_article_count": 79,
+        "law_article_accuracy": 0.35443037974683544,
+        "law_article_micro_f1": 0.5560165975103735,
+        "term_em": 0.125,
+        "term_mae": 31.75,
+        "term_count": 48,
+        "total_cases": 48,
+        "by_part": {
+          "侵犯公民人身权利、民主权利罪": {
+            "judgment_count": 20,
+            "charge_accuracy": 0.7,
+            "charge_micro_f1": 0.8085106382978723,
+            "law_article_count": 20,
+            "law_article_accuracy": 0.35,
+            "law_article_micro_f1": 0.5925925925925926,
+            "term_em": 0.0,
+            "term_mae": 25.466666666666665,
+            "term_count": 15
+          },
+          "危害公共安全罪": {
+            "judgment_count": 20,
+            "charge_accuracy": 0.45,
+            "charge_micro_f1": 0.5901639344262295,
+            "law_article_count": 20,
+            "law_article_accuracy": 0.35,
+            "law_article_micro_f1": 0.5555555555555556,
+            "term_em": 0.16666666666666666,
+            "term_mae": 47.0,
+            "term_count": 12
+          },
+          "妨害社会管理秩序罪": {
+            "judgment_count": 28,
+            "charge_accuracy": 0.35714285714285715,
+            "charge_micro_f1": 0.5476190476190477,
+            "law_article_count": 28,
+            "law_article_accuracy": 0.42857142857142855,
+            "law_article_micro_f1": 0.5853658536585366,
+            "term_em": 0.16666666666666666,
+            "term_mae": 39.44444444444444,
+            "term_count": 18
+          },
+          "破坏社会主义市场经济秩序罪": {
+            "judgment_count": 34,
+            "charge_accuracy": 0.47058823529411764,
+            "charge_micro_f1": 0.5652173913043478,
+            "law_article_count": 34,
+            "law_article_accuracy": 0.11764705882352941,
+            "law_article_micro_f1": 0.42735042735042733,
+            "term_em": 0.06666666666666667,
+            "term_mae": 33.86666666666667,
+            "term_count": 15
+          }
+        }
+      },
+      "traceability": {
+        "total_judgments": 79,
+        "traceable_correct_pct": 0.0,
+        "untraceable_correct_pct": 53.2,
+        "article_context_recall_pct": 0.0
+      }
+    },
+    "naive_rag": {
+      "elapsed_sec": 56.75,
+      "usage": {
+        "calls": 79,
+        "prompt_tokens": 92107,
+        "completion_tokens": 49895,
+        "total_tokens": 142002,
+        "errors": 0
+      },
+      "metrics": {
+        "judgment_count": 79,
+        "charge_accuracy": 0.5443037974683544,
+        "charge_micro_f1": 0.6294416243654822,
+        "law_article_count": 79,
+        "law_article_accuracy": 0.5443037974683544,
+        "law_article_micro_f1": 0.6923076923076923,
+        "term_em": 0.08333333333333333,
+        "term_mae": 25.854166666666668,
+        "term_count": 48,
+        "total_cases": 48,
+        "by_part": {
+          "侵犯公民人身权利、民主权利罪": {
+            "judgment_count": 20,
+            "charge_accuracy": 0.75,
+            "charge_micro_f1": 0.851063829787234,
+            "law_article_count": 20,
+            "law_article_accuracy": 0.7,
+            "law_article_micro_f1": 0.7555555555555555,
+            "term_em": 0.0,
+            "term_mae": 19.4,
+            "term_count": 15
+          },
+          "危害公共安全罪": {
+            "judgment_count": 20,
+            "charge_accuracy": 0.4,
+            "charge_micro_f1": 0.5483870967741935,
+            "law_article_count": 20,
+            "law_article_accuracy": 0.55,
+            "law_article_micro_f1": 0.711864406779661,
+            "term_em": 0.08333333333333333,
+            "term_mae": 35.0,
+            "term_count": 12
+          },
+          "妨害社会管理秩序罪": {
+            "judgment_count": 28,
+            "charge_accuracy": 0.39285714285714285,
+            "charge_micro_f1": 0.5714285714285714,
+            "law_article_count": 28,
+            "law_article_accuracy": 0.5,
+            "law_article_micro_f1": 0.675,
+            "term_em": 0.16666666666666666,
+            "term_mae": 27.22222222222222,
+            "term_count": 18
+          },
+          "破坏社会主义市场经济秩序罪": {
+            "judgment_count": 34,
+            "charge_accuracy": 0.47058823529411764,
+            "charge_micro_f1": 0.5652173913043478,
+            "law_article_count": 34,
+            "law_article_accuracy": 0.3235294117647059,
+            "law_article_micro_f1": 0.5544554455445545,
+            "term_em": 0.0,
+            "term_mae": 34.666666666666664,
+            "term_count": 15
+          }
+        }
+      },
+      "traceability": {
+        "total_judgments": 79,
+        "traceable_correct_pct": 49.4,
+        "untraceable_correct_pct": 5.1,
+        "article_context_recall_pct": 69.8
+      }
+    },
+    "legalgraphrag_wo_auditor": {
+      "elapsed_sec": 130.2,
+      "usage": {
+        "calls": 2877,
+        "prompt_tokens": 1872325,
+        "completion_tokens": 54207,
+        "total_tokens": 1926532,
+        "errors": 0
+      },
+      "metrics": {
+        "judgment_count": 79,
+        "charge_accuracy": 0.6075949367088608,
+        "charge_micro_f1": 0.6907216494845361,
+        "law_article_count": 79,
+        "law_article_accuracy": 0.6329113924050633,
+        "law_article_micro_f1": 0.7263157894736842,
+        "term_em": 0.1875,
+        "term_mae": 23.145833333333332,
+        "term_count": 48,
+        "total_cases": 48,
+        "by_part": {
+          "侵犯公民人身权利、民主权利罪": {
+            "judgment_count": 20,
+            "charge_accuracy": 0.75,
+            "charge_micro_f1": 0.851063829787234,
+            "law_article_count": 20,
+            "law_article_accuracy": 0.75,
+            "law_article_micro_f1": 0.7906976744186046,
+            "term_em": 0.13333333333333333,
+            "term_mae": 19.0,
+            "term_count": 15
+          },
+          "危害公共安全罪": {
+            "judgment_count": 20,
+            "charge_accuracy": 0.45,
+            "charge_micro_f1": 0.5901639344262295,
+            "law_article_count": 20,
+            "law_article_accuracy": 0.5,
+            "law_article_micro_f1": 0.6885245901639344,
+            "term_em": 0.08333333333333333,
+            "term_mae": 30.166666666666668,
+            "term_count": 12
+          },
+          "妨害社会管理秩序罪": {
+            "judgment_count": 28,
+            "charge_accuracy": 0.4642857142857143,
+            "charge_micro_f1": 0.6506024096385542,
+            "law_article_count": 28,
+            "law_article_accuracy": 0.6071428571428571,
+            "law_article_micro_f1": 0.6857142857142857,
+            "term_em": 0.2222222222222222,
+            "term_mae": 26.11111111111111,
+            "term_count": 18
+          },
+          "破坏社会主义市场经济秩序罪": {
+            "judgment_count": 34,
+            "charge_accuracy": 0.5294117647058824,
+            "charge_micro_f1": 0.6,
+            "law_article_count": 34,
+            "law_article_accuracy": 0.4117647058823529,
+            "law_article_micro_f1": 0.6067415730337079,
+            "term_em": 0.13333333333333333,
+            "term_mae": 28.0,
+            "term_count": 15
+          }
+        }
+      },
+      "traceability": {
+        "total_judgments": 79,
+        "traceable_correct_pct": 60.8,
+        "untraceable_correct_pct": 0.0,
+        "article_context_recall_pct": 86.5
+      }
+    },
+    "legalgraphrag_full": {
+      "elapsed_sec": 130.2,
+      "usage": {
+        "calls": 2877,
+        "prompt_tokens": 1872325,
+        "completion_tokens": 54207,
+        "total_tokens": 1926532,
+        "errors": 0
+      },
+      "metrics": {
+        "judgment_count": 79,
+        "charge_accuracy": 0.6075949367088608,
+        "charge_micro_f1": 0.6910994764397905,
+        "law_article_count": 79,
+        "law_article_accuracy": 0.6708860759493671,
+        "law_article_micro_f1": 0.7292817679558011,
+        "term_em": 0.16666666666666666,
+        "term_mae": 21.229166666666668,
+        "term_count": 48,
+        "total_cases": 48,
+        "by_part": {
+          "侵犯公民人身权利、民主权利罪": {
+            "judgment_count": 20,
+            "charge_accuracy": 0.75,
+            "charge_micro_f1": 0.851063829787234,
+            "law_article_count": 20,
+            "law_article_accuracy": 0.75,
+            "law_article_micro_f1": 0.7906976744186046,
+            "term_em": 0.13333333333333333,
+            "term_mae": 18.066666666666666,
+            "term_count": 15
+          },
+          "危害公共安全罪": {
+            "judgment_count": 20,
+            "charge_accuracy": 0.4,
+            "charge_micro_f1": 0.5517241379310345,
+            "law_article_count": 20,
+            "law_article_accuracy": 0.4,
+            "law_article_micro_f1": 0.6666666666666666,
+            "term_em": 0.16666666666666666,
+            "term_mae": 20.5,
+            "term_count": 12
+          },
+          "妨害社会管理秩序罪": {
+            "judgment_count": 28,
+            "charge_accuracy": 0.42857142857142855,
+            "charge_micro_f1": 0.625,
+            "law_article_count": 28,
+            "law_article_accuracy": 0.6071428571428571,
+            "law_article_micro_f1": 0.6865671641791045,
+            "term_em": 0.16666666666666666,
+            "term_mae": 23.333333333333332,
+            "term_count": 18
+          },
+          "破坏社会主义市场经济秩序罪": {
+            "judgment_count": 34,
+            "charge_accuracy": 0.5588235294117647,
+            "charge_micro_f1": 0.6136363636363636,
+            "law_article_count": 34,
+            "law_article_accuracy": 0.5294117647058824,
+            "law_article_micro_f1": 0.5925925925925926,
+            "term_em": 0.06666666666666667,
+            "term_mae": 25.066666666666666,
+            "term_count": 15
+          }
+        }
+      },
+      "traceability": {
+        "total_judgments": 79,
+        "traceable_correct_pct": 57.0,
+        "untraceable_correct_pct": 3.8,
+        "article_context_recall_pct": 69.8
+      }
+    }
+  },
+  "diagnostics": {
+    "avg_retrieved_laws_per_defendant": 4.92,
+    "avg_verified_laws_per_defendant": 1.56,
+    "auditor_pruned_all_count": 4,
+    "avg_case_wall_sec": 14.59
+  }
+}

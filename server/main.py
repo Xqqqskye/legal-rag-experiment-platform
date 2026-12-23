@@ -54,6 +54,7 @@ from server.calculators import CALCULATOR_CATALOG, run_calculator
 from server.documents import parse_evidence_document, review_contract
 from server.artifacts import ARTIFACT_TEMPLATES, preview_legal_artifact, generate_legal_docx
 from server.legal_graph import LegalKnowledgeGraph
+from server.temporal_version_store import TemporalVersionStore
 from server.law_thinker_harness import CrimeLawGuard, ExactStatuteIndex, LawThinkerHarness
 from server.legal_tools import LEGAL_TOOL_CATALOG, LegalToolExecutor
 from server.case_analysis import analyze_precedents
@@ -186,6 +187,8 @@ class LegalQueryRequest(TextInputRequest):
     kb_tenant_id: str = Field(default="default", max_length=80)
     kb_collection_ids: list[str] = Field(default_factory=list, max_length=10)
     kb_modalities: list[str] = Field(default_factory=list, max_length=10)
+    fact_date: str | None = Field(default=None, max_length=20)
+    temporal_hard_filter: bool = True
 
 
 class ChatSessionCreateRequest(BaseModel):
@@ -273,6 +276,37 @@ class ChatMessageRequest(TextInputRequest):
     kb_tenant_id: str = Field(default="default", max_length=80)
     kb_collection_ids: list[str] = Field(default_factory=list, max_length=10)
     kb_modalities: list[str] = Field(default_factory=list, max_length=10)
+    fact_date: str | None = Field(default=None, max_length=20)
+    temporal_hard_filter: bool = True
+
+
+class TemporalSliceSearchRequest(BaseModel):
+    query: str = Field(min_length=1, max_length=1200)
+    as_of_date: str | None = Field(default=None, max_length=20)
+    top_k: int = Field(default=5, ge=1, le=15)
+    include_transitional: bool = True
+    static_active_only: bool = False
+
+
+class ACLAnalyzeRequest(BaseModel):
+    fact: str = Field(min_length=10, max_length=4000)
+    defendant_name: str = Field(default="被告人", max_length=60)
+    auditor_mode: str = Field(default="full", max_length=20)
+    use_community: bool = True
+    use_semantic: bool = True
+    use_charge_anchor: bool = True
+    enable_temporal_filter: bool = True
+    fact_date: str | None = Field(default=None, max_length=20)
+    case_id: str | None = Field(default=None, max_length=60)
+
+
+class ACLCompareAuditorRequest(BaseModel):
+    fact: str = Field(min_length=10, max_length=4000)
+    defendant_name: str = Field(default="被告人", max_length=60)
+    compare_mode: str = Field(default="soft", max_length=20)
+    enable_temporal_filter: bool = True
+    fact_date: str | None = Field(default=None, max_length=20)
+    case_id: str | None = Field(default=None, max_length=60)
 
 
 class KBDocumentIngestRequest(BaseModel):
@@ -328,6 +362,8 @@ class ExperimentPipelineConfig(BaseModel):
     online_search_model: str | None = Field(default=None, max_length=100)
     prompt_profile: str = Field(default="默认提示词", max_length=40)
     prompt_overrides: dict[str, str] = Field(default_factory=dict)
+    fact_date: str | None = Field(default=None, max_length=20)
+    temporal_hard_filter: bool = True
 
 
 class CompareRequest(BaseModel):
@@ -364,6 +400,7 @@ class Runtime:
         self.es: Elasticsearch | None = None
         self.embedder: Qwen37APIEmbedder | None = None
         self.legal_graph: LegalKnowledgeGraph | None = None
+        self.temporal_version_store: TemporalVersionStore = TemporalVersionStore()
         self.exact_statute_index: ExactStatuteIndex | None = None
         self.crime_law_guard: CrimeLawGuard | None = None
         self.client: Any = None
@@ -712,6 +749,14 @@ def _merge_ranking(answer_result: dict[str, Any], final_top_k: int) -> list[dict
                 "summary_type": candidate.get("summary_type", ""),
                 "law_name": candidate.get("law_name", ""),
                 "article_display": candidate.get("article_display", ""),
+                "effective_date": candidate.get("effective_date", ""),
+                "version_uri": candidate.get("version_uri", ""),
+                "valid_from": candidate.get("valid_from") or candidate.get("effective_date") or "",
+                "valid_to": candidate.get("valid_to"),
+                "temporal_window": candidate.get("temporal_window", ""),
+                "temporal_slice_status": candidate.get("temporal_slice_status", ""),
+                "is_transitional_rule": bool(candidate.get("is_transitional_rule")),
+                "amendment_note": candidate.get("amendment_note", ""),
                 "retrieval_ranks": candidate.get("retrieval_ranks", {}),
                 "score": float(item.get("score") or 0.0),
                 "applicability": item.get("applicability", ""),
@@ -1289,12 +1334,71 @@ def _run_query(
     emit("analysis_done", f"案情拆解完成：识别 {issue_count or 1} 个争点 · {query_route['label']}（{len(queries)} 条查询）")
 
     use_dense = payload.retrieval_mode != "仅 BM25"
+    # Pre-Retrieval Date-Conditioned Hard Filtering (ICAIL 2026 / FiscalQA Pro 2026)
+    tv_store = runtime.temporal_version_store
+    temporal_anchor = tv_store.extract_temporal_anchor(
+        masked_question, explicit_date=payload.fact_date, case_memory=masked_memory
+    )
+    active_as_of_date = (
+        temporal_anchor.get("fact_date")
+        if (payload.temporal_hard_filter and temporal_anchor.get("fact_date"))
+        else None
+    )
+    if active_as_of_date:
+        emit(
+            "temporal_filter",
+            f"检索前日期硬过滤已启用（锚点 {active_as_of_date} · 来源 {temporal_anchor.get('source')}）：按 [valid_from, valid_to) 裁切多版本法条",
+        )
     emit("retrieval", f"多子查询并发召回中（{len(queries)} 条查询{'，含类案' if effective_include_cases else '，直出法条'}）")
     bm25_hits, dense_hits, case_bm25_hits, case_dense_hits, retrieval_timings = retrieve_multiple_queries(
         runtime.es, runtime.embedder, queries, include_dense=use_dense,
         include_bm25=payload.retrieval_mode != "仅 Qwen3.7 向量", include_cases=effective_include_cases,
-        query_weights=query_weights,
+        query_weights=query_weights, as_of_date=active_as_of_date,
     )
+
+    temporal_slice_res: dict[str, Any] = {}
+    versioned_candidates: list[dict[str, Any]] = []
+    temporal_fallback_used = False
+    if active_as_of_date and tv_store.loaded:
+        temporal_slice_res = tv_store.search_slice(
+            anchor_query, active_as_of_date, top_k=5, include_transitional=True, min_score=3.5
+        )
+        if not temporal_slice_res.get("hits") and retrieval_query != anchor_query:
+            temporal_slice_res = tv_store.search_slice(
+                retrieval_query, active_as_of_date, top_k=5, include_transitional=True, min_score=3.5
+            )
+        tv_primary = temporal_slice_res.get("hits") or []
+        tv_trans = temporal_slice_res.get("transitional_hits") or []
+        for idx, h in enumerate(tv_primary[:3], start=1):
+            src = dict(h["_source"])
+            versioned_candidates.append(
+                {
+                    **src,
+                    "ranks": {"temporal_versioned": idx},
+                    "rrf": 0.085 - 0.008 * (idx - 1),
+                    "score": round(96.0 - 3.0 * (idx - 1), 1),
+                }
+            )
+        for idx, h in enumerate(tv_trans[:2], start=1):
+            src = dict(h["_source"])
+            versioned_candidates.append(
+                {
+                    **src,
+                    "ranks": {"temporal_transitional": idx},
+                    "rrf": 0.058 - 0.006 * (idx - 1),
+                    "score": round(89.0 - 2.0 * (idx - 1), 1),
+                }
+            )
+        # Safe Coverage Guard: if BOTH versioned store and date-sliced static index yield 0 law hits
+        # (e.g. an unrevised niche statute bulk-dated in static corpus), fall back transparently.
+        if not versioned_candidates and not bm25_hits and not dense_hits:
+            temporal_fallback_used = True
+            bm25_hits, dense_hits, _, _, _ = retrieve_multiple_queries(
+                runtime.es, runtime.embedder, queries, include_dense=use_dense,
+                include_bm25=payload.retrieval_mode != "仅 Qwen3.7 向量", include_cases=False,
+                query_weights=query_weights, as_of_date=None,
+            )
+
     after_retrieval = time.perf_counter()
 
     candidates = rrf_candidates(
@@ -1305,8 +1409,71 @@ def _run_query(
         case_bm25=case_bm25_hits,
         query=retrieval_query,
     )
+    if versioned_candidates:
+        blocked_codes = {
+            str(b.get("law_code") or "")
+            for b in (temporal_slice_res.get("blocked_wrong_era") or [])
+            if b.get("law_code")
+        }
+        tv_seen_keys = {
+            (str(c.get("law_code") or c.get("law_name") or ""), int(c.get("article_number") or 0))
+            for c in versioned_candidates
+        }
+        filtered_static: list[dict[str, Any]] = []
+        for c in candidates:
+            if c.get("corpus", "law") == "law":
+                ln = str(c.get("law_name") or "").replace("中华人民共和国", "").strip()
+                an = int(c.get("article_number") or 0)
+                if (ln, an) in tv_seen_keys:
+                    continue
+                if blocked_codes and any(bc and bc in ln for bc in blocked_codes):
+                    c_eff = str(c.get("effective_date") or "")
+                    if c_eff and active_as_of_date and c_eff > active_as_of_date:
+                        continue
+            filtered_static.append(c)
+        candidates = versioned_candidates + filtered_static
     candidates = _dedupe_case_candidates(candidates)
     candidates = candidates[: int(os.getenv("RRF_TOPK", "20"))]
+    static_prefilter = retrieval_timings.get("temporal_prefilter") or {}
+    temporal_filter_trace: dict[str, Any] = {
+        "enabled": bool(payload.temporal_hard_filter),
+        "active": bool(active_as_of_date),
+        "fact_date": active_as_of_date,
+        "anchor_source": temporal_anchor.get("source", "none"),
+        "raw_date_match": temporal_anchor.get("raw_match", ""),
+        "invariant": "valid_from <= fact_date < valid_to",
+        "versioned_hits_count": len(temporal_slice_res.get("hits") or []),
+        "transitional_attached_count": len(temporal_slice_res.get("transitional_hits") or []),
+        "static_excluded_future": int(static_prefilter.get("bm25_excluded_future") or 0)
+        + int(static_prefilter.get("dense_excluded_future") or 0),
+        "static_excluded_expired": int(static_prefilter.get("bm25_excluded_expired") or 0)
+        + int(static_prefilter.get("dense_excluded_expired") or 0),
+        "versioned_excluded_future": int((temporal_slice_res.get("stats") or {}).get("excluded_future") or 0),
+        "versioned_excluded_expired": int((temporal_slice_res.get("stats") or {}).get("excluded_expired") or 0),
+        "in_force_versions": [
+            {
+                "version_uri": h["_source"]["version_uri"],
+                "title": h["_source"]["title"],
+                "valid_from": h["_source"]["valid_from"],
+                "valid_to": h["_source"]["valid_to"],
+                "is_active": h["_source"]["is_active"],
+                "amendment_note": h["_source"].get("amendment_note", ""),
+            }
+            for h in (temporal_slice_res.get("hits") or [])[:3]
+        ],
+        "transitional_rules_attached": [
+            {
+                "version_uri": h["_source"]["version_uri"],
+                "title": h["_source"]["title"],
+                "valid_from": h["_source"]["valid_from"],
+                "valid_to": h["_source"]["valid_to"],
+                "amendment_note": h["_source"].get("amendment_note", ""),
+            }
+            for h in (temporal_slice_res.get("transitional_hits") or [])[:2]
+        ],
+        "blocked_wrong_era": list(temporal_slice_res.get("blocked_wrong_era") or []),
+        "fallback_to_unfiltered_static": temporal_fallback_used,
+    }
     case_graph_edges: list[dict[str, Any]] = []
     if runtime.legal_graph is not None and effective_graph_hops > 0:
         cg_added, case_graph_edges = runtime.legal_graph.expand_pre_rerank(
@@ -1382,12 +1549,20 @@ def _run_query(
 
     # P2.7: Law Reference Graph + SAT-Graph Temporal & INTERPRETS Parent-Pull expansion
     ranking, graph_edges, temporal_check = _expand_with_law_graph(
-        ranking, max_hops=effective_graph_hops, max_added=3, question=masked_question
+        ranking, max_hops=effective_graph_hops, max_added=3, question=masked_question, fact_date=active_as_of_date
     )
+    if temporal_filter_trace.get("active"):
+        temporal_check = {**temporal_check, "fact_date": active_as_of_date, "hard_filter": temporal_filter_trace}
     if graph_edges:
         emit("graph", f"时态法条图谱自动扩展了 {len(graph_edges)} 条关联条文（{effective_graph_hops} 跳上限）")
-    if temporal_check.get("has_cross_period_risk"):
-        emit("temporal", f"检测到跨期法律适用风险（行为时间 {temporal_check.get('fact_date')}），已挂载时间效力衔接规则")
+    if temporal_check.get("has_cross_period_risk") or temporal_filter_trace.get("versioned_hits_count"):
+        blocked_n = len(temporal_filter_trace.get("blocked_wrong_era") or []) + int(
+            temporal_filter_trace.get("static_excluded_future") or 0
+        )
+        emit(
+            "temporal",
+            f"日期硬过滤完成（锚点 {temporal_check.get('fact_date')}）：命中多版本全文 {temporal_filter_trace.get('versioned_hits_count', 0)} 条，检索前拦截未来/错期条文 {blocked_n} 条",
+        )
 
     # Enterprise Private & Multimodal Knowledge Base Fusion (Pre-Retrieval RBAC hard-filtered)
     enterprise_kb_trace: dict[str, Any] = {
@@ -1539,6 +1714,7 @@ def _run_query(
         "official_sources": online_verification.get("official_sources") or [],
         "article_checks": online_verification.get("article_checks") or [],
         "temporal_alerts": temporal_check.get("alerts") or [],
+        "temporal_hard_filter": temporal_filter_trace,
         "procedural_notes": deep_research_trace.get("procedural_notes") or [],
         "crime_guard_checks": deep_research_trace.get("crime_guard_checks") or [],
         "specialized_tool_outputs": auto_tool_outputs,
@@ -1810,10 +1986,18 @@ def _run_query(
                 "visual_caption": item.get("visual_caption", ""),
                 "thumbnail_data_uri": item.get("thumbnail_data_uri", ""),
                 "doc_id": item.get("doc_id", ""),
+                "version_uri": item.get("version_uri", ""),
+                "valid_from": item.get("valid_from") or item.get("effective_date") or "",
+                "valid_to": item.get("valid_to"),
+                "temporal_window": item.get("temporal_window", ""),
+                "temporal_slice_status": item.get("temporal_slice_status", ""),
+                "is_transitional_rule": bool(item.get("is_transitional_rule")),
+                "amendment_note": item.get("amendment_note", ""),
             }
             for item in ranking
         ],
         "enterprise_kb": enterprise_kb_trace,
+        "temporal_filter": temporal_filter_trace,
         "law_graph": {
             "hops": payload.law_graph_hops,
             "expanded_count": len(graph_edges),
@@ -2421,6 +2605,13 @@ async def healthz() -> JSONResponse:
             "hierar_rule_nodes": len(runtime.legal_graph.rule_nodes) if runtime.legal_graph is not None else 0,
             "case_graph_loaded": bool(runtime.legal_graph is not None and runtime.legal_graph.cases_loaded),
             "case_graph_cases": len(runtime.legal_graph.cases) if runtime.legal_graph is not None else 0,
+            "temporal_version_store": {
+                "loaded": runtime.temporal_version_store.loaded,
+                "total_versions": len(runtime.temporal_version_store.records),
+                "historical_versions": sum(1 for r in runtime.temporal_version_store.records if not r.get("is_active")),
+                "transitional_rules": sum(1 for r in runtime.temporal_version_store.records if r.get("is_transitional_rule")),
+                "hard_filter_invariant": "valid_from <= fact_date < valid_to",
+            },
             "enterprise_kb": {
                 "enabled": True,
                 "active_documents": kb_summary.get("total_active_documents", 0),
@@ -2607,6 +2798,8 @@ async def _send_chat_message(
         kb_tenant_id=payload.kb_tenant_id,
         kb_collection_ids=payload.kb_collection_ids,
         kb_modalities=payload.kb_modalities,
+        fact_date=payload.fact_date,
+        temporal_hard_filter=payload.temporal_hard_filter,
     )
     try:
         kwargs: dict[str, Any] = {}
@@ -3123,6 +3316,127 @@ async def kb_search(payload: KBSearchRequest) -> dict[str, Any]:
 async def kb_audit_logs(limit: int = 20) -> dict[str, Any]:
     logs = await asyncio.to_thread(enterprise_kb.list_audit_logs, limit=limit)
     return {"logs": logs, "count": len(logs)}
+
+
+from server.graph_explorer import GraphExplorerService
+from server.acl_legalgraphrag import ACLLegalGraphRAGEngine
+
+graph_explorer = GraphExplorerService(ROOT, lambda: runtime.legal_graph)
+acl_engine = ACLLegalGraphRAGEngine(ROOT, temporal_store=runtime.temporal_version_store)
+
+
+@app.get("/api/acl/overview")
+async def acl_overview() -> dict[str, Any]:
+    return await asyncio.to_thread(acl_engine.overview)
+
+
+@app.get("/api/acl/cases")
+async def acl_official_cases(part: str = "", diff_only: bool = False) -> dict[str, Any]:
+    return await asyncio.to_thread(acl_engine.list_official_cases, part=part.strip(), diff_only=diff_only)
+
+
+@app.post("/api/acl/analyze")
+async def acl_analyze(payload: ACLAnalyzeRequest) -> dict[str, Any]:
+    async with runtime.semaphore:
+        try:
+            return await asyncio.to_thread(
+                acl_engine.analyze_case,
+                payload.fact,
+                defendant_name=payload.defendant_name,
+                auditor_mode=payload.auditor_mode,
+                use_community=payload.use_community,
+                use_semantic=payload.use_semantic,
+                use_charge_anchor=payload.use_charge_anchor,
+                enable_temporal_filter=payload.enable_temporal_filter,
+                fact_date=payload.fact_date,
+                case_id=payload.case_id,
+            )
+        except Exception as exc:
+            LOGGER.exception("ACL 2026 live analysis failed")
+            raise HTTPException(status_code=502, detail=f"ACL 2026 三智能体推理失败：{exc}") from exc
+
+
+@app.post("/api/acl/compare-auditor")
+async def acl_compare_auditor(payload: ACLCompareAuditorRequest) -> dict[str, Any]:
+    async with runtime.semaphore:
+        try:
+            other_mode = "full" if payload.compare_mode == "full" else "soft"
+            wo_task = asyncio.to_thread(
+                acl_engine.analyze_case,
+                payload.fact,
+                defendant_name=payload.defendant_name,
+                auditor_mode="none",
+                enable_temporal_filter=payload.enable_temporal_filter,
+                fact_date=payload.fact_date,
+                case_id=payload.case_id,
+            )
+            with_task = asyncio.to_thread(
+                acl_engine.analyze_case,
+                payload.fact,
+                defendant_name=payload.defendant_name,
+                auditor_mode=other_mode,
+                enable_temporal_filter=payload.enable_temporal_filter,
+                fact_date=payload.fact_date,
+                case_id=payload.case_id,
+            )
+            wo_res, with_res = await asyncio.gather(wo_task, with_task)
+            return {"without_auditor": wo_res, "with_auditor": with_res, "compare_mode": other_mode}
+        except Exception as exc:
+            LOGGER.exception("ACL 2026 auditor comparison failed")
+            raise HTTPException(status_code=502, detail=f"Auditor 对比运行失败：{exc}") from exc
+
+
+@app.get("/api/temporal/overview")
+async def temporal_overview() -> dict[str, Any]:
+    return await asyncio.to_thread(runtime.temporal_version_store.overview)
+
+
+@app.get("/api/temporal/timeline")
+async def temporal_timeline(law_code: str = "", family: str = "") -> dict[str, Any]:
+    return await asyncio.to_thread(
+        runtime.temporal_version_store.get_timeline, law_code=law_code.strip(), family=family.strip()
+    )
+
+
+@app.post("/api/temporal/slice-search")
+async def temporal_slice_search(payload: TemporalSliceSearchRequest) -> dict[str, Any]:
+    anchor = runtime.temporal_version_store.extract_temporal_anchor(
+        payload.query, explicit_date=payload.as_of_date
+    )
+    resolved = None if payload.static_active_only else anchor.get("fact_date")
+    result = await asyncio.to_thread(
+        runtime.temporal_version_store.search_slice,
+        payload.query,
+        resolved,
+        top_k=payload.top_k,
+        include_transitional=payload.include_transitional,
+        static_active_only=payload.static_active_only,
+    )
+    return {"anchor": anchor, **result}
+
+
+@app.get("/api/graph/overview")
+async def graph_overview(graph: str = "hierar") -> dict[str, Any]:
+    return await asyncio.to_thread(graph_explorer.overview, graph)
+
+
+@app.get("/api/graph/subgraph")
+async def graph_subgraph(
+    graph: str = "hierar",
+    mode: str = "cluster",
+    id: str = "",
+    q: str = "",
+    limit: int = 10,
+) -> dict[str, Any]:
+    safe_limit = max(4, min(24, int(limit)))
+    return await asyncio.to_thread(
+        graph_explorer.subgraph,
+        graph=graph,
+        mode=mode,
+        target_id=id,
+        query=q,
+        limit=safe_limit,
+    )
 
 
 app.mount("/", StaticFiles(directory=DEMO_DIR, html=True), name="demo")

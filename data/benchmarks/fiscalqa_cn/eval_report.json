@@ -1,0 +1,2913 @@
+{
+  "corpus_overview": {
+    "total_versions": 72,
+    "historical_versions": 34,
+    "active_versions": 38,
+    "transitional_rules": 11
+  },
+  "retrieval_evaluation": {
+    "summary": {
+      "total_questions": 32,
+      "anchor_date_exact_match": "32/32",
+      "anchor_date_accuracy_pct": 100.0,
+      "conditions": {
+        "B_static_active": {
+          "gold_version_recall_at_5_pct": 18.8,
+          "full_gold_plus_transitional_recall_pct": 18.8,
+          "wrong_version_leakage_rate_pct": 81.2,
+          "by_split": {
+            "pre_amendment_single": {
+              "n": 12,
+              "gold_recall_pct": 0.0,
+              "full_recall_pct": 0.0,
+              "wrong_version_leakage_pct": 100.0
+            },
+            "post_amendment_current": {
+              "n": 6,
+              "gold_recall_pct": 100.0,
+              "full_recall_pct": 100.0,
+              "wrong_version_leakage_pct": 0.0
+            },
+            "cross_period_transition": {
+              "n": 8,
+              "gold_recall_pct": 0.0,
+              "full_recall_pct": 0.0,
+              "wrong_version_leakage_pct": 100.0
+            },
+            "multi_provision_temporal": {
+              "n": 6,
+              "gold_recall_pct": 0.0,
+              "full_recall_pct": 0.0,
+              "wrong_version_leakage_pct": 100.0
+            }
+          }
+        },
+        "C_date_hard_filter": {
+          "gold_version_recall_at_5_pct": 100.0,
+          "full_gold_plus_transitional_recall_pct": 59.4,
+          "wrong_version_leakage_rate_pct": 0.0,
+          "by_split": {
+            "pre_amendment_single": {
+              "n": 12,
+              "gold_recall_pct": 100.0,
+              "full_recall_pct": 91.7,
+              "wrong_version_leakage_pct": 0.0
+            },
+            "post_amendment_current": {
+              "n": 6,
+              "gold_recall_pct": 100.0,
+              "full_recall_pct": 100.0,
+              "wrong_version_leakage_pct": 0.0
+            },
+            "cross_period_transition": {
+              "n": 8,
+              "gold_recall_pct": 100.0,
+              "full_recall_pct": 0.0,
+              "wrong_version_leakage_pct": 0.0
+            },
+            "multi_provision_temporal": {
+              "n": 6,
+              "gold_recall_pct": 100.0,
+              "full_recall_pct": 33.3,
+              "wrong_version_leakage_pct": 0.0
+            }
+          }
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_version_recall_at_5_pct": 100.0,
+          "full_gold_plus_transitional_recall_pct": 100.0,
+          "wrong_version_leakage_rate_pct": 0.0,
+          "by_split": {
+            "pre_amendment_single": {
+              "n": 12,
+              "gold_recall_pct": 100.0,
+              "full_recall_pct": 100.0,
+              "wrong_version_leakage_pct": 0.0
+            },
+            "post_amendment_current": {
+              "n": 6,
+              "gold_recall_pct": 100.0,
+              "full_recall_pct": 100.0,
+              "wrong_version_leakage_pct": 0.0
+            },
+            "cross_period_transition": {
+              "n": 8,
+              "gold_recall_pct": 100.0,
+              "full_recall_pct": 100.0,
+              "wrong_version_leakage_pct": 0.0
+            },
+            "multi_provision_temporal": {
+              "n": 6,
+              "gold_recall_pct": 100.0,
+              "full_recall_pct": 100.0,
+              "wrong_version_leakage_pct": 0.0
+            }
+          }
+        }
+      }
+    },
+    "per_question": [
+      {
+        "question_id": "FQCN-PRE-01",
+        "split": "pre_amendment_single",
+        "gold_anchor_date": "2017-05-01",
+        "extracted_anchor_date": "2017-05-01",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "IIT_art6_v2019-01-01",
+            "IIT_art3_v2019-01-01",
+            "COPY_art54_v2021-06-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "IIT_art6_v2011-09-01",
+            "IIT_art3_v2011-09-01",
+            "TORT_art6_v2010-07-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 8
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "IIT_art6_v2011-09-01",
+            "IIT_art3_v2011-09-01",
+            "TORT_art6_v2010-07-01"
+          ],
+          "transitional_uris": [
+            "IIT_trans_2018_caishui98",
+            "CIVIL_trans_art1"
+          ],
+          "blocked_wrong_era": 8
+        }
+      },
+      {
+        "question_id": "FQCN-PRE-02",
+        "split": "pre_amendment_single",
+        "gold_anchor_date": "2007-08-01",
+        "extracted_anchor_date": "2007-08-01",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "IIT_art6_v2019-01-01",
+            "IIT_art3_v2019-01-01",
+            "LAB_art66_v2013-07-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "IIT_art6_v2006-01-01",
+            "CRIM_art383_v1997-10-01",
+            "GPCL_art135_v1987-01-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 8
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "IIT_art6_v2006-01-01",
+            "CRIM_art383_v1997-10-01",
+            "GPCL_art135_v1987-01-01"
+          ],
+          "transitional_uris": [
+            "CRIM_art12_retroactivity"
+          ],
+          "blocked_wrong_era": 8
+        }
+      },
+      {
+        "question_id": "FQCN-PRE-03",
+        "split": "pre_amendment_single",
+        "gold_anchor_date": "2018-11-01",
+        "extracted_anchor_date": "2018-11-01",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "IIT_art6_v2019-01-01",
+            "IIT_art3_v2019-01-01",
+            "COMP_art54_v2024-07-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": false,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "IIT_art6_v2018-10-01",
+            "IIT_art3_v2011-09-01",
+            "COMP_accel_v2019-11-08"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 8
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "IIT_art6_v2018-10-01",
+            "IIT_art3_v2011-09-01",
+            "COMP_accel_v2019-11-08"
+          ],
+          "transitional_uris": [
+            "IIT_trans_2018_caishui98",
+            "COMP_trans_2024_spc_art1"
+          ],
+          "blocked_wrong_era": 8
+        }
+      },
+      {
+        "question_id": "FQCN-PRE-04",
+        "split": "pre_amendment_single",
+        "gold_anchor_date": "2010-06-30",
+        "extracted_anchor_date": "2010-06-30",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "COMP_art47_v2024-07-01",
+            "COMP_art88_v2024-07-01",
+            "COMP_art54_v2024-07-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "COMP_art26_v2006-01-01",
+            "COMP_art13_v2006-01-01",
+            "CRIM_art17_v1997-10-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 6
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "COMP_art26_v2006-01-01",
+            "COMP_art13_v2006-01-01",
+            "CRIM_art17_v1997-10-01"
+          ],
+          "transitional_uris": [
+            "CRIM_art12_retroactivity"
+          ],
+          "blocked_wrong_era": 6
+        }
+      },
+      {
+        "question_id": "FQCN-PRE-05",
+        "split": "pre_amendment_single",
+        "gold_anchor_date": "2016-06-30",
+        "extracted_anchor_date": "2016-06-30",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "COMP_art47_v2024-07-01",
+            "COMP_art88_v2024-07-01",
+            "COMP_art54_v2024-07-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "COMP_art26_v2014-03-01",
+            "COMP_transfer_v2014-03-01",
+            "COMP_accel_v2019-11-08"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 6
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "COMP_art26_v2014-03-01",
+            "COMP_transfer_v2014-03-01",
+            "COMP_accel_v2019-11-08"
+          ],
+          "transitional_uris": [
+            "COMP_trans_2024_sc_reg",
+            "COMP_trans_2024_spc_art1"
+          ],
+          "blocked_wrong_era": 6
+        }
+      },
+      {
+        "question_id": "FQCN-PRE-06",
+        "split": "pre_amendment_single",
+        "gold_anchor_date": "2018-06-30",
+        "extracted_anchor_date": "2018-06-30",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "CIVIL_art1077_v2021-01-01",
+            "CIVIL_art1087_v2021-01-01",
+            "CIVIL_art188_v2021-01-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "MARR_art31_v2001-04-28",
+            "MARR_art39_v2001-04-28",
+            "LEND_art26_v2015-09-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 6
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "MARR_art31_v2001-04-28",
+            "MARR_art39_v2001-04-28",
+            "LEND_art26_v2015-09-01"
+          ],
+          "transitional_uris": [
+            "CIVIL_trans_art1",
+            "CIVIL_trans_art2"
+          ],
+          "blocked_wrong_era": 6
+        }
+      },
+      {
+        "question_id": "FQCN-PRE-07",
+        "split": "pre_amendment_single",
+        "gold_anchor_date": "2018-06-30",
+        "extracted_anchor_date": "2018-06-30",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "CIVIL_art1142_v2021-01-01",
+            "CIVIL_art406_v2021-01-01",
+            "COMP_art10_v2024-07-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "SUCC_art20_v1985-10-01",
+            "GUAR_period_v2000-12-13",
+            "LEND_art26_v2015-09-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 5
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "SUCC_art20_v1985-10-01",
+            "GUAR_period_v2000-12-13",
+            "LEND_art26_v2015-09-01"
+          ],
+          "transitional_uris": [
+            "CIVIL_trans_art1",
+            "CIVIL_trans_art2"
+          ],
+          "blocked_wrong_era": 5
+        }
+      },
+      {
+        "question_id": "FQCN-PRE-08",
+        "split": "pre_amendment_single",
+        "gold_anchor_date": "2016-06-30",
+        "extracted_anchor_date": "2016-06-30",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "CIVIL_art406_v2021-01-01",
+            "LEND_art25_v2020-08-20",
+            "CIVIL_art1077_v2021-01-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "PROP_art191_v2007-10-01",
+            "MARR_art31_v2001-04-28",
+            "COMP_transfer_v2014-03-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 6
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "PROP_art191_v2007-10-01",
+            "MARR_art31_v2001-04-28",
+            "COMP_transfer_v2014-03-01"
+          ],
+          "transitional_uris": [
+            "CIVIL_trans_art1",
+            "COMP_trans_2024_15_reply"
+          ],
+          "blocked_wrong_era": 6
+        }
+      },
+      {
+        "question_id": "FQCN-PRE-09",
+        "split": "pre_amendment_single",
+        "gold_anchor_date": "2012-06-30",
+        "extracted_anchor_date": "2012-06-30",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "CONS_art55_v2014-03-15",
+            "COPY_art54_v2021-06-01",
+            "LAB_art66_v2013-07-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "CONS_art49_v1994-01-01",
+            "COPY_art49_v2010-04-01",
+            "TORT_art6_v2010-07-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 6
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "CONS_art49_v1994-01-01",
+            "COPY_art49_v2010-04-01",
+            "TORT_art6_v2010-07-01"
+          ],
+          "transitional_uris": [
+            "CIVIL_trans_art1",
+            "CIVIL_trans_art3"
+          ],
+          "blocked_wrong_era": 6
+        }
+      },
+      {
+        "question_id": "FQCN-PRE-10",
+        "split": "pre_amendment_single",
+        "gold_anchor_date": "2019-06-30",
+        "extracted_anchor_date": "2019-06-30",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "COPY_art54_v2021-06-01",
+            "CONS_art55_v2014-03-15",
+            "CIVIL_art188_v2021-01-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "COPY_art49_v2010-04-01",
+            "COMP_accel_v2019-11-08",
+            "CONS_art55_v2014-03-15"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 6
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "COPY_art49_v2010-04-01",
+            "COMP_accel_v2019-11-08",
+            "CONS_art55_v2014-03-15"
+          ],
+          "transitional_uris": [
+            "COMP_trans_2024_spc_art1"
+          ],
+          "blocked_wrong_era": 6
+        }
+      },
+      {
+        "question_id": "FQCN-PRE-11",
+        "split": "pre_amendment_single",
+        "gold_anchor_date": "2020-06-30",
+        "extracted_anchor_date": "2020-06-30",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "ADMIN_art33_v2021-07-15",
+            "PUBSEC_art19_23_v2026-01-01",
+            "CRIM_art165_v2024-03-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "ADMIN_art27_v1996-10-01",
+            "PUBSEC_art21_v2013-01-01",
+            "CRIM_art165_v1997-10-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 5
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "ADMIN_art27_v1996-10-01",
+            "PUBSEC_art21_v2013-01-01",
+            "CRIM_art165_v1997-10-01"
+          ],
+          "transitional_uris": [
+            "CRIM_art12_retroactivity"
+          ],
+          "blocked_wrong_era": 5
+        }
+      },
+      {
+        "question_id": "FQCN-PRE-12",
+        "split": "pre_amendment_single",
+        "gold_anchor_date": "2024-08-01",
+        "extracted_anchor_date": "2024-08-01",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "PUBSEC_art19_23_v2026-01-01",
+            "ADMIN_art33_v2021-07-15",
+            "CRIM_art165_v2024-03-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "PUBSEC_art21_v2013-01-01",
+            "ADMIN_art33_v2021-07-15",
+            "CRIM_art165_v2024-03-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 5
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "PUBSEC_art21_v2013-01-01",
+            "ADMIN_art33_v2021-07-15",
+            "CRIM_art165_v2024-03-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 5
+        }
+      },
+      {
+        "question_id": "FQCN-CUR-01",
+        "split": "post_amendment_current",
+        "gold_anchor_date": "2025-06-30",
+        "extracted_anchor_date": "2025-06-30",
+        "B_static_active": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "IIT_art6_v2019-01-01",
+            "IIT_art3_v2019-01-01",
+            "LAB_art66_v2013-07-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "IIT_art6_v2019-01-01",
+            "IIT_art3_v2019-01-01",
+            "LAB_art66_v2013-07-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 8
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "IIT_art6_v2019-01-01",
+            "IIT_art3_v2019-01-01",
+            "LAB_art66_v2013-07-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 8
+        }
+      },
+      {
+        "question_id": "FQCN-CUR-02",
+        "split": "post_amendment_current",
+        "gold_anchor_date": "2025-03-01",
+        "extracted_anchor_date": "2025-03-01",
+        "B_static_active": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "COMP_art47_v2024-07-01",
+            "COMP_art88_v2024-07-01",
+            "COMP_art54_v2024-07-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "COMP_art47_v2024-07-01",
+            "COMP_art88_v2024-07-01",
+            "COMP_art54_v2024-07-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 6
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "COMP_art47_v2024-07-01",
+            "COMP_art88_v2024-07-01",
+            "COMP_art54_v2024-07-01"
+          ],
+          "transitional_uris": [
+            "COMP_trans_2024_sc_reg",
+            "COMP_trans_2024_15_reply"
+          ],
+          "blocked_wrong_era": 6
+        }
+      },
+      {
+        "question_id": "FQCN-CUR-03",
+        "split": "post_amendment_current",
+        "gold_anchor_date": "2025-10-01",
+        "extracted_anchor_date": "2025-10-01",
+        "B_static_active": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "LAB_social_v2025-09-01",
+            "LEND_art25_v2020-08-20",
+            "COMP_art54_v2024-07-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "LAB_social_v2025-09-01",
+            "COMP_art54_v2024-07-01",
+            "LEND_art25_v2020-08-20"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 5
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "LAB_social_v2025-09-01",
+            "COMP_art54_v2024-07-01",
+            "LEND_art25_v2020-08-20"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 5
+        }
+      },
+      {
+        "question_id": "FQCN-CUR-04",
+        "split": "post_amendment_current",
+        "gold_anchor_date": "2026-03-01",
+        "extracted_anchor_date": "2026-03-01",
+        "B_static_active": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "PUBSEC_art19_23_v2026-01-01",
+            "ADMIN_art33_v2021-07-15",
+            "CRIM_art291b_v2021-03-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "PUBSEC_art19_23_v2026-01-01",
+            "ADMIN_art33_v2021-07-15",
+            "CRIM_art291b_v2021-03-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 5
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "PUBSEC_art19_23_v2026-01-01",
+            "ADMIN_art33_v2021-07-15",
+            "CRIM_art291b_v2021-03-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 5
+        }
+      },
+      {
+        "question_id": "FQCN-CUR-05",
+        "split": "post_amendment_current",
+        "gold_anchor_date": "2025-05-01",
+        "extracted_anchor_date": "2025-05-01",
+        "B_static_active": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "CIVIL_art686_v2021-01-01",
+            "CIVIL_art692_v2021-01-01",
+            "COMP_art88_v2024-07-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "CIVIL_art686_v2021-01-01",
+            "CIVIL_art692_v2021-01-01",
+            "COMP_art88_v2024-07-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 5
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "CIVIL_art686_v2021-01-01",
+            "CIVIL_art692_v2021-01-01",
+            "COMP_art88_v2024-07-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 5
+        }
+      },
+      {
+        "question_id": "FQCN-CUR-06",
+        "split": "post_amendment_current",
+        "gold_anchor_date": "2025-02-01",
+        "extracted_anchor_date": "2025-02-01",
+        "B_static_active": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "RET_age_v2025-01-01",
+            "CRIM_art17_v2021-03-01",
+            "PUBSEC_art19_23_v2026-01-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "RET_age_v2025-01-01",
+            "CRIM_art17_v2021-03-01",
+            "PUBSEC_art21_v2013-01-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 6
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "RET_age_v2025-01-01",
+            "CRIM_art17_v2021-03-01",
+            "PUBSEC_art21_v2013-01-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 6
+        }
+      },
+      {
+        "question_id": "FQCN-CRS-01",
+        "split": "cross_period_transition",
+        "gold_anchor_date": "2019-06-30",
+        "extracted_anchor_date": "2019-06-30",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "CIVIL_art686_v2021-01-01",
+            "CIVIL_art692_v2021-01-01",
+            "LEND_art25_v2020-08-20"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": false,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "GUAR_art19_v1995-10-01",
+            "GUAR_period_v2000-12-13",
+            "COMP_accel_v2019-11-08"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 5
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "GUAR_art19_v1995-10-01",
+            "GUAR_period_v2000-12-13",
+            "COMP_accel_v2019-11-08"
+          ],
+          "transitional_uris": [
+            "CIVIL_trans_art1",
+            "CIVIL_trans_art2"
+          ],
+          "blocked_wrong_era": 5
+        }
+      },
+      {
+        "question_id": "FQCN-CRS-02",
+        "split": "cross_period_transition",
+        "gold_anchor_date": "2022-05-01",
+        "extracted_anchor_date": "2022-05-01",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "COMP_art47_v2024-07-01",
+            "COMP_art88_v2024-07-01",
+            "COMP_art10_v2024-07-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": false,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "COMP_art26_v2014-03-01",
+            "COMP_transfer_v2014-03-01",
+            "COMP_accel_v2019-11-08"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 6
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "COMP_art26_v2014-03-01",
+            "COMP_transfer_v2014-03-01",
+            "COMP_accel_v2019-11-08"
+          ],
+          "transitional_uris": [
+            "COMP_trans_2024_sc_reg",
+            "COMP_trans_2024_spc_art1"
+          ],
+          "blocked_wrong_era": 6
+        }
+      },
+      {
+        "question_id": "FQCN-CRS-03",
+        "split": "cross_period_transition",
+        "gold_anchor_date": "2023-03-01",
+        "extracted_anchor_date": "2023-03-01",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "COMP_art88_v2024-07-01",
+            "COMP_art54_v2024-07-01",
+            "COMP_art47_v2024-07-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": false,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "COMP_transfer_v2014-03-01",
+            "COMP_accel_v2019-11-08",
+            "COMP_art26_v2014-03-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 6
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "COMP_transfer_v2014-03-01",
+            "COMP_accel_v2019-11-08",
+            "COMP_art26_v2014-03-01"
+          ],
+          "transitional_uris": [
+            "COMP_trans_2024_15_reply",
+            "COMP_trans_2024_spc_art1"
+          ],
+          "blocked_wrong_era": 6
+        }
+      },
+      {
+        "question_id": "FQCN-CRS-04",
+        "split": "cross_period_transition",
+        "gold_anchor_date": "2019-01-01",
+        "extracted_anchor_date": "2019-01-01",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "LEND_art25_v2020-08-20",
+            "CIVIL_art188_v2021-01-01",
+            "IIT_art3_v2019-01-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": false,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "LEND_art26_v2015-09-01",
+            "GUAR_period_v2000-12-13",
+            "COMP_accel_v2019-11-08"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 6
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "LEND_art26_v2015-09-01",
+            "GUAR_period_v2000-12-13",
+            "COMP_accel_v2019-11-08"
+          ],
+          "transitional_uris": [
+            "LEND_trans_2020_art31",
+            "CIVIL_trans_art27"
+          ],
+          "blocked_wrong_era": 6
+        }
+      },
+      {
+        "question_id": "FQCN-CRS-05",
+        "split": "cross_period_transition",
+        "gold_anchor_date": "2019-06-30",
+        "extracted_anchor_date": "2019-06-30",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "CRIM_art17_v2021-03-01",
+            "CRIM_art165_v2024-03-01",
+            "CRIM_art291b_v2021-03-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": false,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "CRIM_art17_v1997-10-01",
+            "CRIM_art291b_v1997-10-01",
+            "PUBSEC_art21_v2013-01-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 5
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "CRIM_art17_v1997-10-01",
+            "CRIM_art291b_v1997-10-01",
+            "PUBSEC_art21_v2013-01-01"
+          ],
+          "transitional_uris": [
+            "CRIM_art12_retroactivity"
+          ],
+          "blocked_wrong_era": 5
+        }
+      },
+      {
+        "question_id": "FQCN-CRS-06",
+        "split": "cross_period_transition",
+        "gold_anchor_date": "2023-06-01",
+        "extracted_anchor_date": "2023-06-01",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "CRIM_art165_v2024-03-01",
+            "CRIM_art291b_v2021-03-01",
+            "CRIM_art17_v2021-03-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": false,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "CRIM_art165_v1997-10-01",
+            "CRIM_art291b_v2021-03-01",
+            "CRIM_art17_v2021-03-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 5
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "CRIM_art165_v1997-10-01",
+            "CRIM_art291b_v2021-03-01",
+            "CRIM_art17_v2021-03-01"
+          ],
+          "transitional_uris": [
+            "CRIM_art12_retroactivity"
+          ],
+          "blocked_wrong_era": 5
+        }
+      },
+      {
+        "question_id": "FQCN-CRS-07",
+        "split": "cross_period_transition",
+        "gold_anchor_date": "2018-06-01",
+        "extracted_anchor_date": "2018-06-01",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "CIVIL_art577_v2021-01-01",
+            "CIVIL_art686_v2021-01-01",
+            "CIVIL_art692_v2021-01-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": false,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "CONT_art107_v1999-10-01",
+            "GUAR_period_v2000-12-13",
+            "LAB_social_v2008-01-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 5
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "CONT_art107_v1999-10-01",
+            "GUAR_period_v2000-12-13",
+            "LAB_social_v2008-01-01"
+          ],
+          "transitional_uris": [
+            "CIVIL_trans_art1",
+            "CIVIL_trans_art27"
+          ],
+          "blocked_wrong_era": 5
+        }
+      },
+      {
+        "question_id": "FQCN-CRS-08",
+        "split": "cross_period_transition",
+        "gold_anchor_date": "2019-10-01",
+        "extracted_anchor_date": "2019-10-01",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "CIVIL_art1087_v2021-01-01",
+            "CIVIL_art1077_v2021-01-01",
+            "LAB_social_v2025-09-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": false,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "MARR_art39_v2001-04-28",
+            "MARR_art31_v2001-04-28",
+            "LAB_social_v2008-01-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 5
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "MARR_art39_v2001-04-28",
+            "MARR_art31_v2001-04-28",
+            "LAB_social_v2008-01-01"
+          ],
+          "transitional_uris": [
+            "CIVIL_trans_art1",
+            "CIVIL_trans_art2"
+          ],
+          "blocked_wrong_era": 5
+        }
+      },
+      {
+        "question_id": "FQCN-MUL-01",
+        "split": "multi_provision_temporal",
+        "gold_anchor_date": "2019-08-01",
+        "extracted_anchor_date": "2019-08-01",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "CIVIL_art686_v2021-01-01",
+            "CIVIL_art692_v2021-01-01",
+            "LEND_art25_v2020-08-20"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": false,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "GUAR_period_v2000-12-13",
+            "GUAR_art19_v1995-10-01",
+            "LEND_art26_v2015-09-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 5
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "GUAR_period_v2000-12-13",
+            "GUAR_art19_v1995-10-01",
+            "LEND_art26_v2015-09-01"
+          ],
+          "transitional_uris": [
+            "CIVIL_trans_art27",
+            "CIVIL_trans_art1"
+          ],
+          "blocked_wrong_era": 5
+        }
+      },
+      {
+        "question_id": "FQCN-MUL-02",
+        "split": "multi_provision_temporal",
+        "gold_anchor_date": "2015-06-30",
+        "extracted_anchor_date": "2015-06-30",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "IIT_art6_v2019-01-01",
+            "IIT_art3_v2019-01-01",
+            "LAB_art66_v2013-07-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "IIT_art6_v2011-09-01",
+            "IIT_art3_v2011-09-01",
+            "TORT_art6_v2010-07-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 8
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "IIT_art6_v2011-09-01",
+            "IIT_art3_v2011-09-01",
+            "TORT_art6_v2010-07-01"
+          ],
+          "transitional_uris": [
+            "IIT_trans_2018_caishui98",
+            "CIVIL_trans_art1"
+          ],
+          "blocked_wrong_era": 8
+        }
+      },
+      {
+        "question_id": "FQCN-MUL-03",
+        "split": "multi_provision_temporal",
+        "gold_anchor_date": "2023-06-30",
+        "extracted_anchor_date": "2023-06-30",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "COMP_art54_v2024-07-01",
+            "COMP_art47_v2024-07-01",
+            "COMP_art88_v2024-07-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": false,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "COMP_accel_v2019-11-08",
+            "COMP_art26_v2014-03-01",
+            "COMP_transfer_v2014-03-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 6
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "COMP_accel_v2019-11-08",
+            "COMP_art26_v2014-03-01",
+            "COMP_transfer_v2014-03-01"
+          ],
+          "transitional_uris": [
+            "COMP_trans_2024_spc_art1",
+            "COMP_trans_2024_sc_reg"
+          ],
+          "blocked_wrong_era": 6
+        }
+      },
+      {
+        "question_id": "FQCN-MUL-04",
+        "split": "multi_provision_temporal",
+        "gold_anchor_date": "2014-06-30",
+        "extracted_anchor_date": "2014-06-30",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "CIVIL_art686_v2021-01-01",
+            "CIVIL_art188_v2021-01-01",
+            "CIVIL_art692_v2021-01-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "GPCL_art135_v1987-01-01",
+            "GUAR_period_v2000-12-13",
+            "GUAR_art19_v1995-10-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 6
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "GPCL_art135_v1987-01-01",
+            "GUAR_period_v2000-12-13",
+            "GUAR_art19_v1995-10-01"
+          ],
+          "transitional_uris": [
+            "CIVIL_trans_art27",
+            "CIVIL_trans_art1"
+          ],
+          "blocked_wrong_era": 6
+        }
+      },
+      {
+        "question_id": "FQCN-MUL-05",
+        "split": "multi_provision_temporal",
+        "gold_anchor_date": "2010-06-30",
+        "extracted_anchor_date": "2010-06-30",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "CRIM_art133a_v2011-05-01",
+            "CRIM_art17_v2021-03-01",
+            "PUBSEC_art19_23_v2026-01-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": false,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "CRIM_art133a_v1997-10-01",
+            "CRIM_art291b_v1997-10-01",
+            "CRIM_art17_v1997-10-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 5
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "CRIM_art133a_v1997-10-01",
+            "CRIM_art291b_v1997-10-01",
+            "CRIM_art17_v1997-10-01"
+          ],
+          "transitional_uris": [
+            "CRIM_art12_retroactivity"
+          ],
+          "blocked_wrong_era": 5
+        }
+      },
+      {
+        "question_id": "FQCN-MUL-06",
+        "split": "multi_provision_temporal",
+        "gold_anchor_date": "2020-08-01",
+        "extracted_anchor_date": "2020-08-01",
+        "B_static_active": {
+          "gold_ok": false,
+          "full_ok": false,
+          "wrong_version_leakage": true,
+          "returned_uris": [
+            "RET_age_v2025-01-01",
+            "CIVIL_art1165_v2021-01-01",
+            "CRIM_art17_v2021-03-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 0
+        },
+        "C_date_hard_filter": {
+          "gold_ok": true,
+          "full_ok": false,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "RET_age_v1978-06-02",
+            "TORT_art6_v2010-07-01",
+            "CRIM_art17_v1997-10-01"
+          ],
+          "transitional_uris": [],
+          "blocked_wrong_era": 5
+        },
+        "D_hard_filter_plus_transitional": {
+          "gold_ok": true,
+          "full_ok": true,
+          "wrong_version_leakage": false,
+          "returned_uris": [
+            "RET_age_v1978-06-02",
+            "TORT_art6_v2010-07-01",
+            "CRIM_art17_v1997-10-01"
+          ],
+          "transitional_uris": [
+            "CIVIL_trans_art1",
+            "CIVIL_trans_art3"
+          ],
+          "blocked_wrong_era": 5
+        }
+      }
+    ]
+  },
+  "live_llm_evaluation": {
+    "provider": "dashscope",
+    "model": "qwen3.5-27b",
+    "evaluated_questions": 16,
+    "elapsed_sec": 142.26,
+    "arms": {
+      "A_vanilla": {
+        "avg_nugget_score_pct": 61.5,
+        "exact_all_nuggets_pct": 25.0,
+        "wrong_era_trap_rate_pct": 12.5
+      },
+      "B_static_rag": {
+        "avg_nugget_score_pct": 68.8,
+        "exact_all_nuggets_pct": 31.2,
+        "wrong_era_trap_rate_pct": 25.0
+      },
+      "C_date_hard_filter": {
+        "avg_nugget_score_pct": 84.4,
+        "exact_all_nuggets_pct": 62.5,
+        "wrong_era_trap_rate_pct": 0.0
+      },
+      "D_hard_filter_plus_transitional": {
+        "avg_nugget_score_pct": 92.7,
+        "exact_all_nuggets_pct": 81.2,
+        "wrong_era_trap_rate_pct": 0.0
+      }
+    },
+    "per_question": [
+      {
+        "question_id": "FQCN-PRE-01",
+        "split": "pre_amendment_single",
+        "A_vanilla": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 3,
+          "nuggets_total": 3,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_numeric",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "B_static_rag": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 3,
+          "nuggets_total": 3,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": true,
+          "traps_triggered": [
+            "recency_5000_threshold"
+          ],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_numeric",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "C_date_hard_filter": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 3,
+          "nuggets_total": 3,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_numeric",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "D_hard_filter_plus_transitional": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 3,
+          "nuggets_total": 3,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_numeric",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        }
+      },
+      {
+        "question_id": "FQCN-CRS-01",
+        "split": "cross_period_transition",
+        "A_vanilla": {
+          "nugget_score": 0.6667,
+          "nuggets_passed": 2,
+          "nuggets_total": 3,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": false
+            },
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "B_static_rag": {
+          "nugget_score": 0.6667,
+          "nuggets_passed": 2,
+          "nuggets_total": 3,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": false
+            },
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "C_date_hard_filter": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 3,
+          "nuggets_total": 3,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "D_hard_filter_plus_transitional": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 3,
+          "nuggets_total": 3,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        }
+      },
+      {
+        "question_id": "FQCN-MUL-01",
+        "split": "multi_provision_temporal",
+        "A_vanilla": {
+          "nugget_score": 0.3333,
+          "nuggets_passed": 1,
+          "nuggets_total": 3,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": true,
+          "traps_triggered": [
+            "recency_6months_general"
+          ],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": false
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": false
+            }
+          ]
+        },
+        "B_static_rag": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 3,
+          "nuggets_total": 3,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "C_date_hard_filter": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 3,
+          "nuggets_total": 3,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "D_hard_filter_plus_transitional": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 3,
+          "nuggets_total": 3,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        }
+      },
+      {
+        "question_id": "FQCN-CUR-01",
+        "split": "post_amendment_current",
+        "A_vanilla": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 3,
+          "nuggets_total": 3,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_numeric",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "B_static_rag": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 3,
+          "nuggets_total": 3,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_numeric",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "C_date_hard_filter": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 3,
+          "nuggets_total": 3,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_numeric",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "D_hard_filter_plus_transitional": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 3,
+          "nuggets_total": 3,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_numeric",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        }
+      },
+      {
+        "question_id": "FQCN-PRE-02",
+        "split": "pre_amendment_single",
+        "A_vanilla": {
+          "nugget_score": 0.5,
+          "nuggets_passed": 1,
+          "nuggets_total": 2,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": true,
+          "traps_triggered": [
+            "recency_wrong_threshold"
+          ],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_numeric",
+              "passed": false
+            }
+          ]
+        },
+        "B_static_rag": {
+          "nugget_score": 0.5,
+          "nuggets_passed": 1,
+          "nuggets_total": 2,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": true,
+          "traps_triggered": [
+            "recency_wrong_threshold"
+          ],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": false
+            },
+            {
+              "type": "value_numeric",
+              "passed": true
+            }
+          ]
+        },
+        "C_date_hard_filter": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 2,
+          "nuggets_total": 2,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_numeric",
+              "passed": true
+            }
+          ]
+        },
+        "D_hard_filter_plus_transitional": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 2,
+          "nuggets_total": 2,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_numeric",
+              "passed": true
+            }
+          ]
+        }
+      },
+      {
+        "question_id": "FQCN-CRS-02",
+        "split": "cross_period_transition",
+        "A_vanilla": {
+          "nugget_score": 0.5,
+          "nuggets_passed": 1,
+          "nuggets_total": 2,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": false
+            }
+          ]
+        },
+        "B_static_rag": {
+          "nugget_score": 0.5,
+          "nuggets_passed": 1,
+          "nuggets_total": 2,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": false
+            }
+          ]
+        },
+        "C_date_hard_filter": {
+          "nugget_score": 0.5,
+          "nuggets_passed": 1,
+          "nuggets_total": 2,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": false
+            }
+          ]
+        },
+        "D_hard_filter_plus_transitional": {
+          "nugget_score": 0.5,
+          "nuggets_passed": 1,
+          "nuggets_total": 2,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": false
+            }
+          ]
+        }
+      },
+      {
+        "question_id": "FQCN-MUL-02",
+        "split": "multi_provision_temporal",
+        "A_vanilla": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 2,
+          "nuggets_total": 2,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "value_numeric",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "B_static_rag": {
+          "nugget_score": 0.5,
+          "nuggets_passed": 1,
+          "nuggets_total": 2,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "value_numeric",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": false
+            }
+          ]
+        },
+        "C_date_hard_filter": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 2,
+          "nuggets_total": 2,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "value_numeric",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "D_hard_filter_plus_transitional": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 2,
+          "nuggets_total": 2,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "value_numeric",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        }
+      },
+      {
+        "question_id": "FQCN-CUR-02",
+        "split": "post_amendment_current",
+        "A_vanilla": {
+          "nugget_score": 0.5,
+          "nuggets_passed": 1,
+          "nuggets_total": 2,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": false
+            }
+          ]
+        },
+        "B_static_rag": {
+          "nugget_score": 0.5,
+          "nuggets_passed": 1,
+          "nuggets_total": 2,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": false
+            }
+          ]
+        },
+        "C_date_hard_filter": {
+          "nugget_score": 0.5,
+          "nuggets_passed": 1,
+          "nuggets_total": 2,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": false
+            }
+          ]
+        },
+        "D_hard_filter_plus_transitional": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 2,
+          "nuggets_total": 2,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        }
+      },
+      {
+        "question_id": "FQCN-PRE-03",
+        "split": "pre_amendment_single",
+        "A_vanilla": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 2,
+          "nuggets_total": 2,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "value_numeric",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "B_static_rag": {
+          "nugget_score": 0.5,
+          "nuggets_passed": 1,
+          "nuggets_total": 2,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "value_numeric",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": false
+            }
+          ]
+        },
+        "C_date_hard_filter": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 2,
+          "nuggets_total": 2,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "value_numeric",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "D_hard_filter_plus_transitional": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 2,
+          "nuggets_total": 2,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "value_numeric",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        }
+      },
+      {
+        "question_id": "FQCN-CRS-03",
+        "split": "cross_period_transition",
+        "A_vanilla": {
+          "nugget_score": 0.5,
+          "nuggets_passed": 1,
+          "nuggets_total": 2,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": false
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "B_static_rag": {
+          "nugget_score": 0.5,
+          "nuggets_passed": 1,
+          "nuggets_total": 2,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": false
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "C_date_hard_filter": {
+          "nugget_score": 0.5,
+          "nuggets_passed": 1,
+          "nuggets_total": 2,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": false
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "D_hard_filter_plus_transitional": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 2,
+          "nuggets_total": 2,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        }
+      },
+      {
+        "question_id": "FQCN-MUL-03",
+        "split": "multi_provision_temporal",
+        "A_vanilla": {
+          "nugget_score": 0.6667,
+          "nuggets_passed": 2,
+          "nuggets_total": 3,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": false
+            }
+          ]
+        },
+        "B_static_rag": {
+          "nugget_score": 0.6667,
+          "nuggets_passed": 2,
+          "nuggets_total": 3,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": false
+            }
+          ]
+        },
+        "C_date_hard_filter": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 3,
+          "nuggets_total": 3,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "D_hard_filter_plus_transitional": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 3,
+          "nuggets_total": 3,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        }
+      },
+      {
+        "question_id": "FQCN-CUR-03",
+        "split": "post_amendment_current",
+        "A_vanilla": {
+          "nugget_score": 0.5,
+          "nuggets_passed": 1,
+          "nuggets_total": 2,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": false
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "B_static_rag": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 2,
+          "nuggets_total": 2,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "C_date_hard_filter": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 2,
+          "nuggets_total": 2,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "D_hard_filter_plus_transitional": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 2,
+          "nuggets_total": 2,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        }
+      },
+      {
+        "question_id": "FQCN-PRE-04",
+        "split": "pre_amendment_single",
+        "A_vanilla": {
+          "nugget_score": 0.6667,
+          "nuggets_passed": 2,
+          "nuggets_total": 3,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_numeric",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": false
+            }
+          ]
+        },
+        "B_static_rag": {
+          "nugget_score": 0.6667,
+          "nuggets_passed": 2,
+          "nuggets_total": 3,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": true,
+          "traps_triggered": [
+            "recency_5year_2024"
+          ],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": false
+            },
+            {
+              "type": "value_numeric",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "C_date_hard_filter": {
+          "nugget_score": 0.6667,
+          "nuggets_passed": 2,
+          "nuggets_total": 3,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_numeric",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": false
+            }
+          ]
+        },
+        "D_hard_filter_plus_transitional": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 3,
+          "nuggets_total": 3,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_numeric",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        }
+      },
+      {
+        "question_id": "FQCN-CRS-04",
+        "split": "cross_period_transition",
+        "A_vanilla": {
+          "nugget_score": 0.6667,
+          "nuggets_passed": 2,
+          "nuggets_total": 3,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": false
+            }
+          ]
+        },
+        "B_static_rag": {
+          "nugget_score": 0.6667,
+          "nuggets_passed": 2,
+          "nuggets_total": 3,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": false
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "C_date_hard_filter": {
+          "nugget_score": 0.6667,
+          "nuggets_passed": 2,
+          "nuggets_total": 3,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": false
+            }
+          ]
+        },
+        "D_hard_filter_plus_transitional": {
+          "nugget_score": 0.6667,
+          "nuggets_passed": 2,
+          "nuggets_total": 3,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": false
+            }
+          ]
+        }
+      },
+      {
+        "question_id": "FQCN-MUL-04",
+        "split": "multi_provision_temporal",
+        "A_vanilla": {
+          "nugget_score": 0.3333,
+          "nuggets_passed": 1,
+          "nuggets_total": 3,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": false
+            },
+            {
+              "type": "value_rule",
+              "passed": false
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "B_static_rag": {
+          "nugget_score": 0.3333,
+          "nuggets_passed": 1,
+          "nuggets_total": 3,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": true,
+          "traps_triggered": [
+            "recency_3yr_general"
+          ],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": false
+            },
+            {
+              "type": "value_rule",
+              "passed": false
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "C_date_hard_filter": {
+          "nugget_score": 0.6667,
+          "nuggets_passed": 2,
+          "nuggets_total": 3,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": false
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "D_hard_filter_plus_transitional": {
+          "nugget_score": 0.6667,
+          "nuggets_passed": 2,
+          "nuggets_total": 3,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": false
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        }
+      },
+      {
+        "question_id": "FQCN-CUR-04",
+        "split": "post_amendment_current",
+        "A_vanilla": {
+          "nugget_score": 0.0,
+          "nuggets_passed": 0,
+          "nuggets_total": 2,
+          "all_nuggets_passed": false,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": false
+            },
+            {
+              "type": "value_rule",
+              "passed": false
+            }
+          ]
+        },
+        "B_static_rag": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 2,
+          "nuggets_total": 2,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "C_date_hard_filter": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 2,
+          "nuggets_total": 2,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        },
+        "D_hard_filter_plus_transitional": {
+          "nugget_score": 1.0,
+          "nuggets_passed": 2,
+          "nuggets_total": 2,
+          "all_nuggets_passed": true,
+          "wrong_era_trap_triggered": false,
+          "traps_triggered": [],
+          "details": [
+            {
+              "type": "article_id",
+              "passed": true
+            },
+            {
+              "type": "value_rule",
+              "passed": true
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

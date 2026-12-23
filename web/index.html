@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>法衡 · 法律智能问答与企业知识库</title>
-<link rel="stylesheet" href="styles.css?v=20261223m">
+<link rel="stylesheet" href="styles.css?v=20261223n">
 </head>
 <body>
 <div class="app-shell">
@@ -103,6 +103,7 @@
                   <select id="chatKbTenant" aria-label="对话检索租户隔离">
                     <option value="default" selected>default（常规空间）</option>
                     <option value="client-alpha">client-alpha（Alpha 专享）</option>
+                    <option value="client-beta">client-beta（Beta 跨境专享）</option>
                   </select>
                 </label>
                 <label>案发/行为日期（留空自动识别）
@@ -294,6 +295,7 @@
           <select id="kbTenantSelect" style="height:30px">
             <option value="default" selected>default</option>
             <option value="client-alpha">client-alpha</option>
+            <option value="client-beta">client-beta</option>
           </select>
         </label>
         <button type="button" class="btn-primary" id="kbQuickUploadBtn" style="height:30px;padding:0 12px;font-size:12px">+ 上传入库</button>
@@ -321,6 +323,9 @@
         <div class="kb-filter-bar">
           <span class="note" style="margin:0 2px 0 0">快速测试：</span>
           <button type="button" class="example-chip" data-kb-sample-q="P7 骨干岗竞业限制补偿标准和法定底线差异">表格：竞业补偿红线</button>
+          <button type="button" class="example-chip" data-kb-sample-q="存量有限公司五年实缴过渡期和董事会60日催缴失权">新公司法：五年实缴</button>
+          <button type="button" class="example-chip" data-kb-sample-q="设备采购补充协议手写批注违约金上限和合同专用章">多模态：手写批注扫描件</button>
+          <button type="button" class="example-chip" data-kb-sample-q="华东建工4200万工程欠款优先受偿权18个月截止日">机密卷宗：4200万欠款</button>
           <button type="button" class="example-chip" data-kb-sample-q="Alpha 项目股权对赌回购内部妥协底线">RBAC 隔离：绝密回购底稿</button>
           <button type="button" class="example-chip" data-kb-sample-q="2025年9月工资条加班费和薪酬核验章">多模态：工资条与核验章</button>
         </div>
@@ -789,8 +794,8 @@
 </div>
 
 <script src="api-client.js"></script>
-<script src="kb-hub.js?v=20261223m"></script>
-<script src="graph-explorer.js?v=20261223m"></script>
-<script src="app.js?v=20261223m"></script>
+<script src="kb-hub.js?v=20261223n"></script>
+<script src="graph-explorer.js?v=20261223n"></script>
+<script src="app.js?v=20261223n"></script>
 </body>
 </html>

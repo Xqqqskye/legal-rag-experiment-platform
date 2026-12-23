@@ -218,8 +218,8 @@ class EnterpriseMultimodalAndPrivateKBTests(unittest.TestCase):
             ov = client.get("/api/kb/overview?role=senior_lawyer")
             self.assertEqual(ov.status_code, 200)
             ov_data = ov.json()
-            self.assertGreaterEqual(ov_data["total_active_documents"], 4)
-            self.assertEqual(ov_data["acl_hidden_for_role"], 1)  # Alpha restricted doc hidden
+            self.assertGreaterEqual(ov_data["total_active_documents"], 12)
+            self.assertGreaterEqual(ov_data["acl_hidden_for_role"], 2)  # Alpha & Beta restricted docs hidden
 
             sr = client.post(
                 "/api/kb/search",

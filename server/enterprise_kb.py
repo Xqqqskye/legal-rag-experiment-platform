@@ -187,6 +187,53 @@ _DEMO_VOUCHER_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="520" heigh
   <text x="18" y="250" fill="#138579" font-family="sans-serif" font-size="11">多模态定位：Page 1 · Table Block + Stamp Region (bbox: 390,210,480,262)</text>
 </svg>"""
 
+_DEMO_CONTRACT_AMEND_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="520" height="275" viewBox="0 0 520 275">
+  <rect width="520" height="275" rx="10" fill="#fffdf9" stroke="#d4cec3" stroke-width="2"/>
+  <rect x="0" y="0" width="520" height="38" rx="10" fill="#1b304d"/>
+  <text x="18" y="24" fill="#ffffff" font-family="sans-serif" font-size="13.5" font-weight="bold">智能产线设备采购补充协议（签章与手写批注扫描页 · P4）</text>
+  <text x="18" y="60" fill="#334155" font-family="sans-serif" font-size="11.5">合同编号：XH-EQ-2026-019   签约日期：2026-04-12   合同总额：¥6,800,000.00</text>
+  <line x1="16" y1="70" x2="504" y2="70" stroke="#e5e0d5" stroke-width="1"/>
+  <g font-family="sans-serif" font-size="11.5" fill="#1e293b">
+    <text x="20" y="92" font-weight="bold">第三条 违约责任与尾款支付（打印原文）：</text>
+    <text x="20" y="112" fill="#64748b" text-decoration="line-through">3.1 任一方逾期履约，违约金按合同总额 30% 计算；尾款于货到后 7 日内付清。</text>
+    <rect x="18" y="122" width="484" height="46" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-dasharray="4 2"/>
+    <text x="26" y="140" fill="#1d4ed8" font-weight="bold">【蓝笔手写批注 · 双方代表会签】</text>
+    <text x="26" y="158" fill="#1e40af">改为：违约金上限降至合同总额 15%（¥102万）；尾款于终验合格后 30 日内付清。</text>
+    <text x="20" y="188">甲方签字：林致远（签字确认）   乙方签字：周明华（签字确认）</text>
+  </g>
+  <circle cx="462" cy="224" r="28" fill="none" stroke="#c81e1e" stroke-width="2.2"/>
+  <circle cx="462" cy="224" r="22" fill="none" stroke="#c81e1e" stroke-width="1" stroke-dasharray="2 2"/>
+  <text x="462" y="221" text-anchor="middle" fill="#c81e1e" font-family="sans-serif" font-size="8.5" font-weight="bold">星海科技</text>
+  <text x="462" y="233" text-anchor="middle" fill="#c81e1e" font-family="sans-serif" font-size="8">合同专用章</text>
+  <text x="18" y="224" fill="#475569" font-family="sans-serif" font-size="10.5">视觉检测：手写修改条款优于打印稿 · 双方会签+红章完整</text>
+  <text x="18" y="244" fill="#0f766e" font-family="sans-serif" font-size="10.5">多模态定位：Handwriting (18,122,502,168) + Seal (432,194,492,254)</text>
+</svg>"""
+
+_DEMO_CAPITAL_VOUCHER_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="520" height="270" viewBox="0 0 520 270">
+  <rect width="520" height="270" rx="10" fill="#fafcff" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="0" y="0" width="520" height="38" rx="10" fill="#0f5c55"/>
+  <text x="18" y="24" fill="#ffffff" font-family="sans-serif" font-size="13.5" font-weight="bold">新公司法五年实缴 · 股东出资明细与催缴通知扫描件（公开示例）</text>
+  <text x="18" y="60" fill="#334155" font-family="sans-serif" font-size="11.5">主体：云帆智能有限公司（2022年设立）   注册资本：¥1,000 万元   核对日：2026-08-01</text>
+  <line x1="16" y1="70" x2="504" y2="70" stroke="#e2e8f0" stroke-width="1"/>
+  <g font-family="sans-serif" font-size="11" fill="#1e293b">
+    <rect x="16" y="78" width="488" height="22" fill="#e6f4f1"/>
+    <text x="24" y="93" font-weight="bold">股东名称</text>
+    <text x="140" y="93" font-weight="bold">认缴金额</text>
+    <text x="240" y="93" font-weight="bold">已实缴</text>
+    <text x="335" y="93" font-weight="bold">调整后实缴截止</text>
+    <text x="445" y="93" font-weight="bold">状态</text>
+    <text x="24" y="118">陈启明（大股东）</text><text x="140" y="118">¥600万</text><text x="240" y="118">¥600万</text><text x="335" y="118">已完成</text><text x="445" y="118" fill="#0f766e">足额实缴</text>
+    <text x="24" y="140">启航创投基金</text><text x="140" y="140">¥250万</text><text x="240" y="140">¥250万</text><text x="335" y="140">已完成</text><text x="445" y="140" fill="#0f766e">足额实缴</text>
+    <text x="24" y="162">李某（原股东已转）</text><text x="140" y="162">¥150万</text><text x="240" y="162" fill="#b91c1c">¥0（逾期）</text><text x="335" y="162">2032-06-30</text><text x="445" y="162" fill="#b91c1c">催缴宽限60日</text>
+  </g>
+  <line x1="16" y1="184" x2="504" y2="184" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="404" y="198" width="94" height="44" rx="4" fill="none" stroke="#b91c1c" stroke-width="1.8"/>
+  <text x="451" y="217" text-anchor="middle" fill="#b91c1c" font-family="sans-serif" font-size="9" font-weight="bold">财务收款复核章</text>
+  <text x="451" y="232" text-anchor="middle" fill="#b91c1c" font-family="sans-serif" font-size="8">2026-08-01</text>
+  <text x="18" y="214" fill="#475569" font-family="sans-serif" font-size="11">视觉检测：识别银行验资回单编号 + 董事会 60 日书面催缴失权预警条款</text>
+  <text x="18" y="234" fill="#0f766e" font-family="sans-serif" font-size="11">法源关联：《公司法》第47/52/88条 · 存量公司 2027-06-30 前须调整出资期限</text>
+</svg>"""
+
 
 def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -588,142 +635,419 @@ class EnterpriseKBStore:
 
     def _seed_demo_if_empty(self) -> None:
         with self._connect() as conn:
-            count = conn.execute("SELECT COUNT(*) FROM kb_documents").fetchone()[0]
-        if count > 0:
-            return
+            existing_files = {
+                str(r[0])
+                for r in conn.execute("SELECT filename FROM kb_documents WHERE status != 'deleted'").fetchall()
+                if r and r[0]
+            }
+
+        def _missing(fname: str) -> bool:
+            return fname not in existing_files
 
         # 1. Enterprise Compliance Redline Handbook (Internal, prose + Markdown table)
-        self.ingest_document(
-            title="星海科技 2026 版劳动用工与竞业限制合规红线手册",
-            collection_id="compliance_redlines",
-            tenant_id="global",
-            clearance_level="internal",
-            allowed_roles=["partner", "senior_lawyer", "legal_counsel"],
-            effective_from="2026-01-01",
-            tags=["劳动合规", "竞业限制", "加班调休", "企业红线"],
-            filename="xinghai_labor_compliance_2026.md",
-            content_text=(
-                "# 一、竞业限制分级签署与补偿红线（严于法定下限）\n"
-                "本公司对核心技术与管理岗实行分级竞业限制管理，严禁“全员竞业”。凡未按下列红线标准约定按月经济补偿的协议，法务部一律退回重签：\n\n"
-                "| 职级区间 | 是否允许签署竞业协议 | 竞业期限上限 | 月度经济补偿标准（企业红线） | 法定参考底线 |\n"
-                "| --- | --- | --- | --- | --- |\n"
-                "| P5 及以下普通岗 | 严禁签署 | 0 个月 | 不适用（已签自动解除） | 须限于负有保密义务人员 |\n"
-                "| P6-P7 骨干岗 | 须事业部 VP 审批 | 12 个月 | 离职前12个月平均工资的 40% | 司法解释一第36条参考 30% |\n"
-                "| P8+ 高管/核心研发 | 强制报备法务与HRD | 24 个月 | 离职前12个月平均工资的 50% | 《劳动合同法》第24条上限2年 |\n\n"
-                "# 二、加班审批与调休抵扣内部红线\n"
-                "1. 工作日延时加班（超过每日8小时）严禁以“调休”替代，必须依法按不低于工资 150% 支付加班费。\n"
-                "2. 休息日加班可优先安排补休，但必须在 90 日内经员工书面确认；未经员工同意单方长期挂账调休且离职不结算的，HR 须按 200% 补发。\n"
-                "3. 试用期一律依法在入职 30 日内足额缴纳五险一金，任何部门不得要求员工签署“自愿放弃社保承诺书”。\n"
-            ),
-            created_by="seed:legal_ops",
-        )
+        if _missing("xinghai_labor_compliance_2026.md"):
+            self.ingest_document(
+                title="星海科技 2026 版劳动用工与竞业限制合规红线手册",
+                collection_id="compliance_redlines",
+                tenant_id="global",
+                clearance_level="internal",
+                allowed_roles=["partner", "senior_lawyer", "legal_counsel"],
+                effective_from="2026-01-01",
+                tags=["劳动合规", "竞业限制", "加班调休", "企业红线"],
+                filename="xinghai_labor_compliance_2026.md",
+                content_text=(
+                    "# 一、竞业限制分级签署与补偿红线（严于法定下限）\n"
+                    "本公司对核心技术与管理岗实行分级竞业限制管理，严禁“全员竞业”。凡未按下列红线标准约定按月经济补偿的协议，法务部一律退回重签：\n\n"
+                    "| 职级区间 | 是否允许签署竞业协议 | 竞业期限上限 | 月度经济补偿标准（企业红线） | 法定参考底线 |\n"
+                    "| --- | --- | --- | --- | --- |\n"
+                    "| P5 及以下普通岗 | 严禁签署 | 0 个月 | 不适用（已签自动解除） | 须限于负有保密义务人员 |\n"
+                    "| P6-P7 骨干岗 | 须事业部 VP 审批 | 12 个月 | 离职前12个月平均工资的 40% | 司法解释一第36条参考 30% |\n"
+                    "| P8+ 高管/核心研发 | 强制报备法务与HRD | 24 个月 | 离职前12个月平均工资的 50% | 《劳动合同法》第24条上限2年 |\n\n"
+                    "# 二、加班审批与调休抵扣内部红线\n"
+                    "1. 工作日延时加班（超过每日8小时）严禁以“调休”替代，必须依法按不低于工资 150% 支付加班费。\n"
+                    "2. 休息日加班可优先安排补休，但必须在 90 日内经员工书面确认；未经员工同意单方长期挂账调休且离职不结算的，HR 须按 200% 补发。\n"
+                    "3. 试用期一律依法在入职 30 日内足额缴纳五险一金，任何部门不得要求员工签署“自愿放弃社保承诺书”。\n"
+                ),
+                created_by="seed:legal_ops",
+            )
 
         # 2. Law Firm SOP Checklist (Confidential, prose + Markdown table)
-        self.ingest_document(
-            title="劳动争议与人身损害办案质检清单（SOP-2026-08）",
-            collection_id="firm_sop_templates",
-            tenant_id="global",
-            clearance_level="confidential",
-            allowed_roles=["partner", "senior_lawyer"],
-            effective_from="2026-03-01",
-            tags=["办案SOP", "举证质检", "仲裁时效", "人身损害"],
-            filename="firm_dispute_sop_2026.md",
-            content_text=(
-                "# 一、劳动仲裁案件立案前必查五项（质检门禁）\n"
-                "主办律师出具正式法律意见书前，必须完成下列五项核验并写入本案上下文记忆：\n\n"
-                "| 核查阶段 | 必查核心项 | 风险红线 | 必备原始凭证 |\n"
-                "| --- | --- | --- | --- |\n"
-                "| 仲裁时效 | 劳动报酬争议适用离职后 1 年特殊时效 | 切勿误按普通民事 3 年计算 | 离职证明、工资流水、催告微信记录 |\n"
-                "| 经济补偿/赔偿 | 区分 N / N+1 / 2N 及社平工资三倍封顶 | 违法解除须同时核查是否超过12年封顶 | 劳动合同、解除通知书、个税APP收入明细 |\n"
-                "| 加班事实 | 区分工作日延时、休息日、法定节假日 | 工作日加班不得以调休抵扣 | OA加班审批单、考勤打卡导出、邮件时间戳 |\n"
-                "| 竞业限制 | 核对按月补偿支付是否连续逾期 3 个月 | 逾期满3个月可通知解除竞业义务 | 竞业协议、银行流水、解除通知函 |\n\n"
-                "# 二、公共场所人身损害（如餐厅滑倒）取证 SOP\n"
-                "黄金 72 小时内应第一时间发函或报警固定监控录像（多数商户监控仅保留 7-15 天），同时留存现场地面湿滑无警示牌照片、急诊病历、诊断证明、医药费发票与误工扣薪证明；切忌在缺少过错比例证据时向客户承诺“对方全责”。\n"
-            ),
-            created_by="seed:partner_committee",
-        )
+        if _missing("firm_dispute_sop_2026.md"):
+            self.ingest_document(
+                title="劳动争议与人身损害办案质检清单（SOP-2026-08）",
+                collection_id="firm_sop_templates",
+                tenant_id="global",
+                clearance_level="confidential",
+                allowed_roles=["partner", "senior_lawyer"],
+                effective_from="2026-03-01",
+                tags=["办案SOP", "举证质检", "仲裁时效", "人身损害"],
+                filename="firm_dispute_sop_2026.md",
+                content_text=(
+                    "# 一、劳动仲裁案件立案前必查五项（质检门禁）\n"
+                    "主办律师出具正式法律意见书前，必须完成下列五项核验并写入本案上下文记忆：\n\n"
+                    "| 核查阶段 | 必查核心项 | 风险红线 | 必备原始凭证 |\n"
+                    "| --- | --- | --- | --- |\n"
+                    "| 仲裁时效 | 劳动报酬争议适用离职后 1 年特殊时效 | 切勿误按普通民事 3 年计算 | 离职证明、工资流水、催告微信记录 |\n"
+                    "| 经济补偿/赔偿 | 区分 N / N+1 / 2N 及社平工资三倍封顶 | 违法解除须同时核查是否超过12年封顶 | 劳动合同、解除通知书、个税APP收入明细 |\n"
+                    "| 加班事实 | 区分工作日延时、休息日、法定节假日 | 工作日加班不得以调休抵扣 | OA加班审批单、考勤打卡导出、邮件时间戳 |\n"
+                    "| 竞业限制 | 核对按月补偿支付是否连续逾期 3 个月 | 逾期满3个月可通知解除竞业义务 | 竞业协议、银行流水、解除通知函 |\n\n"
+                    "# 二、公共场所人身损害（如餐厅滑倒）取证 SOP\n"
+                    "黄金 72 小时内应第一时间发函或报警固定监控录像（多数商户监控仅保留 7-15 天），同时留存现场地面湿滑无警示牌照片、急诊病历、诊断证明、医药费发票与误工扣薪证明；切忌在缺少过错比例证据时向客户承诺“对方全责”。\n"
+                ),
+                created_by="seed:partner_committee",
+            )
 
-        # 3. Partner-only Restricted Client Dossier (Restricted, tenant: client-alpha — ideal for RBAC isolation demo!)
-        self.ingest_document(
-            title="Alpha 项目股权对赌回购备忘录与风险底稿（绝密）",
-            collection_id="client_dossiers",
-            tenant_id="client-alpha",
-            clearance_level="restricted",
-            allowed_roles=["partner"],
-            effective_from="2026-06-01",
-            tags=["股权回购", "对赌协议", "绝密卷宗", "Alpha项目"],
-            filename="alpha_redemption_memo_restricted.md",
-            content_text=(
-                "# Alpha 轮投资回购条款核心风控底稿（仅限合伙人阅览）\n"
-                "目标公司未能在 2026 年 12 月 31 日前完成合格 IPO，触发《股东协议》第 11.2 条回购权。关键内部谈判底线如下：\n\n"
-                "| 回购主体 | 本金与年化利率约定 | 内部底线妥协区间 | 关键法律障碍（九民纪要/新公司法） |\n"
-                "| --- | --- | --- | --- |\n"
-                "| 创始人个人连带回购 | 本金 3,000 万元 + 10% 单利 | 可接受分 18 个月分期、年化降至 6% | 须核查回购行权期是否超过合理期限（最高法法答网参考6个月） |\n"
-                "| 目标公司连带回购 | 本金 3,000 万元 + 10% 单利 | 仅作谈判筹码，不作为主诉求 | 须先完成《公司法》减资程序且受利润分配限制 |\n\n"
-                "保密指令：该底线方案严禁向外部客户或非 Alpha 项目组成员披露，发送外部律师函前须先完成 PII 与商业估值脱敏。\n"
-            ),
-            created_by="seed:managing_partner",
-        )
+        # 3. Partner-only Restricted Client Dossier (Restricted, tenant: client-alpha)
+        if _missing("alpha_redemption_memo_restricted.md"):
+            self.ingest_document(
+                title="Alpha 项目股权对赌回购备忘录与风险底稿（绝密）",
+                collection_id="client_dossiers",
+                tenant_id="client-alpha",
+                clearance_level="restricted",
+                allowed_roles=["partner"],
+                effective_from="2026-06-01",
+                tags=["股权回购", "对赌协议", "绝密卷宗", "Alpha项目"],
+                filename="alpha_redemption_memo_restricted.md",
+                content_text=(
+                    "# Alpha 轮投资回购条款核心风控底稿（仅限合伙人阅览）\n"
+                    "目标公司未能在 2026 年 12 月 31 日前完成合格 IPO，触发《股东协议》第 11.2 条回购权。关键内部谈判底线如下：\n\n"
+                    "| 回购主体 | 本金与年化利率约定 | 内部底线妥协区间 | 关键法律障碍（九民纪要/新公司法） |\n"
+                    "| --- | --- | --- | --- |\n"
+                    "| 创始人个人连带回购 | 本金 3,000 万元 + 10% 单利 | 可接受分 18 个月分期、年化降至 6% | 须核查回购行权期是否超过合理期限（最高法法答网参考6个月） |\n"
+                    "| 目标公司连带回购 | 本金 3,000 万元 + 10% 单利 | 仅作谈判筹码，不作为主诉求 | 须先完成《公司法》减资程序且受利润分配限制 |\n\n"
+                    "保密指令：该底线方案严禁向外部客户或非 Alpha 项目组成员披露，发送外部律师函前须先完成 PII 与商业估值脱敏。\n"
+                ),
+                created_by="seed:managing_partner",
+            )
 
-        # 4. Multimodal Scanned Payroll & Overtime Evidence (Confidential, Visual SVG Thumbnail + Structured Table!)
-        voucher_uri = _svg_to_data_uri(_DEMO_VOUCHER_SVG)
-        self._insert_prebuilt_multimodal_doc(
-            title="星海科技员工 2025年9月工资条与加班考勤凭证（扫描件+结构化表）",
-            collection_id="multimodal_evidence",
-            tenant_id="global",
-            clearance_level="confidential",
-            allowed_roles=["partner", "senior_lawyer"],
-            effective_from="2025-10-10",
-            filename="payroll_overtime_scan_202509.png",
-            file_ext=".png",
-            tags=["多模态证据", "工资条扫描件", "加班费", "调休争议"],
-            summary="包含 2025 年 9 月工资条与加班考勤扫描图像（带红色薪酬核验章）及结构化核算表：工作日延时加班 24 小时未发费、休息日加班 16 小时未经协商单方转调休。",
-            chunks=[
-                {
-                    "modality": "image",
-                    "page_no": 1,
-                    "section_path": "Page 1 · 视觉扫描凭证与印章核验",
-                    "text": (
-                        "【多模态视觉解析摘要】星海科技 2025年9月工资条与加班考勤确认单扫描件。"
-                        "图像右下角检测到红色圆形“薪酬核验章（2025.10.10）”及 OA 考勤导出水印，无涂改痕迹。"
-                        "关键证据事实：员工工龄 4 年 3 个月，月基本工资+岗位津贴 ¥18,000，实发 ¥14,580；"
-                        "工作日延时加班 24 小时（OA已审批但实发 ¥0）、休息日加班 16 小时（未经员工协商被单方转调休，实发 ¥0）。"
-                    ),
-                    "visual_caption": "2025年9月工资条与加班考勤确认单扫描件，含红色圆形“薪酬核验章”，标红显示工作日延时加班 24h 未发费、休息日加班 16h 未经协商单方转调休。",
-                    "thumbnail_data_uri": voucher_uri,
-                    "bbox_hint": "stamp:390,210,480,262 | table:16,84,504,205",
-                },
-                {
-                    "modality": "table",
-                    "page_no": 1,
-                    "section_path": "Page 1 · 工资与加班明细表（Layout OCR 还原）",
-                    "text": (
-                        "表格标题：2025年9月工资条与加班考勤明细\n"
-                        "第1行：核算项目=基本工资+岗位津贴；应发/工时=¥18,000.00；实发/状态=¥18,000.00；备注=银行代发\n"
-                        "第2行：核算项目=工作日延时加班；应发/工时=24小时；实发/状态=¥0（未发放）；备注=OA已审批\n"
-                        "第3行：核算项目=休息日加班（未调休）；应发/工时=16小时；实发/状态=¥0（单方转调休）；备注=未经协商\n"
-                        "第4行：核算项目=代扣五险一金与个税；应发/工时=-¥3,420.00；实发/状态=实发¥14,580.00；备注=已签收\n\n"
-                        "| 核算项目 | 应发/工时 | 实发/状态 | 备注 |\n"
-                        "| --- | --- | --- | --- |\n"
-                        "| 基本工资 + 岗位津贴 | ¥18,000.00 | ¥18,000.00 | 银行代发 |\n"
-                        "| 工作日延时加班 | 24 小时 | ¥0（未发放） | OA 已审批 |\n"
-                        "| 休息日加班（未调休） | 16 小时 | ¥0（单方转调休） | 未经协商 |\n"
-                        "| 代扣五险一金与个税 | -¥3,420.00 | 实发 ¥14,580.00 | 已签收 |"
-                    ),
-                    "table_markdown": (
-                        "| 核算项目 | 应发/工时 | 实发/状态 | 备注 |\n"
-                        "| --- | --- | --- | --- |\n"
-                        "| 基本工资 + 岗位津贴 | ¥18,000.00 | ¥18,000.00 | 银行代发 |\n"
-                        "| 工作日延时加班 | 24 小时 | ¥0（未发放） | OA 已审批 |\n"
-                        "| 休息日加班（未调休） | 16 小时 | ¥0（单方转调休） | 未经协商 |\n"
-                        "| 代扣五险一金与个税 | -¥3,420.00 | 实发 ¥14,580.00 | 已签收 |"
-                    ),
-                    "table_schema": {"rows": 4, "cols": 4, "headers": ["核算项目", "应发/工时", "实发/状态", "备注"]},
-                    "thumbnail_data_uri": voucher_uri,
-                },
-            ],
-            created_by="seed:evidence_pipeline",
-        )
+        # 4. Multimodal Scanned Payroll & Overtime Evidence
+        if _missing("payroll_overtime_scan_202509.png"):
+            voucher_uri = _svg_to_data_uri(_DEMO_VOUCHER_SVG)
+            self._insert_prebuilt_multimodal_doc(
+                title="星海科技员工 2025年9月工资条与加班考勤凭证（扫描件+结构化表）",
+                collection_id="multimodal_evidence",
+                tenant_id="global",
+                clearance_level="confidential",
+                allowed_roles=["partner", "senior_lawyer"],
+                effective_from="2025-10-10",
+                filename="payroll_overtime_scan_202509.png",
+                file_ext=".png",
+                tags=["多模态证据", "工资条扫描件", "加班费", "调休争议"],
+                summary="包含 2025 年 9 月工资条与加班考勤扫描图像（带红色薪酬核验章）及结构化核算表：工作日延时加班 24 小时未发费、休息日加班 16 小时未经协商单方转调休。",
+                chunks=[
+                    {
+                        "modality": "image",
+                        "page_no": 1,
+                        "section_path": "Page 1 · 视觉扫描凭证与印章核验",
+                        "text": (
+                            "【多模态视觉解析摘要】星海科技 2025年9月工资条与加班考勤确认单扫描件。"
+                            "图像右下角检测到红色圆形“薪酬核验章（2025.10.10）”及 OA 考勤导出水印，无涂改痕迹。"
+                            "关键证据事实：员工工龄 4 年 3 个月，月基本工资+岗位津贴 ¥18,000，实发 ¥14,580；"
+                            "工作日延时加班 24 小时（OA已审批但实发 ¥0）、休息日加班 16 小时（未经员工协商被单方转调休，实发 ¥0）。"
+                        ),
+                        "visual_caption": "2025年9月工资条与加班考勤确认单扫描件，含红色圆形“薪酬核验章”，标红显示工作日延时加班 24h 未发费、休息日加班 16h 未经协商单方转调休。",
+                        "thumbnail_data_uri": voucher_uri,
+                        "bbox_hint": "stamp:390,210,480,262 | table:16,84,504,205",
+                    },
+                    {
+                        "modality": "table",
+                        "page_no": 1,
+                        "section_path": "Page 1 · 工资与加班明细表（Layout OCR 还原）",
+                        "text": (
+                            "表格标题：2025年9月工资条与加班考勤明细\n"
+                            "第1行：核算项目=基本工资+岗位津贴；应发/工时=¥18,000.00；实发/状态=¥18,000.00；备注=银行代发\n"
+                            "第2行：核算项目=工作日延时加班；应发/工时=24小时；实发/状态=¥0（未发放）；备注=OA已审批\n"
+                            "第3行：核算项目=休息日加班（未调休）；应发/工时=16小时；实发/状态=¥0（单方转调休）；备注=未经协商\n"
+                            "第4行：核算项目=代扣五险一金与个税；应发/工时=-¥3,420.00；实发/状态=实发¥14,580.00；备注=已签收\n\n"
+                            "| 核算项目 | 应发/工时 | 实发/状态 | 备注 |\n"
+                            "| --- | --- | --- | --- |\n"
+                            "| 基本工资 + 岗位津贴 | ¥18,000.00 | ¥18,000.00 | 银行代发 |\n"
+                            "| 工作日延时加班 | 24 小时 | ¥0（未发放） | OA 已审批 |\n"
+                            "| 休息日加班（未调休） | 16 小时 | ¥0（单方转调休） | 未经协商 |\n"
+                            "| 代扣五险一金与个税 | -¥3,420.00 | 实发 ¥14,580.00 | 已签收 |"
+                        ),
+                        "table_markdown": (
+                            "| 核算项目 | 应发/工时 | 实发/状态 | 备注 |\n"
+                            "| --- | --- | --- | --- |\n"
+                            "| 基本工资 + 岗位津贴 | ¥18,000.00 | ¥18,000.00 | 银行代发 |\n"
+                            "| 工作日延时加班 | 24 小时 | ¥0（未发放） | OA 已审批 |\n"
+                            "| 休息日加班（未调休） | 16 小时 | ¥0（单方转调休） | 未经协商 |\n"
+                            "| 代扣五险一金与个税 | -¥3,420.00 | 实发 ¥14,580.00 | 已签收 |"
+                        ),
+                        "table_schema": {"rows": 4, "cols": 4, "headers": ["核算项目", "应发/工时", "实发/状态", "备注"]},
+                        "thumbnail_data_uri": voucher_uri,
+                    },
+                ],
+                created_by="seed:evidence_pipeline",
+            )
+
+        # 5. Compliance Redline #2: 2026 New Company Law 5-Year Paid-In Capital & Directors Compliance
+        if _missing("company_law_2026_compliance.md"):
+            self.ingest_document(
+                title="2026 新《公司法》五年实缴与董监高履职合规指引",
+                collection_id="compliance_redlines",
+                tenant_id="global",
+                clearance_level="internal",
+                allowed_roles=["partner", "senior_lawyer", "legal_counsel"],
+                effective_from="2026-01-01",
+                tags=["新公司法", "五年实缴", "股权转让", "董监高责任"],
+                filename="company_law_2026_compliance.md",
+                content_text=(
+                    "# 一、注册资本五年实缴过渡期与减资路线图\n"
+                    "集团及控股子公司须严格对照 2024 年新《公司法》第 47 条及国务院注册资本登记管理规定，在过渡期截止日前完成章程修订或减资实缴：\n\n"
+                    "| 公司设立时间 | 过渡调整截止日 | 实缴完成上限 | 法务应对动作 |\n"
+                    "| --- | --- | --- | --- |\n"
+                    "| 2024-07-01 后新设有限公司 | 设立即生效 | 自成立之日起 5 年内缴足 | 严禁认缴虚高注册资本，立项须经财务评估 |\n"
+                    "| 2024-06-30 前存量有限公司（剩余期限>5年） | 2027-06-30 前完成调整 | 2032-06-30 前全部实缴 | 启动定向减资或股东实缴排期表 |\n"
+                    "| 未届期股权转让（2024-07-01 后） | 转让即适用第 88 条 | 受让人未按期实缴由转让人承担补充责任 | 股权转让协议须增加受让人履约担保与追偿条款 |\n\n"
+                    "# 二、董事会催缴失权与董监高连带赔偿红线\n"
+                    "1. 董事会负有核查股东出资的法定义务：发现股东逾期未缴的，必须以书面催缴并给予不少于 60 日宽限期；宽限期满仍未缴的，经董事会决议发出失权通知。\n"
+                    "2. 董事未尽催缴义务导致公司损失的，对公司承担赔偿责任；协助股东抽逃出资或违法分红的，负有责任的董监高须与股东承担连带赔偿责任。\n"
+                ),
+                created_by="seed:legal_ops",
+            )
+
+        # 6. Compliance Redline #3: Data Privacy, Facial Recognition & Cross-Border Transfer
+        if _missing("data_privacy_facial_compliance_2026.md"):
+            self.ingest_document(
+                title="企业数据出境、个人信息与人脸识别隐私合规红线（2026版）",
+                collection_id="compliance_redlines",
+                tenant_id="global",
+                clearance_level="internal",
+                allowed_roles=["partner", "senior_lawyer", "legal_counsel"],
+                effective_from="2026-02-01",
+                tags=["数据合规", "人脸识别", "个人信息保护", "跨境传输"],
+                filename="data_privacy_facial_compliance_2026.md",
+                content_text=(
+                    "# 一、人脸识别与生物特征采集禁令（绝对红线）\n"
+                    "依据《个人信息保护法》第 28-29 条及最高法《审理使用人脸识别技术处理个人信息相关民事案件规定》，公司办公园区、物业门禁及门店业务执行以下强制标准：\n\n"
+                    "| 业务场景 | 是否允许采集人脸 | 强制替代方案 | 合规门槛 |\n"
+                    "| --- | --- | --- | --- |\n"
+                    "| 园区/小区门禁与考勤 | 严禁“唯一强制刷脸” | 必须同步提供实体门禁卡/密码/扫码通行 | 须取得员工或业主书面“单独同意” |\n"
+                    "| 门店客流统计/会员识别 | 严禁静默抓拍人脸 | 仅允许匿名计数，不得留存生物模板 | 须显著标识提示并定期 7 日内销毁 |\n"
+                    "| 外调大模型接口处理案卷 | 严禁明文发送 PII | 必须经过本地深度 PII 脱敏网关替换 | 身份证/手机号/银行卡/姓名全量脱敏 |\n\n"
+                    "# 二、数据出境三大合规通道阈值（2024 促进和规范数据跨境流动规定）\n"
+                    "1. 非关键信息基础设施运营者自当年 1 月 1 日起累计向境外提供 10 万人以下非敏感个人信息的，免予申报安全评估与标准合同。\n"
+                    "2. 累计提供 10 万至 100 万人非敏感个人信息，或 1 万人以下敏感个人信息的，须签署《个人信息出境标准合同》并向省级网信办备案。\n"
+                    "3. 涉及重要数据或累计提供超过 100 万人个人信息 / 1 万人以上敏感个人信息的，强制通过国家网信办数据出境安全评估。\n"
+                ),
+                created_by="seed:legal_ops",
+            )
+
+        # 7. Public Law Firm Handbook (Public clearance — accessible even to extern_client!)
+        if _missing("commercial_contract_risk_guide_public.md"):
+            self.ingest_document(
+                title="民商事合同审查 12 项高危条款对照手册（公开版）",
+                collection_id="firm_sop_templates",
+                tenant_id="global",
+                clearance_level="public",
+                allowed_roles=["partner", "senior_lawyer", "legal_counsel", "extern_client"],
+                effective_from="2026-01-15",
+                tags=["合同审查", "违约金", "保证方式", "公开指引"],
+                filename="commercial_contract_risk_guide_public.md",
+                content_text=(
+                    "# 民商事合同签署前必查高危条款速查表（面向客户与法务公开）\n"
+                    "本手册汇总高频民商事合同纠纷的 6 大核心雷区与《民法典》最新裁判口径，供企业签约前自检：\n\n"
+                    "| 高危条款类型 | 常见踩坑写法 | 最新法律后果（民法典口径） | 推荐改写示范 |\n"
+                    "| --- | --- | --- | --- |\n"
+                    "| 保证方式未约定 | 仅写“丙方提供担保”，未明示连带 | 2021 起《民法典》第686条推定为**一般保证**（享有先诉抗辩权） | 明确写明“丙方承担连带责任保证，保证期间为债务届满后二年” |\n"
+                    "| 违约金畸高 | 约定日万分之十或 30% 以上违约金 | 超过实际损失 30% 可依第585条请求法院调减 | 约定“违约金为合同总额 15%，并承担维权律师费与保全保险费” |\n"
+                    "| 格式免责条款 | 小字隐藏在附件背面、未加粗提示 | 依第496条未尽提示说明义务的，对方可主张**不成为合同内容** | 关键免责/限责条款黑体加粗并设独立签字栏 |\n"
+                    "| 管辖地陷阱 | 约定“对方所在地法院”或“先仲裁后诉讼” | “或裁或审”导致仲裁条款无效；异地管辖大幅推高维权成本 | 明确约定“由我方住所地有管辖权的人民法院管辖” |\n"
+                    "| 验收与付款脱节 | 仅写“收到发票后付款”或“终验合格付款” | 付款条件易被恶意拖延构成不正当阻止条件成就 | 增设“收货后 15 日内未书面提异议即视为验收合格” |\n"
+                    "| 知识产权归属 | 委托开发合同未约定源码/专利归属 | 依第840条未约定时技术成果原则归受托方 | 明确“定制成果及源码著作权自交付起归委托方独家所有” |\n"
+                ),
+                created_by="seed:partner_committee",
+            )
+
+        # 8. Law Firm SOP #3: Trade Secret & Non-Compete Evidence Collection
+        if _missing("trade_secret_noncompete_sop_2026.md"):
+            self.ingest_document(
+                title="商业秘密侵权与竞业违约穿透取证 SOP（内部版）",
+                collection_id="firm_sop_templates",
+                tenant_id="global",
+                clearance_level="internal",
+                allowed_roles=["partner", "senior_lawyer", "legal_counsel"],
+                effective_from="2026-04-01",
+                tags=["商业秘密", "竞业违约", "电子取证", "影子入职"],
+                filename="trade_secret_noncompete_sop_2026.md",
+                content_text=(
+                    "# 一、商业秘密“三性”立案前证据固定清单\n"
+                    "主张离职员工侵害技术秘密或经营秘密前，必须逐项补齐下列三性证据链，否则极易在秘密性环节败诉：\n\n"
+                    "| 法定要件 | 必须固定的证据 | 常见败诉原因 |\n"
+                    "| --- | --- | --- |\n"
+                    "| 秘密性（不为公众所知悉） | 研发日志、Git 提交记录、非公知性鉴定报告 | 未明确划定“秘点边界”，泛泛主张整套代码或客户名单 |\n"
+                    "| 价值性（具商业价值） | 研发投入凭证、历史成交合同、利润率测算 | 仅停留在构想阶段，无具体经济竞争优势证明 |\n"
+                    "| 保密性（相应保密措施） | 分级权限日志、水印审计、离职保密协议与电脑镜像公证 | 全员无权限隔离可随意下载、未签署保密义务条款 |\n\n"
+                    "# 二、竞业限制“影子入职 / 第三方代缴社保”穿透取证\n"
+                    "1. 调查目标员工是否通过外包人力公司代缴社保、实际每日进入竞品办公楼打卡（公证录像连续 5 个工作日）。\n"
+                    "2. 核查竞品公司对外公开的专利发明人、开源代码提交邮箱、招投标文件项目负责人及企业微信对外名片。\n"
+                ),
+                created_by="seed:partner_committee",
+            )
+
+        # 9. Confidential Client Dossier #2: Construction Project 42M Arrears (default tenant, visible to partner & senior_lawyer!)
+        if _missing("huadong_construction_42m_dossier.md"):
+            self.ingest_document(
+                title="华东建工 4,200 万元建设工程欠款结算与优先受偿权卷宗（机密）",
+                collection_id="client_dossiers",
+                tenant_id="default",
+                clearance_level="confidential",
+                allowed_roles=["partner", "senior_lawyer"],
+                effective_from="2026-05-20",
+                tags=["建设工程", "工程欠款", "优先受偿权", "机密卷宗"],
+                filename="huadong_construction_42m_dossier.md",
+                content_text=(
+                    "# 华东建工总承包项目欠付工程款追索核心账目（机密卷宗）\n"
+                    "委托人华东建工已于 2025 年 11 月 18 日完成案涉商业综合体竣工验收并交付使用，发包方盛泰置业尚欠工程进度款与结算尾款合计 4,200 万元。\n\n"
+                    "| 款项明细 | 审定金额（万元） | 到期应付日 | 优先受偿权 18 个月除斥截止日 | 拟主张逾期利率 |\n"
+                    "| --- | --- | --- | --- | --- |\n"
+                    "| 主体结构进度款尾差 | 2,400 万元 | 2025-11-18 | 2027-05-18（高优先级） | 1年期 LPR 1.3 倍 |\n"
+                    "| 竣工结算增量签证款 | 1,350 万元 | 2026-01-15 | 2027-07-15 | 1年期 LPR |\n"
+                    "| 质保金（未到期暂列） | 450 万元 | 2027-11-18 | 暂未届期，另案保留 | — |\n\n"
+                    "# 诉讼策略要点\n"
+                    "1. 依据《民法典》第 807 条及建工司法解释（一）第 41 条，优先受偿权 18 个月为不变除斥期间，务必在 2027-05-18 前起诉并明确主张对案涉 1-3 号楼折价或拍卖价款优先受偿（不含违约金与停窝工损失）。\n"
+                    "2. 立案同步申请诉前财产保全，优先查封盛泰置业名下未售商铺及监管账户余额，避免抵押权银行抢先执行。\n"
+                ),
+                created_by="seed:senior_partner",
+            )
+
+        # 10. Restricted Client Dossier #3: Cross-tenant Beta Biotech (tenant: client-beta, partner only!)
+        if _missing("beta_biotech_ip_dd_restricted.md"):
+            self.ingest_document(
+                title="Beta 生物跨境 License-out 与核心专利 FTO 尽调底稿（绝密 · 独立租户）",
+                collection_id="client_dossiers",
+                tenant_id="client-beta",
+                clearance_level="restricted",
+                allowed_roles=["partner"],
+                effective_from="2026-07-10",
+                tags=["跨境许可", "专利FTO", "绝密卷宗", "Beta租户"],
+                filename="beta_biotech_ip_dd_restricted.md",
+                content_text=(
+                    "# Beta 生物海外管线授权交易绝密底稿（租户：client-beta）\n"
+                    "本次 License-out 首付款 4,500 万美元 + 里程碑 3.2 亿美元。FTO 检索发现一项欧洲同族专利存在潜在侵权风险，内部应对方案：\n\n"
+                    "| 风险专利号 | 覆盖区域 | 失效日 | 内部规避/谈判预案 |\n"
+                    "| --- | --- | --- | --- |\n"
+                    "| EP-3849210-B1 | 欧盟五国 | 2029-11-02 | 启动工艺路线 B 替代设计，同步预留 300 万美元交叉许可预算 |\n"
+                    "| US-11298405 | 美国 | 2033-04-18 | 权利要求 1 存在现有技术抗辩点，备妥无效宣告检索报告 |\n\n"
+                    "租户隔离声明：本文档仅限 `client-beta` 租户下的律所合伙人查阅，严禁在 `default` 或 `client-alpha` 租户中出现。\n"
+                ),
+                created_by="seed:managing_partner",
+            )
+
+        # 11. Multimodal Evidence #2: Scanned Contract Amendment with Stamp & Handwritten Annotation
+        if _missing("equipment_amendment_handwritten_p4.png"):
+            amend_uri = _svg_to_data_uri(_DEMO_CONTRACT_AMEND_SVG)
+            self._insert_prebuilt_multimodal_doc(
+                title="《智能产线设备采购补充协议》公章与手写批注扫描页（P4）",
+                collection_id="multimodal_evidence",
+                tenant_id="default",
+                clearance_level="confidential",
+                allowed_roles=["partner", "senior_lawyer"],
+                effective_from="2026-04-12",
+                filename="equipment_amendment_handwritten_p4.png",
+                file_ext=".png",
+                tags=["多模态证据", "合同手写批注", "印章核验", "违约金"],
+                summary="包含《智能产线设备采购补充协议》第 4 页扫描件：检测到蓝色手写批注将违约金从 30% 下调至 15%（¥102万）、尾款改为终验合格后 30 日内付清，且双方代表会签并加盖红色星海科技合同专用章。",
+                chunks=[
+                    {
+                        "modality": "image",
+                        "page_no": 4,
+                        "section_path": "Page 4 · 手写批注与红色合同专用章视觉检测",
+                        "text": (
+                            "【多模态视觉解析摘要】《智能产线设备采购补充协议》（编号 XH-EQ-2026-019，总额 ¥680 万）第 4 页扫描件。"
+                            "视觉定位检测到打印条文 3.1 被划线删除，下方蓝笔手写批注明确约定：“违约金上限降至合同总额 15%（¥102万）；尾款于终验合格后 30 日内付清”，"
+                            "两侧有甲乙双方代表签字及完整红色圆形“星海科技合同专用章”。依据合同解释规则，双方会签的手写修改条款效力优先于印刷格式条款。"
+                        ),
+                        "visual_caption": "设备采购补充协议 P4 扫描件：蓝笔手写修改违约金上限至 15%（¥102万）与终验后 30 日付尾款，含双方签字及红色合同专用章。",
+                        "thumbnail_data_uri": amend_uri,
+                        "bbox_hint": "handwriting:18,122,502,168 | seal:398,194,458,254",
+                    },
+                    {
+                        "modality": "table",
+                        "page_no": 4,
+                        "section_path": "Page 4 · 打印原文 vs 手写批注条款比对表",
+                        "text": (
+                            "表格标题：补充协议第 3.1 条打印稿与手写批注比对\n"
+                            "第1行：核心条款=违约金上限；打印原文=合同总额 30%（¥204万）；手写会签批注=降至合同总额 15%（¥102万）；法律效力=手写会签优先\n"
+                            "第2行：核心条款=尾款支付节点；打印原文=货到后 7 日内付清；手写会签批注=终验合格后 30 日内付清；法律效力=手写会签优先\n"
+                            "第3行：核心条款=签章完整性；打印原文=无批注；手写会签批注=双方代表签字+星海科技合同专用章；法律效力=合法有效\n\n"
+                            "| 核心条款 | 打印原文 | 手写会签批注 | 法律效力判定 |\n"
+                            "| --- | --- | --- | --- |\n"
+                            "| 违约金上限 | 合同总额 30%（¥204万） | 降至合同总额 15%（¥102万） | 手写会签优先 |\n"
+                            "| 尾款支付节点 | 货到后 7 日内付清 | 终验合格后 30 日内付清 | 手写会签优先 |\n"
+                            "| 签章完整性 | — | 双方代表签字 + 合同专用章 | 印章清晰无涂改 |"
+                        ),
+                        "table_markdown": (
+                            "| 核心条款 | 打印原文 | 手写会签批注 | 法律效力判定 |\n"
+                            "| --- | --- | --- | --- |\n"
+                            "| 违约金上限 | 合同总额 30%（¥204万） | 降至合同总额 15%（¥102万） | 手写会签优先 |\n"
+                            "| 尾款支付节点 | 货到后 7 日内付清 | 终验合格后 30 日内付清 | 手写会签优先 |\n"
+                            "| 签章完整性 | — | 双方代表签字 + 合同专用章 | 印章清晰无涂改 |"
+                        ),
+                        "table_schema": {"rows": 3, "cols": 4, "headers": ["核心条款", "打印原文", "手写会签批注", "法律效力判定"]},
+                        "thumbnail_data_uri": amend_uri,
+                    },
+                ],
+                created_by="seed:evidence_pipeline",
+            )
+
+        # 12. Multimodal Evidence #3: Public Capital Contribution & 60-Day Call Notice Scan (visible even to extern_client!)
+        if _missing("shareholder_capital_voucher_2026.png"):
+            cap_uri = _svg_to_data_uri(_DEMO_CAPITAL_VOUCHER_SVG)
+            self._insert_prebuilt_multimodal_doc(
+                title="新公司法股东出资实缴明细与 60 日催缴凭证扫描件（公开示例）",
+                collection_id="multimodal_evidence",
+                tenant_id="global",
+                clearance_level="public",
+                allowed_roles=["partner", "senior_lawyer", "legal_counsel", "extern_client"],
+                effective_from="2026-08-01",
+                filename="shareholder_capital_voucher_2026.png",
+                file_ext=".png",
+                tags=["多模态证据", "股东实缴", "催缴失权", "公开示例"],
+                summary="包含云帆智能有限公司 1,000 万元注册资本实缴核对单扫描件（带红色财务收款复核章）及结构化明细表：显示原股东李某 150 万元未届期股权转让后逾期未缴，已启动 60 日书面催缴宽限期。",
+                chunks=[
+                    {
+                        "modality": "image",
+                        "page_no": 1,
+                        "section_path": "Page 1 · 股东实缴核对单与财务复核章扫描件",
+                        "text": (
+                            "【多模态视觉解析摘要】云帆智能有限公司（2022 年设立，注册资本 1,000 万元）2026-08-01 股东出资核对单扫描件。"
+                            "右下角加盖红色矩形“财务收款复核章（2026-08-01）”。明细显示陈启明（600万）、启航创投（250万）已足额实缴，"
+                            "原股东李某转让的 150 万元出资逾期未实缴，已触发《公司法》第 52 条 60 日书面催缴宽限期及第 88 条转让人补充责任预警。"
+                        ),
+                        "visual_caption": "股东出资实缴核对单与催缴通知扫描件，含红色财务收款复核章，标红显示 150 万元逾期出资进入 60 日书面催缴宽限期。",
+                        "thumbnail_data_uri": cap_uri,
+                        "bbox_hint": "table:16,78,504,178 | stamp:404,198,498,242",
+                    },
+                    {
+                        "modality": "table",
+                        "page_no": 1,
+                        "section_path": "Page 1 · 股东认缴与实缴明细表（Layout OCR 还原）",
+                        "text": (
+                            "表格标题：云帆智能股东认缴与实缴状态表\n"
+                            "第1行：股东名称=陈启明（大股东）；认缴金额=¥600万；已实缴=¥600万；调整后实缴截止=已完成；状态=足额实缴\n"
+                            "第2行：股东名称=启航创投基金；认缴金额=¥250万；已实缴=¥250万；调整后实缴截止=已完成；状态=足额实缴\n"
+                            "第3行：股东名称=李某（原股东已转）；认缴金额=¥150万；已实缴=¥0（逾期）；调整后实缴截止=2032-06-30；状态=催缴宽限60日\n\n"
+                            "| 股东名称 | 认缴金额 | 已实缴 | 调整后实缴截止 | 状态 |\n"
+                            "| --- | --- | --- | --- | --- |\n"
+                            "| 陈启明（大股东） | ¥600万 | ¥600万 | 已完成 | 足额实缴 |\n"
+                            "| 启航创投基金 | ¥250万 | ¥250万 | 已完成 | 足额实缴 |\n"
+                            "| 李某（原股东已转） | ¥150万 | ¥0（逾期） | 2032-06-30 | 催缴宽限60日 |"
+                        ),
+                        "table_markdown": (
+                            "| 股东名称 | 认缴金额 | 已实缴 | 调整后实缴截止 | 状态 |\n"
+                            "| --- | --- | --- | --- | --- |\n"
+                            "| 陈启明（大股东） | ¥600万 | ¥600万 | 已完成 | 足额实缴 |\n"
+                            "| 启航创投基金 | ¥250万 | ¥250万 | 已完成 | 足额实缴 |\n"
+                            "| 李某（原股东已转） | ¥150万 | ¥0（逾期） | 2032-06-30 | 催缴宽限60日 |"
+                        ),
+                        "table_schema": {"rows": 3, "cols": 5, "headers": ["股东名称", "认缴金额", "已实缴", "调整后实缴截止", "状态"]},
+                        "thumbnail_data_uri": cap_uri,
+                    },
+                ],
+                created_by="seed:evidence_pipeline",
+            )
 
     def _insert_prebuilt_multimodal_doc(
         self,

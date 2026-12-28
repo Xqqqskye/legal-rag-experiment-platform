@@ -1,0 +1,8262 @@
+{
+  "generated_at": "2026-12-28T13:44:11Z",
+  "dataset": "CSHaitao/LexRAG Pure-Criminal 5-Turn Subset (21 conversations, 105 turns)",
+  "acl_graph_mode": "hierargraph_pkl_vector",
+  "acl_graph_stats": {
+    "total_nodes": 15196,
+    "total_edges": 73349,
+    "node_types": {
+      "Cases": 14047,
+      "Laws": 487,
+      "Crimes": 601,
+      "Cluster": 61
+    },
+    "edge_types": {
+      "RELATES_TO_LAW": 16621,
+      "SIMILAR_TO": 42141,
+      "BELONGS_TO": 14047,
+      "RELATED_CRIME": 540
+    }
+  },
+  "elapsed_sec": 16.6,
+  "summary": {
+    "overall_105_turns": {
+      "turns": 105,
+      "arm1_naive_single_vec": {
+        "hit1": 0.4762,
+        "hit3": 0.5905,
+        "hit5": 0.6476,
+        "recall5": 0.627,
+        "mrr": 0.5502
+      },
+      "arm2_mt_flat_hybrid": {
+        "hit1": 0.6381,
+        "hit3": 0.8476,
+        "hit5": 0.8952,
+        "recall5": 0.8794,
+        "mrr": 0.7494
+      },
+      "arm3_mt_acl_graph_only": {
+        "hit1": 0.4095,
+        "hit3": 0.4857,
+        "hit5": 0.5143,
+        "recall5": 0.5079,
+        "mrr": 0.4529
+      },
+      "arm4_ours_acl_graph_plus_general": {
+        "hit1": 0.6286,
+        "hit3": 0.8,
+        "hit5": 0.9143,
+        "recall5": 0.8984,
+        "mrr": 0.738
+      }
+    },
+    "turn1_21_turns": {
+      "turns": 21,
+      "arm1_naive_single_vec": {
+        "hit1": 0.7143,
+        "hit3": 0.8571,
+        "hit5": 0.8571,
+        "recall5": 0.8254,
+        "mrr": 0.7778
+      },
+      "arm2_mt_flat_hybrid": {
+        "hit1": 0.7143,
+        "hit3": 0.8095,
+        "hit5": 0.8571,
+        "recall5": 0.8254,
+        "mrr": 0.7782
+      },
+      "arm3_mt_acl_graph_only": {
+        "hit1": 0.5714,
+        "hit3": 0.8095,
+        "hit5": 0.8095,
+        "recall5": 0.7778,
+        "mrr": 0.6746
+      },
+      "arm4_ours_acl_graph_plus_general": {
+        "hit1": 0.7619,
+        "hit3": 0.8095,
+        "hit5": 0.9524,
+        "recall5": 0.9206,
+        "mrr": 0.8167
+      }
+    },
+    "turn2_to_5_84_turns": {
+      "turns": 84,
+      "arm1_naive_single_vec": {
+        "hit1": 0.4167,
+        "hit3": 0.5238,
+        "hit5": 0.5952,
+        "recall5": 0.5774,
+        "mrr": 0.4933
+      },
+      "arm2_mt_flat_hybrid": {
+        "hit1": 0.619,
+        "hit3": 0.8571,
+        "hit5": 0.9048,
+        "recall5": 0.8929,
+        "mrr": 0.7422
+      },
+      "arm3_mt_acl_graph_only": {
+        "hit1": 0.369,
+        "hit3": 0.4048,
+        "hit5": 0.4405,
+        "recall5": 0.4405,
+        "mrr": 0.3975
+      },
+      "arm4_ours_acl_graph_plus_general": {
+        "hit1": 0.5952,
+        "hit3": 0.7976,
+        "hit5": 0.9048,
+        "recall5": 0.8929,
+        "mrr": 0.7184
+      }
+    },
+    "special_part_turns": {
+      "turns": 58,
+      "arm1_naive_single_vec": {
+        "hit1": 0.5172,
+        "hit3": 0.6034,
+        "hit5": 0.6207,
+        "recall5": 0.6006,
+        "mrr": 0.5647
+      },
+      "arm2_mt_flat_hybrid": {
+        "hit1": 0.7414,
+        "hit3": 0.8793,
+        "hit5": 0.9138,
+        "recall5": 0.8937,
+        "mrr": 0.8198
+      },
+      "arm3_mt_acl_graph_only": {
+        "hit1": 0.7414,
+        "hit3": 0.8793,
+        "hit5": 0.931,
+        "recall5": 0.9195,
+        "mrr": 0.82
+      },
+      "arm4_ours_acl_graph_plus_general": {
+        "hit1": 0.8103,
+        "hit3": 0.8621,
+        "hit5": 0.9483,
+        "recall5": 0.9282,
+        "mrr": 0.8548
+      }
+    },
+    "general_part_turns": {
+      "turns": 47,
+      "arm1_naive_single_vec": {
+        "hit1": 0.4255,
+        "hit3": 0.5745,
+        "hit5": 0.6809,
+        "recall5": 0.6596,
+        "mrr": 0.5324
+      },
+      "arm2_mt_flat_hybrid": {
+        "hit1": 0.5106,
+        "hit3": 0.8085,
+        "hit5": 0.8723,
+        "recall5": 0.8617,
+        "mrr": 0.6624
+      },
+      "arm3_mt_acl_graph_only": {
+        "hit1": 0.0,
+        "hit3": 0.0,
+        "hit5": 0.0,
+        "recall5": 0.0,
+        "mrr": 0.0
+      },
+      "arm4_ours_acl_graph_plus_general": {
+        "hit1": 0.4043,
+        "hit3": 0.7234,
+        "hit5": 0.8723,
+        "recall5": 0.8617,
+        "mrr": 0.594
+      }
+    },
+    "cross_turn_switch_turns": {
+      "turns": 59,
+      "arm1_naive_single_vec": {
+        "hit1": 0.4068,
+        "hit3": 0.5254,
+        "hit5": 0.6102,
+        "recall5": 0.5847,
+        "mrr": 0.4919
+      },
+      "arm2_mt_flat_hybrid": {
+        "hit1": 0.5254,
+        "hit3": 0.7966,
+        "hit5": 0.8644,
+        "recall5": 0.8475,
+        "mrr": 0.6668
+      },
+      "arm3_mt_acl_graph_only": {
+        "hit1": 0.2203,
+        "hit3": 0.2542,
+        "hit5": 0.2712,
+        "recall5": 0.2712,
+        "mrr": 0.2439
+      },
+      "arm4_ours_acl_graph_plus_general": {
+        "hit1": 0.4237,
+        "hit3": 0.7119,
+        "hit5": 0.8644,
+        "recall5": 0.8475,
+        "mrr": 0.5991
+      }
+    }
+  },
+  "legal_practice_drift_audit": [
+    {
+      "conv_id": 263,
+      "user_turn1": "强奸犯要判多少年呢。",
+      "dataset_articles": [
+        "《中华人民共和国刑法》第二百三十六条"
+      ],
+      "has_practice_or_statute_drift": true,
+      "drift_type": "amendment_update",
+      "dataset_issue": "旧回答只列了刑法第236条基本犯与奸淫幼女从重，遗漏了该条第三款列举的十年以上有期徒刑、无期徒刑或者死刑的加重情形，也未反映《刑法修正案（十一）》新增的“奸淫不满十周岁的幼女或者造成幼女伤害”等加重情节。",
+      "correct_2026_position": "《刑法》第236条（经《刑法修正案（十一）》修正，2026年现行有效）：以暴力、胁迫或者其他手段强奸妇女的，处三年以上十年以下有期徒刑；奸淫不满十四周岁幼女的，以强奸论，从重处罚。强奸妇女、奸淫幼女，有下列情形之一的，处十年以上有期徒刑、无期徒刑或者死刑：（一）强奸妇女、奸淫幼女情节恶劣的；（二）强奸妇女、奸淫幼女多人的；（三）在公共场所当众强奸妇女、奸淫幼女的；（四）二人以上轮奸的；（五）奸淫不满十周岁的幼女或者造成幼女伤害的；（六）致使被害人重伤、死亡或者造成其他严重后果的。另依两高《关于办理强奸、猥亵未成年人刑事案件适用法律若干问题的解释》（2023年6月1日施行），对奸淫幼女“情节恶劣”、负有特殊职责人员性侵等情形有细化认定，并明确对性侵未成年人犯罪一般不适用缓刑、从严把握减刑假释。"
+    },
+    {
+      "conv_id": 457,
+      "user_turn1": "我哥送外卖，看人没在就把手机拿走了，他是个老实人，第一次做。",
+      "dataset_articles": [
+        "《中华人民共和国刑法》第二百六十四条"
+      ],
+      "has_practice_or_statute_drift": true,
+      "drift_type": "judicial_threshold_update",
+      "dataset_issue": "旧回答只笼统说“数额较大”，未按2026现行两高《关于办理盗窃刑事案件适用法律若干问题的解释》给出1000元至3000元的数额较大起点及各省可在幅度内确定具体标准，也未区分“扒窃”等特殊情形与初犯从宽的具体依据。",
+      "correct_2026_position": "依《刑法》第264条，盗窃公私财物数额较大，或多次盗窃、入户盗窃、携带凶器盗窃、扒窃的，构成盗窃罪。依2013年两高《关于办理盗窃刑事案件适用法律若干问题的解释》（现行有效）第1条，数额较大起点为1000元至3000元，各省高院、检察院可在该幅度内确定本地区标准；第2条规定曾因盗窃受过刑事处罚、一年内曾因盗窃受过行政处罚等情形，数额较大标准可按前条标准的50%确定。本案系临时起意拿走他人手机，属普通盗窃，需看手机价值是否达到当地“数额较大”标准（通常1000—3000元），未达且无多次、入户、携带凶器、扒窃等情形的，不构成盗窃罪，可依《治安管理处罚法》处理；若达到标准，则构成盗窃罪，初犯、退赃退赔、取得谅解等可依《刑法》第37条、第67条及量刑指导意见从宽，情节轻微的可不起诉或免予刑事处罚。"
+    },
+    {
+      "conv_id": 517,
+      "user_turn1": "让别人为他人开具增值税票6张，我在中间就是搭桥牵线。",
+      "dataset_articles": [
+        "《中华人民共和国刑法》第二百零五条"
+      ],
+      "has_practice_or_statute_drift": true,
+      "drift_type": "judicial_threshold_update",
+      "dataset_issue": "旧回答仅笼统援引刑法第205条，未区分虚开增值税专用发票罪与虚开普通发票罪，也未反映2024年两高《关于办理危害税收征管刑事案件适用法律若干问题的解释》（法释〔2024〕4号）对“虚开”行为方式、入罪数额门槛（专票10万元、普通发票50万元）及中间人按共犯/介绍虚开处理的最新口径。",
+      "correct_2026_position": "1. 罪名区分：若所开为增值税专用发票，适用《刑法》第205条虚开增值税专用发票罪；若为增值税普通发票（含电子普通发票），适用第205条之一虚开普通发票罪，二者不可混同。2. 行为定性：依2024年两高《关于办理危害税收征管刑事案件适用法律若干问题的解释》（法释〔2024〕4号）第10条，为他人虚开、为自己虚开、让他人为自己虚开、介绍他人虚开均属“虚开”；中间搭桥牵线属“介绍他人虚开”，按虚开增值税专用发票罪（或第205条之一）的共犯/实行行为处理，不以是否直接开票为限。3. 入罪门槛：虚开税款数额10万元以上（专票）即达“数额较大”入罪标准，50万元以上为“数额巨大”，500万元以上为“数额特别巨大”；普通发票虚开金额50万元以上或虚开100份以上且金额30万元以上入罪。4. 出罪与从宽：不以骗抵税款为目的、未造成税款损失的，不构成第205条之罪（可依第205条之一或其他罪名评价）；介绍虚开者在提起公诉前补缴税款、挽回损失、认罪认罚的，可依法从宽，情节轻微的可不起诉或免予刑事处罚。5. 行政责任：依《发票管理办法》由税务机关没收违法所得并处罚款，构成犯罪的移送司法机关。"
+    },
+    {
+      "conv_id": 818,
+      "user_turn1": "醉驾违反了什么法律?这部法律有什么作用?",
+      "dataset_articles": [
+        "《中华人民共和国刑法》第一百三十三条之一"
+      ],
+      "has_practice_or_statute_drift": true,
+      "drift_type": "judicial_threshold_update",
+      "dataset_issue": "旧回答将“血液酒精含量≥80mg/100ml即一律构成危险驾驶罪”作为绝对标准，未反映2023年两高两部《关于办理醉酒危险驾驶刑事案件的意见》确立的“80mg/100ml为入罪门槛、但情节显著轻微危害不大的可不作为犯罪处理”以及150mg/100ml以下从宽、一般不适用缓刑的150mg/100ml以上等分层规则。",
+      "correct_2026_position": "醉驾违反《中华人民共和国刑法》第一百三十三条之一第一款第（二）项，构成危险驾驶罪；同时违反《道路交通安全法》第九十一条（行政责任）。依2023年12月28日施行的两高两部《关于办理醉酒危险驾驶刑事案件的意见》，血液酒精含量达到80mg/100ml以上即属醉酒驾驶，原则上以危险驾驶罪立案追诉，但情节显著轻微、危害不大的，可依刑法第十三条但书不作为犯罪处理（如挪车、短距离行驶且无从重情节等）；血液酒精含量不满150mg/100ml且无从重情节的，可认定为情节显著轻微；150mg/100ml以上一般不适用缓刑；造成交通事故后逃逸、血液酒精含量达到180mg/100ml以上等情形从重处罚。该条的作用是通过刑罚一般预防与特殊预防，保护公共交通安全和他人生命财产安全。"
+    },
+    {
+      "conv_id": 949,
+      "user_turn1": "我欠xx银行信用卡2万多，逾期3个月，还了5000千，会不会坐牢。",
+      "dataset_articles": [
+        "《中华人民共和国刑法》第二百六十六条"
+      ],
+      "has_practice_or_statute_drift": true,
+      "drift_type": "subarticle_precision",
+      "dataset_issue": "旧标注引用刑法第266条（诈骗罪）错误，信用卡恶意透支应适用第196条信用卡诈骗罪，且未说明2018年两高解释的5万元入罪门槛与“两次有效催收后超过三个月未还”要件。",
+      "correct_2026_position": "应适用《刑法》第196条第1款第4项、第2款（信用卡诈骗罪·恶意透支），而非第266条。依2018年两高《关于办理妨害信用卡管理刑事案件具体应用法律若干问题的解释》（现行有效，2026年仍适用）第8条：恶意透支数额在5万元以上不满50万元为“数额较大”，50万元以上不满500万元为“数额巨大”，500万元以上为“数额特别巨大”；数额指公安机关立案时尚未归还的实际透支本金，不含利息、复利、滞纳金、手续费等。第6条规定须“经发卡银行两次有效催收后超过三个月仍不还”且以非法占有为目的（综合考量信用记录、还款能力与意愿、资金用途、是否逃避催收等）方可认定。本案欠款2万余元，未达5万元入罪门槛，且已还款5000元，原则上不构成信用卡诈骗罪，不会因此坐牢；但银行可依民事途径追偿，并可能影响征信。若存在伪造信用卡、冒用他人信用卡等情形，则另按第196条其他项评价。"
+    }
+  ],
+  "per_turn": [
+    {
+      "key": "66_t1",
+      "conv_id": 66,
+      "turn": 1,
+      "raw_user": "卖假酒，怎样罚款，坐牢吗。",
+      "rewritten": "销售假酒的行为如何罚款，是否会被判处有期徒刑？ 销售假酒行为的行政罚款与刑事责任认定，重点涉及生产、销售伪劣产品罪与销售假冒注册商标的商品罪的构成及量刑",
+      "likely_charges": [
+        "生产、销售伪劣产品罪",
+        "销售假冒注册商标的商品罪"
+      ],
+      "gold": [
+        140
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          140,
+          214,
+          141,
+          209,
+          147
+        ],
+        "arm2_mt_flat_hybrid": [
+          214,
+          140,
+          149,
+          215,
+          414
+        ],
+        "arm3_mt_acl_graph_only": [
+          140,
+          214,
+          280,
+          227,
+          215
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          140,
+          214,
+          149,
+          215,
+          141
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "66_t2",
+      "conv_id": 66,
+      "turn": 2,
+      "raw_user": "如果销售金额刚好在两个量刑档次的边界，法院会怎么判？",
+      "rewritten": "卖假酒构成生产、销售伪劣产品罪，销售金额刚好处于两个量刑档次的边界时，法院会如何确定适用的量刑档次和刑罚？ 生产、销售伪劣产品罪（刑法第140条）销售金额处于量刑档次边界时的档次认定与量刑裁量",
+      "likely_charges": [
+        "生产、销售伪劣产品罪"
+      ],
+      "gold": [
+        140
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          149,
+          146,
+          218,
+          140,
+          226
+        ],
+        "arm2_mt_flat_hybrid": [
+          149,
+          140,
+          146,
+          414,
+          142
+        ],
+        "arm3_mt_acl_graph_only": [
+          140,
+          149,
+          280,
+          281,
+          375
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          140,
+          149,
+          146,
+          414,
+          142
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.25
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "66_t3",
+      "conv_id": 66,
+      "turn": 3,
+      "raw_user": "如果销售金额刚好超过一个量刑档次，但又非常接近下一个档次的下限，法院在判决时会考虑哪些因素来决定适用哪个量刑档次？",
+      "rewritten": "销售假酒构成生产、销售伪劣产品罪，销售金额刚好超过一个量刑档次的下限、又非常接近下一个量刑档次的下限时，法院在判决时会考虑哪些因素来决定适用哪个量刑档次？ 生产、销售伪劣产品罪（刑法第140条）销售金额量刑档次的认定与选择，即销售金额处于两档边界附近时法院如何确定适用哪一量刑幅度",
+      "likely_charges": [
+        "生产、销售伪劣产品罪"
+      ],
+      "gold": [
+        140
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          149,
+          63,
+          72,
+          146,
+          52
+        ],
+        "arm2_mt_flat_hybrid": [
+          149,
+          140,
+          146,
+          142,
+          147
+        ],
+        "arm3_mt_acl_graph_only": [
+          140,
+          149,
+          280,
+          281,
+          414
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          140,
+          149,
+          146,
+          414,
+          142
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "66_t4",
+      "conv_id": 66,
+      "turn": 4,
+      "raw_user": "如果销售假酒的人是初犯，且销售金额刚好超过一个量刑档次，法院在判决时会如何考虑初犯这一情节？",
+      "rewritten": "销售假酒的行为人系初犯，且销售金额刚好超过一个量刑档次，法院在判决时如何考虑初犯这一情节？ 初犯情节在量刑中的从宽考量（酌定从轻情节）与生产、销售伪劣产品罪量刑档次适用的关系",
+      "likely_charges": [
+        "生产、销售伪劣产品罪"
+      ],
+      "gold": [
+        140
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          140,
+          149,
+          214,
+          218,
+          356
+        ],
+        "arm2_mt_flat_hybrid": [
+          149,
+          140,
+          414,
+          146,
+          63
+        ],
+        "arm3_mt_acl_graph_only": [
+          140,
+          280,
+          149,
+          266,
+          215
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          140,
+          149,
+          414,
+          146,
+          218
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "66_t5",
+      "conv_id": 66,
+      "turn": 5,
+      "raw_user": "如果销售假酒的人是初犯，且销售金额刚好超过一个量刑档次，法院在判决时会如何考虑初犯这一情节以及是否有悔罪表现和赔偿受害人的行为？",
+      "rewritten": "销售假酒的行为人系初犯，销售金额刚好超过一个量刑档次，法院在判决时如何考虑初犯情节、悔罪表现以及赔偿受害人行为对量刑的影响？ 生产、销售伪劣产品罪（刑法第140条）的量刑情节认定：初犯、悔罪表现、赔偿受害人作为从轻或减轻处罚情节的适用",
+      "likely_charges": [
+        "生产、销售伪劣产品罪"
+      ],
+      "gold": [
+        63
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          140,
+          149,
+          218,
+          214,
+          65
+        ],
+        "arm2_mt_flat_hybrid": [
+          149,
+          140,
+          414,
+          147,
+          146
+        ],
+        "arm3_mt_acl_graph_only": [
+          140,
+          149,
+          280,
+          266,
+          224
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          149,
+          140,
+          414,
+          214,
+          147
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        }
+      }
+    },
+    {
+      "key": "122_t1",
+      "conv_id": 122,
+      "turn": 1,
+      "raw_user": "乡下偷电，乱接电源长达三年，法律是怎么处罚的？",
+      "rewritten": "在乡下私自乱接电源偷电长达三年，法律上如何处罚？ 盗窃电力的行为定性（是否构成盗窃罪）及处罚，涉及盗窃罪数额认定与《电力法》行政责任",
+      "likely_charges": [
+        "盗窃罪"
+      ],
+      "gold": [
+        264
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          118,
+          264,
+          288,
+          283,
+          345
+        ],
+        "arm2_mt_flat_hybrid": [
+          264,
+          265,
+          118,
+          438,
+          127
+        ],
+        "arm3_mt_acl_graph_only": [
+          118,
+          264,
+          124,
+          271,
+          345
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          264,
+          118,
+          265,
+          438,
+          127
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "122_t2",
+      "conv_id": 122,
+      "turn": 2,
+      "raw_user": "如果其偷取的电力价值数额不大，但是时间很长，是否还构成盗窃罪？",
+      "rewritten": "乡下偷电、乱接电源长达三年，但偷取的电力价值数额不大，是否仍构成盗窃罪？ 盗窃罪构成要件中“数额较大”与“多次盗窃”的认定：盗窃电力价值未达数额较大标准但持续时间长达三年，能否以多次盗窃或情节严重入罪",
+      "likely_charges": [
+        "盗窃罪"
+      ],
+      "gold": [
+        264
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          264,
+          265,
+          118,
+          267,
+          438
+        ],
+        "arm2_mt_flat_hybrid": [
+          264,
+          265,
+          438,
+          267,
+          127
+        ],
+        "arm3_mt_acl_graph_only": [
+          118,
+          264,
+          245,
+          271,
+          127
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          264,
+          127,
+          267,
+          118,
+          269
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "122_t3",
+      "conv_id": 122,
+      "turn": 3,
+      "raw_user": "如果其只是因为不知道偷电属于违法犯罪行为才偷电，没有恶意，法律会从轻处罚吗？",
+      "rewritten": "行为人因不知道偷电属于违法犯罪行为而偷电，主观上没有恶意，法律是否会从轻处罚？ 盗窃罪的主观故意认定与违法性认识错误（不知法）能否作为从轻处罚情节，以及刑法第264条盗窃罪的量刑考量",
+      "likely_charges": [
+        "盗窃罪"
+      ],
+      "gold": [
+        14
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          265,
+          118,
+          264,
+          253,
+          287
+        ],
+        "arm2_mt_flat_hybrid": [
+          265,
+          16,
+          264,
+          15,
+          287
+        ],
+        "arm3_mt_acl_graph_only": [
+          118,
+          264,
+          109,
+          124,
+          270
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          265,
+          264,
+          16,
+          287,
+          15
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.125
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.125
+        }
+      }
+    },
+    {
+      "key": "122_t4",
+      "conv_id": 122,
+      "turn": 4,
+      "raw_user": "如果其主动投案自首，是否能从轻处罚？",
+      "rewritten": "乡下偷电、乱接电源长达三年，若行为人主动投案自首，是否能从轻处罚？ 自首的认定与从轻处罚（刑法第67条）",
+      "likely_charges": [
+        "盗窃罪"
+      ],
+      "gold": [
+        67
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          67,
+          28,
+          68,
+          27,
+          423
+        ],
+        "arm2_mt_flat_hybrid": [
+          67,
+          27,
+          62,
+          68,
+          253
+        ],
+        "arm3_mt_acl_graph_only": [
+          115,
+          276,
+          266,
+          135,
+          139
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          67,
+          27,
+          62,
+          68,
+          253
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "122_t5",
+      "conv_id": 122,
+      "turn": 5,
+      "raw_user": "如果其不仅主动投案自首，且犯罪情节较轻，法律会如何具体量刑？",
+      "rewritten": "行为人乡下偷电、乱接电源长达三年，若其主动投案自首且犯罪情节较轻，法律会如何具体量刑？ 自首（刑法第67条）与犯罪情节较轻情形下的具体量刑，包括从轻、减轻处罚的适用及是否可能适用缓刑（刑法第72条）",
+      "likely_charges": [
+        "盗窃罪"
+      ],
+      "gold": [
+        67
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          67,
+          72,
+          423,
+          68,
+          81
+        ],
+        "arm2_mt_flat_hybrid": [
+          67,
+          72,
+          28,
+          17,
+          264
+        ],
+        "arm3_mt_acl_graph_only": [
+          115,
+          245,
+          266,
+          109,
+          264
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          67,
+          72,
+          28,
+          17,
+          264
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "235_t1",
+      "conv_id": 235,
+      "turn": 1,
+      "raw_user": "您好，关于互联网网络安全问题方面的问题，还希望有相关律师进行解答。",
+      "rewritten": "互联网网络安全方面涉及哪些中国刑法罪名，相关刑事责任如何认定？ 互联网网络安全领域可能涉及的刑法罪名及刑事责任认定（罪名构成与适用范围）",
+      "likely_charges": [
+        "非法侵入计算机信息系统罪",
+        "破坏计算机信息系统罪"
+      ],
+      "gold": [
+        286
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          287,
+          286,
+          285,
+          20,
+          252
+        ],
+        "arm2_mt_flat_hybrid": [
+          287,
+          286,
+          30,
+          18,
+          17
+        ],
+        "arm3_mt_acl_graph_only": [
+          285,
+          287,
+          286,
+          288,
+          266
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          287,
+          286,
+          246,
+          285,
+          30
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.3333333333333333
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        }
+      }
+    },
+    {
+      "key": "235_t2",
+      "conv_id": 235,
+      "turn": 2,
+      "raw_user": "破坏计算机信息系统罪的量刑标准是怎样的？",
+      "rewritten": "破坏计算机信息系统罪的量刑标准是怎样的？ 破坏计算机信息系统罪（刑法第286条）的量刑档次与适用条件，即后果严重与后果特别严重的认定及对应刑罚",
+      "likely_charges": [
+        "破坏计算机信息系统罪"
+      ],
+      "gold": [
+        286
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          286,
+          285,
+          287,
+          369,
+          124
+        ],
+        "arm2_mt_flat_hybrid": [
+          286,
+          285,
+          287,
+          369,
+          118
+        ],
+        "arm3_mt_acl_graph_only": [
+          286,
+          124,
+          285,
+          118,
+          287
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          286,
+          285,
+          287,
+          369,
+          124
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "235_t3",
+      "conv_id": 235,
+      "turn": 3,
+      "raw_user": "后果严重是指什么？",
+      "rewritten": "破坏计算机信息系统罪中“后果严重”的具体认定标准是什么？ 破坏计算机信息系统罪（刑法第286条）中“后果严重”这一入罪情节的认定标准",
+      "likely_charges": [
+        "破坏计算机信息系统罪"
+      ],
+      "gold": [
+        286
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          95,
+          138,
+          134,
+          135,
+          235
+        ],
+        "arm2_mt_flat_hybrid": [
+          286,
+          285,
+          287,
+          369,
+          117
+        ],
+        "arm3_mt_acl_graph_only": [
+          286,
+          124,
+          285,
+          118,
+          117
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          286,
+          285,
+          118,
+          124,
+          369
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "235_t4",
+      "conv_id": 235,
+      "turn": 4,
+      "raw_user": "类似行为还可能构成什么犯罪？",
+      "rewritten": "对计算机信息系统功能进行删除、修改、增加、干扰，或对计算机信息系统中存储、处理、传输的数据和应用程序进行删除、修改、增加操作，或制作、传播计算机病毒等破坏性程序，影响计算机系统正常运行的行为，除破坏计算机信息系统罪外，还可能构成什么犯罪？ 破坏计算机信息系统行为可能触犯的其他罪名及易混罪名辨析（如非法获取计算机信息系统数据罪、非法控制计算机信息系统罪、提供侵入、非法控制计算机信息系统程序、工具罪等）",
+      "likely_charges": [
+        "非法获取计算机信息系统数据、非法控制计算机信息系统罪",
+        "提供侵入、非法控制计算机信息系统程序、工具罪"
+      ],
+      "gold": [
+        285
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          165,
+          15,
+          13,
+          287,
+          300
+        ],
+        "arm2_mt_flat_hybrid": [
+          286,
+          285,
+          287,
+          253,
+          13
+        ],
+        "arm3_mt_acl_graph_only": [
+          286,
+          285,
+          124,
+          118,
+          287
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          286,
+          285,
+          287,
+          118,
+          124
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        }
+      }
+    },
+    {
+      "key": "235_t5",
+      "conv_id": 235,
+      "turn": 5,
+      "raw_user": "侵入计算机信息系统罪与破坏计算机信息系统罪的量刑标准有何不同？",
+      "rewritten": "非法侵入计算机信息系统罪与破坏计算机信息系统罪的量刑标准有何不同？ 非法侵入计算机信息系统罪（刑法第285条）与破坏计算机信息系统罪（刑法第286条）的法定刑档次、量刑幅度及适用条件的比较",
+      "likely_charges": [
+        "非法侵入计算机信息系统罪",
+        "破坏计算机信息系统罪"
+      ],
+      "gold": [
+        285,
+        286
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          285,
+          286,
+          287,
+          369,
+          124
+        ],
+        "arm2_mt_flat_hybrid": [
+          285,
+          286,
+          287,
+          253,
+          245
+        ],
+        "arm3_mt_acl_graph_only": [
+          286,
+          285,
+          124,
+          118,
+          177
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          285,
+          286,
+          287,
+          118,
+          124
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "263_t1",
+      "conv_id": 263,
+      "turn": 1,
+      "raw_user": "强奸犯要判多少年呢。",
+      "rewritten": "强奸罪的法定刑是多少年？ 强奸罪（刑法第236条）的法定刑幅度及加重情节的适用",
+      "likely_charges": [
+        "强奸罪"
+      ],
+      "gold": [
+        236
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          236,
+          241,
+          358,
+          237,
+          359
+        ],
+        "arm2_mt_flat_hybrid": [
+          236,
+          241,
+          358,
+          237,
+          226
+        ],
+        "arm3_mt_acl_graph_only": [
+          236,
+          244,
+          238,
+          234,
+          358
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          236,
+          358,
+          238,
+          244,
+          237
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "263_t2",
+      "conv_id": 263,
+      "turn": 2,
+      "raw_user": "如果他有从轻处罚的情节，比如自首或者赔偿了受害者，刑期会怎么变化？",
+      "rewritten": "强奸罪犯罪人如果有自首或者赔偿受害者等从轻处罚情节，刑期会如何变化？ 强奸罪量刑中自首（刑法第67条）与赔偿被害人等从轻处罚情节对刑期的影响",
+      "likely_charges": [
+        "强奸罪"
+      ],
+      "gold": [
+        67,
+        36
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          78,
+          81,
+          50,
+          67,
+          65
+        ],
+        "arm2_mt_flat_hybrid": [
+          67,
+          236,
+          81,
+          50,
+          63
+        ],
+        "arm3_mt_acl_graph_only": [
+          236,
+          237,
+          234,
+          266,
+          294
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          236,
+          67,
+          81,
+          50,
+          63
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 0.5,
+          "mrr": 0.25
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 0.5,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 0.5,
+          "mrr": 0.5
+        }
+      }
+    },
+    {
+      "key": "263_t3",
+      "conv_id": 263,
+      "turn": 3,
+      "raw_user": "后来又犯同样的罪，刑期会有什么影响。",
+      "rewritten": "强奸犯在服刑或刑罚执行完毕后，又犯同样的强奸罪，刑期会有什么影响？ 累犯认定与从重处罚（刑法第65条）及强奸罪再犯的量刑影响",
+      "likely_charges": [
+        "强奸罪"
+      ],
+      "gold": [
+        65
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          65,
+          71,
+          69,
+          356,
+          76
+        ],
+        "arm2_mt_flat_hybrid": [
+          65,
+          236,
+          66,
+          71,
+          81
+        ],
+        "arm3_mt_acl_graph_only": [
+          258,
+          236,
+          244,
+          264,
+          238
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          236,
+          65,
+          66,
+          71,
+          356
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        }
+      }
+    },
+    {
+      "key": "263_t4",
+      "conv_id": 263,
+      "turn": 4,
+      "raw_user": "再次犯罪时之前的自首和赔偿情节是否还会影响量刑？",
+      "rewritten": "强奸犯在刑罚执行完毕或赦免后五年内再次犯强奸罪构成累犯时，其前罪中的自首和赔偿受害者情节是否还会影响本次犯罪的量刑？ 累犯从重处罚（刑法第65条）与自首、赔偿等从轻情节在再次犯罪量刑中的适用关系",
+      "likely_charges": [
+        "强奸罪"
+      ],
+      "gold": [
+        67
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          67,
+          71,
+          65,
+          81,
+          72
+        ],
+        "arm2_mt_flat_hybrid": [
+          65,
+          66,
+          67,
+          74,
+          71
+        ],
+        "arm3_mt_acl_graph_only": [
+          236,
+          238,
+          303,
+          293,
+          266
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          65,
+          66,
+          67,
+          236,
+          74
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.3333333333333333
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.3333333333333333
+        }
+      }
+    },
+    {
+      "key": "263_t5",
+      "conv_id": 263,
+      "turn": 5,
+      "raw_user": "赔偿情节对量刑的影响程度如何判断？",
+      "rewritten": "强奸犯在量刑时，赔偿受害者这一情节对刑期的影响程度如何判断？ 强奸罪量刑中赔偿被害人情节的从轻幅度认定（酌定从轻情节的适用与判断标准）",
+      "likely_charges": [
+        "强奸罪"
+      ],
+      "gold": [
+        61
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          61,
+          36,
+          52,
+          63,
+          5
+        ],
+        "arm2_mt_flat_hybrid": [
+          63,
+          236,
+          61,
+          62,
+          36
+        ],
+        "arm3_mt_acl_graph_only": [
+          236,
+          234,
+          237,
+          266,
+          139
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          236,
+          260,
+          63,
+          61,
+          358
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.3333333333333333
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.25
+        }
+      }
+    },
+    {
+      "key": "298_t1",
+      "conv_id": 298,
+      "turn": 1,
+      "raw_user": "我的信用卡被我以前一个同事给刷了，现在人也找不到，这个该怎么办。",
+      "rewritten": "我的信用卡被我以前的一个同事刷卡使用了，现在这个同事人也找不到，这种情况该怎么办，是否构成犯罪？ 未经持卡人同意使用他人信用卡并逃避还款的行为定性，以及是否构成信用卡诈骗罪或盗窃罪",
+      "likely_charges": [
+        "信用卡诈骗罪",
+        "盗窃罪"
+      ],
+      "gold": [
+        196
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          196,
+          177,
+          270,
+          187,
+          60
+        ],
+        "arm2_mt_flat_hybrid": [
+          196,
+          177,
+          287,
+          195,
+          15
+        ],
+        "arm3_mt_acl_graph_only": [
+          196,
+          177,
+          266,
+          198,
+          264
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          196,
+          177,
+          287,
+          266,
+          191
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "298_t2",
+      "conv_id": 298,
+      "turn": 2,
+      "raw_user": "能否要求赔偿经济损失？",
+      "rewritten": "我的信用卡被以前的同事冒用刷卡，现在找不到该同事，我能否要求其赔偿经济损失？ 信用卡被冒用后向行为人主张赔偿经济损失的请求权基础（刑事附带民事诉讼/退赔退赃与民事侵权赔偿）",
+      "likely_charges": [
+        "信用卡诈骗罪"
+      ],
+      "gold": [
+        196
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          36,
+          166,
+          276,
+          198,
+          21
+        ],
+        "arm2_mt_flat_hybrid": [
+          196,
+          36,
+          177,
+          60,
+          64
+        ],
+        "arm3_mt_acl_graph_only": [
+          196,
+          177,
+          264,
+          272,
+          185
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          196,
+          177,
+          36,
+          60,
+          64
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "298_t3",
+      "conv_id": 298,
+      "turn": 3,
+      "raw_user": "盗窃信用卡后使用的行为如何认定？",
+      "rewritten": "盗窃他人信用卡后使用该信用卡的行为，在中国刑法中应如何认定？构成盗窃罪还是信用卡诈骗罪？ 盗窃信用卡并使用行为的罪名认定，即刑法第196条第3款与盗窃罪、信用卡诈骗罪的区分适用",
+      "likely_charges": [
+        "盗窃罪",
+        "信用卡诈骗罪"
+      ],
+      "gold": [
+        196
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          196,
+          177,
+          265,
+          264,
+          270
+        ],
+        "arm2_mt_flat_hybrid": [
+          196,
+          265,
+          177,
+          287,
+          210
+        ],
+        "arm3_mt_acl_graph_only": [
+          177,
+          266,
+          264,
+          196,
+          312
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          196,
+          177,
+          264,
+          287,
+          269
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.25
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "298_t4",
+      "conv_id": 298,
+      "turn": 4,
+      "raw_user": "伪造信用卡的行为如何认定？",
+      "rewritten": "伪造信用卡的行为在中国刑法中如何认定，构成什么罪名？ 伪造信用卡行为的罪名认定，即刑法第177条之一伪造金融票证罪与第196条信用卡诈骗罪的区分",
+      "likely_charges": [
+        "伪造金融票证罪",
+        "信用卡诈骗罪"
+      ],
+      "gold": [
+        177
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          177,
+          196,
+          195,
+          171,
+          320
+        ],
+        "arm2_mt_flat_hybrid": [
+          177,
+          196,
+          195,
+          194,
+          188
+        ],
+        "arm3_mt_acl_graph_only": [
+          177,
+          280,
+          227,
+          266,
+          196
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          177,
+          196,
+          195,
+          227,
+          210
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "298_t5",
+      "conv_id": 298,
+      "turn": 5,
+      "raw_user": "透支信用卡是否构成犯罪？",
+      "rewritten": "持卡人本人透支信用卡（恶意透支）是否构成犯罪，构成何种犯罪？ 恶意透支型信用卡诈骗罪的构成要件（刑法第196条第2款：以非法占有为目的、超过规定限额或期限透支、经发卡银行两次有效催收后超过三个月仍不归还）及与民事透支欠款纠纷的界限",
+      "likely_charges": [
+        "信用卡诈骗罪"
+      ],
+      "gold": [
+        196
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          196,
+          177,
+          175,
+          191,
+          186
+        ],
+        "arm2_mt_flat_hybrid": [
+          196,
+          177,
+          193,
+          194,
+          287
+        ],
+        "arm3_mt_acl_graph_only": [
+          196,
+          177,
+          266,
+          193,
+          296
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          196,
+          177,
+          193,
+          175,
+          266
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "300_t1",
+      "conv_id": 300,
+      "turn": 1,
+      "raw_user": "我的信用卡被别人刷了8281元，可是他不承认怎么办。",
+      "rewritten": "我的信用卡被别人刷了8281元，对方不承认，我该怎么办，对方是否构成犯罪？ 他人未经持卡人同意使用其信用卡消费8281元且拒不承认，是否构成信用卡诈骗罪或盗窃罪，以及持卡人应如何报案取证维权",
+      "likely_charges": [
+        "信用卡诈骗罪",
+        "盗窃罪"
+      ],
+      "gold": [
+        196
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          196,
+          270,
+          177,
+          187,
+          191
+        ],
+        "arm2_mt_flat_hybrid": [
+          196,
+          177,
+          287,
+          195,
+          193
+        ],
+        "arm3_mt_acl_graph_only": [
+          177,
+          196,
+          169,
+          312,
+          266
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          196,
+          177,
+          312,
+          266,
+          191
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "300_t2",
+      "conv_id": 300,
+      "turn": 2,
+      "raw_user": "盗窃信用卡后使用的行为如何认定？",
+      "rewritten": "盗窃他人信用卡后使用该信用卡的行为，在中国刑法中应如何认定？构成盗窃罪还是信用卡诈骗罪？ 盗窃信用卡并使用行为的罪名认定，即刑法第196条第3款与盗窃罪、信用卡诈骗罪的区分适用",
+      "likely_charges": [
+        "盗窃罪",
+        "信用卡诈骗罪"
+      ],
+      "gold": [
+        196
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          196,
+          177,
+          265,
+          264,
+          270
+        ],
+        "arm2_mt_flat_hybrid": [
+          196,
+          265,
+          177,
+          287,
+          210
+        ],
+        "arm3_mt_acl_graph_only": [
+          177,
+          266,
+          264,
+          196,
+          312
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          196,
+          177,
+          264,
+          287,
+          269
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.25
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "300_t3",
+      "conv_id": 300,
+      "turn": 3,
+      "raw_user": "伪造信用卡的行为如何认定？",
+      "rewritten": "伪造信用卡的行为在中国刑法中如何认定，构成什么罪名？ 伪造信用卡行为的罪名认定，即伪造金融票证罪与信用卡诈骗罪的区分及构成要件",
+      "likely_charges": [
+        "伪造金融票证罪",
+        "信用卡诈骗罪"
+      ],
+      "gold": [
+        177
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          177,
+          196,
+          195,
+          171,
+          320
+        ],
+        "arm2_mt_flat_hybrid": [
+          177,
+          196,
+          195,
+          194,
+          188
+        ],
+        "arm3_mt_acl_graph_only": [
+          177,
+          280,
+          227,
+          253,
+          266
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          177,
+          196,
+          195,
+          280,
+          227
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "300_t4",
+      "conv_id": 300,
+      "turn": 4,
+      "raw_user": "非法持有他人信用卡，数量较大的如何认定？",
+      "rewritten": "非法持有他人信用卡，数量较大的，应当如何认定？构成什么罪？ 妨害信用卡管理罪中“非法持有他人信用卡，数量较大”的认定标准及罪名适用（刑法第177条之一第一款第二项）",
+      "likely_charges": [
+        "妨害信用卡管理罪"
+      ],
+      "gold": [
+        177
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          196,
+          177,
+          188,
+          195,
+          395
+        ],
+        "arm2_mt_flat_hybrid": [
+          196,
+          177,
+          195,
+          210,
+          348
+        ],
+        "arm3_mt_acl_graph_only": [
+          177,
+          287,
+          358,
+          322,
+          196
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          177,
+          196,
+          195,
+          287,
+          188
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "300_t5",
+      "conv_id": 300,
+      "turn": 5,
+      "raw_user": "透支信用卡是否构成犯罪？",
+      "rewritten": "恶意透支信用卡是否构成犯罪，构成什么罪？ 恶意透支型信用卡诈骗罪的构成要件（刑法第196条第2款对“恶意透支”的界定及非法占有目的的认定）",
+      "likely_charges": [
+        "信用卡诈骗罪"
+      ],
+      "gold": [
+        196
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          196,
+          177,
+          175,
+          191,
+          186
+        ],
+        "arm2_mt_flat_hybrid": [
+          196,
+          193,
+          177,
+          195,
+          14
+        ],
+        "arm3_mt_acl_graph_only": [
+          196,
+          266,
+          296,
+          177,
+          193
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          196,
+          177,
+          193,
+          195,
+          175
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "321_t1",
+      "conv_id": 321,
+      "turn": 1,
+      "raw_user": "别人进家打我，我拿刀反击算不算正当防卫？他们先动手的。",
+      "rewritten": "别人进入我家打我，他们先动手，我拿刀反击，是否构成正当防卫？ 正当防卫的认定（刑法第20条）：不法侵害正在进行、防卫意图、防卫限度及是否构成防卫过当",
+      "likely_charges": [
+        "故意伤害罪"
+      ],
+      "gold": [
+        20
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          20,
+          451,
+          446,
+          16,
+          434
+        ],
+        "arm2_mt_flat_hybrid": [
+          20,
+          21,
+          16,
+          451,
+          13
+        ],
+        "arm3_mt_acl_graph_only": [
+          245,
+          234,
+          260,
+          262,
+          312
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          20,
+          21,
+          434,
+          16,
+          451
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "321_t2",
+      "conv_id": 321,
+      "turn": 2,
+      "raw_user": "我把他们一个头头砍成重伤也没事吗？",
+      "rewritten": "别人先动手进入我家打我，我拿刀反击，把对方其中一个头头砍成重伤，是否构成正当防卫或防卫过当，是否需要承担刑事责任？ 正当防卫与防卫过当的界限（刑法第20条），特别是针对不法侵害人中的组织者造成重伤时，是否明显超过必要限度造成重大损害，以及防卫过当的刑事责任",
+      "likely_charges": [
+        "故意伤害罪"
+      ],
+      "gold": [
+        21
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          95,
+          235,
+          289,
+          446,
+          234
+        ],
+        "arm2_mt_flat_hybrid": [
+          20,
+          21,
+          18,
+          17,
+          15
+        ],
+        "arm3_mt_acl_graph_only": [
+          234,
+          245,
+          235,
+          264,
+          232
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          20,
+          21,
+          18,
+          17,
+          15
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        }
+      }
+    },
+    {
+      "key": "321_t3",
+      "conv_id": 321,
+      "turn": 3,
+      "raw_user": "他就是进门发现我有刀，转头就跑，我也怕他是去叫人或者去取凶器啥的，我就没多想把他砍了。",
+      "rewritten": "对方进入我家打我，发现我持刀后转头就跑，我担心他是去叫人或者去取凶器，就追上去把他砍成重伤，这种情况是否构成正当防卫或防卫过当？ 正当防卫的时间条件（不法侵害是否已经结束）与防卫过当的认定，即侵害人逃跑后追击砍伤是否属于防卫不适时",
+      "likely_charges": [
+        "故意伤害罪"
+      ],
+      "gold": [
+        20
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          22,
+          270,
+          438,
+          441,
+          130
+        ],
+        "arm2_mt_flat_hybrid": [
+          20,
+          21,
+          15,
+          434,
+          451
+        ],
+        "arm3_mt_acl_graph_only": [
+          234,
+          245,
+          128,
+          293,
+          263
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          20,
+          21,
+          15,
+          434,
+          451
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "321_t4",
+      "conv_id": 321,
+      "turn": 4,
+      "raw_user": "但是我也受伤了啊，凭什么他来打我，我受伤防卫也要坐牢？",
+      "rewritten": "对方先进入我家打我，我拿刀反击，对方头头发现我有刀后转头就跑，我担心他去叫人或者取凶器，就追上去把他砍成重伤；我自己也受伤了，这种情况下我的行为是否构成正当防卫，还是构成故意伤害罪，需要承担刑事责任吗？ 正当防卫的时间条件（不法侵害是否已经结束）与防卫过当的认定，以及对方先动手、本人也受伤是否影响正当防卫的成立",
+      "likely_charges": [
+        "故意伤害罪",
+        "正当防卫（防卫过当）"
+      ],
+      "gold": [
+        20
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          434,
+          20,
+          235,
+          445,
+          289
+        ],
+        "arm2_mt_flat_hybrid": [
+          20,
+          21,
+          14,
+          15,
+          36
+        ],
+        "arm3_mt_acl_graph_only": [
+          234,
+          232,
+          263,
+          299,
+          302
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          20,
+          21,
+          14,
+          15,
+          36
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "321_t5",
+      "conv_id": 321,
+      "turn": 5,
+      "raw_user": "如果构不成，我会被判几年？",
+      "rewritten": "别人先动手进我家打我，我拿刀反击，对方头头发现我有刀后转头就跑，我怕他去叫人或者取凶器，就追上去把他砍成重伤；如果我的行为构不成正当防卫，会被判几年？ 防卫不适时（不法侵害已停止后继续追击）不构成正当防卫时，故意伤害致人重伤的量刑幅度，以及防卫过当、被害人过错等从轻减轻情节的适用",
+      "likely_charges": [
+        "故意伤害罪"
+      ],
+      "gold": [
+        234
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          105,
+          178,
+          300,
+          307,
+          167
+        ],
+        "arm2_mt_flat_hybrid": [
+          20,
+          235,
+          234,
+          434,
+          293
+        ],
+        "arm3_mt_acl_graph_only": [
+          234,
+          232,
+          262,
+          299,
+          235
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          20,
+          235,
+          234,
+          434,
+          293
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.3333333333333333
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.3333333333333333
+        }
+      }
+    },
+    {
+      "key": "368_t1",
+      "conv_id": 368,
+      "turn": 1,
+      "raw_user": "诈骗8万元人民币。能不坐牢吗？罚款或者退还赃款。",
+      "rewritten": "诈骗8万元人民币，能否不坐牢，只通过缴纳罚金或退还赃款的方式处理？ 诈骗罪数额较大（8万元）的量刑与缓刑适用条件，以及退赃退赔、缴纳罚金对量刑的影响（刑法第266条、第72条）",
+      "likely_charges": [
+        "诈骗罪"
+      ],
+      "gold": [
+        266
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          266,
+          193,
+          192,
+          198,
+          204
+        ],
+        "arm2_mt_flat_hybrid": [
+          193,
+          192,
+          204,
+          198,
+          266
+        ],
+        "arm3_mt_acl_graph_only": [
+          266,
+          198,
+          265,
+          196,
+          366
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          193,
+          198,
+          192,
+          266,
+          204
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.2
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.25
+        }
+      }
+    },
+    {
+      "key": "368_t2",
+      "conv_id": 368,
+      "turn": 2,
+      "raw_user": "有可能缓刑吗？",
+      "rewritten": "诈骗8万元人民币，属于数额巨大，在退还赃款并缴纳罚金的情况下，是否有可能适用缓刑？ 缓刑适用条件（刑法第72条）：诈骗数额巨大依法应处三年以上十年以下有期徒刑，是否具备宣告缓刑的可能，以及退赃、罚金等情节对缓刑适用的影响",
+      "likely_charges": [
+        "诈骗罪"
+      ],
+      "gold": [
+        72
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          72,
+          78,
+          76,
+          50,
+          77
+        ],
+        "arm2_mt_flat_hybrid": [
+          72,
+          74,
+          193,
+          266,
+          192
+        ],
+        "arm3_mt_acl_graph_only": [
+          266,
+          198,
+          193,
+          265,
+          196
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          72,
+          193,
+          266,
+          74,
+          192
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "368_t3",
+      "conv_id": 368,
+      "turn": 3,
+      "raw_user": "诈骗罪中关于数额的认定？",
+      "rewritten": "诈骗8万元人民币的案件中，诈骗罪数额如何认定？ 诈骗罪数额认定标准（数额较大、数额巨大、数额特别巨大的具体金额界限及认定依据）",
+      "likely_charges": [
+        "诈骗罪"
+      ],
+      "gold": [
+        266
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          266,
+          193,
+          192,
+          200,
+          198
+        ],
+        "arm2_mt_flat_hybrid": [
+          266,
+          192,
+          193,
+          198,
+          195
+        ],
+        "arm3_mt_acl_graph_only": [
+          266,
+          198,
+          193,
+          133,
+          265
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          266,
+          193,
+          198,
+          192,
+          196
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "368_t4",
+      "conv_id": 368,
+      "turn": 4,
+      "raw_user": "诈骗罪中会有罚款吗？",
+      "rewritten": "诈骗罪中会有罚款吗？ 诈骗罪的财产刑适用，即刑法第266条规定的并处罚金、没收财产，以及罚金与退赃退赔的关系",
+      "likely_charges": [
+        "诈骗罪"
+      ],
+      "gold": [
+        266
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          266,
+          193,
+          192,
+          200,
+          194
+        ],
+        "arm2_mt_flat_hybrid": [
+          266,
+          193,
+          192,
+          194,
+          197
+        ],
+        "arm3_mt_acl_graph_only": [
+          266,
+          198,
+          265,
+          312,
+          193
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          266,
+          193,
+          192,
+          197,
+          198
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "368_t5",
+      "conv_id": 368,
+      "turn": 5,
+      "raw_user": "罚金可以由家属代缴吗？",
+      "rewritten": "诈骗8万元人民币的案件中，法院判处的罚金可以由犯罪人家属代为缴纳吗？ 罚金刑的执行与缴纳主体问题，即家属代为缴纳罚金是否被法律允许及其法律效果（刑法第52条、第53条罚金缴纳规定）",
+      "likely_charges": [
+        "诈骗罪"
+      ],
+      "gold": [
+        53
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          53,
+          52,
+          18,
+          166,
+          212
+        ],
+        "arm2_mt_flat_hybrid": [
+          53,
+          198,
+          212,
+          52,
+          67
+        ],
+        "arm3_mt_acl_graph_only": [
+          198,
+          366,
+          314,
+          313,
+          266
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          53,
+          198,
+          212,
+          266,
+          52
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "436_t1",
+      "conv_id": 436,
+      "turn": 1,
+      "raw_user": "你好，我想请问下财务做假账了，自首了怎么处理。",
+      "rewritten": "财务人员做假账后自首的，应当如何处理？ 自首的认定与从宽处罚（刑法第67条），以及做假账行为可能涉及的罪名构成",
+      "likely_charges": [
+        "职务侵占罪",
+        "挪用资金罪"
+      ],
+      "gold": [
+        67
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          67,
+          162,
+          206,
+          210,
+          205
+        ],
+        "arm2_mt_flat_hybrid": [
+          67,
+          162,
+          86,
+          15,
+          210
+        ],
+        "arm3_mt_acl_graph_only": [
+          205,
+          227,
+          280,
+          210,
+          209
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          67,
+          162,
+          86,
+          15,
+          210
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "436_t2",
+      "conv_id": 436,
+      "turn": 2,
+      "raw_user": "做假账一般会涉及那些罪？",
+      "rewritten": "财务人员做假账一般会涉及哪些刑法罪名？ 做假账行为可能触犯的具体罪名辨析（罪名构成与区分）",
+      "likely_charges": [
+        "违规披露、不披露重要信息罪",
+        "职务侵占罪"
+      ],
+      "gold": [
+        161,
+        162
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          162,
+          172,
+          171,
+          210,
+          229
+        ],
+        "arm2_mt_flat_hybrid": [
+          162,
+          229,
+          191,
+          210,
+          171
+        ],
+        "arm3_mt_acl_graph_only": [
+          280,
+          209,
+          266,
+          229,
+          141
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          229,
+          209,
+          210,
+          140,
+          162
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 0.5,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 0.5,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 0.5,
+          "mrr": 0.2
+        }
+      }
+    },
+    {
+      "key": "436_t3",
+      "conv_id": 436,
+      "turn": 3,
+      "raw_user": "这是单位让我高的，是不是就是单位犯罪？",
+      "rewritten": "财务人员按照单位要求做假账，是否构成单位犯罪？ 单位犯罪的认定（刑法第30条、第31条）：单位决定、以单位名义实施、违法所得归单位所有，与自然人犯罪的区分",
+      "likely_charges": [
+        "违规披露、不披露重要信息罪",
+        "提供虚假证明文件罪"
+      ],
+      "gold": [
+        30
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          31,
+          393,
+          387,
+          391,
+          150
+        ],
+        "arm2_mt_flat_hybrid": [
+          31,
+          30,
+          393,
+          150,
+          366
+        ],
+        "arm3_mt_acl_graph_only": [
+          387,
+          280,
+          194,
+          187,
+          200
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          31,
+          30,
+          393,
+          387,
+          150
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.16666666666666666
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        }
+      }
+    },
+    {
+      "key": "436_t4",
+      "conv_id": 436,
+      "turn": 4,
+      "raw_user": "那如果是单位犯罪，是不是就是单位承担责任了？",
+      "rewritten": "财务人员受单位安排做假账，如果构成单位犯罪，是否由单位承担刑事责任，直接负责的主管人员和其他直接责任人员是否仍需承担刑事责任？ 单位犯罪的刑事责任承担主体，即刑法第30条、第31条规定的单位犯罪双罚制与单罚制，以及直接负责的主管人员和其他直接责任人员的责任",
+      "likely_charges": [
+        "违规披露、不披露重要信息罪",
+        "提供虚假证明文件罪"
+      ],
+      "gold": [
+        31
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          30,
+          31,
+          150,
+          366,
+          15
+        ],
+        "arm2_mt_flat_hybrid": [
+          31,
+          150,
+          366,
+          211,
+          231
+        ],
+        "arm3_mt_acl_graph_only": [
+          200,
+          194,
+          168,
+          280,
+          393
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          150,
+          31,
+          366,
+          211,
+          231
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        }
+      }
+    },
+    {
+      "key": "436_t5",
+      "conv_id": 436,
+      "turn": 5,
+      "raw_user": "那我举报，是不是就算立功，就可以不坐牢？",
+      "rewritten": "财务人员受单位指使做假账并已自首，若其举报他人犯罪行为，是否构成立功，能否因此免除刑事处罚、不坐牢？ 立功的认定（刑法第68条）与自首、单位犯罪中直接责任人员量刑的关系，以及立功能否免除处罚",
+      "likely_charges": [
+        "违规披露、不披露重要信息罪",
+        "提供虚假证明文件罪"
+      ],
+      "gold": [
+        68
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          68,
+          449,
+          100,
+          67,
+          85
+        ],
+        "arm2_mt_flat_hybrid": [
+          68,
+          67,
+          100,
+          449,
+          31
+        ],
+        "arm3_mt_acl_graph_only": [
+          276,
+          393,
+          272,
+          387,
+          187
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          68,
+          67,
+          449,
+          100,
+          31
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "457_t1",
+      "conv_id": 457,
+      "turn": 1,
+      "raw_user": "我哥送外卖，看人没在就把手机拿走了，他是个老实人，第一次做。",
+      "rewritten": "我哥送外卖时，看到别人手机没人看管就把手机拿走了，他是老实人，第一次做，这种情况构成什么罪？ 趁他人手机无人看管时拿走手机的行为，是构成盗窃罪还是侵占罪（遗忘物/脱离占有物）的罪名辨析，以及初犯、认罪态度对定罪量刑的影响",
+      "likely_charges": [
+        "盗窃罪",
+        "侵占罪"
+      ],
+      "gold": [
+        264
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          252,
+          253,
+          270,
+          304,
+          15
+        ],
+        "arm2_mt_flat_hybrid": [
+          270,
+          271,
+          267,
+          265,
+          289
+        ],
+        "arm3_mt_acl_graph_only": [
+          263,
+          264,
+          267,
+          270,
+          124
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          270,
+          271,
+          267,
+          263,
+          264
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.14285714285714285
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.2
+        }
+      }
+    },
+    {
+      "key": "457_t2",
+      "conv_id": 457,
+      "turn": 2,
+      "raw_user": "他交待会不会变轻？",
+      "rewritten": "我哥送外卖时趁人不在拿走他人手机，涉嫌盗窃罪，他如实交待（供述）自己的行为，会不会因此从轻处罚？ 盗窃罪中如实供述（坦白）能否从轻处罚，涉及刑法第67条第3款坦白从宽及第264条盗窃罪量刑情节",
+      "likely_charges": [
+        "盗窃罪"
+      ],
+      "gold": [
+        67
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          50,
+          76,
+          449,
+          68,
+          28
+        ],
+        "arm2_mt_flat_hybrid": [
+          67,
+          265,
+          264,
+          68,
+          27
+        ],
+        "arm3_mt_acl_graph_only": [
+          264,
+          312,
+          151,
+          266,
+          267
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          264,
+          67,
+          265,
+          68,
+          438
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.1111111111111111
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        }
+      }
+    },
+    {
+      "key": "457_t3",
+      "conv_id": 457,
+      "turn": 3,
+      "raw_user": "交待算是自首吗？如果不归还手机会怎样？",
+      "rewritten": "我哥送外卖时趁人不在拿走他人手机，属于初犯；他主动交待是否构成自首？如果不归还手机，会有什么法律后果？ 自首的认定（刑法第67条：自动投案并如实供述）与盗窃后拒不归还赃物的法律后果（退赃退赔对量刑的影响）",
+      "likely_charges": [
+        "盗窃罪"
+      ],
+      "gold": [
+        270
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          67,
+          270,
+          423,
+          434,
+          129
+        ],
+        "arm2_mt_flat_hybrid": [
+          67,
+          64,
+          12,
+          270,
+          23
+        ],
+        "arm3_mt_acl_graph_only": [
+          276,
+          312,
+          264,
+          266,
+          267
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          67,
+          64,
+          12,
+          270,
+          264
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.25
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.14285714285714285
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.25
+        }
+      }
+    },
+    {
+      "key": "457_t4",
+      "conv_id": 457,
+      "turn": 4,
+      "raw_user": "那一般会进去几年？",
+      "rewritten": "我哥送外卖时趁人不在拿走他人手机，属于初犯，如果主动交代并自首，一般会被判几年有期徒刑？ 盗窃罪的量刑幅度（刑法第264条），结合初犯、自首（第67条）等从轻情节判断可能判处的刑期",
+      "likely_charges": [
+        "盗窃罪"
+      ],
+      "gold": [
+        264
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          38,
+          73,
+          187,
+          45,
+          285
+        ],
+        "arm2_mt_flat_hybrid": [
+          264,
+          265,
+          267,
+          438,
+          263
+        ],
+        "arm3_mt_acl_graph_only": [
+          264,
+          151,
+          312,
+          267,
+          124
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          264,
+          267,
+          438,
+          265,
+          316
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "457_t5",
+      "conv_id": 457,
+      "turn": 5,
+      "raw_user": "如果他态度好呢？",
+      "rewritten": "我哥送外卖时趁人不在拿走他人手机，是初犯，如果他认罪态度好，会怎么判刑？ 盗窃罪中认罪态度好（坦白、认罪认罚）对量刑的影响，以及初犯从轻处罚的适用",
+      "likely_charges": [
+        "盗窃罪"
+      ],
+      "gold": [
+        61
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          76,
+          37,
+          10,
+          377,
+          67
+        ],
+        "arm2_mt_flat_hybrid": [
+          67,
+          10,
+          27,
+          61,
+          270
+        ],
+        "arm3_mt_acl_graph_only": [
+          264,
+          151,
+          266,
+          322,
+          273
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          67,
+          10,
+          27,
+          61,
+          264
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.25
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.25
+        }
+      }
+    },
+    {
+      "key": "517_t1",
+      "conv_id": 517,
+      "turn": 1,
+      "raw_user": "让别人为他人开具增值税票6张，我在中间就是搭桥牵线。",
+      "rewritten": "我让别人为他人开具增值税专用发票6张，我在中间只是搭桥牵线，是否构成犯罪、构成什么罪？ 介绍他人虚开增值税专用发票的行为定性，是否构成虚开增值税专用发票罪的共犯或介绍虚开，以及中间人（居间介绍）的刑事责任",
+      "likely_charges": [
+        "虚开增值税专用发票罪",
+        "非法出售增值税专用发票罪"
+      ],
+      "gold": [
+        205
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          205,
+          210,
+          209,
+          208,
+          206
+        ],
+        "arm2_mt_flat_hybrid": [
+          205,
+          208,
+          210,
+          206,
+          207
+        ],
+        "arm3_mt_acl_graph_only": [
+          205,
+          210,
+          227,
+          280,
+          266
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          205,
+          210,
+          208,
+          194,
+          206
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "517_t2",
+      "conv_id": 517,
+      "turn": 2,
+      "raw_user": "我没赚钱也算？？",
+      "rewritten": "我作为中间人搭桥牵线，让别人为他人开具增值税专用发票6张，自己没有从中获利，是否也构成虚开增值税专用发票罪并承担刑事责任？ 虚开增值税专用发票罪中中间介绍人的行为定性，以及是否以本人获利为构成要件",
+      "likely_charges": [
+        "虚开增值税专用发票罪"
+      ],
+      "gold": [
+        205
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          187,
+          60,
+          59,
+          225,
+          276
+        ],
+        "arm2_mt_flat_hybrid": [
+          205,
+          208,
+          206,
+          210,
+          207
+        ],
+        "arm3_mt_acl_graph_only": [
+          205,
+          227,
+          280,
+          210,
+          266
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          205,
+          208,
+          210,
+          207,
+          206
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "517_t3",
+      "conv_id": 517,
+      "turn": 3,
+      "raw_user": "那这有啥后果？",
+      "rewritten": "我作为中间人搭桥牵线，让别人为他人开具6张增值税专用发票，且没有从中获利，这种行为会有什么法律后果？ 虚开增值税专用发票罪中中间人（帮助犯）的共犯认定及刑事责任后果，包括是否以获利为构成要件、量刑情节",
+      "likely_charges": [
+        "虚开增值税专用发票罪"
+      ],
+      "gold": [
+        205
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          166,
+          76,
+          85,
+          300,
+          102
+        ],
+        "arm2_mt_flat_hybrid": [
+          205,
+          208,
+          206,
+          210,
+          207
+        ],
+        "arm3_mt_acl_graph_only": [
+          205,
+          227,
+          280,
+          212,
+          210
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          205,
+          208,
+          210,
+          206,
+          207
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "517_t4",
+      "conv_id": 517,
+      "turn": 4,
+      "raw_user": "金额不是特别打呢？",
+      "rewritten": "我作为中间人搭桥牵线，让别人为他人虚开增值税专用发票6张，没有从中获利，如果虚开的金额不是特别大，会有什么法律后果？ 虚开增值税专用发票罪中中间人（帮助犯）的共犯认定，以及虚开金额不大时的入罪标准、量刑档次与刑事/行政责任",
+      "likely_charges": [
+        "虚开增值税专用发票罪"
+      ],
+      "gold": [
+        205
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          187,
+          274,
+          52,
+          192,
+          191
+        ],
+        "arm2_mt_flat_hybrid": [
+          205,
+          208,
+          207,
+          206,
+          210
+        ],
+        "arm3_mt_acl_graph_only": [
+          205,
+          227,
+          280,
+          200,
+          212
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          205,
+          208,
+          210,
+          207,
+          206
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "517_t5",
+      "conv_id": 517,
+      "turn": 5,
+      "raw_user": "可以自首、？",
+      "rewritten": "我作为中间人搭桥牵线，让别人为他人虚开增值税专用发票6张，没有从中获利，如果虚开金额不是特别大，我是否可以自首？自首会有什么法律后果？ 自首的认定与法律后果（刑法第67条），以及作为虚开增值税专用发票罪共犯在金额较小情形下自首对量刑的影响",
+      "likely_charges": [
+        "虚开增值税专用发票罪"
+      ],
+      "gold": [
+        67
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          67,
+          434,
+          18,
+          81,
+          100
+        ],
+        "arm2_mt_flat_hybrid": [
+          205,
+          208,
+          67,
+          210,
+          207
+        ],
+        "arm3_mt_acl_graph_only": [
+          205,
+          212,
+          227,
+          177,
+          210
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          205,
+          208,
+          210,
+          207,
+          67
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.3333333333333333
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.2
+        }
+      }
+    },
+    {
+      "key": "567_t1",
+      "conv_id": 567,
+      "turn": 1,
+      "raw_user": "自己开车去买冰毒7公斤，高速路口被派出所抓到，判处多少年。",
+      "rewritten": "自己开车去购买冰毒7公斤，在高速路口被派出所抓获，会被判处多少年有期徒刑？ 非法持有毒品罪与运输毒品罪的区分及7公斤冰毒的法定刑幅度（刑法第347条、第348条）",
+      "likely_charges": [
+        "运输毒品罪",
+        "非法持有毒品罪"
+      ],
+      "gold": [
+        347
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          347,
+          348,
+          350,
+          133,
+          321
+        ],
+        "arm2_mt_flat_hybrid": [
+          347,
+          348,
+          352,
+          350,
+          357
+        ],
+        "arm3_mt_acl_graph_only": [
+          347,
+          352,
+          151,
+          156,
+          248
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          347,
+          352,
+          348,
+          350,
+          356
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "567_t2",
+      "conv_id": 567,
+      "turn": 2,
+      "raw_user": "如果仅是非法持有毒品呢？",
+      "rewritten": "自己开车去买冰毒7公斤，在高速路口被派出所抓获，如果仅是非法持有毒品而非贩卖、运输，应如何定罪量刑？ 非法持有毒品罪的构成与数量标准（刑法第348条），以及非法持有与贩卖、运输毒品罪的区分",
+      "likely_charges": [
+        "非法持有毒品罪",
+        "贩卖、运输毒品罪"
+      ],
+      "gold": [
+        348
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          348,
+          352,
+          347,
+          351,
+          350
+        ],
+        "arm2_mt_flat_hybrid": [
+          348,
+          357,
+          347,
+          352,
+          350
+        ],
+        "arm3_mt_acl_graph_only": [
+          347,
+          348,
+          352,
+          248,
+          354
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          348,
+          347,
+          352,
+          356,
+          354
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "567_t3",
+      "conv_id": 567,
+      "turn": 3,
+      "raw_user": "是否可以减刑或缓刑？",
+      "rewritten": "自己开车去买冰毒7公斤，在高速路口被派出所抓获，若认定为非法持有毒品罪，是否可以减刑或缓刑？ 非法持有毒品罪（刑法第348条）的量刑中，是否适用缓刑（刑法第72条）以及减刑（刑法第78条）的条件与限制",
+      "likely_charges": [
+        "非法持有毒品罪"
+      ],
+      "gold": [
+        72
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          78,
+          72,
+          79,
+          50,
+          77
+        ],
+        "arm2_mt_flat_hybrid": [
+          348,
+          78,
+          356,
+          72,
+          357
+        ],
+        "arm3_mt_acl_graph_only": [
+          348,
+          354,
+          347,
+          321,
+          263
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          348,
+          356,
+          78,
+          72,
+          347
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.25
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.25
+        }
+      }
+    },
+    {
+      "key": "567_t4",
+      "conv_id": 567,
+      "turn": 4,
+      "raw_user": "会死刑吗？",
+      "rewritten": "自己开车去买冰毒7公斤，在高速路口被派出所抓获，是否会被判处死刑？ 运输、贩卖毒品罪（刑法第347条）数量巨大情形下死刑适用的条件与可能性",
+      "likely_charges": [
+        "贩卖、运输毒品罪",
+        "非法持有毒品罪"
+      ],
+      "gold": [
+        347
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          49,
+          232,
+          48,
+          57,
+          50
+        ],
+        "arm2_mt_flat_hybrid": [
+          347,
+          350,
+          352,
+          357,
+          356
+        ],
+        "arm3_mt_acl_graph_only": [
+          347,
+          352,
+          356,
+          151,
+          348
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          347,
+          352,
+          356,
+          349,
+          348
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "567_t5",
+      "conv_id": 567,
+      "turn": 5,
+      "raw_user": "如果有主动认罪表现会有影响吗？",
+      "rewritten": "自己开车去买冰毒7公斤在高速路口被派出所抓获，如果犯罪嫌疑人有主动认罪表现，对量刑会有什么影响？ 毒品犯罪中主动认罪（坦白、认罪认罚）对量刑的影响，涉及刑法第67条第3款坦白从宽及认罪认罚从宽制度",
+      "likely_charges": [
+        "非法持有毒品罪",
+        "运输毒品罪"
+      ],
+      "gold": [
+        67
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          67,
+          10,
+          18,
+          15,
+          76
+        ],
+        "arm2_mt_flat_hybrid": [
+          67,
+          72,
+          357,
+          61,
+          356
+        ],
+        "arm3_mt_acl_graph_only": [
+          347,
+          354,
+          303,
+          349,
+          348
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          67,
+          72,
+          357,
+          349,
+          356
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "608_t1",
+      "conv_id": 608,
+      "turn": 1,
+      "raw_user": "诈骗数额特别巨大。是从犯。而且他上班十几天。这个要判多久?",
+      "rewritten": "某人参与诈骗，诈骗数额特别巨大，系从犯，且仅上班十几天，这种情况要判多久？ 诈骗罪数额特别巨大的量刑幅度，以及从犯（刑法第27条）从轻、减轻或免除处罚的适用与量刑区间",
+      "likely_charges": [
+        "诈骗罪"
+      ],
+      "gold": [
+        266
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          266,
+          167,
+          406,
+          274,
+          193
+        ],
+        "arm2_mt_flat_hybrid": [
+          266,
+          192,
+          193,
+          274,
+          200
+        ],
+        "arm3_mt_acl_graph_only": [
+          266,
+          198,
+          224,
+          172,
+          193
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          266,
+          193,
+          198,
+          192,
+          274
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "608_t2",
+      "conv_id": 608,
+      "turn": 2,
+      "raw_user": "从犯可以减轻刑罚吗？",
+      "rewritten": "诈骗数额特别巨大案件中，从犯是否可以减轻刑罚？ 从犯的处罚原则（刑法第27条）及在诈骗数额特别巨大情形下能否减轻处罚",
+      "likely_charges": [
+        "诈骗罪"
+      ],
+      "gold": [
+        27
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          27,
+          63,
+          28,
+          62,
+          78
+        ],
+        "arm2_mt_flat_hybrid": [
+          266,
+          198,
+          27,
+          200,
+          193
+        ],
+        "arm3_mt_acl_graph_only": [
+          266,
+          224,
+          198,
+          303,
+          195
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          266,
+          198,
+          27,
+          200,
+          193
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.3333333333333333
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.3333333333333333
+        }
+      }
+    },
+    {
+      "key": "608_t3",
+      "conv_id": 608,
+      "turn": 3,
+      "raw_user": "因为被胁迫参与诈骗，法院会怎么判？",
+      "rewritten": "诈骗数额特别巨大，行为人系从犯、上班十几天，且因被胁迫参与诈骗，法院会怎么判？ 被胁迫参加犯罪（胁从犯）的认定与处罚，刑法第28条与第27条从犯从轻、减轻或免除处罚的适用，以及诈骗数额特别巨大的量刑",
+      "likely_charges": [
+        "诈骗罪"
+      ],
+      "gold": [
+        28
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          266,
+          406,
+          224,
+          167,
+          28
+        ],
+        "arm2_mt_flat_hybrid": [
+          28,
+          266,
+          224,
+          192,
+          193
+        ],
+        "arm3_mt_acl_graph_only": [
+          266,
+          224,
+          198,
+          392,
+          193
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          266,
+          28,
+          224,
+          193,
+          198
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.2
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        }
+      }
+    },
+    {
+      "key": "608_t4",
+      "conv_id": 608,
+      "turn": 4,
+      "raw_user": "案发后主动投案自首，法院会如何判决？",
+      "rewritten": "诈骗数额特别巨大，行为人系从犯、上班十几天、因被胁迫参与诈骗，案发后主动投案自首，法院会如何判决？ 自首的认定与处罚（刑法第67条），以及自首与从犯（第27条）、胁从犯（第28条）等量刑情节并存时的综合从宽适用",
+      "likely_charges": [
+        "诈骗罪"
+      ],
+      "gold": [
+        67
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          67,
+          423,
+          81,
+          100,
+          10
+        ],
+        "arm2_mt_flat_hybrid": [
+          67,
+          28,
+          266,
+          224,
+          198
+        ],
+        "arm3_mt_acl_graph_only": [
+          266,
+          198,
+          192,
+          164,
+          389
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          67,
+          266,
+          28,
+          198,
+          224
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "608_t5",
+      "conv_id": 608,
+      "turn": 5,
+      "raw_user": "曾因犯诈骗罪坐过牢，是否影响判刑？",
+      "rewritten": "诈骗数额特别巨大、系从犯、上班十几天、被胁迫参与诈骗、案发后主动投案自首，且曾因犯诈骗罪坐过牢，是否影响判刑？ 累犯认定（刑法第65条）及其对量刑的影响，与从犯、胁从犯、自首等从宽情节的并存适用",
+      "likely_charges": [
+        "诈骗罪"
+      ],
+      "gold": [
+        65
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          266,
+          167,
+          406,
+          175,
+          193
+        ],
+        "arm2_mt_flat_hybrid": [
+          28,
+          67,
+          266,
+          198,
+          193
+        ],
+        "arm3_mt_acl_graph_only": [
+          266,
+          198,
+          392,
+          390,
+          303
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          266,
+          198,
+          28,
+          67,
+          193
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        }
+      }
+    },
+    {
+      "key": "665_t1",
+      "conv_id": 665,
+      "turn": 1,
+      "raw_user": "参与两次一次不知情，二次不知情，参与分脏，取保后审后有什么结果。",
+      "rewritten": "某人参与了两次犯罪活动，两次均不知情，但参与了分赃，取保候审后会有什么结果？ 在两次均不知情但参与分赃的情况下，是否构成犯罪（主观明知的认定）、取保候审后的处理结果（是否起诉、量刑及缓刑可能性）",
+      "likely_charges": [
+        "掩饰、隐瞒犯罪所得、犯罪所得收益罪",
+        "盗窃罪"
+      ],
+      "gold": [
+        106
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          70,
+          183,
+          71,
+          180,
+          270
+        ],
+        "arm2_mt_flat_hybrid": [
+          15,
+          14,
+          67,
+          312,
+          270
+        ],
+        "arm3_mt_acl_graph_only": [
+          267,
+          303,
+          312,
+          399,
+          310
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          14,
+          15,
+          67,
+          312,
+          270
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        }
+      }
+    },
+    {
+      "key": "665_t2",
+      "conv_id": 665,
+      "turn": 2,
+      "raw_user": "那我自首可以不？",
+      "rewritten": "我参与了两次犯罪活动，两次都不知情，但参与了分赃，目前已被取保候审，这种情况下我可以自首吗？ 自首的成立条件（刑法第67条）：在取保候审期间主动投案并如实供述是否构成自首，以及“不知情”与“参与分赃”对自首认定和主观故意认定的影响",
+      "likely_charges": [],
+      "gold": [
+        67
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          67,
+          434,
+          81,
+          18,
+          100
+        ],
+        "arm2_mt_flat_hybrid": [
+          67,
+          81,
+          14,
+          72,
+          18
+        ],
+        "arm3_mt_acl_graph_only": [
+          294,
+          198,
+          272,
+          224,
+          312
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          67,
+          81,
+          14,
+          72,
+          18
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "665_t3",
+      "conv_id": 665,
+      "turn": 3,
+      "raw_user": "那我说其他罪算自首吗？",
+      "rewritten": "我因涉嫌参与两次犯罪（两次均不知情）并参与分赃被取保候审，如果到案后如实供述的是其他罪名而非本案涉嫌的罪名，是否构成刑法第六十七条规定的自首？ 自首的成立要件（刑法第67条）：如实供述的罪行与司法机关掌握的罪行不一致时，是否构成自首（余罪自首/特别自首的认定）",
+      "likely_charges": [],
+      "gold": [
+        67
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          67,
+          23,
+          15,
+          13,
+          71
+        ],
+        "arm2_mt_flat_hybrid": [
+          67,
+          70,
+          81,
+          12,
+          27
+        ],
+        "arm3_mt_acl_graph_only": [
+          294,
+          198,
+          312,
+          310,
+          224
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          67,
+          70,
+          81,
+          12,
+          27
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "665_t4",
+      "conv_id": 665,
+      "turn": 4,
+      "raw_user": "那我说的是别人的罪？",
+      "rewritten": "我因涉嫌犯罪被取保候审，如果主动向司法机关供述的是他人的罪行而非自己的罪行，是否构成自首？ 自首的认定（刑法第67条）：供述他人罪行是否属于如实供述本人罪行，以及是否构成自首或立功",
+      "likely_charges": [],
+      "gold": [
+        68
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          15,
+          235,
+          10,
+          270,
+          18
+        ],
+        "arm2_mt_flat_hybrid": [
+          67,
+          68,
+          81,
+          15,
+          100
+        ],
+        "arm3_mt_acl_graph_only": [
+          294,
+          198,
+          310,
+          399,
+          266
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          67,
+          68,
+          81,
+          15,
+          100
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        }
+      }
+    },
+    {
+      "key": "665_t5",
+      "conv_id": 665,
+      "turn": 5,
+      "raw_user": "那怎么才能不进去执行呢？",
+      "rewritten": "我因参与两次（均不知情）并参与分赃被取保候审，如果自首或揭发他人犯罪，怎样才能不被实际执行刑罚（不进去执行）？ 取保候审后如何避免实际执行刑罚：缓刑适用条件（刑法第72条）、免予刑事处罚、不起诉及自首（第67条）、立功（第68条）对量刑的影响",
+      "likely_charges": [],
+      "gold": [
+        72
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          313,
+          46,
+          187,
+          53,
+          426
+        ],
+        "arm2_mt_flat_hybrid": [
+          67,
+          72,
+          81,
+          78,
+          76
+        ],
+        "arm3_mt_acl_graph_only": [
+          402,
+          268,
+          314,
+          399,
+          271
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          67,
+          72,
+          81,
+          78,
+          76
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        }
+      }
+    },
+    {
+      "key": "696_t1",
+      "conv_id": 696,
+      "turn": 1,
+      "raw_user": "我是累犯，这次犯罪被取保候审，会影响判刑吗？",
+      "rewritten": "我是累犯，这次犯罪被取保候审，取保候审会影响判刑吗？ 累犯（刑法第65条）的从重处罚与取保候审（刑事诉讼法第67条）对量刑的影响，即取保候审是否影响最终判刑",
+      "likely_charges": [],
+      "gold": [
+        65
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          65,
+          74,
+          66,
+          72,
+          81
+        ],
+        "arm2_mt_flat_hybrid": [
+          65,
+          66,
+          61,
+          81,
+          62
+        ],
+        "arm3_mt_acl_graph_only": [
+          238,
+          314,
+          244,
+          303,
+          293
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          65,
+          66,
+          61,
+          81,
+          62
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "696_t2",
+      "conv_id": 696,
+      "turn": 2,
+      "raw_user": "如果此次被判处有期徒刑，考虑到我是累犯，此次的刑期如何计算？",
+      "rewritten": "如果此次被判处有期徒刑，考虑到我是累犯，此次的刑期如何计算？ 累犯从重处罚（刑法第65条）对有期徒刑刑期计算的影响，以及取保候审期间是否折抵刑期",
+      "likely_charges": [],
+      "gold": [
+        65
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          65,
+          47,
+          66,
+          69,
+          44
+        ],
+        "arm2_mt_flat_hybrid": [
+          65,
+          47,
+          44,
+          41,
+          51
+        ],
+        "arm3_mt_acl_graph_only": [
+          303,
+          293,
+          238,
+          314,
+          264
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          65,
+          47,
+          44,
+          41,
+          51
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "696_t3",
+      "conv_id": 696,
+      "turn": 3,
+      "raw_user": "如果在判决前有重大立功表现，累犯身份是否会影响减刑的可能性？",
+      "rewritten": "我是累犯，如果在判决前有重大立功表现，累犯身份是否会影响减刑的可能性？ 累犯从重处罚（刑法第65条）与重大立功（刑法第68条）并存时的量刑适用，以及累犯对减刑可能性的影响",
+      "likely_charges": [],
+      "gold": [
+        68
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          68,
+          65,
+          449,
+          74,
+          66
+        ],
+        "arm2_mt_flat_hybrid": [
+          68,
+          65,
+          74,
+          66,
+          78
+        ],
+        "arm3_mt_acl_graph_only": [
+          314,
+          264,
+          238,
+          293,
+          303
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          68,
+          65,
+          449,
+          74,
+          66
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "696_t4",
+      "conv_id": 696,
+      "turn": 4,
+      "raw_user": "如果我在服刑期间有重大立功表现，是否能够减刑？",
+      "rewritten": "作为累犯，在服刑期间有重大立功表现的，是否能够减刑？ 累犯服刑期间重大立功与减刑的适用（刑法第78条减刑条件、第68条重大立功、第65条累犯从重处罚的关系）",
+      "likely_charges": [],
+      "gold": [
+        78
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          68,
+          449,
+          78,
+          72,
+          79
+        ],
+        "arm2_mt_flat_hybrid": [
+          68,
+          78,
+          449,
+          74,
+          65
+        ],
+        "arm3_mt_acl_graph_only": [
+          401,
+          314,
+          383,
+          384,
+          238
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          68,
+          78,
+          449,
+          74,
+          65
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.3333333333333333
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        }
+      }
+    },
+    {
+      "key": "696_t5",
+      "conv_id": 696,
+      "turn": 5,
+      "raw_user": "如果在服刑期间有重大立功表现，累犯身份是否会影响申请假释？",
+      "rewritten": "作为累犯，在服刑期间有重大立功表现的，累犯身份是否会影响申请假释？ 累犯是否属于不得假释的情形（刑法第81条第2款），以及服刑期间重大立功对假释申请的影响",
+      "likely_charges": [],
+      "gold": [
+        81
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          65,
+          81,
+          68,
+          74,
+          449
+        ],
+        "arm2_mt_flat_hybrid": [
+          81,
+          68,
+          65,
+          82,
+          85
+        ],
+        "arm3_mt_acl_graph_only": [
+          238,
+          314,
+          186,
+          375,
+          264
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          81,
+          68,
+          65,
+          82,
+          449
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "786_t1",
+      "conv_id": 786,
+      "turn": 1,
+      "raw_user": "9人持武器抢劫压有牛肉的货车，最少判多久？",
+      "rewritten": "9人持武器抢劫一辆装有牛肉的货车，最少判多久？ 抢劫罪的构成与法定刑幅度，重点为持械抢劫、多人共同抢劫是否属于刑法第263条加重情节，以及主从犯、自首等从宽情节对最低刑期的影响",
+      "likely_charges": [
+        "抢劫罪"
+      ],
+      "gold": [
+        263
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          263,
+          122,
+          267,
+          127,
+          121
+        ],
+        "arm2_mt_flat_hybrid": [
+          263,
+          267,
+          127,
+          269,
+          289
+        ],
+        "arm3_mt_acl_graph_only": [
+          263,
+          267,
+          127,
+          268,
+          264
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          263,
+          267,
+          127,
+          269,
+          289
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "786_t2",
+      "conv_id": 786,
+      "turn": 2,
+      "raw_user": "如果抢劫的是军用物资，量刑会有变化吗？",
+      "rewritten": "9人持武器抢劫压有牛肉的货车，如果抢劫的是军用物资，量刑会有变化吗？ 抢劫军用物资的加重情节认定及与普通抢劫的量刑差异（刑法第263条第（七）项抢劫军用物资）",
+      "likely_charges": [
+        "抢劫罪"
+      ],
+      "gold": [
+        151
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          438,
+          263,
+          127,
+          267,
+          269
+        ],
+        "arm2_mt_flat_hybrid": [
+          263,
+          438,
+          267,
+          269,
+          127
+        ],
+        "arm3_mt_acl_graph_only": [
+          263,
+          127,
+          268,
+          267,
+          264
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          263,
+          127,
+          267,
+          438,
+          268
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        }
+      }
+    },
+    {
+      "key": "786_t3",
+      "conv_id": 786,
+      "turn": 3,
+      "raw_user": "抢劫罪如何判的轻一些？",
+      "rewritten": "9人持武器抢劫压有牛肉的货车（若抢劫的是军用物资）的案件中，抢劫罪如何争取从轻处罚？ 抢劫罪的从轻、减轻处罚情节（如自首、立功、坦白、认罪认罚、从犯、未遂、退赃退赔等法定或酌定从宽情节）",
+      "likely_charges": [
+        "抢劫罪"
+      ],
+      "gold": [
+        67
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          263,
+          267,
+          269,
+          316,
+          239
+        ],
+        "arm2_mt_flat_hybrid": [
+          263,
+          289,
+          269,
+          267,
+          68
+        ],
+        "arm3_mt_acl_graph_only": [
+          263,
+          268,
+          151,
+          122,
+          127
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          263,
+          267,
+          289,
+          269,
+          68
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.16666666666666666
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.14285714285714285
+        }
+      }
+    },
+    {
+      "key": "786_t4",
+      "conv_id": 786,
+      "turn": 4,
+      "raw_user": "怎样算已经犯罪既遂？",
+      "rewritten": "9人持武器抢劫压有牛肉的货车，怎样算已经构成抢劫罪既遂？ 抢劫罪既遂的认定标准（是否以取得财物为必要，以及抢劫致人轻伤以上或未取得财物时的既遂认定）",
+      "likely_charges": [
+        "抢劫罪"
+      ],
+      "gold": [
+        14
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          23,
+          65,
+          13,
+          66,
+          89
+        ],
+        "arm2_mt_flat_hybrid": [
+          263,
+          267,
+          289,
+          23,
+          269
+        ],
+        "arm3_mt_acl_graph_only": [
+          263,
+          267,
+          268,
+          264,
+          275
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          263,
+          267,
+          127,
+          268,
+          264
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        }
+      }
+    },
+    {
+      "key": "786_t5",
+      "conv_id": 786,
+      "turn": 5,
+      "raw_user": "犯罪未遂的处罚原则是什么？\n",
+      "rewritten": "中国刑法中犯罪未遂的处罚原则是什么？ 犯罪未遂的处罚原则（刑法第23条：对于未遂犯，可以比照既遂犯从轻或者减轻处罚）",
+      "likely_charges": [],
+      "gold": [
+        23
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          23,
+          3,
+          69,
+          212,
+          313
+        ],
+        "arm2_mt_flat_hybrid": [
+          23,
+          31,
+          22,
+          61,
+          383
+        ],
+        "arm3_mt_acl_graph_only": [
+          313,
+          314,
+          243,
+          358,
+          359
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          23,
+          31,
+          22,
+          383,
+          61
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "788_t1",
+      "conv_id": 788,
+      "turn": 1,
+      "raw_user": "我陪朋友去偷手机，可能判多久。",
+      "rewritten": "我陪朋友去偷手机，作为陪同人员可能判多久？ 盗窃罪共同犯罪中陪同人员的定罪与量刑，重点涉及共同犯罪认定（第25条）、从犯认定与从轻减轻处罚（第27条）以及盗窃罪数额与量刑档次（第264条）",
+      "likely_charges": [
+        "盗窃罪"
+      ],
+      "gold": [
+        264
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          438,
+          267,
+          264,
+          316,
+          270
+        ],
+        "arm2_mt_flat_hybrid": [
+          264,
+          27,
+          265,
+          25,
+          267
+        ],
+        "arm3_mt_acl_graph_only": [
+          264,
+          268,
+          151,
+          267,
+          318
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          264,
+          27,
+          265,
+          25,
+          267
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.3333333333333333
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "788_t2",
+      "conv_id": 788,
+      "turn": 2,
+      "raw_user": "如何区分主从犯？",
+      "rewritten": "我陪朋友去偷手机，属于共同犯罪，如何区分主犯和从犯？ 共同犯罪中主犯与从犯的区分标准（刑法第26条、第27条）",
+      "likely_charges": [
+        "盗窃罪"
+      ],
+      "gold": [
+        26
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          27,
+          26,
+          32,
+          33,
+          28
+        ],
+        "arm2_mt_flat_hybrid": [
+          27,
+          26,
+          25,
+          28,
+          67
+        ],
+        "arm3_mt_acl_graph_only": [
+          264,
+          268,
+          302,
+          267,
+          312
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          27,
+          26,
+          25,
+          28,
+          67
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        }
+      }
+    },
+    {
+      "key": "788_t3",
+      "conv_id": 788,
+      "turn": 3,
+      "raw_user": "盗窃案件中主犯和从犯的量刑标准是怎样的？",
+      "rewritten": "在盗窃共同犯罪案件中，主犯和从犯分别适用怎样的量刑标准？ 共同犯罪中主犯与从犯的认定及量刑区别（刑法第26条、第27条），以及盗窃罪（第264条）的量刑档次如何结合主从犯地位适用",
+      "likely_charges": [
+        "盗窃罪"
+      ],
+      "gold": [
+        27
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          264,
+          26,
+          267,
+          27,
+          265
+        ],
+        "arm2_mt_flat_hybrid": [
+          26,
+          27,
+          264,
+          25,
+          61
+        ],
+        "arm3_mt_acl_graph_only": [
+          264,
+          268,
+          267,
+          271,
+          384
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          264,
+          26,
+          27,
+          25,
+          61
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.25
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.3333333333333333
+        }
+      }
+    },
+    {
+      "key": "788_t4",
+      "conv_id": 788,
+      "turn": 4,
+      "raw_user": "盗窃罪的立案标准是什么？",
+      "rewritten": "盗窃罪的立案标准是什么？ 盗窃罪的立案追诉标准（数额较大、多次盗窃、入户盗窃、携带凶器盗窃、扒窃等入罪情形）",
+      "likely_charges": [
+        "盗窃罪"
+      ],
+      "gold": [
+        264
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          264,
+          265,
+          438,
+          267,
+          127
+        ],
+        "arm2_mt_flat_hybrid": [
+          264,
+          265,
+          438,
+          267,
+          127
+        ],
+        "arm3_mt_acl_graph_only": [
+          264,
+          127,
+          245,
+          271,
+          438
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          264,
+          438,
+          127,
+          267,
+          269
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "788_t5",
+      "conv_id": 788,
+      "turn": 5,
+      "raw_user": "哪些情况下盗窃罪会被加重处罚？",
+      "rewritten": "盗窃罪在哪些情况下会被加重处罚（即适用更重量刑档次或从重处罚的情形）？ 盗窃罪加重处罚情形：刑法第264条规定的数额巨大/特别巨大、其他严重/特别严重情节，以及入户盗窃、携带凶器盗窃、扒窃、多次盗窃等从重或入罪情形",
+      "likely_charges": [
+        "盗窃罪"
+      ],
+      "gold": [
+        264
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          264,
+          265,
+          438,
+          267,
+          318
+        ],
+        "arm2_mt_flat_hybrid": [
+          264,
+          267,
+          438,
+          265,
+          196
+        ],
+        "arm3_mt_acl_graph_only": [
+          264,
+          127,
+          245,
+          271,
+          114
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          264,
+          127,
+          267,
+          210,
+          269
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "818_t1",
+      "conv_id": 818,
+      "turn": 1,
+      "raw_user": "醉驾违反了什么法律?这部法律有什么作用?",
+      "rewritten": "醉酒驾驶机动车违反了中国哪些法律？相关法律有什么作用？ 醉驾行为的法律定性：危险驾驶罪（刑法第133条之一）与道路交通安全法、行政处罚的衔接，以及相关法律的规范作用",
+      "likely_charges": [
+        "危险驾驶罪"
+      ],
+      "gold": [
+        133
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          133,
+          18,
+          355,
+          115,
+          114
+        ],
+        "arm2_mt_flat_hybrid": [
+          133,
+          3,
+          13,
+          37,
+          18
+        ],
+        "arm3_mt_acl_graph_only": [
+          133,
+          134,
+          299,
+          302,
+          233
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          133,
+          134,
+          114,
+          130,
+          3
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "818_t2",
+      "conv_id": 818,
+      "turn": 2,
+      "raw_user": "醉驾会被怎样处罚？",
+      "rewritten": "醉酒驾驶机动车构成危险驾驶罪的，会被怎样处罚？ 危险驾驶罪（醉驾）的法定刑与量刑，包括拘役、罚金及从重从轻情节",
+      "likely_charges": [
+        "危险驾驶罪"
+      ],
+      "gold": [
+        133
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          133,
+          18,
+          436,
+          37,
+          115
+        ],
+        "arm2_mt_flat_hybrid": [
+          133,
+          115,
+          114,
+          62,
+          130
+        ],
+        "arm3_mt_acl_graph_only": [
+          133,
+          114,
+          134,
+          307,
+          233
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          133,
+          114,
+          115,
+          62,
+          130
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "818_t3",
+      "conv_id": 818,
+      "turn": 3,
+      "raw_user": "醉驾是否可以从轻处罚？",
+      "rewritten": "醉酒驾驶机动车构成危险驾驶罪的，是否可以从轻处罚？ 危险驾驶罪（醉驾）的量刑情节，即是否存在从轻处罚的法定或酌定情形（如自首、认罪认罚、情节轻微等）",
+      "likely_charges": [
+        "危险驾驶罪"
+      ],
+      "gold": [
+        67
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          62,
+          133,
+          63,
+          67,
+          27
+        ],
+        "arm2_mt_flat_hybrid": [
+          133,
+          62,
+          63,
+          18,
+          67
+        ],
+        "arm3_mt_acl_graph_only": [
+          133,
+          303,
+          134,
+          307,
+          233
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          133,
+          62,
+          63,
+          18,
+          67
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.25
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.2
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.2
+        }
+      }
+    },
+    {
+      "key": "818_t4",
+      "conv_id": 818,
+      "turn": 4,
+      "raw_user": "醉驾和酒驾的区别是什么？",
+      "rewritten": "醉酒驾驶（醉驾）与饮酒后驾驶（酒驾）在法律认定标准、法律性质及处罚上有何区别？ 醉驾与酒驾的区分：血液酒精含量标准（80mg/100ml）、法律性质（危险驾驶罪刑事犯罪 vs 饮酒驾驶行政违法）及相应处罚差异",
+      "likely_charges": [
+        "危险驾驶罪"
+      ],
+      "gold": [
+        133
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          133,
+          18,
+          436,
+          122,
+          134
+        ],
+        "arm2_mt_flat_hybrid": [
+          133,
+          18,
+          334,
+          3,
+          62
+        ],
+        "arm3_mt_acl_graph_only": [
+          133,
+          336,
+          299,
+          302,
+          335
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          133,
+          334,
+          348,
+          335,
+          122
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "818_t5",
+      "conv_id": 818,
+      "turn": 5,
+      "raw_user": "醉驾会影响个人征信吗？",
+      "rewritten": "醉酒驾驶机动车构成危险驾驶罪，是否会影响个人征信？ 醉驾（危险驾驶罪）的刑事处罚与个人征信记录之间的关联，即醉驾是否会被纳入征信系统",
+      "likely_charges": [
+        "危险驾驶罪"
+      ],
+      "gold": [
+        100
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          18,
+          175,
+          186,
+          133,
+          15
+        ],
+        "arm2_mt_flat_hybrid": [
+          133,
+          18,
+          14,
+          21,
+          15
+        ],
+        "arm3_mt_acl_graph_only": [
+          133,
+          303,
+          177,
+          205,
+          196
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          133,
+          195,
+          303,
+          188,
+          210
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.1
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.14285714285714285
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        }
+      }
+    },
+    {
+      "key": "847_t1",
+      "conv_id": 847,
+      "turn": 1,
+      "raw_user": "我朋友四个人，到保护区盗筏杉木六立方米，请问判刑期多久。",
+      "rewritten": "我朋友等四人到自然保护区盗伐杉木六立方米，请问会被判处多长刑期？ 盗伐林木罪的构成与量刑档次（盗伐林木数量较大/巨大的认定标准，以及自然保护区盗伐的从重情节）",
+      "likely_charges": [
+        "盗伐林木罪"
+      ],
+      "gold": [
+        345
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          345,
+          344,
+          264,
+          407,
+          340
+        ],
+        "arm2_mt_flat_hybrid": [
+          345,
+          344,
+          407,
+          264,
+          328
+        ],
+        "arm3_mt_acl_graph_only": [
+          345,
+          344,
+          342,
+          264,
+          234
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          345,
+          344,
+          264,
+          407,
+          342
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "847_t2",
+      "conv_id": 847,
+      "turn": 2,
+      "raw_user": "如何判断情节严重和特别严重？",
+      "rewritten": "四个人在保护区盗伐杉木六立方米，如何判断盗伐林木罪的情节严重和情节特别严重？ 盗伐林木罪（刑法第345条）中“数量较大”“数量巨大”“数量特别巨大”及情节严重、情节特别严重的认定标准，结合保护区这一从重情节",
+      "likely_charges": [
+        "盗伐林木罪"
+      ],
+      "gold": [
+        345
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          95,
+          62,
+          66,
+          18,
+          289
+        ],
+        "arm2_mt_flat_hybrid": [
+          345,
+          407,
+          344,
+          264,
+          267
+        ],
+        "arm3_mt_acl_graph_only": [
+          345,
+          344,
+          342,
+          264,
+          337
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          345,
+          344,
+          264,
+          407,
+          267
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "847_t3",
+      "conv_id": 847,
+      "turn": 3,
+      "raw_user": "是否有从轻或减轻处罚的情节？",
+      "rewritten": "我朋友四人到保护区盗伐杉木六立方米，涉嫌盗伐林木罪，本案是否存在从轻或减轻处罚的情节？ 盗伐林木罪中从轻、减轻处罚情节的认定（如自首、坦白、立功、退赃退赔、认罪认罚、从犯等法定或酌定情节）",
+      "likely_charges": [
+        "盗伐林木罪"
+      ],
+      "gold": [
+        67
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          62,
+          63,
+          72,
+          78,
+          37
+        ],
+        "arm2_mt_flat_hybrid": [
+          345,
+          68,
+          67,
+          63,
+          407
+        ],
+        "arm3_mt_acl_graph_only": [
+          345,
+          344,
+          351,
+          264,
+          234
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          345,
+          68,
+          407,
+          67,
+          63
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.1111111111111111
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.3333333333333333
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.25
+        }
+      }
+    },
+    {
+      "key": "847_t4",
+      "conv_id": 847,
+      "turn": 4,
+      "raw_user": "四个人共同作案如何量刑？",
+      "rewritten": "我朋友等四人共同到保护区盗伐杉木六立方米，四人共同作案如何量刑？ 共同犯罪中主犯、从犯的认定与处罚（刑法第26条、第27条），以及盗伐林木罪共同犯罪的量刑",
+      "likely_charges": [
+        "盗伐林木罪"
+      ],
+      "gold": [
+        25
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          69,
+          317,
+          4,
+          25,
+          289
+        ],
+        "arm2_mt_flat_hybrid": [
+          345,
+          26,
+          25,
+          27,
+          344
+        ],
+        "arm3_mt_acl_graph_only": [
+          345,
+          268,
+          344,
+          234,
+          316
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          345,
+          26,
+          344,
+          25,
+          27
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.25
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.3333333333333333
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.25
+        }
+      }
+    },
+    {
+      "key": "847_t5",
+      "conv_id": 847,
+      "turn": 5,
+      "raw_user": "罚金如何确定？",
+      "rewritten": "四人共同在保护区盗伐杉木六立方米，构成盗伐林木罪，罚金数额如何确定？ 盗伐林木罪罚金刑的确定标准与裁量因素（刑法第345条、第52条及破坏森林资源刑事案件司法解释）",
+      "likely_charges": [
+        "盗伐林木罪"
+      ],
+      "gold": [
+        345
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          52,
+          53,
+          366,
+          62,
+          210
+        ],
+        "arm2_mt_flat_hybrid": [
+          345,
+          407,
+          344,
+          52,
+          264
+        ],
+        "arm3_mt_acl_graph_only": [
+          345,
+          344,
+          342,
+          234,
+          264
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          345,
+          407,
+          344,
+          52,
+          342
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "912_t1",
+      "conv_id": 912,
+      "turn": 1,
+      "raw_user": "甘肃游少东李琴游露游菲李斌联合绑架并用电打人、杀人。",
+      "rewritten": "甘肃游少东、李琴、游露、游菲、李斌五人联合实施绑架，并在绑架过程中用电击方式打人、杀人，应如何定罪处罚？ 绑架罪的构成与共同犯罪认定；绑架过程中故意伤害、杀害被绑架人的，依刑法第239条以绑架罪一罪从重处罚（杀害被绑架人的处无期徒刑或死刑），以及共同犯罪中主从犯的区分",
+      "likely_charges": [
+        "绑架罪",
+        "故意杀人罪"
+      ],
+      "gold": [
+        239,
+        232,
+        234
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          239,
+          289,
+          262,
+          240,
+          26
+        ],
+        "arm2_mt_flat_hybrid": [
+          239,
+          416,
+          240,
+          289,
+          358
+        ],
+        "arm3_mt_acl_graph_only": [
+          239,
+          238,
+          151,
+          264,
+          244
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          239,
+          416,
+          240,
+          289,
+          358
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 0.3333333333333333,
+          "mrr": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 0.3333333333333333,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 0.3333333333333333,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 0.3333333333333333,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "912_t2",
+      "conv_id": 912,
+      "turn": 2,
+      "raw_user": "如果仅仅是为了折磨呢？",
+      "rewritten": "甘肃游少东、李琴、游露、游菲、李斌联合绑架他人并用电击方式折磨被害人，如果其目的仅仅是为了折磨被害人而非勒索财物，应如何定罪？ 绑架罪与故意伤害罪、非法拘禁罪的区分：以折磨为目的绑架他人并实施电击伤害，是否构成绑架罪，还是仅构成故意伤害罪或非法拘禁罪，以及多人共同实施时的共同犯罪认定",
+      "likely_charges": [
+        "绑架罪",
+        "故意伤害罪"
+      ],
+      "gold": [
+        234
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          76,
+          98,
+          85,
+          37,
+          248
+        ],
+        "arm2_mt_flat_hybrid": [
+          239,
+          241,
+          416,
+          238,
+          240
+        ],
+        "arm3_mt_acl_graph_only": [
+          238,
+          239,
+          244,
+          234,
+          264
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          239,
+          241,
+          238,
+          416,
+          240
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.125
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.25
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.14285714285714285
+        }
+      }
+    },
+    {
+      "key": "912_t3",
+      "conv_id": 912,
+      "turn": 3,
+      "raw_user": "那会判多少年？",
+      "rewritten": "甘肃游少东、李琴、游露、游菲、李斌联合绑架他人并用电击打人、杀人，如果仅仅是为了折磨他人，构成故意伤害罪，会判多少年？ 故意伤害罪的法定刑幅度及量刑（刑法第234条），涉及多人共同实施、使用电击手段、是否致人重伤或死亡等情节对量刑的影响",
+      "likely_charges": [
+        "故意伤害罪"
+      ],
+      "gold": [
+        234
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          45,
+          87,
+          78,
+          317,
+          69
+        ],
+        "arm2_mt_flat_hybrid": [
+          234,
+          289,
+          239,
+          235,
+          238
+        ],
+        "arm3_mt_acl_graph_only": [
+          234,
+          238,
+          274,
+          302,
+          232
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          234,
+          239,
+          238,
+          235,
+          232
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.16666666666666666
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "912_t4",
+      "conv_id": 912,
+      "turn": 4,
+      "raw_user": "他们都是一样的吗？",
+      "rewritten": "甘肃游少东、李琴、游露、游菲、李斌五人共同实施绑架并用电打人、杀人（或仅为折磨他人）的行为，五人的刑事责任和量刑是否相同？ 共同犯罪中主犯与从犯的区分及各自刑事责任（刑法第26条、第27条），以及共同犯罪中各行为人量刑是否相同",
+      "likely_charges": [
+        "绑架罪",
+        "故意伤害罪"
+      ],
+      "gold": [
+        26,
+        27
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          4,
+          27,
+          156,
+          165,
+          5
+        ],
+        "arm2_mt_flat_hybrid": [
+          26,
+          25,
+          27,
+          18,
+          5
+        ],
+        "arm3_mt_acl_graph_only": [
+          238,
+          268,
+          234,
+          302,
+          303
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          26,
+          25,
+          27,
+          18,
+          5
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 0.5,
+          "mrr": 0.5
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "912_t5",
+      "conv_id": 912,
+      "turn": 5,
+      "raw_user": "那其中一个人，没有动手，只围观了，也是犯罪吗？",
+      "rewritten": "甘肃游少东、李琴、游露、游菲、李斌共同实施绑架并用电打人、杀人（或仅为折磨他人）的案件中，其中一人没有动手、只在现场围观，是否构成犯罪？ 共同犯罪中未直接实施暴力行为、仅在现场围观者的刑事责任认定，即是否构成共同犯罪（帮助犯、从犯）以及主从犯的区分（刑法第25条、第26条、第27条）",
+      "likely_charges": [
+        "绑架罪",
+        "故意伤害罪"
+      ],
+      "gold": [
+        25
+      ],
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          16,
+          27,
+          13,
+          23,
+          289
+        ],
+        "arm2_mt_flat_hybrid": [
+          26,
+          25,
+          27,
+          120,
+          18
+        ],
+        "arm3_mt_acl_graph_only": [
+          290,
+          293,
+          294,
+          292,
+          268
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          26,
+          25,
+          27,
+          120,
+          18
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.5
+        }
+      }
+    },
+    {
+      "key": "949_t1",
+      "conv_id": 949,
+      "turn": 1,
+      "raw_user": "我欠xx银行信用卡2万多，逾期3个月，还了5000千，会不会坐牢。",
+      "rewritten": "我欠xx银行信用卡2万多元，逾期3个月，已还款5000元，会不会坐牢？ 信用卡诈骗罪中恶意透支型犯罪的构成要件（数额较大标准、经发卡银行两次有效催收后超过三个月仍不归还、非法占有目的）及已部分还款对是否构成犯罪的影响",
+      "likely_charges": [
+        "信用卡诈骗罪"
+      ],
+      "gold": [
+        266
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          196,
+          203,
+          175,
+          193,
+          187
+        ],
+        "arm2_mt_flat_hybrid": [
+          196,
+          193,
+          177,
+          195,
+          175
+        ],
+        "arm3_mt_acl_graph_only": [
+          196,
+          296,
+          266,
+          177,
+          264
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          196,
+          177,
+          193,
+          224,
+          266
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 0.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.3333333333333333
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 0.2
+        }
+      }
+    },
+    {
+      "key": "949_t2",
+      "conv_id": 949,
+      "turn": 2,
+      "raw_user": "如果我不还剩下的欠款，我有可能面临什么样的法律后果？",
+      "rewritten": "我欠xx银行信用卡2万多元，逾期3个月，已还5000元，如果我不还剩下的欠款，我有可能面临什么样的法律后果？ 信用卡恶意透支型信用卡诈骗罪的构成要件（非法占有目的、经两次有效催收后超过三个月仍不归还、数额较大标准）及不还款可能引发的刑事与民事责任",
+      "likely_charges": [
+        "信用卡诈骗罪"
+      ],
+      "gold": [
+        196
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          203,
+          60,
+          53,
+          313,
+          272
+        ],
+        "arm2_mt_flat_hybrid": [
+          196,
+          177,
+          193,
+          195,
+          272
+        ],
+        "arm3_mt_acl_graph_only": [
+          196,
+          296,
+          266,
+          177,
+          276
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          196,
+          177,
+          193,
+          224,
+          266
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "949_t3",
+      "conv_id": 949,
+      "turn": 3,
+      "raw_user": "如果我被起诉，法院在判决时会考虑我之前还了5000元的情况吗？",
+      "rewritten": "我欠xx银行信用卡2万多元，逾期3个月，已还5000元，如果银行起诉我，法院在判决时会不会考虑我之前已还5000元的情况？ 信用卡诈骗罪中恶意透支的认定及已偿还部分欠款对定罪量刑的影响（刑法第196条）",
+      "likely_charges": [
+        "信用卡诈骗罪"
+      ],
+      "gold": [
+        196
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          60,
+          212,
+          36,
+          52,
+          53
+        ],
+        "arm2_mt_flat_hybrid": [
+          196,
+          70,
+          193,
+          195,
+          186
+        ],
+        "arm3_mt_acl_graph_only": [
+          196,
+          296,
+          266,
+          303,
+          264
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          196,
+          193,
+          177,
+          186,
+          266
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "949_t4",
+      "conv_id": 949,
+      "turn": 4,
+      "raw_user": "法院在判决时会考虑我的经济状况和还款能力吗？",
+      "rewritten": "我欠xx银行信用卡2万多，逾期3个月，已还5000元，如果因信用卡欠款被起诉，法院在判决时会考虑我的经济状况和还款能力吗？ 信用卡诈骗罪（恶意透支型）的量刑情节认定，即法院是否将行为人经济状况、还款能力作为量刑考量因素",
+      "likely_charges": [
+        "信用卡诈骗罪"
+      ],
+      "gold": [
+        196
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          60,
+          36,
+          52,
+          72,
+          53
+        ],
+        "arm2_mt_flat_hybrid": [
+          196,
+          193,
+          195,
+          15,
+          177
+        ],
+        "arm3_mt_acl_graph_only": [
+          196,
+          296,
+          266,
+          177,
+          193
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          196,
+          193,
+          195,
+          177,
+          15
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    },
+    {
+      "key": "949_t5",
+      "conv_id": 949,
+      "turn": 5,
+      "raw_user": "我怎么避免这个刑法追究呢？",
+      "rewritten": "我欠xx银行信用卡2万多，逾期3个月，已还5000元，剩余欠款未还，如何避免被追究刑事责任（信用卡诈骗罪）？ 信用卡诈骗罪中恶意透支的认定与出罪路径：是否具有非法占有目的、经银行两次有效催收后超过三个月仍不归还的构成要件，以及立案前全额归还或与银行达成还款协议对避免刑事追究的作用",
+      "likely_charges": [
+        "信用卡诈骗罪"
+      ],
+      "gold": [
+        196
+      ],
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "preds_top5": {
+        "arm1_naive_single_vec": [
+          203,
+          417,
+          21,
+          28,
+          230
+        ],
+        "arm2_mt_flat_hybrid": [
+          196,
+          193,
+          177,
+          195,
+          15
+        ],
+        "arm3_mt_acl_graph_only": [
+          196,
+          296,
+          198,
+          266,
+          177
+        ],
+        "arm4_ours_acl_graph_plus_general": [
+          196,
+          193,
+          177,
+          195,
+          266
+        ]
+      },
+      "scores": {
+        "arm1_naive_single_vec": {
+          "hit1": 0.0,
+          "hit3": 0.0,
+          "hit5": 0.0,
+          "recall5": 0.0,
+          "mrr": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "hit1": 1.0,
+          "hit3": 1.0,
+          "hit5": 1.0,
+          "recall5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    }
+  ]
+}

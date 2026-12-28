@@ -563,10 +563,11 @@ class ACLLegalGraphRAGEngine:
                 rel_counts: Counter[str] = Counter()
                 if nx_graph is not None:
                     for u, v, data in nx_graph.edges(data=True):
-                        rel = str((data or {}).get("relation") or "LINK")
+                        d_obj = data or {}
+                        rel = str(d_obj.get("relation_type") or d_obj.get("relation") or "LINK")
                         rel_counts[rel] += 1
-                        self.out_edges[u][rel].append((v, dict(data or {})))
-                        self.in_edges[v][rel].append((u, dict(data or {})))
+                        self.out_edges[u][rel].append((v, dict(d_obj)))
+                        self.in_edges[v][rel].append((u, dict(d_obj)))
                         if rel == "BELONGS_TO":
                             self.cluster_members[v].append(u)
 

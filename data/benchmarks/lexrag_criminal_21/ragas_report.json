@@ -1,0 +1,5037 @@
+{
+  "generated_at": "2026-12-28T13:53:59Z",
+  "dataset": "LexRAG-Criminal-21 (21 conversations, 105 turns x 4 arms = 420 evaluated runs)",
+  "generator_model": "deepseek-chat",
+  "judge_model": "qwen-plus (cross-provider)",
+  "embed_model": "text-embedding-v3",
+  "elapsed_sec": 285.3,
+  "summary": {
+    "overall_105_turns": {
+      "turns": 105,
+      "arm1_naive_single_vec": {
+        "context_precision": 0.544,
+        "context_recall": 0.627,
+        "faithfulness": 0.8275,
+        "answer_relevancy": 0.398,
+        "answer_correctness": 0.6586,
+        "ragas_score": 0.5991,
+        "noncommittal": 0.4667
+      },
+      "arm2_mt_flat_hybrid": {
+        "context_precision": 0.7411,
+        "context_recall": 0.8794,
+        "faithfulness": 0.9,
+        "answer_relevancy": 0.613,
+        "answer_correctness": 0.8538,
+        "ragas_score": 0.7834,
+        "noncommittal": 0.1905
+      },
+      "arm3_mt_acl_graph_only": {
+        "context_precision": 0.4516,
+        "context_recall": 0.5079,
+        "faithfulness": 0.9289,
+        "answer_relevancy": 0.3216,
+        "answer_correctness": 0.5371,
+        "ragas_score": 0.5525,
+        "noncommittal": 0.5714
+      },
+      "arm4_ours_acl_graph_plus_general": {
+        "context_precision": 0.7325,
+        "context_recall": 0.8984,
+        "faithfulness": 0.9241,
+        "answer_relevancy": 0.6082,
+        "answer_correctness": 0.8305,
+        "ragas_score": 0.7908,
+        "noncommittal": 0.2
+      }
+    },
+    "special_part_58_turns": {
+      "turns": 58,
+      "arm1_naive_single_vec": {
+        "context_precision": 0.5618,
+        "context_recall": 0.6006,
+        "faithfulness": 0.7635,
+        "answer_relevancy": 0.3755,
+        "answer_correctness": 0.5845,
+        "ragas_score": 0.5753,
+        "noncommittal": 0.5
+      },
+      "arm2_mt_flat_hybrid": {
+        "context_precision": 0.8152,
+        "context_recall": 0.8937,
+        "faithfulness": 0.8517,
+        "answer_relevancy": 0.5774,
+        "answer_correctness": 0.8086,
+        "ragas_score": 0.7845,
+        "noncommittal": 0.2414
+      },
+      "arm3_mt_acl_graph_only": {
+        "context_precision": 0.8175,
+        "context_recall": 0.9195,
+        "faithfulness": 0.8928,
+        "answer_relevancy": 0.5585,
+        "answer_correctness": 0.7802,
+        "ragas_score": 0.7971,
+        "noncommittal": 0.2586
+      },
+      "arm4_ours_acl_graph_plus_general": {
+        "context_precision": 0.8523,
+        "context_recall": 0.9282,
+        "faithfulness": 0.898,
+        "answer_relevancy": 0.5893,
+        "answer_correctness": 0.8026,
+        "ragas_score": 0.817,
+        "noncommittal": 0.2241
+      }
+    },
+    "general_part_47_turns": {
+      "turns": 47,
+      "arm1_naive_single_vec": {
+        "context_precision": 0.522,
+        "context_recall": 0.6596,
+        "faithfulness": 0.9064,
+        "answer_relevancy": 0.4259,
+        "answer_correctness": 0.75,
+        "ragas_score": 0.6285,
+        "noncommittal": 0.4255
+      },
+      "arm2_mt_flat_hybrid": {
+        "context_precision": 0.6496,
+        "context_recall": 0.8617,
+        "faithfulness": 0.9596,
+        "answer_relevancy": 0.6569,
+        "answer_correctness": 0.9096,
+        "ragas_score": 0.782,
+        "noncommittal": 0.1277
+      },
+      "arm3_mt_acl_graph_only": {
+        "context_precision": 0.0,
+        "context_recall": 0.0,
+        "faithfulness": 0.9734,
+        "answer_relevancy": 0.0292,
+        "answer_correctness": 0.2372,
+        "ragas_score": 0.2507,
+        "noncommittal": 0.9574
+      },
+      "arm4_ours_acl_graph_plus_general": {
+        "context_precision": 0.5847,
+        "context_recall": 0.8617,
+        "faithfulness": 0.9564,
+        "answer_relevancy": 0.6314,
+        "answer_correctness": 0.8649,
+        "ragas_score": 0.7586,
+        "noncommittal": 0.1702
+      }
+    },
+    "turn1_21_turns": {
+      "turns": 21,
+      "arm1_naive_single_vec": {
+        "context_precision": 0.7778,
+        "context_recall": 0.8254,
+        "faithfulness": 0.8857,
+        "answer_relevancy": 0.4649,
+        "answer_correctness": 0.8286,
+        "ragas_score": 0.7384,
+        "noncommittal": 0.381
+      },
+      "arm2_mt_flat_hybrid": {
+        "context_precision": 0.7714,
+        "context_recall": 0.8254,
+        "faithfulness": 0.8976,
+        "answer_relevancy": 0.5684,
+        "answer_correctness": 0.9,
+        "ragas_score": 0.7657,
+        "noncommittal": 0.2381
+      },
+      "arm3_mt_acl_graph_only": {
+        "context_precision": 0.6746,
+        "context_recall": 0.7778,
+        "faithfulness": 0.9024,
+        "answer_relevancy": 0.4262,
+        "answer_correctness": 0.7714,
+        "ragas_score": 0.6952,
+        "noncommittal": 0.4286
+      },
+      "arm4_ours_acl_graph_plus_general": {
+        "context_precision": 0.8167,
+        "context_recall": 0.9206,
+        "faithfulness": 0.9143,
+        "answer_relevancy": 0.6085,
+        "answer_correctness": 0.9238,
+        "ragas_score": 0.815,
+        "noncommittal": 0.1905
+      }
+    },
+    "turn2_to_5_84_turns": {
+      "turns": 84,
+      "arm1_naive_single_vec": {
+        "context_precision": 0.4855,
+        "context_recall": 0.5774,
+        "faithfulness": 0.8129,
+        "answer_relevancy": 0.3813,
+        "answer_correctness": 0.6161,
+        "ragas_score": 0.5643,
+        "noncommittal": 0.4881
+      },
+      "arm2_mt_flat_hybrid": {
+        "context_precision": 0.7335,
+        "context_recall": 0.8929,
+        "faithfulness": 0.9006,
+        "answer_relevancy": 0.6242,
+        "answer_correctness": 0.8423,
+        "ragas_score": 0.7878,
+        "noncommittal": 0.1786
+      },
+      "arm3_mt_acl_graph_only": {
+        "context_precision": 0.3958,
+        "context_recall": 0.4405,
+        "faithfulness": 0.9355,
+        "answer_relevancy": 0.2954,
+        "answer_correctness": 0.4786,
+        "ragas_score": 0.5168,
+        "noncommittal": 0.6071
+      },
+      "arm4_ours_acl_graph_plus_general": {
+        "context_precision": 0.7115,
+        "context_recall": 0.8929,
+        "faithfulness": 0.9266,
+        "answer_relevancy": 0.6081,
+        "answer_correctness": 0.8071,
+        "ragas_score": 0.7848,
+        "noncommittal": 0.2024
+      }
+    }
+  },
+  "per_turn": [
+    {
+      "key": "66_t1",
+      "conv_id": 66,
+      "turn": 1,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.8,
+          "answer_relevancy": 0.7716,
+          "answer_correctness": 0.85,
+          "ragas_score": 0.8929,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7306,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.8076,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.735,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9337,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7463,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9366,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "66_t2",
+      "conv_id": 66,
+      "turn": 2,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.25,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.6932,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.6733,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7244,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.8061,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.743,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9357,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.6944,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9236,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "66_t3",
+      "conv_id": 66,
+      "turn": 3,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 0.5,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.65,
+          "ragas_score": 0.5,
+          "noncommittal": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.3333,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.3,
+          "ragas_score": 0.5833,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        }
+      }
+    },
+    {
+      "key": "66_t4",
+      "conv_id": 66,
+      "turn": 4,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.5,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.3,
+          "ragas_score": 0.625,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 0.3333,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.4,
+          "ragas_score": 0.4583,
+          "noncommittal": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        }
+      }
+    },
+    {
+      "key": "66_t5",
+      "conv_id": 66,
+      "turn": 5,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        }
+      }
+    },
+    {
+      "key": "122_t1",
+      "conv_id": 122,
+      "turn": 1,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.7521,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.7505,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.7769,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.8817,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.7116,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.7404,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.8,
+          "answer_relevancy": 0.7549,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.8887,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "122_t2",
+      "conv_id": 122,
+      "turn": 2,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7724,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9431,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7867,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9467,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7648,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.8162,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7592,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9398,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "122_t3",
+      "conv_id": 122,
+      "turn": 3,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7808,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.4452,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        }
+      }
+    },
+    {
+      "key": "122_t4",
+      "conv_id": 122,
+      "turn": 4,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7277,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9319,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7331,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9333,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.6913,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9228,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "122_t5",
+      "conv_id": 122,
+      "turn": 5,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.6911,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9228,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7025,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9256,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7097,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9274,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "235_t1",
+      "conv_id": 235,
+      "turn": 1,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.625,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.5955,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.7739,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.5828,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.729,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.6461,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.7865,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "235_t2",
+      "conv_id": 235,
+      "turn": 2,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7756,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9439,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7298,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9325,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.776,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.944,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.6934,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9234,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "235_t3",
+      "conv_id": 235,
+      "turn": 3,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        }
+      }
+    },
+    {
+      "key": "235_t4",
+      "conv_id": 235,
+      "turn": 4,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.25,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.0625,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 0.8,
+          "answer_relevancy": 0.7776,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.7694,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7242,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.806,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8004,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.8251,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "235_t5",
+      "conv_id": 235,
+      "turn": 5,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7603,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9401,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8474,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9618,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7878,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9469,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8465,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9616,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "263_t1",
+      "conv_id": 263,
+      "turn": 1,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7021,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9255,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7021,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9255,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7463,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9366,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7243,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9311,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "263_t2",
+      "conv_id": 263,
+      "turn": 2,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.25,
+          "context_recall": 0.5,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.4375,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 0.5,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.6953,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.7363,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.5,
+          "context_recall": 0.5,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.7507,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.6252,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "263_t3",
+      "conv_id": 263,
+      "turn": 3,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.8313,
+          "answer_correctness": 0.85,
+          "ragas_score": 0.8953,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.81,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9525,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7855,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.8214,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "263_t4",
+      "conv_id": 263,
+      "turn": 4,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8025,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9506,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7528,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.7715,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7583,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.7729,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "263_t5",
+      "conv_id": 263,
+      "turn": 5,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7694,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9424,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.6952,
+          "answer_correctness": 0.85,
+          "ragas_score": 0.6946,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.25,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.7984,
+          "answer_correctness": 0.85,
+          "ragas_score": 0.6996,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "298_t1",
+      "conv_id": 298,
+      "turn": 1,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8216,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9554,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8095,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9524,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8199,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.955,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8278,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9569,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "298_t2",
+      "conv_id": 298,
+      "turn": 2,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.6667,
+          "answer_relevancy": 0.6515,
+          "answer_correctness": 0.65,
+          "ragas_score": 0.3296,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.8,
+          "answer_relevancy": 0.7861,
+          "answer_correctness": 0.85,
+          "ragas_score": 0.8965,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.7059,
+          "answer_correctness": 0.75,
+          "ragas_score": 0.864,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "298_t3",
+      "conv_id": 298,
+      "turn": 3,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.6667,
+          "answer_relevancy": 0.8264,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.8733,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.5,
+          "answer_relevancy": 0.8298,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.8325,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.25,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.8442,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.711,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.8185,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.8921,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "298_t4",
+      "conv_id": 298,
+      "turn": 4,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8158,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9539,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8216,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9554,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.797,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9493,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8108,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9527,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "298_t5",
+      "conv_id": 298,
+      "turn": 5,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7852,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9463,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8342,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9586,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7873,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9468,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8342,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9586,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "300_t1",
+      "conv_id": 300,
+      "turn": 1,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8013,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9503,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7967,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9492,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7673,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.8168,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8007,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9502,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "300_t2",
+      "conv_id": 300,
+      "turn": 2,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.8145,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.8911,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.6667,
+          "answer_relevancy": 0.8193,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.8715,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.25,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.8454,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.7114,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.8235,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.8934,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "300_t3",
+      "conv_id": 300,
+      "turn": 3,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7824,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9456,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8094,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9524,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7735,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9434,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7938,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9485,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "300_t4",
+      "conv_id": 300,
+      "turn": 4,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7543,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.8136,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7464,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.8116,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7543,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9386,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7494,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9374,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "300_t5",
+      "conv_id": 300,
+      "turn": 5,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7866,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9466,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7812,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9453,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7762,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9441,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7859,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9465,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "321_t1",
+      "conv_id": 321,
+      "turn": 1,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7662,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9415,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7438,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.936,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7485,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9371,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "321_t2",
+      "conv_id": 321,
+      "turn": 2,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.5,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.3,
+          "ragas_score": 0.125,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8027,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.8257,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.5,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.65,
+          "ragas_score": 0.125,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7998,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.8249,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "321_t3",
+      "conv_id": 321,
+      "turn": 3,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7617,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9404,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8298,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9575,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "321_t4",
+      "conv_id": 321,
+      "turn": 4,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.7606,
+          "answer_correctness": 0.85,
+          "ragas_score": 0.7527,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.8,
+          "answer_relevancy": 0.7748,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.8937,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.8,
+          "answer_relevancy": 0.7668,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.8917,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "321_t5",
+      "conv_id": 321,
+      "turn": 5,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.6823,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.6914,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.6238,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.8435,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.6728,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.689,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "368_t1",
+      "conv_id": 368,
+      "turn": 1,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.6898,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9224,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.2,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.4875,
+          "noncommittal": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.8,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.7,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.25,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.85,
+          "ragas_score": 0.5,
+          "noncommittal": 1.0
+        }
+      }
+    },
+    {
+      "key": "368_t2",
+      "conv_id": 368,
+      "turn": 2,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.6,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.65,
+          "ragas_score": 0.65,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7377,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9344,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.741,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9353,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "368_t3",
+      "conv_id": 368,
+      "turn": 3,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.722,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9305,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        }
+      }
+    },
+    {
+      "key": "368_t4",
+      "conv_id": 368,
+      "turn": 4,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7549,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9387,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.7458,
+          "answer_correctness": 0.85,
+          "ragas_score": 0.874,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7315,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9329,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7512,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9378,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "368_t5",
+      "conv_id": 368,
+      "turn": 5,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8211,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9553,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        }
+      }
+    },
+    {
+      "key": "436_t1",
+      "conv_id": 436,
+      "turn": 1,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7409,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9352,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7343,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9336,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7403,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9351,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "436_t2",
+      "conv_id": 436,
+      "turn": 2,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 0.5,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7304,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.8076,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 0.5,
+          "faithfulness": 0.8,
+          "answer_relevancy": 0.772,
+          "answer_correctness": 0.8,
+          "ragas_score": 0.768,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.8,
+          "answer_relevancy": 0.7738,
+          "answer_correctness": 0.75,
+          "ragas_score": 0.3935,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.2,
+          "context_recall": 0.5,
+          "faithfulness": 0.8333,
+          "answer_relevancy": 0.7997,
+          "answer_correctness": 0.85,
+          "ragas_score": 0.5833,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "436_t3",
+      "conv_id": 436,
+      "turn": 3,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.625,
+          "noncommittal": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7853,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.8213,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "436_t4",
+      "conv_id": 436,
+      "turn": 4,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7538,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.8135,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7598,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.94,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7432,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.4358,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7598,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.815,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "436_t5",
+      "conv_id": 436,
+      "turn": 5,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7047,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9262,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.722,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9305,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7491,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9373,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "457_t1",
+      "conv_id": 457,
+      "turn": 1,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.25,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.3,
+          "ragas_score": 0.0625,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.25,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.3,
+          "ragas_score": 0.0625,
+          "noncommittal": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7621,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.8155,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.2,
+          "context_recall": 1.0,
+          "faithfulness": 0.8,
+          "answer_relevancy": 0.7512,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.6878,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "457_t2",
+      "conv_id": 457,
+      "turn": 2,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.25,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.2,
+          "ragas_score": 0.0625,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7332,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9333,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7478,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.8119,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "457_t3",
+      "conv_id": 457,
+      "turn": 3,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 0.5,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.5,
+          "ragas_score": 0.5,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.25,
+          "context_recall": 1.0,
+          "faithfulness": 0.5,
+          "answer_relevancy": 0.696,
+          "answer_correctness": 0.65,
+          "ragas_score": 0.6115,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.25,
+          "context_recall": 1.0,
+          "faithfulness": 0.6,
+          "answer_relevancy": 0.7026,
+          "answer_correctness": 0.6,
+          "ragas_score": 0.6381,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "457_t4",
+      "conv_id": 457,
+      "turn": 4,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.0,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.678,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9195,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        }
+      }
+    },
+    {
+      "key": "457_t5",
+      "conv_id": 457,
+      "turn": 5,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.6079,
+          "answer_correctness": 0.85,
+          "ragas_score": 0.3395,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.25,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.6331,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.7208,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.25,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.71,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.74,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "517_t1",
+      "conv_id": 517,
+      "turn": 1,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.834,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9585,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8415,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9604,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8181,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9545,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8234,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9558,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "517_t2",
+      "conv_id": 517,
+      "turn": 2,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.0,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8142,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9536,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8397,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9599,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8378,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9595,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "517_t3",
+      "conv_id": 517,
+      "turn": 3,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.0,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7168,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9292,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7676,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9419,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7062,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9265,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "517_t4",
+      "conv_id": 517,
+      "turn": 4,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.0,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7385,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9346,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7775,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9444,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7869,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9467,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "517_t5",
+      "conv_id": 517,
+      "turn": 5,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.6704,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9176,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7375,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.7677,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.2,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7941,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.7485,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "567_t1",
+      "conv_id": 567,
+      "turn": 1,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7913,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9478,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7081,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.927,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7722,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.943,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7744,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9436,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "567_t2",
+      "conv_id": 567,
+      "turn": 2,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.5,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.6,
+          "ragas_score": 0.625,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.6,
+          "answer_relevancy": 0.7074,
+          "answer_correctness": 0.6,
+          "ragas_score": 0.8269,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 0.5,
+          "answer_relevancy": 0.7442,
+          "answer_correctness": 0.65,
+          "ragas_score": 0.6861,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.5,
+          "answer_relevancy": 0.7457,
+          "answer_correctness": 0.65,
+          "ragas_score": 0.8114,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "567_t3",
+      "conv_id": 567,
+      "turn": 3,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 0.6,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.65,
+          "ragas_score": 0.525,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.25,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7579,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.752,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.25,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7403,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.7476,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "567_t4",
+      "conv_id": 567,
+      "turn": 4,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.0,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8004,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9501,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7742,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9435,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7903,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9476,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "567_t5",
+      "conv_id": 567,
+      "turn": 5,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.6986,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9246,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7343,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9336,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7452,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9363,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "608_t1",
+      "conv_id": 608,
+      "turn": 1,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        }
+      }
+    },
+    {
+      "key": "608_t2",
+      "conv_id": 608,
+      "turn": 2,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.688,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.922,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7877,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.7802,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8168,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.7875,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "608_t3",
+      "conv_id": 608,
+      "turn": 3,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.2,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7634,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.7409,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7759,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.944,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7793,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.8198,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "608_t4",
+      "conv_id": 608,
+      "turn": 4,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7147,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9287,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.5,
+          "answer_relevancy": 0.8004,
+          "answer_correctness": 0.75,
+          "ragas_score": 0.8251,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.6,
+          "answer_relevancy": 0.7811,
+          "answer_correctness": 0.8,
+          "ragas_score": 0.8453,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "608_t5",
+      "conv_id": 608,
+      "turn": 5,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        }
+      }
+    },
+    {
+      "key": "665_t1",
+      "conv_id": 665,
+      "turn": 1,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.75,
+          "ragas_score": 0.1875,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.8,
+          "answer_relevancy": 0.7082,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.377,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "665_t2",
+      "conv_id": 665,
+      "turn": 2,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7639,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.941,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7689,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9422,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7891,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9473,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "665_t3",
+      "conv_id": 665,
+      "turn": 3,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7634,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9408,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8067,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9517,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7836,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9459,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "665_t4",
+      "conv_id": 665,
+      "turn": 4,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7162,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.804,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7075,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.8019,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "665_t5",
+      "conv_id": 665,
+      "turn": 5,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 0.8,
+          "answer_relevancy": 0.6178,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.7294,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 0.8,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.8,
+          "ragas_score": 0.575,
+          "noncommittal": 1.0
+        }
+      }
+    },
+    {
+      "key": "696_t1",
+      "conv_id": 696,
+      "turn": 1,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.675,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9187,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7322,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.933,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.6656,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9164,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "696_t2",
+      "conv_id": 696,
+      "turn": 2,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.803,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9507,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8081,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.952,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8102,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9526,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "696_t3",
+      "conv_id": 696,
+      "turn": 3,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8224,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9556,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7872,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9468,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.787,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9467,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "696_t4",
+      "conv_id": 696,
+      "turn": 4,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7121,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.7613,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8161,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.829,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7327,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.8082,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "696_t5",
+      "conv_id": 696,
+      "turn": 5,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8152,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.8288,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8396,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9599,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8406,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9602,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "786_t1",
+      "conv_id": 786,
+      "turn": 1,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.5,
+          "answer_relevancy": 0.7148,
+          "answer_correctness": 0.65,
+          "ragas_score": 0.8037,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.6,
+          "answer_relevancy": 0.7321,
+          "answer_correctness": 0.7,
+          "ragas_score": 0.833,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.6,
+          "answer_relevancy": 0.7353,
+          "answer_correctness": 0.7,
+          "ragas_score": 0.8338,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.5,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.65,
+          "ragas_score": 0.625,
+          "noncommittal": 1.0
+        }
+      }
+    },
+    {
+      "key": "786_t2",
+      "conv_id": 786,
+      "turn": 2,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.7809,
+          "answer_correctness": 0.75,
+          "ragas_score": 0.3827,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.5,
+          "answer_relevancy": 0.7826,
+          "answer_correctness": 0.5,
+          "ragas_score": 0.3206,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.5,
+          "answer_relevancy": 0.763,
+          "answer_correctness": 0.6,
+          "ragas_score": 0.3157,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.5,
+          "answer_relevancy": 0.7687,
+          "answer_correctness": 0.5,
+          "ragas_score": 0.3172,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "786_t3",
+      "conv_id": 786,
+      "turn": 3,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.6,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.6,
+          "ragas_score": 0.15,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.75,
+          "ragas_score": 0.1875,
+          "noncommittal": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.5,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.65,
+          "ragas_score": 0.125,
+          "noncommittal": 1.0
+        }
+      }
+    },
+    {
+      "key": "786_t4",
+      "conv_id": 786,
+      "turn": 4,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        }
+      }
+    },
+    {
+      "key": "786_t5",
+      "conv_id": 786,
+      "turn": 5,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7024,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9256,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7357,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9339,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7557,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9389,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "788_t1",
+      "conv_id": 788,
+      "turn": 1,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.75,
+          "ragas_score": 0.5208,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7194,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9299,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.6875,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.742,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.9355,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "788_t2",
+      "conv_id": 788,
+      "turn": 2,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7012,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.8003,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.722,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.8055,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.762,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.8155,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "788_t3",
+      "conv_id": 788,
+      "turn": 3,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.25,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7936,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.7609,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7374,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.8094,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7458,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.7698,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "788_t4",
+      "conv_id": 788,
+      "turn": 4,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.6895,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9224,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.6915,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.9229,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.6653,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9163,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.6069,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9017,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "788_t5",
+      "conv_id": 788,
+      "turn": 5,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.5,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.4,
+          "ragas_score": 0.625,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.4,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.4,
+          "ragas_score": 0.6,
+          "noncommittal": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.5,
+          "answer_relevancy": 0.7665,
+          "answer_correctness": 0.45,
+          "ragas_score": 0.8166,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.5,
+          "answer_relevancy": 0.7027,
+          "answer_correctness": 0.45,
+          "ragas_score": 0.8007,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "818_t1",
+      "conv_id": 818,
+      "turn": 1,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7023,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9256,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7335,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9334,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7371,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9343,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7345,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9336,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "818_t2",
+      "conv_id": 818,
+      "turn": 2,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.6,
+          "answer_relevancy": 0.7438,
+          "answer_correctness": 0.75,
+          "ragas_score": 0.8359,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.7503,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.8751,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.8,
+          "answer_relevancy": 0.7561,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.889,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.8,
+          "answer_relevancy": 0.7523,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.8881,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "818_t3",
+      "conv_id": 818,
+      "turn": 3,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.25,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7727,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.7557,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.2,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8009,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.7502,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.2,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8297,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.7574,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "818_t4",
+      "conv_id": 818,
+      "turn": 4,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.6908,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9227,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.75,
+          "ragas_score": 0.6875,
+          "noncommittal": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        }
+      }
+    },
+    {
+      "key": "818_t5",
+      "conv_id": 818,
+      "turn": 5,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        }
+      }
+    },
+    {
+      "key": "847_t1",
+      "conv_id": 847,
+      "turn": 1,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.75,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.75,
+          "ragas_score": 0.6875,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.8,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.75,
+          "ragas_score": 0.7,
+          "noncommittal": 1.0
+        }
+      }
+    },
+    {
+      "key": "847_t2",
+      "conv_id": 847,
+      "turn": 2,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.6,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.65,
+          "ragas_score": 0.65,
+          "noncommittal": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.6,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.65,
+          "ragas_score": 0.65,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.6,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.65,
+          "ragas_score": 0.65,
+          "noncommittal": 1.0
+        }
+      }
+    },
+    {
+      "key": "847_t3",
+      "conv_id": 847,
+      "turn": 3,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.8,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.75,
+          "ragas_score": 0.2,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.7493,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.7081,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.25,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.7263,
+          "answer_correctness": 0.85,
+          "ragas_score": 0.6816,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "847_t4",
+      "conv_id": 847,
+      "turn": 4,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.25,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.5625,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7992,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.7831,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.75,
+          "ragas_score": 0.1875,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.25,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7623,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.7531,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "847_t5",
+      "conv_id": 847,
+      "turn": 5,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.5,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.3,
+          "ragas_score": 0.125,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7818,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9455,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        }
+      }
+    },
+    {
+      "key": "912_t1",
+      "conv_id": 912,
+      "turn": 1,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 1.0,
+          "context_recall": 0.3333,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.75,
+          "ragas_score": 0.5208,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 0.3333,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.7858,
+          "answer_correctness": 0.75,
+          "ragas_score": 0.7173,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 0.3333,
+          "faithfulness": 0.8,
+          "answer_relevancy": 0.7625,
+          "answer_correctness": 0.85,
+          "ragas_score": 0.724,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 0.3333,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.7581,
+          "answer_correctness": 0.75,
+          "ragas_score": 0.7104,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "912_t2",
+      "conv_id": 912,
+      "turn": 2,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.7631,
+          "answer_correctness": 0.75,
+          "ragas_score": 0.3783,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.25,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.7591,
+          "answer_correctness": 0.75,
+          "ragas_score": 0.6898,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.7499,
+          "answer_correctness": 0.75,
+          "ragas_score": 0.375,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "912_t3",
+      "conv_id": 912,
+      "turn": 3,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.8,
+          "answer_relevancy": 0.707,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.8767,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.8,
+          "answer_relevancy": 0.6966,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.8741,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 0.8,
+          "answer_relevancy": 0.7237,
+          "answer_correctness": 0.9,
+          "ragas_score": 0.8809,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "912_t4",
+      "conv_id": 912,
+      "turn": 4,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.5,
+          "context_recall": 0.5,
+          "faithfulness": 0.5,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.6,
+          "ragas_score": 0.375,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.8333,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7229,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.8891,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.5,
+          "answer_relevancy": 0.6297,
+          "answer_correctness": 0.75,
+          "ragas_score": 0.2824,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.8333,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7293,
+          "answer_correctness": 1.0,
+          "ragas_score": 0.8906,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "912_t5",
+      "conv_id": 912,
+      "turn": 5,
+      "is_special": false,
+      "is_general": true,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.5,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.65,
+          "ragas_score": 0.125,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7277,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.8069,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.5,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7196,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.8049,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "949_t1",
+      "conv_id": 949,
+      "turn": 1,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.8,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.75,
+          "ragas_score": 0.2,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.7945,
+          "answer_correctness": 0.85,
+          "ragas_score": 0.3861,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 0.3333,
+          "context_recall": 1.0,
+          "faithfulness": 0.75,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.75,
+          "ragas_score": 0.5208,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 0.2,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8324,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.7581,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "949_t2",
+      "conv_id": 949,
+      "turn": 2,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": true,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.25,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.0625,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7909,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9477,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7716,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9429,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.8023,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9506,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "949_t3",
+      "conv_id": 949,
+      "turn": 3,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7304,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9326,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7609,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9402,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7563,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9391,
+          "noncommittal": 0.0
+        }
+      }
+    },
+    {
+      "key": "949_t4",
+      "conv_id": 949,
+      "turn": 4,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 0.5,
+          "answer_relevancy": 0.5872,
+          "answer_correctness": 0.65,
+          "ragas_score": 0.2718,
+          "noncommittal": 0.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.75,
+          "noncommittal": 1.0
+        }
+      }
+    },
+    {
+      "key": "949_t5",
+      "conv_id": 949,
+      "turn": 5,
+      "is_special": true,
+      "is_general": false,
+      "is_switch": false,
+      "metrics": {
+        "arm1_naive_single_vec": {
+          "context_precision": 0.0,
+          "context_recall": 0.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.0,
+          "answer_correctness": 0.0,
+          "ragas_score": 0.25,
+          "noncommittal": 1.0
+        },
+        "arm2_mt_flat_hybrid": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7991,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9498,
+          "noncommittal": 0.0
+        },
+        "arm3_mt_acl_graph_only": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.6949,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9237,
+          "noncommittal": 0.0
+        },
+        "arm4_ours_acl_graph_plus_general": {
+          "context_precision": 1.0,
+          "context_recall": 1.0,
+          "faithfulness": 1.0,
+          "answer_relevancy": 0.7859,
+          "answer_correctness": 0.95,
+          "ragas_score": 0.9465,
+          "noncommittal": 0.0
+        }
+      }
+    }
+  ]
+}

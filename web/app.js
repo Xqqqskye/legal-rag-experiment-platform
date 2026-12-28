@@ -32,7 +32,7 @@
   let activePromptStage = "analysis";
   let promptProfiles = { A: {}, B: {} };
   let promptEditorsReady = false;
-  let activeLabTab = "single";
+  let activeLabTab = "harness";
 
   let chatSessions = [];
   let activeChatSession = null;
@@ -82,13 +82,16 @@
   }
 
   function setLabTab(tab) {
-    activeLabTab = ["single", "compare", "batch", "prompt", "tools"].includes(tab) ? tab : "single";
+    activeLabTab = ["harness", "single", "compare", "batch", "prompt", "tools"].includes(tab) ? tab : "harness";
     document.querySelectorAll("[data-lab-tab]").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.labTab === activeLabTab);
     });
-    ["single", "compare", "batch", "prompt", "tools"].forEach((name) => {
+    ["harness", "single", "compare", "batch", "prompt", "tools"].forEach((name) => {
       document.getElementById(`${name}Mode`)?.classList.toggle("hidden", name !== activeLabTab);
     });
+    if (activeLabTab === "harness" && window.AgentHarnessUI) {
+      window.AgentHarnessUI.load();
+    }
     if (activeLabTab === "batch") {
       loadEvaluationCases();
       loadExperimentHistory();

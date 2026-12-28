@@ -3487,6 +3487,208 @@ async def graph_trace_query(payload: GraphTraceRequest) -> dict[str, Any]:
     )
 
 
+# ==================== Legal Agent Harness (6-Pillar Runtime + MCP + Eval) ====================
+from fastapi.responses import FileResponse
+from server.agent_runtime.context_manager import ArtifactStore as _AgentArtifactStore
+from server.agent_runtime.doc_workspace import DocumentWorkspace as _AgentDocWorkspace
+from server.agent_runtime.engine import AgentRuntime as _AgentRuntime, RunConfig as _AgentRunConfig
+from server.agent_runtime.mcp_server import LegalMCPServer as _LegalMCPServer
+from server.agent_runtime.multi_agent import ContractReviewOrchestrator as _ContractOrchestrator, grade_6_trap_recall
+from server.agent_runtime.sandbox import PythonSandbox as _AgentPythonSandbox
+from server.agent_runtime.tool_registry import LegalToolRegistry as _AgentToolRegistry
+
+_AGENT_DB_PATH = str(ROOT / "data" / "agent_runtime.sqlite3")
+_AGENT_EXPORT_DIR = ROOT / "data" / "agent_exports"
+_AGENT_BENCH_REPORT_PATH = ROOT / "data" / "benchmarks" / "agent_harness_eval" / "benchmark_report.json"
+
+agent_workspace = _AgentDocWorkspace()
+agent_sandbox = _AgentPythonSandbox(timeout_s=3.0)
+agent_artifacts = _AgentArtifactStore(_AGENT_DB_PATH)
+agent_registry = _AgentToolRegistry(
+    workspace=agent_workspace,
+    sandbox=agent_sandbox,
+    artifact_store=agent_artifacts,
+    temporal_store=runtime.temporal_version_store,
+    kb_store=enterprise_kb,
+    db_path=_AGENT_DB_PATH,
+    export_dir=_AGENT_EXPORT_DIR,
+)
+agent_runtime = _AgentRuntime(
+    db_path=_AGENT_DB_PATH,
+    registry=agent_registry,
+    artifact_store=agent_artifacts,
+)
+agent_mcp_server = _LegalMCPServer(agent_registry)
+agent_orchestrator = _ContractOrchestrator(agent_runtime)
+
+
+class AgentRunCreateRequest(BaseModel):
+    goal: str = Field(min_length=2, max_length=3000)
+    provider: str = Field(default="deepseek", max_length=30)
+    model: str | None = Field(default=None, max_length=80)
+    max_steps: int = Field(default=8, ge=1, le=16)
+    tool_routing_mode: str = Field(default="routed_progressive", max_length=30)
+    domain_hint: str | None = Field(default=None, max_length=40)
+    offload_enabled: bool = True
+    compaction_enabled: bool = True
+    kv_cache_friendly: bool = True
+    hitl_enabled: bool = True
+    role: str = Field(default="senior_lawyer", max_length=40)
+    tenant_id: str = Field(default="default", max_length=60)
+    simulate_crash_at_step: int | None = Field(default=None, ge=1, le=6)
+    use_learned_skills: bool = True
+
+
+class AgentApprovalRequest(BaseModel):
+    decision: str = Field(default="approved", max_length=20)
+    comment: str = Field(default="", max_length=800)
+
+
+class AgentReplayRequest(BaseModel):
+    step_idx: int = Field(default=1, ge=0, le=20)
+    use_learned_skills: bool = True
+
+
+class AgentOrchestrateRequest(BaseModel):
+    doc_id: str = Field(default="contract_xh_equipment_2023", max_length=120)
+    provider: str = Field(default="deepseek", max_length=30)
+    model: str | None = Field(default=None, max_length=80)
+    mode: str = Field(default="parallel", max_length=30)
+
+
+@app.post("/api/mcp")
+async def mcp_jsonrpc_endpoint(request: Request) -> dict[str, Any]:
+    body = await request.json()
+    resp = await asyncio.to_thread(agent_mcp_server.handle_jsonrpc, body)
+    return resp or {"jsonrpc": "2.0", "result": {"acknowledged": True}}
+
+
+@app.get("/api/agent/overview")
+async def agent_harness_overview() -> dict[str, Any]:
+    bench_report: dict[str, Any] | None = None
+    if _AGENT_BENCH_REPORT_PATH.exists():
+        try:
+            bench_report = json.loads(_AGENT_BENCH_REPORT_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            bench_report = None
+    tools = agent_registry.all_tools()
+    by_domain: dict[str, int] = {}
+    by_side: dict[str, int] = {}
+    for t in tools:
+        by_domain[t.domain] = by_domain.get(t.domain, 0) + 1
+        by_side[t.side_effect] = by_side.get(t.side_effect, 0) + 1
+    return {
+        "ok": True,
+        "tool_count": len(tools),
+        "tools_by_domain": by_domain,
+        "tools_by_side_effect": by_side,
+        "documents": agent_workspace.list_documents(),
+        "skills": agent_runtime.list_skills(active_only=True),
+        "recent_runs": agent_runtime.list_runs(limit=15),
+        "benchmark_report": bench_report,
+    }
+
+
+@app.post("/api/agent/runs")
+async def agent_start_run(payload: AgentRunCreateRequest) -> dict[str, Any]:
+    skills = [f"{s['title']}：{s['rule_text']}" for s in agent_runtime.list_skills(active_only=True)] if payload.use_learned_skills else []
+    cfg = _AgentRunConfig(
+        provider=payload.provider,
+        model=payload.model,
+        max_steps=payload.max_steps,
+        tool_routing_mode=payload.tool_routing_mode,
+        domain_hint=payload.domain_hint,
+        offload_enabled=payload.offload_enabled,
+        compaction_enabled=payload.compaction_enabled,
+        kv_cache_friendly=payload.kv_cache_friendly,
+        hitl_enabled=payload.hitl_enabled,
+        role=payload.role,
+        tenant_id=payload.tenant_id,
+        simulate_crash_at_step=payload.simulate_crash_at_step,
+        learned_skills=skills,
+    )
+    return await asyncio.to_thread(agent_runtime.start_run, payload.goal, cfg)
+
+
+@app.get("/api/agent/runs/{run_id}")
+async def agent_get_run(run_id: str) -> dict[str, Any]:
+    rep = await asyncio.to_thread(agent_runtime.get_run_report, run_id)
+    if not rep.get("ok"):
+        raise HTTPException(status_code=404, detail=rep.get("error", "Run not found"))
+    return rep
+
+
+@app.post("/api/agent/runs/{run_id}/approve")
+async def agent_approve_run(run_id: str, payload: AgentApprovalRequest) -> dict[str, Any]:
+    try:
+        return await asyncio.to_thread(
+            agent_runtime.resolve_approval,
+            run_id,
+            decision=payload.decision,
+            comment=payload.comment,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/agent/runs/{run_id}/resume")
+async def agent_resume_run(run_id: str) -> dict[str, Any]:
+    try:
+        return await asyncio.to_thread(agent_runtime.resume_run, run_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.post("/api/agent/runs/{run_id}/replay")
+async def agent_replay_run(run_id: str, payload: AgentReplayRequest) -> dict[str, Any]:
+    skills = [f"{s['title']}：{s['rule_text']}" for s in agent_runtime.list_skills(active_only=True)] if payload.use_learned_skills else []
+    try:
+        return await asyncio.to_thread(
+            agent_runtime.replay_from_checkpoint,
+            run_id,
+            payload.step_idx,
+            learned_skills=skills,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/agent/orchestrate")
+async def agent_orchestrate_contract(payload: AgentOrchestrateRequest) -> dict[str, Any]:
+    if payload.mode == "monolithic":
+        res = await asyncio.to_thread(
+            agent_orchestrator.run_monolithic_single_agent,
+            payload.doc_id,
+            provider=payload.provider,
+            model=payload.model,
+        )
+    else:
+        skills = [f"{s['title']}：{s['rule_text']}" for s in agent_runtime.list_skills(active_only=True)]
+        res = await asyncio.to_thread(
+            agent_orchestrator.run_parallel_isolated,
+            payload.doc_id,
+            provider=payload.provider,
+            model=payload.model,
+            learned_skills=skills,
+        )
+    if res.get("ok"):
+        res["trap_grade"] = grade_6_trap_recall(res.get("combined_report") or "")
+    return res
+
+
+@app.get("/api/agent/exports/{filename}")
+async def agent_download_export(filename: str) -> FileResponse:
+    safe_name = Path(filename).name
+    target = (_AGENT_EXPORT_DIR / safe_name).resolve()
+    if not str(target).startswith(str(_AGENT_EXPORT_DIR.resolve())) or not target.exists():
+        raise HTTPException(status_code=404, detail="Export file not found")
+    return FileResponse(
+        path=target,
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        filename=safe_name,
+    )
+
+
 app.mount("/", StaticFiles(directory=DEMO_DIR, html=True), name="demo")
 
 

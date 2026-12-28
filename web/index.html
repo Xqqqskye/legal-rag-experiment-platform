@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>法衡 · 法律智能问答与企业知识库</title>
-<link rel="stylesheet" href="styles.css?v=20261223o">
+<link rel="stylesheet" href="styles.css?v=20261224b">
 </head>
 <body>
 <div class="app-shell">
@@ -537,7 +537,8 @@
         <p class="note" style="margin-top:2px">面向研发与评测人员：全链路逐步透视、同题 A/B 对照、批量评测集、提示词版本管理与 15 工具单步调试。</p>
       </div>
       <div class="subpage-tabs" role="tablist" aria-label="实验室子模块">
-        <button type="button" class="subpage-tab active" data-lab-tab="single">单链路透视</button>
+        <button type="button" class="subpage-tab active" data-lab-tab="harness">Agent Harness (6大评测)</button>
+        <button type="button" class="subpage-tab" data-lab-tab="single">单链路透视</button>
         <button type="button" class="subpage-tab" data-lab-tab="compare">A/B 对照</button>
         <button type="button" class="subpage-tab" data-lab-tab="batch">批量评测</button>
         <button type="button" class="subpage-tab" data-lab-tab="prompt">提示词对照</button>
@@ -545,8 +546,62 @@
       </div>
     </div>
 
+    <!-- Lab 0: 6-Pillar Legal Agent Harness & Trajectory Eval Dashboard -->
+    <div class="lab-panel" id="harnessMode">
+      <div class="card" style="margin-bottom:14px">
+        <div class="flow-head" style="margin-bottom:10px">
+          <div>
+            <h3>Legal Agent Harness · 六大 Agent 工程能力实测看板</h3>
+            <p class="note" id="harnessBenchMeta">Context Engineering · Durable HITL · Agentic Sandbox · 34-Tool MCP · 并行 Subagent · Pass^3 自进化</p>
+          </div>
+          <button type="button" class="secondary-btn" id="refreshHarnessBtn">刷新实测数据</button>
+        </div>
+        <div class="kb-kpi-grid" id="harnessKpiGrid">
+          <div class="kb-kpi-card"><span class="kb-kpi-label">KV-Cache 命中率</span><strong class="kb-kpi-val" id="hkKvHit">—</strong><small id="hkKvSub">对比动态系统前缀</small></div>
+          <div class="kb-kpi-card"><span class="kb-kpi-label">HITL 越权写入</span><strong class="kb-kpi-val" id="hkHitl">—</strong><small id="hkHitlSub">挂起审批 + 幂等 + 崩溃续跑</small></div>
+          <div class="kb-kpi-card"><span class="kb-kpi-label">沙箱+文件探索通过率</span><strong class="kb-kpi-val" id="hkSandbox">—</strong><small id="hkSandboxSub">对比固定切片+心算</small></div>
+          <div class="kb-kpi-card"><span class="kb-kpi-label">4-Subagent 6陷阱检出</span><strong class="kb-kpi-val" id="hkMulti">—</strong><small id="hkMultiSub">上下文隔离 + 噪音消化</small></div>
+        </div>
+        <div id="harnessBenchTables" style="margin-top:12px"><p class="note">正在加载六大支柱实测数据…</p></div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="flow-head" style="margin-bottom:8px">
+          <div>
+            <h3>Agent Runtime 实机运行台（HITL 审批 · 崩溃续跑 · 并行 Subagent · MCP）</h3>
+            <p class="note">现场体验持久化状态机、Diff 审批挂起、Python 沙箱精确核算、真实 OOXML 修订 `.docx` 导出与 Span 瀑布流追踪。</p>
+          </div>
+          <span class="mini-badge teal" id="harnessToolBadge">MCP 34 工具就绪</span>
+        </div>
+        <div class="wb-subnav" id="harnessPresets" style="margin-bottom:10px">
+          <button type="button" class="wb-tab" data-harness-preset="hitl_docx">① 高危条款 HITL 审批 + 导出批注 .docx</button>
+          <button type="button" class="wb-tab" data-harness-preset="sandbox_math">② 违约金 130% + LPR 复利沙箱精算</button>
+          <button type="button" class="wb-tab" data-harness-preset="crash_resume">③ 模拟 Step 1 崩溃 → Checkpoint 续跑</button>
+          <button type="button" class="wb-tab" data-harness-preset="parallel_audit">④ 4 并行隔离 Subagent 审 2万字合同</button>
+          <button type="button" class="wb-tab" data-harness-preset="mcp_probe">⑤ 标准 MCP JSON-RPC 2.0 探针</button>
+        </div>
+        <div class="ask-row">
+          <textarea class="ask-input" id="harnessGoalInput" style="min-height:68px">针对合同 doc_id='contract_xh_equipment_2023' 的第19.2条“或裁或审”无效仲裁条款：1) 先核查条款原文并调用 propose_contract_redline 提交高危修订建议；2) 审批通过后调用 export_annotated_docx 导出带 Word 修订批注的 .docx 文件。</textarea>
+          <button type="button" class="run-btn" id="runHarnessBtn" style="height:40px">运行 Agent</button>
+        </div>
+        <div class="config-row" style="margin-top:8px">
+          <label><input type="checkbox" id="hrKvCache" checked> KV-Cache 稳定前缀</label>
+          <label><input type="checkbox" id="hrOffload" checked> Artifact Offloading</label>
+          <label><input type="checkbox" id="hrHitl" checked> HITL 写入审批拦截</label>
+          <label>工具路由 <select id="hrRouting"><option value="routed_progressive" selected>动态渐进路由 (9-10)</option><option value="full_catalog">全量 34 工具灌入</option></select></label>
+          <label>模拟崩溃步数 <select id="hrCrashStep"><option value="">不崩溃</option><option value="1">Step 1 后崩溃</option></select></label>
+          <span class="note" id="harnessRunStatus" style="margin-left:auto"></span>
+        </div>
+
+        <!-- HITL Approval Interrupt Card -->
+        <div id="harnessApprovalBox" class="hidden" style="margin-top:12px;padding:12px;border:1.5px solid #c2410c;border-radius:10px;background:#fff7ed"></div>
+        <!-- Live Run Result & Span Waterfall -->
+        <div id="harnessRunOutput" style="margin-top:12px"></div>
+      </div>
+    </div>
+
     <!-- Lab 1: Single Pipeline Inspector -->
-    <div class="lab-panel" id="singleMode">
+    <div class="lab-panel hidden" id="singleMode">
       <section class="playground" aria-labelledby="playTitle">
         <h3 id="playTitle">单次全链路检索与生成透视</h3>
         <p class="note" style="margin:4px 0 12px">实时查看意图识别、改写、BM25/向量初召回、RRF 融合、重排、上下文组装与答案生成的每一步详情。</p>
@@ -792,8 +847,9 @@
 </div>
 
 <script src="api-client.js"></script>
-<script src="kb-hub.js?v=20261223o"></script>
-<script src="graph-explorer.js?v=20261223o"></script>
-<script src="app.js?v=20261223o"></script>
+<script src="kb-hub.js?v=20261224a"></script>
+<script src="graph-explorer.js?v=20261224a"></script>
+<script src="agent-harness.js?v=20261224a"></script>
+<script src="app.js?v=20261224a"></script>
 </body>
 </html>

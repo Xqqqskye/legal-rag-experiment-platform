@@ -172,11 +172,8 @@ python scripts/run_fiscalqa_conditions.py
 
 ---
 
-## 参考与致谢（References & Acknowledgments）
+## 公开语料与评测基准致谢
 
-本项目在分层图谱建模、时态法规过滤、核验机制与多轮评测协议方面参考了以下开源工作与公开语料：
-- 分层法律图谱思想与刑事实验语料参考：*LegalGraphRAG* (`XMUDeepLIT/LegalGraphRAG`, ACL 2026)
-- 时态多版本评测协议参考：*FiscalQA Pro* (`arXiv:2608.09393`) 与 *Asking For An Old Friend* (ICAIL 2026)
-- 专职工具与探索-核验思路参考：*LawThinker* (`RUC-NLPIR/LawThinker-agent`, `arXiv:2602.12056`)
-- RAG 评测指标体系参考：*RAGAS* (Es et al., EACL 2024)
-- 上游中文法规与公开基准致谢：`chinese-law-corpus`、`CSHaitao/LexRAG`、`oneal2000/STARD`、`CAIL`
+本项目的离线与端到端评测使用了以下公开中文法律语料与开源评估指标：
+- 中文法律法规与公开评测集：`chinese-law-corpus`、`CSHaitao/LexRAG`、`oneal2000/STARD`、`CAIL`、`LawBench`、`LexEval`
+- 检索生成质量评估指标：`RAGAS`（Context Precision / Context Recall / Faithfulness / Answer Relevancy）

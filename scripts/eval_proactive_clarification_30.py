@@ -497,7 +497,7 @@ def run_case_all_3_arms(
             "legal_memo": str(verdict.get("legal_memo") or "")[:360],
         }
 
-    # ---------------- Arm 1: One-Shot Legal RAG (0 Clarification) ----------------
+    # ---------------- Arm 1a: One-Shot Flat RAG (No Graph, No Clarification) ----------------
     arm1_res = _finalize_and_score(
         "arm1_oneshot_no_clarify",
         [{"role": "user", "content": opening}],
@@ -505,6 +505,16 @@ def run_case_all_3_arms(
         questions_asked=0,
         rounds_used=0,
         use_graph_retrieval=False,
+    )
+
+    # ---------------- Arm 1b: Pure 4-Layer Graph One-Shot (With Graph, No Clarification) ----------------
+    arm1b_res = _finalize_and_score(
+        "arm1b_pure_graph_no_clarify",
+        [{"role": "user", "content": opening}],
+        set(),
+        questions_asked=0,
+        rounds_used=0,
+        use_graph_retrieval=True,
     )
 
     # ---------------- Arm 2: Vanilla LLM Free Multi-Turn Clarification ----------------
@@ -600,6 +610,7 @@ def run_case_all_3_arms(
         "gold_articles": case["gold_articles"],
         "arms": {
             "arm1_oneshot_no_clarify": arm1_res,
+            "arm1b_pure_graph_no_clarify": arm1b_res,
             "arm2_free_llm_clarify": arm2_res,
             "arm3_ours_graph_guided_clarify": arm3_res,
         },
@@ -657,7 +668,12 @@ def main() -> None:
             )
 
     case_results.sort(key=lambda x: x["case_id"])
-    arm_keys = ["arm1_oneshot_no_clarify", "arm2_free_llm_clarify", "arm3_ours_graph_guided_clarify"]
+    arm_keys = [
+        "arm1_oneshot_no_clarify",
+        "arm1b_pure_graph_no_clarify",
+        "arm2_free_llm_clarify",
+        "arm3_ours_graph_guided_clarify",
+    ]
 
     def _agg(subset: list[dict[str, Any]]) -> dict[str, Any]:
         n = max(1, len(subset))
@@ -713,9 +729,10 @@ def main() -> None:
         "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
     labels = {
-        "arm1_oneshot_no_clarify": "Arm 1 · 不追问直接定性（One-Shot RAG）",
-        "arm2_free_llm_clarify": "Arm 2 · 大模型自由多轮反问 + 扁平 RAG（无图谱）",
-        "arm3_ours_graph_guided_clarify": "**Arm 3 · 四层图谱竞争罪名 + 要件缺口驱动追问（Ours）**",
+        "arm1_oneshot_no_clarify": "Arm 1a · 扁平 RAG 单轮直判（无图谱 · 不追问）",
+        "arm1b_pure_graph_no_clarify": "Arm 1b · 纯四层图谱单轮直判（有图谱 · 不追问）",
+        "arm2_free_llm_clarify": "Arm 2 · 扁平 RAG + 大模型自由追问（无图谱 · 有追问）",
+        "arm3_ours_graph_guided_clarify": "**Arm 3 · 四层图谱 + 要件缺口驱动追问（Ours）**",
     }
     for ak in arm_keys:
         m = ov[ak]

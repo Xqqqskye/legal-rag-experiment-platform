@@ -61,3 +61,4 @@ data/benchmarks/dlawbench_cn/
 data/benchmarks/lexrag_criminal_21/ragas_answers_*.json
 data/benchmarks/lexrag_criminal_21/ragas_judge_*.json
 data/benchmarks/lexrag_criminal_21/rewrites_*.json
+data/benchmarks/lexrag_criminal_21/ragas_top5_sigs.json

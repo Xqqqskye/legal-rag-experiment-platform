@@ -63,7 +63,7 @@ def _embed_batch(client: OpenAI, texts: list[str], model: str = "text-embedding-
 
 
 def _load_law_map() -> dict[int, str]:
-    raw = json.loads((ROOT / "data" / "acl2026_repro" / "criminal_law_processed.json").read_text(encoding="utf-8"))
+    raw = json.loads((ROOT / "data" / "criminal_graph_bench" / "criminal_law_processed.json").read_text(encoding="utf-8"))
     out: dict[int, str] = {}
     for item in raw:
         aid = int(item["id"])
@@ -155,31 +155,36 @@ def main() -> None:
     ds_client = _client_deepseek()
     qw_client = _client_dashscope()
 
-    # Step 1: Generate grounded answers for all 105 turns x 4 arms = 420 runs (cached)
+    # Step 1: Generate grounded answers for all 105 turns x 4 arms = 420 runs (incremental cache keyed by top5)
     gen_cache_path = base_dir / "ragas_answers_420.json"
-    if gen_cache_path.exists():
-        gen_answers: dict[str, str] = json.loads(gen_cache_path.read_text(encoding="utf-8"))
-    else:
-        gen_jobs: list[tuple[str, str, str]] = []
-        for row in per_turn:
-            key = row["key"]
-            ref_info = refs[key]
-            for arm in arms:
-                top5 = row["preds_top5"][arm]
-                ctx_str = "\n".join(law_map.get(aid, f"刑法第{aid}条") for aid in top5)
-                # Arm 1 is single-turn naive RAG (sees NO conversation history); Arms 2/3/4 see history
-                if arm == "arm1_naive_single_vec":
-                    user_prompt = f"【用户提问】\n{row['raw_user']}\n\n【检索到的刑法条文】\n{ctx_str}"
-                else:
-                    user_prompt = (
-                        f"【前文对话摘要】\n{ref_info['history_text'] or '（首轮）'}\n\n"
-                        f"【本轮用户提问】\n{row['raw_user']}\n\n"
-                        f"【检索到的刑法条文】\n{ctx_str}"
-                    )
-                gen_jobs.append((f"{key}__{arm}", user_prompt, arm))
+    sig_cache_path = base_dir / "ragas_top5_sigs.json"
+    gen_answers: dict[str, str] = json.loads(gen_cache_path.read_text(encoding="utf-8")) if gen_cache_path.exists() else {}
+    old_sigs: dict[str, list[int]] = json.loads(sig_cache_path.read_text(encoding="utf-8")) if sig_cache_path.exists() else {}
+    cur_sigs: dict[str, list[int]] = {}
 
-        print(f"[Step 1/3] Generating {len(gen_jobs)} grounded answers via deepseek-chat (8 workers)...", flush=True)
-        gen_answers = {}
+    gen_jobs: list[tuple[str, str, str]] = []
+    for row in per_turn:
+        key = row["key"]
+        ref_info = refs[key]
+        for arm in arms:
+            jid = f"{key}__{arm}"
+            top5 = row["preds_top5"][arm]
+            cur_sigs[jid] = top5
+            if jid in gen_answers and old_sigs.get(jid) == top5:
+                continue
+            ctx_str = "\n".join(law_map.get(aid, f"刑法第{aid}条") for aid in top5)
+            if arm == "arm1_naive_single_vec":
+                user_prompt = f"【用户提问】\n{row['raw_user']}\n\n【检索到的刑法条文】\n{ctx_str}"
+            else:
+                user_prompt = (
+                    f"【前文对话摘要】\n{ref_info['history_text'] or '（首轮）'}\n\n"
+                    f"【本轮用户提问】\n{row['raw_user']}\n\n"
+                    f"【检索到的刑法条文】\n{ctx_str}"
+                )
+            gen_jobs.append((jid, user_prompt, arm))
+
+    if gen_jobs:
+        print(f"[Step 1/3] Generating {len(gen_jobs)} updated grounded answers via deepseek-chat (8 workers)...", flush=True)
 
         def _gen_one(job: tuple[str, str, str]) -> tuple[str, str]:
             jid, uprompt, _ = job
@@ -204,37 +209,38 @@ def main() -> None:
                 jid, ans = fut.result()
                 gen_answers[jid] = ans
                 done_cnt += 1
-                if done_cnt % 100 == 0 or done_cnt == len(gen_jobs):
+                if done_cnt % 25 == 0 or done_cnt == len(gen_jobs):
                     print(f"  Generated {done_cnt}/{len(gen_jobs)}", flush=True)
         gen_cache_path.write_text(json.dumps(gen_answers, ensure_ascii=False, indent=2), encoding="utf-8")
 
     # Step 2: Cross-provider RAGAS Judge (qwen-plus) for Faithfulness, Reverse Questions & Correctness
     judge_cache_path = base_dir / "ragas_judge_420.json"
-    if judge_cache_path.exists():
-        judge_out: dict[str, dict[str, Any]] = json.loads(judge_cache_path.read_text(encoding="utf-8"))
-    else:
-        judge_jobs: list[tuple[str, str]] = []
-        for row in per_turn:
-            key = row["key"]
-            ref_info = refs[key]
-            q_eval = row["rewritten"]
-            gold_str = "、".join(f"刑法第{n}条" for n in row["gold"])
-            for arm in arms:
-                jid = f"{key}__{arm}"
-                top5 = row["preds_top5"][arm]
-                ctx_str = "\n".join(law_map.get(aid, f"刑法第{aid}条") for aid in top5)
-                ans = gen_answers.get(jid, "")
-                jprompt = (
-                    f"【用户完整问题】\n{q_eval}\n\n"
-                    f"【检索上下文 (Top-5)】\n{ctx_str}\n\n"
-                    f"【被测模型回答】\n{ans}\n\n"
-                    f"【参考法条】{gold_str}\n"
-                    f"【参考答案】{ref_info['ref_assistant'][:360]}"
-                )
-                judge_jobs.append((jid, jprompt))
+    judge_out: dict[str, dict[str, Any]] = json.loads(judge_cache_path.read_text(encoding="utf-8")) if judge_cache_path.exists() else {}
+    stale_jids = {j[0] for j in gen_jobs}
+    judge_jobs: list[tuple[str, str]] = []
+    for row in per_turn:
+        key = row["key"]
+        ref_info = refs[key]
+        q_eval = row["rewritten"]
+        gold_str = "、".join(f"刑法第{n}条" for n in row["gold"])
+        for arm in arms:
+            jid = f"{key}__{arm}"
+            if jid in judge_out and jid not in stale_jids and old_sigs.get(jid) == cur_sigs[jid]:
+                continue
+            top5 = row["preds_top5"][arm]
+            ctx_str = "\n".join(law_map.get(aid, f"刑法第{aid}条") for aid in top5)
+            ans = gen_answers.get(jid, "")
+            jprompt = (
+                f"【用户完整问题】\n{q_eval}\n\n"
+                f"【检索上下文 (Top-5)】\n{ctx_str}\n\n"
+                f"【被测模型回答】\n{ans}\n\n"
+                f"【参考法条】{gold_str}\n"
+                f"【参考答案】{ref_info['ref_assistant'][:360]}"
+            )
+            judge_jobs.append((jid, jprompt))
 
-        print(f"[Step 2/3] Cross-provider RAGAS Judging {len(judge_jobs)} runs via qwen-plus (8 workers)...", flush=True)
-        judge_out = {}
+    if judge_jobs:
+        print(f"[Step 2/3] Cross-provider RAGAS Judging {len(judge_jobs)} updated runs via qwen-plus (8 workers)...", flush=True)
 
         def _judge_one(job: tuple[str, str]) -> tuple[str, dict[str, Any]]:
             jid, jp = job
@@ -277,9 +283,14 @@ def main() -> None:
                 jid, res = fut.result()
                 judge_out[jid] = res
                 done_cnt += 1
-                if done_cnt % 100 == 0 or done_cnt == len(judge_jobs):
+                if done_cnt % 25 == 0 or done_cnt == len(judge_jobs):
                     print(f"  Judged {done_cnt}/{len(judge_jobs)}", flush=True)
         judge_cache_path.write_text(json.dumps(judge_out, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    sig_cache_path.write_text(json.dumps(cur_sigs, ensure_ascii=False, indent=2), encoding="utf-8")
+    rq_vec_cache = base_dir / "ragas_rq_vecs.npy"
+    if judge_jobs and rq_vec_cache.exists():
+        rq_vec_cache.unlink()
 
     # Step 3: Compute official RAGAS Answer Relevancy via text-embedding-v3 cosine(standalone_q, reverse_questions)
     print("[Step 3/3] Computing official RAGAS Answer Relevancy embeddings (text-embedding-v3)...", flush=True)

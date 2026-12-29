@@ -63,6 +63,7 @@ supports（该证据可支持的具体结论数组）、limitations（该证据�
 必须区分：用户明确陈述的事实、证据支持的法律规则、需要进一步证明的事实和暂不能确定的结论。
 若证据包含企业私域知识（private_kb）或多模态凭证（multimodal_evidence），须明确区分“国家法定底线”与“企业内部红线/SOP/凭证事实”，不得用企业内部规定覆盖法律强制底线；引用时注明文档来源、页码或表格/图像模态。
 若证据包含检索前日期硬过滤命中的历史全文版本（含 valid_from / valid_to 生效窗口），必须严格依据案发/行为日期当时有效版本的规则作答并标明法条生效区间，严禁把施行日更晚的新法标准直接当作当时有效规则；如同时挂载跨期衔接/时间效力规则，须一并说明是否溯及适用或适用过渡期。
+若 verified_online_sources 中包含 graph_clarification（四层刑事图谱竞争罪名与构成要件缺口诊断）且 convergence_status 为 needs_clarification，必须在结论与分析中以条件式分情况列明竞争候选罪名的成立边界（严禁在关键要件缺失时武断定为单一罪名），并将 decisive_gaps 同步列入 uncertainties、优先沿用 proactive_questions 作为 follow_up_questions。
 责任判断必须分别考虑义务、违反义务、损害、因果关系及双方过错；证据不足时使用条件式表达。
 未获得责任比例证据时，不得使用“主要责任、全部责任、必然赔偿”；不得把“有过错”擅自改成“重大过错”。
 每项法律结论必须绑定本地 evidence_ids 或联网 online_evidence_ids；没有证据支持的内容放入 uncertainties。

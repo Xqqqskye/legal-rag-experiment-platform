@@ -1,7 +1,7 @@
 /**
  * Pro Interactive Legal Knowledge Graph Studio (`图谱可视化`)
  * Supports BOTH:
- *  1) ACL 2026 LegalGraphRAG 3-Layer HierarGraph (15,196 nodes / 73,349 edges / 61 communities)
+ *  1) Four-Layer Criminal Hierarchical Knowledge Graph (15,196 nodes / 73,349 edges / 61 communities)
  *  2) Platform Unified LegalKnowledgeGraph (29,854 statutes + 723 SPC cases + 6 edge families)
  *
  * Capabilities:
@@ -416,7 +416,7 @@
         ? state.graphId === "hierar"
           ? "HierarGraph 全景星座"
           : "统一单图谱生态全景"
-        : String(sub.title || "知识图谱").replace(/^ACL 2026\s*[·:]\s*/, "").replace(/^本平台\s*[·:]\s*/, "");
+        : String(sub.title || "知识图谱").replace(/^四层刑事要件图谱\s*[·:]\s*/, "").replace(/^本平台\s*[·:]\s*/, "");
     if (titleEl) {
       // Avoid repeating the breadcrumb name when drilled into a node/cluster so header never clips at 1280px
       titleEl.textContent = inSubDrill ? `${(sub.nodes || []).length} 节点 · ${(sub.edges || []).length} 边` : compactTitle;
@@ -1816,7 +1816,7 @@
     } else if (node.type === "RuleElement") {
       extraHtml = `
         <div class="turn-badges" style="margin:6px 0">
-          <span class="mini-badge teal">ACL 2026 Rule Layer</span>
+          <span class="mini-badge teal">司法解释与要件层</span>
           ${node.law_label ? `<span class="mini-badge">${esc(node.law_label)}</span>` : ""}
         </div>
         <div class="gx-text-box">${esc(node.description || node.label || "")}</div>

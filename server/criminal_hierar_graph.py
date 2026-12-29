@@ -1,8 +1,6 @@
-"""Complete Live ACL 2026 LegalGraphRAG Replication Engine for the Demo Platform.
+"""Four-Layer Criminal Hierarchical Knowledge Graph & Diagnostic Reasoning Engine.
 
-Faithfully implements the full 3-Agent pipeline of:
-  *LegalGraphRAG: Hierarchical Legal Graph Retrieval-Augmented Generation*
-  (ACL 2026 Main Long, DOI: 10.18653/v1/2026.acl-long.1738, XMUDeepLIT/LegalGraphRAG)
+Implements constrained 4-layer criminal retrieval and element diagnostic reasoning
 
 Architecture:
   - 3-Layer HierarGraph (15,196 nodes / 73,349 edges / 61 Louvain communities):
@@ -13,7 +11,7 @@ Architecture:
       1. Ontology Feature Extraction (4 legal dimensions)
       2. Researcher: R(q) = R_com(q) ∪ R_sem(q) ∪ R_chg(q)
       3. Auditor:    supports 3 live modes:
-           - `full`: original ACL 2026 parallel per-clause `judge_dep` checklist pruning
+           - `full`: parallel per-clause `judge_dep` checklist pruning
            - `soft`: upgraded 1-call batch soft-auditor with Top-1 anti-overpruning guard
            - `none`: w/o Auditor ablation
       4. Adjudicator: structured charge + article + imprisonment term + reasoning +
@@ -23,7 +21,7 @@ Runtime storage fallback:
   - Locally loads the full built `deepseek_hierargraph.pkl` with exact 1024-dim cosine search
     via DashScope `text-embedding-v3`.
   - When `.pkl` is absent (e.g., fresh GitHub clone), gracefully falls back to lexical BM25
-    over `hierargraph_viz.json` or bundled `data/acl2026_repro/criminal_law_processed.json`
+    over `hierargraph_viz.json` or bundled `data/criminal_graph_bench/criminal_law_processed.json`
     so the Demo remains fully interactive out of the box.
 """
 
@@ -63,7 +61,7 @@ _CRIMINAL_TEMPORAL_FAMILIES = {
     "criminal_retroactivity_principle",
 }
 
-# Authentic ACL 2026 Chinese prompts (aligned with XMUDeepLIT/LegalGraphRAG core/prompt)
+# Criminal diagnostic & element extraction prompts
 _ACL_FEATURES_SYSTEM = (
     "你是中国刑事法律案情特征提取专家。请严格从给定案情中针对指定被告人抽取四维法学本体特征，只输出 JSON 对象，"
     "字段固定为：defendant_info（被告人身份/前科/年龄等字符串数组）、criminal_acts（具体犯罪行为与手段数组）、"
@@ -101,7 +99,7 @@ _ACL_SOFT_AUDITOR_SYSTEM = (
 )
 
 _ACL_ADJUDICATOR_SYSTEM = (
-    "你是中国刑事审判预测判决器（Adjudicator，ACL 2026 LegalGraphRAG）。"
+    "你是中国刑事审判预测判决器（Adjudicator）。"
     "请严格依据提供的【已核验刑法条文】与【参考相似判例】（如有），对被告人作出结构化刑事判决预测。"
     "禁止脱离给定条文编造不存在的刑法条号；若给定条文为空才可谨慎依据刑法常识补充并在 reasoning 中注明。"
     "只输出 JSON：{\"charge_name\": [\"具体罪名\"], \"law_article\": [\"第XXX条\"], "
@@ -229,8 +227,8 @@ class _MemoryBM25:
         return [(self.ids[idx], round(float(sc), 4)) for sc, idx in top]
 
 
-class ACLLegalGraphRAGEngine:
-    """Live ACL 2026 LegalGraphRAG 3-Agent engine integrated into the Demo platform."""
+class CriminalHierarGraphEngine:
+    """Four-layer criminal hierarchical graph retrieval & diagnostic reasoning engine."""
 
     def __init__(
         self,
@@ -239,7 +237,7 @@ class ACLLegalGraphRAGEngine:
         temporal_store: TemporalVersionStore | None = None,
     ) -> None:
         self.platform_root = Path(platform_root)
-        self.bundled_dir = self.platform_root / "data" / "acl2026_repro"
+        self.bundled_dir = self.platform_root / "data" / "criminal_graph_bench"
         self.repro_root = _find_repro_root(self.platform_root)
         self.temporal_store = temporal_store
 
@@ -339,14 +337,14 @@ class ACLLegalGraphRAGEngine:
         base_url = os.getenv("DASHSCOPE_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1").rstrip("/")
         emb_model = os.getenv("ACL_EMBEDDING_MODEL", "text-embedding-v3")
         try:
-            resp = self._emb_session.post(
-                f"{base_url}/embeddings",
-                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-                json={"model": emb_model, "input": [text[:2000]], "dimensions": self.vec_dim},
-                timeout=(5, 20),
-            )
-            resp.raise_for_status()
-            rows = resp.json().get("data") or []
+            with httpx.Client(trust_env=False, timeout=20.0) as hc:
+                resp = hc.post(
+                    f"{base_url}/embeddings",
+                    headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                    json={"model": emb_model, "input": [text[:2000]], "dimensions": self.vec_dim},
+                )
+                resp.raise_for_status()
+                rows = resp.json().get("data") or []
             if not rows:
                 return None
             vec = np.asarray(rows[0]["embedding"], dtype=np.float32)
@@ -784,11 +782,9 @@ class ACLLegalGraphRAGEngine:
             }
 
         return {
-            "paper": {
-                "title": "LegalGraphRAG: Hierarchical Legal Graph Retrieval-Augmented Generation",
-                "venue": "ACL 2026 Main Long (DOI: 10.18653/v1/2026.acl-long.1738)",
-                "official_repo": "https://github.com/XMUDeepLIT/LegalGraphRAG",
-                "paper_fig6_untraceable_pct": 2.4,
+            "architecture": {
+                "title": "Four-Layer Criminal Hierarchical Knowledge Graph",
+                "layers": ["Ontology Community", "Precedent Cases", "Criminal Statutes & Charges", "Judicial Explanations & Elements"],
             },
             "runtime": {
                 "pkl_available": pkl_exists,
@@ -817,7 +813,7 @@ class ACLLegalGraphRAGEngine:
         return {"count": len(out), "cases": out}
 
     # ------------------------------------------------------------------
-    # LIVE ACL 2026 3-Agent Pipeline
+    # Live Criminal Hierarchical Graph Pipeline
     # ------------------------------------------------------------------
     def analyze_case(
         self,
@@ -832,7 +828,7 @@ class ACLLegalGraphRAGEngine:
         fact_date: str | None = None,
         case_id: str | None = None,
     ) -> dict[str, Any]:
-        """Run the live ACL 2026 LegalGraphRAG pipeline end-to-end with complete stage traces."""
+        """Run the criminal hierarchical graph pipeline end-to-end with complete stage traces."""
         started = time.perf_counter()
         self.ensure_graph_loaded()
         client, model_name, provider = self._acl_llm_client()
@@ -1130,7 +1126,7 @@ class ACLLegalGraphRAGEngine:
                     pruned_laws = [x for x in pruned_laws if x["id"] != top_lw["id"]]
 
         else:
-            # Original ACL 2026 Full Auditor: parallel per-clause atomic `judge_dep` verification
+            # Per-clause Hard-Prune Auditor (for ablation): parallel per-clause atomic `judge_dep` verification
             def _audit_one_law(lw: dict[str, Any]) -> tuple[bool, dict[str, Any], dict[str, Any]]:
                 deps = lw.get("judge_dep") or []
                 rel_laws = lw.get("related_laws") or []

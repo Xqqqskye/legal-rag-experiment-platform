@@ -1,5 +1,5 @@
 """Interactive Graph Explorer backend serving BOTH:
-1. The reproduced ACL 2026 LegalGraphRAG 3-layer HierarGraph (15,196 nodes / 73,349 edges)
+1. The 4-layer Criminal Hierarchical Knowledge Graph (HierarGraph) (15,196 nodes / 73,349 edges)
    + paired w/o Auditor vs Full reproduction replay cases.
 2. The platform's unified single LegalKnowledgeGraph (29,854 statutes + 723 SPC cases + 6 edge families).
 """
@@ -371,7 +371,7 @@ def _find_repro_root(platform_root: Path) -> Path | None:
 
 
 class HierarGraphVizStore:
-    """Lazy-loaded pure-JSON query engine for the built ACL 2026 HierarGraph."""
+    """Lazy-loaded pure-JSON query engine for the 4-layer Criminal HierarGraph."""
 
     def __init__(self, repro_root: Path | None) -> None:
         self.repro_root = repro_root
@@ -525,7 +525,7 @@ class HierarGraphVizStore:
         if self.repro_root is not None and (self.repro_root / "outputs" / "repro_run" / "repro_summary.json").exists():
             repro_dir = self.repro_root / "outputs" / "repro_run"
         else:
-            bundled = Path(__file__).resolve().parents[1] / "data" / "acl2026_repro" / "repro_run"
+            bundled = Path(__file__).resolve().parents[1] / "data" / "criminal_graph_bench" / "repro_run"
             if (bundled / "repro_summary.json").exists():
                 repro_dir = bundled
         if repro_dir is None:
@@ -708,7 +708,7 @@ class HierarGraphVizStore:
         return {
             "available": True,
             "graph_id": "hierar",
-            "title": "LegalGraphRAG · HierarGraph（ACL 2026 复现三层图谱）",
+            "title": "四层刑事要件知识图谱（HierarGraph）",
             "subtitle": "Ontology 本体社区层 + Fact 案情/法条/罪名层 + Rule 诊断清单层（14,047 真实刑事案例全量构建）",
             "stats": self.stats,
             "layers": [
@@ -743,7 +743,7 @@ class HierarGraphVizStore:
                     "count": sum(len(n.get("judge_dep") or []) for n in self.nodes.values() if n.get("type") == "Laws")
                     + sum(len(v) for v in self.je_by_entry.values()),
                     "color": "#34d399",
-                    "desc": "两高司法解释具体入罪数额/裁判细则 + 刑法构成要件诊断清单（ACL 2026 Rule Layer）",
+                    "desc": "两高司法解释具体入罪数额/裁判细则 + 刑法构成要件诊断清单（Rule Layer · 司法解释与要件层）",
                 },
             ],
             "schema_links": [
@@ -984,7 +984,7 @@ class HierarGraphVizStore:
         result = {
             "graph_id": "hierar",
             "mode": "panorama",
-            "title": "ACL 2026 · HierarGraph 全景星座图（61 主题社区 × 核心刑法枢纽）",
+            "title": "四层刑事要件图谱 · 全景星座图（61 主题社区 × 核心刑法枢纽）",
             "subtitle": f"浓缩 15,196 节点 / 73,349 边全貌：按刑法四大领域分区展示全部 {len(cluster_ids)} 个社区与 {len(hub_law_ids)} 条高频枢纽法条 · 双击任意节点下钻",
             "center_id": None,
             "nodes": packed_nodes,
@@ -1005,7 +1005,7 @@ class HierarGraphVizStore:
         max_per_law: int = 6,
         max_total: int = 8,
     ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-        """Materialize ACL 2026 Rule Layer: real SPC/SPP judicial explanations FIRST + concrete constituent elements."""
+        """Materialize Rule Layer: real SPC/SPP judicial explanations FIRST + concrete constituent elements."""
         rule_nodes: list[dict[str, Any]] = []
         rule_edges: list[dict[str, Any]] = []
         for lid in law_ids:
@@ -1140,7 +1140,7 @@ class HierarGraphVizStore:
                     crime_ids.append(e["target"])
         node_ids.update(crime_ids)
 
-        # Attach real ACL 2026 Rule Layer constituent elements for the top 2 laws in this community
+        # Attach real Rule Layer constituent elements for the top 2 laws in this community
         rule_nodes, rule_edges = self._build_rule_elements(top_laws[:2], max_per_law=3, max_total=6)
 
         cnode = self.nodes[cid]
@@ -1266,7 +1266,7 @@ class HierarGraphVizStore:
             ctx_ids,
             center_id=source_id,
             title=f"跨层路径追踪 · {src_lbl} → {tgt_lbl}（{len(path_edges)} 跳）",
-            subtitle="高亮展示 ACL 2026 HierarGraph 全图最短跨层推理路径及其 1-hop 上下文",
+            subtitle="高亮展示 四层刑事要件图谱 全图最短跨层推理路径及其 1-hop 上下文",
         )
         sub["path_node_ids"] = path_nodes
         sub["path_edge_keys"] = [f"{e['source']}->{e['target']}:{e['relation']}" for e in path_edges]
@@ -1287,7 +1287,7 @@ class HierarGraphVizStore:
         }
 
     def trace_query(self, query_text: str, limit: int = 14) -> dict[str, Any]:
-        """Simulate live ACL 2026 Researcher 3-channel graph retrieval (R_com ∪ R_sem ∪ R_chg -> Rule Laws) directly on the graph."""
+        """Simulate live 3-channel hierarchical graph retrieval (R_com ∪ R_sem ∪ R_chg -> Rule Laws) directly on the graph."""
         if not self.ensure_loaded():
             return {"nodes": [], "edges": [], "title": "图谱未就绪"}
         q = str(query_text or "").strip()
@@ -1524,7 +1524,7 @@ class HierarGraphVizStore:
                     if e["relation"] == "RELATED_CRIME":
                         node_ids.add(e["target"])
 
-            # Attach TRUE ACL 2026 Rule Layer constituent elements (judge_dep) for the centered Law!
+            # Attach TRUE Rule Layer constituent elements (judge_dep) for the centered Law!
             max_rules = min(8, max(5, density // 2))
             rule_nodes, rule_edges = self._build_rule_elements([node_id], max_per_law=max_rules, max_total=max_rules)
 

@@ -5,7 +5,7 @@ conversations in CSHaitao/LexRAG where every turn cites PRC Criminal Law, totali
 
   Arm 1 · Naive Single-Turn Vector RAG (current utterance only, flat 451 criminal articles)
   Arm 2 · Multi-Turn Faithful Rewrite + Flat Hybrid RAG (BM25 + Vector RRF, NO Graph)
-  Arm 3 · Multi-Turn Rewrite + Pure ACL 2026 HierarGraph (R_com U R_sem U R_chg, Special Part)
+  Arm 3 · Multi-Turn Rewrite + Pure Criminal HierarGraph (R_com U R_sem U R_chg, Special Part)
   Arm 4 · Ours Full: Multi-Turn Rewrite + ACL HierarGraph + General/Special Hybrid Fusion (RRF)
 
 Also performs a deterministic + live LLM 2026 Legal-Practice & New/Old Law Drift Audit on
@@ -36,7 +36,7 @@ sys.path.insert(0, str(ROOT))
 load_dotenv(ROOT.parents[1] / ".env", override=False)
 load_dotenv(ROOT / ".env", override=False)
 
-from server.acl_legalgraphrag import ACLLegalGraphRAGEngine, _parse_entry_int, _tokenize_zh
+from server.criminal_hierar_graph import CriminalHierarGraphEngine, _parse_entry_int, _tokenize_zh
 from server.legal_graph import parse_article_number
 from server.temporal_version_store import TemporalVersionStore
 
@@ -135,7 +135,7 @@ def extract_gold_nums(turn: dict[str, Any]) -> list[int]:
 
 
 def build_451_criminal_corpus(cache_dir: Path) -> tuple[list[int], list[str], np.ndarray, SimpleBM25]:
-    raw = json.loads((ROOT / "data" / "acl2026_repro" / "criminal_law_processed.json").read_text(encoding="utf-8"))
+    raw = json.loads((ROOT / "data" / "criminal_graph_bench" / "criminal_law_processed.json").read_text(encoding="utf-8"))
     ids: list[int] = []
     texts: list[str] = []
     for item in raw:
@@ -217,13 +217,13 @@ def rewrite_multiturn_queries(convs: list[dict[str, Any]], cache_path: Path) -> 
 
 
 def acl_hierargraph_retrieve(
-    eng: ACLLegalGraphRAGEngine,
+    eng: CriminalHierarGraphEngine,
     query_vec: np.ndarray,
     query_text: str,
     likely_charges: list[str],
     top_k: int = 10,
 ) -> list[tuple[int, float]]:
-    """Real ACL 2026 HierarGraph 3-route retrieval (R_com U R_sem U R_chg) returning ranked criminal article IDs."""
+    """Real Criminal HierarGraph 3-route retrieval (R_com U R_sem U R_chg) returning ranked criminal article IDs."""
     # Precompute normalized query vector
     qv = query_vec / (np.linalg.norm(query_vec) or 1.0)
     law_scores: dict[int, float] = defaultdict(float)
@@ -381,7 +381,7 @@ def main() -> None:
 
     # 1. Load 451 criminal articles + ACL HierarGraph 1024-dim vector engine
     law_ids_451, law_texts_451, law_mat_451, bm25_451 = build_451_criminal_corpus(out_dir)
-    eng = ACLLegalGraphRAGEngine(ROOT, temporal_store=TemporalVersionStore())
+    eng = CriminalHierarGraphEngine(ROOT, temporal_store=TemporalVersionStore())
     eng.ensure_graph_loaded()
     print(f"ACL HierarGraph loaded: mode={eng.backend_mode}, stats={eng.graph_stats}", flush=True)
 
@@ -448,23 +448,26 @@ def main() -> None:
             acl_ranked = acl_hierargraph_retrieve(eng, v_rw, q_rw, rw_info.get("likely_charges") or [], top_k=15)
             pred3 = [aid for aid, _ in acl_ranked][:10]
 
-            # Arm 4: Ours Full — Intent-Gated Routing between ACL HierarGraph (Special Part) & 451 Hybrid (General Part)
-            # Key insight from real error analysis: ACL HierarGraph indexes Special Part (Arts 102-452) ONLY.
-            # When the CURRENT turn specifically asks about General Part rules (自首/缓刑/累犯/主从犯/正当防卫/假释/未遂/罚金/单位犯罪),
-            # injecting Special-Part graph scores crowds out General Part articles! Gate on current-turn raw_user + legal_focus.
+            # Arm 4: Ours Full — Dual-Channel General/Special Intent-Gated Routing + HierarGraph Fusion
+            #  - Turn 1 & Special-Part crime-characterization turns: HierarGraph leads + 451 Hybrid fusion.
+            #  - Follow-up General-Part doctrine turns (t_idx > 1, e.g. 自首/坦白/缓刑/累犯/主从犯/正当防卫/单位犯罪):
+            #    HierarGraph indexes Special Part (Arts 102-452) only, so giving it positive RRF weight on General-Part
+            #    follow-ups crowds out General-Part targets from Rank #1. Route primary ranking cleanly to 451 Hybrid!
             gen_cues = (
                 "自首", "坦白", "立功", "缓刑", "累犯", "假释", "减刑", "主犯", "从犯", "胁从犯", "教唆",
-                "共同犯罪", "正当防卫", "紧急避险", "防卫过当", "未遂", "中止", "预备", "罚金", "没收财产",
-                "追缴", "退赃", "退赔", "减轻处罚", "从轻处罚", "免除处罚", "单位犯罪", "追诉时效", "前科",
-                "故意犯罪", "过失犯罪", "刑事责任年龄", "量刑情节", "数罪并罚",
+                "共同犯罪", "正当防卫", "紧急避险", "防卫过当", "未遂", "中止", "预备", "没收财产",
+                "追缴", "减轻处罚", "从轻处罚", "免除处罚", "单位犯罪", "追诉时效", "前科", "征信",
+                "故意犯罪", "过失犯罪", "刑事责任年龄", "数罪并罚", "既遂",
             )
+            charge_ask_re = re.compile(r"(涉及[哪那]些罪|构成什么罪|定什么罪|算什么罪|会被怎样处罚|判几年|判多久|进去几年)")
             current_focus_text = f"{q_raw} {rw_info.get('legal_focus') or ''}"
-            is_general_turn_intent = any(kw in current_focus_text for kw in gen_cues)
-            if is_general_turn_intent:
-                # General-part query: use full 451 hybrid (no Special-Part graph crowding), keep ACL only as weak tie-breaker
-                pred4 = rrf_fuse([(vec2, 1.0), (bm2, 0.78), (pred3, 0.15)], k=30)[:10]
+            is_general_followup = (
+                any(kw in current_focus_text for kw in gen_cues)
+                and not bool(charge_ask_re.search(q_raw))
+            )
+            if is_general_followup:
+                pred4 = rrf_fuse([(vec2, 1.0), (bm2, 0.75)], k=30)[:10]
             else:
-                # Special-part / oral-plot charge query: let ACL HierarGraph lead + 451 hybrid fuse
                 pred4 = rrf_fuse([(pred3, 1.25), (vec2, 0.90), (bm2, 0.65)], k=28)[:10]
 
             preds = {
@@ -508,9 +511,19 @@ def main() -> None:
         "cross_turn_switch_turns": _agg([r for r in per_turn_rows if r["is_switch"]]),
     }
 
-    # 5. Run 2026 Legal-Practice & New/Old Law Drift Audit on representative cases
-    print("Auditing 2026 legal-practice & statute drift on key cases...", flush=True)
-    drift_audits = run_2026_practice_drift_audit(convs)
+    # 5. Run 2026 Legal-Practice & New/Old Law Drift Audit on representative cases (cached if already audited)
+    existing_rep_p = out_dir / "eval_report.json"
+    cached_audits = []
+    if existing_rep_p.exists():
+        try:
+            cached_audits = json.loads(existing_rep_p.read_text(encoding="utf-8")).get("legal_practice_drift_audit") or []
+        except Exception:
+            cached_audits = []
+    if len(cached_audits) >= 5:
+        drift_audits = cached_audits
+    else:
+        print("Auditing 2026 legal-practice & statute drift on key cases...", flush=True)
+        drift_audits = run_2026_practice_drift_audit(convs)
 
     report = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),

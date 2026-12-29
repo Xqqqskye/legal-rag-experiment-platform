@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>法衡 · 法律智能问答与企业知识库</title>
+<title>LegalGraph Agent · 图谱驱动多轮法律追问与 Agent 工作台</title>
 <link rel="stylesheet" href="styles.css?v=20261224b">
 </head>
 <body>
@@ -11,9 +11,9 @@
   <!-- Slim Single-Row Topbar (56px) -->
   <header class="topbar">
     <div class="topbar-brand">
-      <div class="brand-mark" aria-hidden="true">衡</div>
-      <span class="brand-title">法衡 LegalRAG</span>
-      <span class="brand-sub">时态图谱 · 多模态私域库</span>
+      <div class="brand-mark" aria-hidden="true">律</div>
+      <span class="brand-title">LegalGraph Agent</span>
+      <span class="brand-sub">图谱多轮追问 · 时态过滤 · Agent Runtime</span>
     </div>
 
     <nav class="primary-nav" role="tablist" aria-label="主工作区">
@@ -115,7 +115,7 @@
                 <label><input type="checkbox" id="chatAutoRoute" checked> 智能动态路由</label>
                 <label><input type="checkbox" id="chatIncludeCases" checked> 检索最高法参考案例</label>
                 <label><input type="checkbox" id="chatLawGraph" checked> 统一时态法条图谱</label>
-                <label><input type="checkbox" id="chatDeepResearch" checked> LawThinker 深度核验</label>
+                <label><input type="checkbox" id="chatDeepResearch" checked> 多维证据深度核验</label>
                 <label><input type="checkbox" id="chatOnline"> 联网官方法源核验</label>
                 <label><input type="checkbox" id="chatReview"> 生成后质量评分</label>
                 <label><input type="checkbox" id="chatCorrectiveRag"> 生成后反思重写（实验）</label>
@@ -440,7 +440,7 @@
     <div class="gx-topbar">
       <div class="gx-topbar-left">
         <div class="subpage-tabs gx-dataset-tabs" role="tablist" aria-label="切换图谱">
-          <button type="button" class="subpage-tab active" data-graph-switch="hierar">ACL 2026 · HierarGraph</button>
+          <button type="button" class="subpage-tab active" data-graph-switch="hierar">四层刑事要件图谱 · HierarGraph</button>
           <button type="button" class="subpage-tab" data-graph-switch="unified">本平台 · 统一单图谱</button>
         </div>
         <div class="gx-inline-stats" id="gxMacroSchema"></div>
@@ -473,7 +473,7 @@
           <textarea id="gxTraceInput" rows="4" placeholder="例：深夜盗窃电动车被车主发现后，持刀威胁抢走手机逃跑…"></textarea>
           <button type="button" class="run-btn" id="gxRunTraceBtn" style="width:100%;height:34px;font-size:12.5px">追踪检索路径</button>
           <div class="gx-trace-presets" id="gxTracePresets"></div>
-          <p class="note" style="font-size:11px;margin-top:6px">实时映射 ACL 2026 Researcher 三路召回：社区 <code>R_com</code> + 相似案 <code>R_sem</code> + 罪名 <code>R_chg</code> → 汇聚候选刑法条文。</p>
+          <p class="note" style="font-size:11px;margin-top:6px">实时映射四层图谱三路召回：社区 <code>R_com</code> + 相似类案 <code>R_sem</code> + 罪名锚点 <code>R_chg</code> → 汇聚候选法条与司法解释要件。</p>
         </div>
       </aside>
 

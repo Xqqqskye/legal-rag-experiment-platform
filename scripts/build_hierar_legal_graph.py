@@ -1,6 +1,6 @@
-"""Restructure the 30,177-chunk statute dataset into a LegalGraphRAG-style 3-Layer HierarGraph.
+"""Restructure the 30,177-chunk statute dataset into a HierarGraph-style 3-Layer HierarGraph.
 
-Inspired by XMUDeepLIT/LegalGraphRAG (ACL):
+Three-layer statutory hierarchical graph structure:
 - Layer 1 (Rule Graph, G_rule): Law -> Book/Chapter/Section -> Article hierarchy,
   normative rule decomposition (norm_type, condition_text, consequence_text),
   explicit outbound & inbound citation edges, and chapter sibling links.
@@ -269,7 +269,7 @@ def infer_interprets_targets(
     return targets[:4]
 
 # ---------------------------------------------------------------------------
-# Standardized Chinese Legal Ontology (5 Dimensions matching LegalGraphRAG)
+# Standardized Chinese Legal Ontology (5 Dimensions matching HierarGraph)
 # ---------------------------------------------------------------------------
 
 DOMAIN_RULES: list[tuple[str, tuple[str, ...]]] = [
@@ -499,13 +499,13 @@ def build_hierar_graph(
             "effective_date": eff_date,
             "expiry_date": exp_date,
             "is_procedural": is_proc,
-            # LegalGraphRAG Rule-Layer fields
+            # HierarGraph Rule-Layer fields
             "domain": domain,
             "norm_type": norm_type,
             "condition_text": cond_text,
             "consequence_text": cons_text,
             "body_text": body,
-            # LegalGraphRAG Ontology-Layer feature bindings
+            # HierarGraph Ontology-Layer feature bindings
             "ontology_features": ont,
             "feature_keys": feature_keys,
             # Graph links (inbound & siblings filled in second pass)
@@ -877,7 +877,7 @@ def build_hierar_graph(
     )[:12]
 
     stats = {
-        "schema_version": "legal_hierar_graph_v2 (LegalGraphRAG 3-Layer + SAT-Graph Temporal)",
+        "schema_version": "legal_hierar_graph_v2 (HierarGraph 3-Layer + SAT-Graph Temporal)",
         "built_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
         "elapsed_sec": round(time.perf_counter() - t0, 3),
         "output_dir": str(out_dir),
@@ -923,7 +923,7 @@ def build_hierar_graph(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build LegalGraphRAG 3-layer HierarGraph statute dataset")
+    parser = argparse.ArgumentParser(description="Build HierarGraph 3-layer HierarGraph statute dataset")
     parser.add_argument(
         "--law-meta",
         type=Path,

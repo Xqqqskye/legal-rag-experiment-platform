@@ -288,7 +288,7 @@ class TemporalSliceSearchRequest(BaseModel):
     static_active_only: bool = False
 
 
-class ACLAnalyzeRequest(BaseModel):
+class CriminalGraphAnalyzeRequest(BaseModel):
     fact: str = Field(min_length=10, max_length=4000)
     defendant_name: str = Field(default="被告人", max_length=60)
     auditor_mode: str = Field(default="none", max_length=20)
@@ -300,7 +300,7 @@ class ACLAnalyzeRequest(BaseModel):
     case_id: str | None = Field(default=None, max_length=60)
 
 
-class ACLCompareAuditorRequest(BaseModel):
+class CriminalGraphCompareRequest(BaseModel):
     fact: str = Field(min_length=10, max_length=4000)
     defendant_name: str = Field(default="被告人", max_length=60)
     compare_mode: str = Field(default="soft", max_length=20)
@@ -1720,6 +1720,79 @@ def _run_query(
         "specialized_tool_outputs": auto_tool_outputs,
     }
 
+    # Four-Layer Criminal Graph Competing-Charge & Element-Gap Proactive Clarification
+    graph_clarification: dict[str, Any] = {"applicable": False}
+    try:
+        real_llm_client = (
+            runtime.client
+            if runtime.client is not None and isinstance(getattr(runtime.client, "api_key", None), str)
+            else None
+        )
+        history_dicts = [
+            {"role": getattr(h, "role", "") or (h.get("role", "") if isinstance(h, dict) else ""),
+             "content": getattr(h, "content", "") or (h.get("content", "") if isinstance(h, dict) else "")}
+            for h in (payload.history or [])
+        ]
+        graph_clarification = _get_graph_clarifier().analyze_and_clarify(
+            masked_question,
+            history_messages=history_dicts,
+            case_memory=masked_memory,
+            llm_client=real_llm_client,
+            llm_model=analysis_model,
+            max_questions=2,
+        )
+        if graph_clarification.get("applicable"):
+            existing_titles = {str(item.get("title") or "") for item in ranking}
+            next_gid = max((int(item.get("id") or 0) for item in ranking), default=0) + 1
+            injected_graph = 0
+            for cand in (graph_clarification.get("retrieved_candidates") or [])[:3]:
+                art_lbl = f"中华人民共和国刑法 第{cand['article_id']}条"
+                if any(f"第{cand['article_id']}条" in t and "刑法" in t for t in existing_titles):
+                    continue
+                je_lines = [
+                    f"【{je['title']} {je['article']}】{je['content']}"
+                    for je in (cand.get("judicial_explanations") or [])[:1]
+                ]
+                dep_line = "构成要件核对清单：" + "；".join((cand.get("judge_dep") or [])[:5]) if cand.get("judge_dep") else ""
+                full_rule_text = "\n".join(x for x in [cand.get("statute_excerpt", ""), dep_line, *je_lines] if x)
+                ranking.append(
+                    {
+                        "id": next_gid,
+                        "title": f"{art_lbl}（{'/'.join(cand.get('charges') or [])}）",
+                        "text": full_rule_text,
+                        "corpus": "law",
+                        "law_name": "中华人民共和国刑法",
+                        "article_display": f"第{cand['article_id']}条",
+                        "score": round(88.0 + float(cand.get("graph_score") or 0.0), 2),
+                        "applicability": "四层刑事图谱 · 竞争罪名与司法解释要件",
+                        "reason": "由相似类案与易混罪名边召回，用于核对构成要件缺口",
+                    }
+                )
+                existing_titles.add(art_lbl)
+                next_gid += 1
+                injected_graph += 1
+                if injected_graph >= 2:
+                    break
+
+            online_for_answer["graph_clarification"] = {
+                "convergence_status": graph_clarification.get("convergence_status"),
+                "case_stage_summary": graph_clarification.get("case_stage_summary"),
+                "competing_charges": graph_clarification.get("competing_charges") or [],
+                "decisive_gaps": graph_clarification.get("decisive_gaps") or [],
+                "proactive_questions": graph_clarification.get("proactive_questions") or [],
+            }
+            comp_names = " vs ".join(
+                f"{c.get('charge')}({c.get('article')})"
+                for c in (graph_clarification.get("competing_charges") or [])[:3]
+                if c.get("charge")
+            )
+            emit(
+                "graph_clarify",
+                f"四层图谱要件诊断：候选 [{comp_names or '刑事法条'}]，生成 {len(graph_clarification.get('follow_up_strings') or [])} 项区分性追问",
+            )
+    except Exception:
+        LOGGER.exception("GraphGuidedClarifier failed; falling back to standard chat follow-ups")
+
     after_rerank = time.perf_counter()
 
     emit("answer", f"正在依据 {len(ranking)} 条入选材料流式生成草稿")
@@ -1916,10 +1989,21 @@ def _run_query(
     final_structured = mask.restore_data(answer_structured) if payload.restore_pii_locally else answer_structured
     final_matrix = mask.restore_data(evidence_matrix) if payload.restore_pii_locally else evidence_matrix
     final_case_analysis = mask.restore_data(case_analysis) if payload.restore_pii_locally else case_analysis
+    final_graph_clarification = (
+        mask.restore_data(graph_clarification) if payload.restore_pii_locally else graph_clarification
+    ) if graph_clarification.get("applicable") else {"applicable": False}
+    raw_followups = list(answer_result.get("follow_up_questions") or [])
+    if final_graph_clarification.get("applicable") and final_graph_clarification.get("follow_up_strings"):
+        merged_fq: list[str] = []
+        for q_item in [*(final_graph_clarification.get("follow_up_strings") or []), *raw_followups]:
+            qs = str(q_item or "").strip()
+            if qs and qs not in merged_fq:
+                merged_fq.append(qs)
+        raw_followups = merged_fq[:3]
     final_followups = (
-        mask.restore_data(answer_result.get("follow_up_questions") or [])
+        mask.restore_data(raw_followups)
         if payload.restore_pii_locally
-        else (answer_result.get("follow_up_questions") or [])
+        else raw_followups
     ) if correction["status"] != "qualified" else []
     final_risk_notice = (
         mask.restore(str(answer_result.get("risk_notice") or ""))
@@ -2014,6 +2098,7 @@ def _run_query(
             "query_cosines": retrieval_timings.get("query_cosines") or [],
         },
         "case_analysis": final_case_analysis,
+        "graph_clarification": final_graph_clarification,
         "answer": final_answer,
         "answer_structured": final_structured,
         "evidence_matrix": final_matrix,
@@ -2822,6 +2907,8 @@ async def _send_chat_message(
 
     analysis = result.get("analysis") or {}
     case_memory = _merge_case_memory(session.get("case_memory") or {}, analysis, payload.message)
+    if (result.get("graph_clarification") or {}).get("applicable"):
+        case_memory["graph_clarification"] = result["graph_clarification"]
     deep_research_info = result.get("deep_research") or {}
     if deep_research_info.get("enabled") and deep_research_info.get("verified_labels"):
         active_cid = str(case_memory.get("active_case_id") or "")
@@ -2851,6 +2938,7 @@ async def _send_chat_message(
         "case_graph": result.get("case_graph") or {},
         "rewrite_drift_guard": result.get("rewrite_drift_guard") or {},
         "case_analysis": result.get("case_analysis") or {},
+        "graph_clarification": result.get("graph_clarification") or {},
         "privacy": result.get("privacy") or {},
         "enterprise_kb": result.get("enterprise_kb") or {},
         "article_verification": (result.get("online_verification") or {}).get("article_checks") or [],
@@ -3319,28 +3407,61 @@ async def kb_audit_logs(limit: int = 20) -> dict[str, Any]:
 
 
 from server.graph_explorer import GraphExplorerService
-from server.acl_legalgraphrag import ACLLegalGraphRAGEngine
+from server.criminal_hierar_graph import CriminalHierarGraphEngine
+from server.graph_clarifier import GraphGuidedClarifier
 
 graph_explorer = GraphExplorerService(ROOT, lambda: runtime.legal_graph)
-acl_engine = ACLLegalGraphRAGEngine(ROOT, temporal_store=runtime.temporal_version_store)
+criminal_graph_engine = CriminalHierarGraphEngine(ROOT, temporal_store=runtime.temporal_version_store)
+graph_clarifier = GraphGuidedClarifier(ROOT, graph_engine=criminal_graph_engine)
 
 
-@app.get("/api/acl/overview")
-async def acl_overview() -> dict[str, Any]:
-    return await asyncio.to_thread(acl_engine.overview)
+def _get_graph_clarifier() -> GraphGuidedClarifier:
+    return graph_clarifier
 
 
-@app.get("/api/acl/cases")
-async def acl_official_cases(part: str = "", diff_only: bool = False) -> dict[str, Any]:
-    return await asyncio.to_thread(acl_engine.list_official_cases, part=part.strip(), diff_only=diff_only)
+class GraphClarifyRequest(BaseModel):
+    query: str = Field(min_length=2, max_length=4000)
+    history: list[dict[str, Any]] = Field(default_factory=list)
+    case_memory: dict[str, Any] = Field(default_factory=dict)
+    max_questions: int = Field(default=2, ge=1, le=4)
+    force_criminal: bool = True
 
 
-@app.post("/api/acl/analyze")
-async def acl_analyze(payload: ACLAnalyzeRequest) -> dict[str, Any]:
+@app.post("/api/criminal-graph/clarify")
+async def criminal_graph_clarify(payload: GraphClarifyRequest) -> dict[str, Any]:
+    real_llm = (
+        runtime.client
+        if runtime.client is not None and isinstance(getattr(runtime.client, "api_key", None), str)
+        else None
+    )
+    return await asyncio.to_thread(
+        graph_clarifier.analyze_and_clarify,
+        payload.query,
+        history_messages=payload.history,
+        case_memory=payload.case_memory,
+        llm_client=real_llm,
+        llm_model=os.getenv("DASHSCOPE_ANALYSIS_MODEL", "qwen-plus"),
+        max_questions=payload.max_questions,
+        force_criminal=payload.force_criminal,
+    )
+
+
+@app.get("/api/criminal-graph/overview")
+async def criminal_graph_overview() -> dict[str, Any]:
+    return await asyncio.to_thread(criminal_graph_engine.overview)
+
+
+@app.get("/api/criminal-graph/cases")
+async def criminal_graph_cases(part: str = "", diff_only: bool = False) -> dict[str, Any]:
+    return await asyncio.to_thread(criminal_graph_engine.list_official_cases, part=part.strip(), diff_only=diff_only)
+
+
+@app.post("/api/criminal-graph/analyze")
+async def criminal_graph_analyze(payload: CriminalGraphAnalyzeRequest) -> dict[str, Any]:
     async with runtime.semaphore:
         try:
             return await asyncio.to_thread(
-                acl_engine.analyze_case,
+                criminal_graph_engine.analyze_case,
                 payload.fact,
                 defendant_name=payload.defendant_name,
                 auditor_mode=payload.auditor_mode,
@@ -3352,17 +3473,17 @@ async def acl_analyze(payload: ACLAnalyzeRequest) -> dict[str, Any]:
                 case_id=payload.case_id,
             )
         except Exception as exc:
-            LOGGER.exception("ACL 2026 live analysis failed")
-            raise HTTPException(status_code=502, detail=f"ACL 2026 三智能体推理失败：{exc}") from exc
+            LOGGER.exception("Criminal graph live analysis failed")
+            raise HTTPException(status_code=502, detail=f"刑事分层图谱推理失败：{exc}") from exc
 
 
-@app.post("/api/acl/compare-auditor")
-async def acl_compare_auditor(payload: ACLCompareAuditorRequest) -> dict[str, Any]:
+@app.post("/api/criminal-graph/compare-auditor")
+async def criminal_graph_compare_auditor(payload: CriminalGraphCompareRequest) -> dict[str, Any]:
     async with runtime.semaphore:
         try:
             other_mode = "full" if payload.compare_mode == "full" else "soft"
             wo_task = asyncio.to_thread(
-                acl_engine.analyze_case,
+                criminal_graph_engine.analyze_case,
                 payload.fact,
                 defendant_name=payload.defendant_name,
                 auditor_mode="none",
@@ -3371,7 +3492,7 @@ async def acl_compare_auditor(payload: ACLCompareAuditorRequest) -> dict[str, An
                 case_id=payload.case_id,
             )
             with_task = asyncio.to_thread(
-                acl_engine.analyze_case,
+                criminal_graph_engine.analyze_case,
                 payload.fact,
                 defendant_name=payload.defendant_name,
                 auditor_mode=other_mode,
@@ -3382,7 +3503,7 @@ async def acl_compare_auditor(payload: ACLCompareAuditorRequest) -> dict[str, An
             wo_res, with_res = await asyncio.gather(wo_task, with_task)
             return {"without_auditor": wo_res, "with_auditor": with_res, "compare_mode": other_mode}
         except Exception as exc:
-            LOGGER.exception("ACL 2026 auditor comparison failed")
+            LOGGER.exception("Criminal graph auditor comparison failed")
             raise HTTPException(status_code=502, detail=f"Auditor 对比运行失败：{exc}") from exc
 
 

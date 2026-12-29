@@ -1,4 +1,4 @@
-"""Unit & API integration tests for the complete ACL 2026 LegalGraphRAG Demo module."""
+"""Unit & API integration tests for the Four-Layer Criminal Hierarchical Graph Engine."""
 
 from __future__ import annotations
 
@@ -8,16 +8,16 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from server.acl_legalgraphrag import ACLLegalGraphRAGEngine
+from server.criminal_hierar_graph import CriminalHierarGraphEngine
 from server.temporal_version_store import TemporalVersionStore
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class TestACLLegalGraphRAGIntegration(unittest.TestCase):
+class TestCriminalHierarGraphIntegration(unittest.TestCase):
     def test_overview_and_official_48_cases_loaded(self) -> None:
-        engine = ACLLegalGraphRAGEngine(ROOT, temporal_store=TemporalVersionStore())
+        engine = CriminalHierarGraphEngine(ROOT, temporal_store=TemporalVersionStore())
         ov = engine.overview()
         self.assertEqual(ov["reproduction"]["cases"], 48)
         self.assertEqual(ov["reproduction"]["defendants"], 79)
@@ -25,7 +25,7 @@ class TestACLLegalGraphRAGIntegration(unittest.TestCase):
         for ak in ("direct_llm", "naive_rag", "legalgraphrag_wo_auditor", "legalgraphrag_full"):
             self.assertIn(ak, arms)
             self.assertIn("out_of_context_cite_pct", arms[ak])
-        # Verify Paper Fig 6 faithfulness metric matches exact official CAIL audit (2.5%)
+        # Verify hard-prune auditor vs direct grounding faithfulness metrics
         self.assertEqual(arms["legalgraphrag_full"]["untraceable_correct_pct"], 2.5)
         self.assertEqual(arms["legalgraphrag_wo_auditor"]["out_of_context_cite_pct"], 0.0)
 
@@ -33,7 +33,7 @@ class TestACLLegalGraphRAGIntegration(unittest.TestCase):
         self.assertEqual(cases_res["count"], 48)
 
     def test_default_auditor_free_and_temporal_synergy_mocked_llm(self) -> None:
-        engine = ACLLegalGraphRAGEngine(ROOT, temporal_store=TemporalVersionStore())
+        engine = CriminalHierarGraphEngine(ROOT, temporal_store=TemporalVersionStore())
         seen_systems: list[str] = []
 
         def fake_call_json(client, model, system, user, *, max_tokens=800, call_counter=None):
@@ -75,18 +75,18 @@ class TestACLLegalGraphRAGIntegration(unittest.TestCase):
         self.assertTrue(res["faithfulness"]["grounded"])
         self.assertGreaterEqual(res["metrics"]["llm_calls"], 3)
 
-    def test_acl_and_graph_overview_endpoints_via_testclient(self) -> None:
+    def test_criminal_graph_and_explorer_endpoints_via_testclient(self) -> None:
         import server.main as demo_main
 
         with patch.object(demo_main.runtime, "initialize", lambda: None), patch.object(
             demo_main.runtime, "close", lambda: None
         ):
             client = TestClient(demo_main.app)
-            r1 = client.get("/api/acl/overview")
+            r1 = client.get("/api/criminal-graph/overview")
             self.assertEqual(r1.status_code, 200)
             self.assertEqual(r1.json()["reproduction"]["cases"], 48)
 
-            r2 = client.get("/api/acl/cases")
+            r2 = client.get("/api/criminal-graph/cases")
             self.assertEqual(r2.status_code, 200)
             self.assertEqual(r2.json()["count"], 48)
 

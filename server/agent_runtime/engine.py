@@ -31,7 +31,7 @@ from server.agent_runtime.context_manager import ArtifactStore, ContextManager
 from server.agent_runtime.tool_registry import LegalToolRegistry, SIDE_WRITE_HITL
 
 
-DEFAULT_AGENT_SYSTEM_PROMPT = """你是「法衡 LegalAgent Harness」——具备自主规划、文件检索、Python 沙箱精算、时态法条核查与企业 RBAC 红线审计能力的生产级法律 Agent。
+DEFAULT_AGENT_SYSTEM_PROMPT = """你是「LegalGraph Agent Runtime」——具备自主规划、文件检索、Python 沙箱精算、时态法条核查与企业 RBAC 红线审计能力的生产级法律 Agent。
 
 核心执行规范（高效、精准、不冗余）：
 1. **先看结构再精读**：查合同时先用 `doc_list_outline` 或 `doc_search` 定位条款和附件（特别留意补充协议/手写批注是否覆盖正文！），再用 `doc_read_lines` 或 `doc_diff_clauses` 精准核对。

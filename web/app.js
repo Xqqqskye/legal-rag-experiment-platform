@@ -1,5 +1,5 @@
 /**
- * 法衡 LegalRAG · Main Workspace & Lab Controller (v2026 Redesign)
+ * LegalGraph Agent · Main Workspace & Lab Controller (v2026 Redesign)
  * Clean 3-workspace navigation (Chat / Enterprise KB / Evaluation Lab),
  * editorial Markdown-lite assistant rendering, collapsible citation drawers,
  * compact inline case facts, and floating composer controls.
@@ -490,17 +490,53 @@
     });
   }
 
+  function renderGraphClarificationCard(gc, compact = false) {
+    if (!gc || !gc.applicable || !(gc.competing_charges || []).length) return "";
+    const converged = gc.convergence_status === "converged";
+    const statusBadge = converged
+      ? `<span class="mini-badge teal">要件已收敛</span>`
+      : `<span class="mini-badge warn">存在竞争罪名 · 待追问核实</span>`;
+    const chargesHtml = (gc.competing_charges || []).slice(0, 3).map((c) => {
+      const sat = (c.satisfied_elements || []).slice(0, 3).map((e) => `<span class="gc-el sat">✓ ${escapeHtml(e)}</span>`).join("");
+      const miss = (c.missing_elements || []).slice(0, 3).map((e) => `<span class="gc-el miss">? ${escapeHtml(e)}</span>`).join("");
+      return `<div class="gc-charge-item">
+        <div class="gc-charge-head">
+          <strong>${escapeHtml(c.charge || "")}</strong>
+          <span class="mini-badge">${escapeHtml(c.article || "")}</span>
+        </div>
+        ${sat || miss ? `<div class="gc-el-list">${sat}${miss}</div>` : ""}
+      </div>`;
+    }).join("");
+    const qsHtml = !compact && (gc.proactive_questions || []).length
+      ? `<div class="gc-q-list">${(gc.proactive_questions || []).map((q) => `
+          <div class="gc-q-row">
+            <div class="gc-q-meta">🎯 ${escapeHtml(q.distinguishes || q.target_element || "区分关键要件")}</div>
+            <button type="button" class="secondary-btn gc-q-btn" data-intake="${escapeHtml(q.question || "")}">↳ 回答此点：${escapeHtml(q.question || "")}</button>
+          </div>`).join("")}</div>`
+      : "";
+    return `<div class="gc-card ${compact ? "gc-compact" : ""}">
+      <div class="gc-card-head">
+        <span>四层图谱 · 竞争罪名与要件缺口诊断</span>
+        ${statusBadge}
+      </div>
+      ${gc.case_stage_summary ? `<p class="note" style="margin:4px 0 8px">${escapeHtml(gc.case_stage_summary)}</p>` : ""}
+      <div class="gc-charge-grid">${chargesHtml}</div>
+      ${qsHtml}
+    </div>`;
+  }
+
   function renderCaseFacts(memory, panel, selectedId) {
     if (!panel) return;
+    const gcDockHtml = renderGraphClarificationCard(memory?.graph_clarification, true);
     const cases = Object.entries(memory.cases || {});
     if (!cases.length && Object.keys(memory.entities || {}).length) cases.push(["case-1", { facts: memory.entities }]);
     if (!cases.length) {
-      panel.innerHTML = `
+      panel.innerHTML = gcDockHtml + `
         <div class="memory-tier-box">
           <div class="memory-tier-title"><span>已核验法条</span><span>0 条</span></div>
           <p class="note" style="margin:0">对话中核验通过的核心法条将自动沉淀在此。</p>
         </div>
-        <p class="note">开始对话后，系统将自动提取案情主体、时间线与关键争议事实。</p>`;
+        <p class="note">开始对话后，系统将基于四层法律图谱提取案情要素、竞争罪名与待核实要件。</p>`;
       return;
     }
     const [caseId, file] = cases.find(([id]) => id === (selectedId || memory.active_case_id)) || cases[0];
@@ -550,7 +586,7 @@
         </form>
       </details>` : "";
 
-    panel.innerHTML = caseSelector + knowledgeHtml +
+    panel.innerHTML = caseSelector + gcDockHtml + knowledgeHtml +
       `<div class="memory-tier-title" style="margin:0 0 8px"><span>结构化案情事实</span><span>${facts.length} 项</span></div>` +
       `<div class="fact-list">${factsHtml}</div>` +
       (conflicts.length ? `<div class="calc-warn" style="margin-top:8px">待核对冲突：${conflicts.map((c) => escapeHtml(`${c.field}（${c.old} / ${c.new}）`)).join("、")}</div>` : "") +
@@ -597,21 +633,21 @@
 
   function renderEmptyChatState() {
     return `<div class="chat-empty">
-      <div class="chat-empty-mark" aria-hidden="true">衡</div>
+      <div class="chat-empty-mark" aria-hidden="true">律</div>
       <h3>今天想探讨什么法律问题？</h3>
-      <p>实时检索公域时态法条、最高法案例与企业私域多模态知识库，每项结论均可溯源核验。</p>
+      <p>基于四层法律知识图谱桥接残缺口语案情、比对易混罪名构成要件并发起精准多轮追问，结合时态硬过滤与私域知识库溯源核验。</p>
       <div class="starter-grid">
+        <button type="button" class="starter-card" data-starter="我朋友昨晚去便利店顺了一部手机，出门被保安拽住时推搡打了几下跑掉了，现在被派出所带走，会定什么罪？">
+          <span>图谱多轮追问 · 易混转化罪名</span>
+          <strong>顺走手机出门被拦推搡逃跑：盗窃罪还是转化型抢劫？</strong>
+        </button>
+        <button type="button" class="starter-card" data-starter="家里人在一家理财公司当主管帮着拉客户投资，现在平台爆雷被办案机关带走了，会怎么判？">
+          <span>图谱要件补全 · 主从犯与定性</span>
+          <strong>理财平台爆雷被带走：非吸还是集资诈骗？需核实哪些要件？</strong>
+        </button>
         <button type="button" class="starter-card" data-starter="我在2019年给朋友借款签了保证合同但未约定保证方式，现在被起诉，承担一般保证还是连带责任保证？">
-          <span>跨期新旧法</span>
+          <span>跨期新旧法 · 日期硬过滤</span>
           <strong>2019 年未约定保证方式的保证合同，现在起诉如何认定？</strong>
-        </button>
-        <button type="button" class="starter-card" data-starter="公司以业务调整为由单方辞退工作 4 年的员工且不给补偿，应该怎么主张赔偿？">
-          <span>劳动争议</span>
-          <strong>公司单方违法辞退工作 4 年的员工，如何计算赔偿金？</strong>
-        </button>
-        <button type="button" class="starter-card" data-starter="P7 骨干岗竞业限制补偿标准是什么，和国家法定底线有什么区别？">
-          <span>私域红线融合</span>
-          <strong>P7 竞业限制补偿的内部红线与法定底线对比</strong>
         </button>
       </div>
     </div>`;
@@ -684,15 +720,17 @@
         : "";
 
       const guard = result.correction?.status === "qualified" ? '<p class="note">证据核验未完全通过，回答已自动收紧表述。</p>' : "";
+      const gcCardHtml = renderGraphClarificationCard(result.graph_clarification, false);
       const gaps = [...new Set([...(result.follow_up_questions || []), ...(Array.isArray(result.analysis?.missing_facts) ? result.analysis.missing_facts : [])].filter((v) => typeof v === "string" && v.trim()))].slice(0, 3);
-      const intake = index === messages.length - 1 && gaps.length
+      const intake = index === messages.length - 1 && gaps.length && !gcCardHtml
         ? `<div class="turn-intake"><strong>补充案情</strong>${gaps.map((g) => `<button type="button" class="secondary-btn" data-intake="${escapeHtml(g)}">${escapeHtml(g)}</button>`).join("")}</div>`
         : "";
 
       return `<div class="chat-message assistant">
-        <div class="assistant-avatar" aria-hidden="true">衡</div>
+        <div class="assistant-avatar" aria-hidden="true">律</div>
         <div class="assistant-body">
           ${renderEditorialMarkdown(item.content || "", prefix, kinds)}
+          ${gcCardHtml}
           ${turnMetaBadges(result)}
           ${temporalAlertBlock(result.law_graph?.temporal, result.temporal_filter)}
           ${guard}

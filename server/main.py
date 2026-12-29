@@ -1658,9 +1658,95 @@ def _run_query(
     if auto_tools_invoked:
         emit("auto_tools", "专职工具自动挂载：" + "、".join(auto_tools_invoked))
 
-    # Combined SAT-Graph + LawThinker Explore -> Atomic DeepVerifier -> Hop-2 Re-Explore Harness
-    deep_research_trace: dict[str, Any] = {"enabled": False, "tools_invoked": auto_tools_invoked}
-    if payload.deep_research_mode and ranking:
+    # Single-Agent Explicit Abstention & Proactive Clarification Decision Gate (Paradigm 1)
+    # Runs BEFORE heavy multi-hop DeepVerifier: when decisive statutory elements separating competing
+    # charges are missing (`needs_clarification`), the single master agent sets `decision_policy="abstain_and_clarify"`,
+    # skips redundant multi-hop verification / corrective retries, and fast-paths conditional guidance + targeted questions.
+    graph_clarification: dict[str, Any] = {"applicable": False, "decision_policy": "commit_and_execute"}
+    try:
+        real_llm_client = (
+            runtime.client
+            if runtime.client is not None and isinstance(getattr(runtime.client, "api_key", None), str)
+            else None
+        )
+        history_dicts = [
+            {"role": getattr(h, "role", "") or (h.get("role", "") if isinstance(h, dict) else ""),
+             "content": getattr(h, "content", "") or (h.get("content", "") if isinstance(h, dict) else "")}
+            for h in (payload.history or [])
+        ]
+        graph_clarification = _get_graph_clarifier().analyze_and_clarify(
+            masked_question,
+            history_messages=history_dicts,
+            case_memory=masked_memory,
+            llm_client=real_llm_client,
+            llm_model=analysis_model,
+            max_questions=2,
+        )
+        if graph_clarification.get("applicable"):
+            is_unconverged = graph_clarification.get("convergence_status") == "needs_clarification" and bool(
+                graph_clarification.get("follow_up_strings")
+            )
+            graph_clarification["decision_policy"] = "abstain_and_clarify" if is_unconverged else "commit_and_execute"
+            existing_titles = {str(item.get("title") or "") for item in ranking}
+            next_gid = max((int(item.get("id") or 0) for item in ranking), default=0) + 1
+            injected_graph = 0
+            for cand in (graph_clarification.get("retrieved_candidates") or [])[:3]:
+                art_lbl = f"中华人民共和国刑法 第{cand['article_id']}条"
+                if any(f"第{cand['article_id']}条" in t and "刑法" in t for t in existing_titles):
+                    continue
+                je_lines = [
+                    f"【{je['title']} {je['article']}】{je['content']}"
+                    for je in (cand.get("judicial_explanations") or [])[:1]
+                ]
+                dep_line = "构成要件核对清单：" + "；".join((cand.get("judge_dep") or [])[:5]) if cand.get("judge_dep") else ""
+                full_rule_text = "\n".join(x for x in [cand.get("statute_excerpt", ""), dep_line, *je_lines] if x)
+                ranking.append(
+                    {
+                        "id": next_gid,
+                        "title": f"{art_lbl}（{'/'.join(cand.get('charges') or [])}）",
+                        "text": full_rule_text,
+                        "corpus": "law",
+                        "law_name": "中华人民共和国刑法",
+                        "article_display": f"第{cand['article_id']}条",
+                        "score": round(88.0 + float(cand.get("graph_score") or 0.0), 2),
+                        "applicability": "四层刑事图谱 · 竞争罪名与司法解释要件",
+                        "reason": "由相似类案与易混罪名边召回，用于核对构成要件缺口",
+                    }
+                )
+                existing_titles.add(art_lbl)
+                next_gid += 1
+                injected_graph += 1
+                if injected_graph >= 2:
+                    break
+            comp_names = " vs ".join(
+                f"{c.get('charge')}({c.get('article')})"
+                for c in (graph_clarification.get("competing_charges") or [])[:3]
+                if c.get("charge")
+            )
+            policy_lbl = "暂缓单一定论·追问快车道" if is_unconverged else "要件收敛·深度执行"
+            emit(
+                "graph_clarify",
+                f"图谱决策模块（{policy_lbl}）：候选 [{comp_names or '刑事法条'}]，生成 {len(graph_clarification.get('follow_up_strings') or [])} 项区分性追问",
+            )
+        else:
+            graph_clarification["decision_policy"] = "commit_and_execute"
+    except Exception:
+        LOGGER.exception("GraphGuidedClarifier failed; falling back to standard execution")
+        graph_clarification = {"applicable": False, "decision_policy": "commit_and_execute"}
+
+    abstain_fast_lane = (
+        graph_clarification.get("applicable")
+        and graph_clarification.get("decision_policy") == "abstain_and_clarify"
+        and isinstance(getattr(runtime.client, "api_key", None), str)
+    )
+
+    # Multi-Hop Evidence DeepVerifier (skipped when Abstention Gate routes to fast clarification lane!)
+    deep_research_trace: dict[str, Any] = {
+        "enabled": False,
+        "tools_invoked": auto_tools_invoked,
+        "skipped_by_abstention_gate": bool(abstain_fast_lane),
+    }
+    if payload.deep_research_mode and ranking and not abstain_fast_lane:
         def _harness_re_explore(retry_q: str) -> list[dict[str, Any]]:
             rb, rd, _, _, _ = retrieve_multiple_queries(
                 runtime.es,
@@ -1719,79 +1805,15 @@ def _run_query(
         "crime_guard_checks": deep_research_trace.get("crime_guard_checks") or [],
         "specialized_tool_outputs": auto_tool_outputs,
     }
-
-    # Four-Layer Criminal Graph Competing-Charge & Element-Gap Proactive Clarification
-    graph_clarification: dict[str, Any] = {"applicable": False}
-    try:
-        real_llm_client = (
-            runtime.client
-            if runtime.client is not None and isinstance(getattr(runtime.client, "api_key", None), str)
-            else None
-        )
-        history_dicts = [
-            {"role": getattr(h, "role", "") or (h.get("role", "") if isinstance(h, dict) else ""),
-             "content": getattr(h, "content", "") or (h.get("content", "") if isinstance(h, dict) else "")}
-            for h in (payload.history or [])
-        ]
-        graph_clarification = _get_graph_clarifier().analyze_and_clarify(
-            masked_question,
-            history_messages=history_dicts,
-            case_memory=masked_memory,
-            llm_client=real_llm_client,
-            llm_model=analysis_model,
-            max_questions=2,
-        )
-        if graph_clarification.get("applicable"):
-            existing_titles = {str(item.get("title") or "") for item in ranking}
-            next_gid = max((int(item.get("id") or 0) for item in ranking), default=0) + 1
-            injected_graph = 0
-            for cand in (graph_clarification.get("retrieved_candidates") or [])[:3]:
-                art_lbl = f"中华人民共和国刑法 第{cand['article_id']}条"
-                if any(f"第{cand['article_id']}条" in t and "刑法" in t for t in existing_titles):
-                    continue
-                je_lines = [
-                    f"【{je['title']} {je['article']}】{je['content']}"
-                    for je in (cand.get("judicial_explanations") or [])[:1]
-                ]
-                dep_line = "构成要件核对清单：" + "；".join((cand.get("judge_dep") or [])[:5]) if cand.get("judge_dep") else ""
-                full_rule_text = "\n".join(x for x in [cand.get("statute_excerpt", ""), dep_line, *je_lines] if x)
-                ranking.append(
-                    {
-                        "id": next_gid,
-                        "title": f"{art_lbl}（{'/'.join(cand.get('charges') or [])}）",
-                        "text": full_rule_text,
-                        "corpus": "law",
-                        "law_name": "中华人民共和国刑法",
-                        "article_display": f"第{cand['article_id']}条",
-                        "score": round(88.0 + float(cand.get("graph_score") or 0.0), 2),
-                        "applicability": "四层刑事图谱 · 竞争罪名与司法解释要件",
-                        "reason": "由相似类案与易混罪名边召回，用于核对构成要件缺口",
-                    }
-                )
-                existing_titles.add(art_lbl)
-                next_gid += 1
-                injected_graph += 1
-                if injected_graph >= 2:
-                    break
-
-            online_for_answer["graph_clarification"] = {
-                "convergence_status": graph_clarification.get("convergence_status"),
-                "case_stage_summary": graph_clarification.get("case_stage_summary"),
-                "competing_charges": graph_clarification.get("competing_charges") or [],
-                "decisive_gaps": graph_clarification.get("decisive_gaps") or [],
-                "proactive_questions": graph_clarification.get("proactive_questions") or [],
-            }
-            comp_names = " vs ".join(
-                f"{c.get('charge')}({c.get('article')})"
-                for c in (graph_clarification.get("competing_charges") or [])[:3]
-                if c.get("charge")
-            )
-            emit(
-                "graph_clarify",
-                f"四层图谱要件诊断：候选 [{comp_names or '刑事法条'}]，生成 {len(graph_clarification.get('follow_up_strings') or [])} 项区分性追问",
-            )
-    except Exception:
-        LOGGER.exception("GraphGuidedClarifier failed; falling back to standard chat follow-ups")
+    if graph_clarification.get("applicable"):
+        online_for_answer["graph_clarification"] = {
+            "decision_policy": graph_clarification.get("decision_policy"),
+            "convergence_status": graph_clarification.get("convergence_status"),
+            "case_stage_summary": graph_clarification.get("case_stage_summary"),
+            "competing_charges": graph_clarification.get("competing_charges") or [],
+            "decisive_gaps": graph_clarification.get("decisive_gaps") or [],
+            "proactive_questions": graph_clarification.get("proactive_questions") or [],
+        }
 
     after_rerank = time.perf_counter()
 
@@ -1804,6 +1826,11 @@ def _run_query(
         display_chunk = mask.restore(chunk) if payload.restore_pii_locally else chunk
         emit_event("draft_delta", {"delta": display_chunk, "state": "draft"})
 
+    effective_answer_budget = (
+        min(1300, int(query_route.get("answer_max_tokens") or 2400))
+        if abstain_fast_lane
+        else int(query_route.get("answer_max_tokens") or 2400)
+    )
     answer_result = generate_answer(
         runtime.client,
         answer_model,
@@ -1813,7 +1840,7 @@ def _run_query(
         online_for_answer,
         prompts["answer"],
         on_delta=_stream_delta if on_event is not None else None,
-        max_tokens=int(query_route.get("answer_max_tokens") or 2400),
+        max_tokens=effective_answer_budget,
     )
     answer_usage = _usage_view(answer_result.pop("_usage", None))
     selected_ids = {int(item["id"]) for item in ranking}
@@ -1856,7 +1883,7 @@ def _run_query(
 
         # P2.7: Corrective RAG closed loop — skip redundant post-gen re-retrieval+regeneration
         # when pre-gen LawThinker DeepVerifier (`deep_research_mode`) already verified & repaired evidence!
-        if payload.corrective_rag and not payload.deep_research_mode and first_guard["status"] == "qualified":
+        if payload.corrective_rag and not payload.deep_research_mode and not abstain_fast_lane and first_guard["status"] == "qualified":
             supp_queries = _supplementary_queries_from_gaps(analysis, rerank_result, evaluation, queries)
             if supp_queries:
                 emit("corrective", f"证据校验未通过，正在执行二轮补检（{len(supp_queries)} 条补检查询）")

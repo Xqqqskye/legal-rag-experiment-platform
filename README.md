@@ -21,19 +21,30 @@
 
 ---
 
-## 核心闭环与系统架构
+## 架构设计：单主控状态化 Agent + 显式「暂缓定论 / 图谱追问决策模块」
+
+系统**不把“解析、追问、检索、审核”拆成冗余的高延迟串行多角色流水线**，而是采用**单主控状态化 Legal Agent + 显式图谱拒答/追问决策模块（Graph-Guided Abstention & Clarification Module）**：
+- 在同一主控 Agent 内，**“暂缓定论并发起追问（`abstain_and_clarify`）”** 与 **“深度核验并交付结论/工具执行（`commit_and_execute`）”** 是由图谱要件完备度驱动的两个显式决策分支；
+- 仅当输入为几万字超长合同等单上下文会发生注意力稀释（Context Rot）的重负载审校任务时，主控 Agent 才在 Runtime 层按需并发拉起上下文隔离的切片 Subagent。
 
 ```mermaid
 flowchart LR
-    Q["Turn t 当事人口语陈述 / 连续追问<br/>（常缺金额、主体、暴力/主观去向或带指代省略）"] --> MEM["多轮案件记忆与状态追踪<br/>confirmed/inferred 事实槽位<br/>pinned_article_ids · 防漂移改写"]
-    MEM --> GATE{"总则/分则双通道门控<br/>+ 日期硬过滤 [valid_from, valid_to)"}
-    GATE -->|分则定罪 / 易混行为辨析| HG["四层刑事要件图谱 (15,196 节点 / 73,349 边)<br/>主题社区(61) → 真实类案(14k) → 竞争法条罪名 → 要件清单 + 两高解释(657)"]
-    GATE -->|总则量刑 / 跨法域 / 私域| MIX["全法域混合召回 + 统一时态单图谱<br/>刑法总则 1-101 · 29,854 法条槽位 · 企业多模态 RBAC 库"]
-    HG --> GAP["图谱要件缺口求解器 (graph_clarifier.py)<br/>剔除 unlikely 边缘罪名 · 比对分则要件/解释阈值/总则槽位"]
-    MIX --> GAP
-    GAP -->|存在竞争罪名 / 关键要件缺失| ASK["高信息增益精准反问 proactive_questions<br/>直击定性分水岭 & 司法解释数额档位"]
-    ASK -.->|下一轮补充事实并收敛假设| Q
-    GAP -->|要件收敛 / 长程深加工| RT["独立 Agent Runtime (server/agent_runtime/)<br/>Python 精算沙箱 · 文件探索 · 隔离并行 Subagent<br/>HITL Diff 审批 · 原生 OOXML .docx 交付"]
+    Q["Turn t 当事人口语陈述 / 连续追问"] --> AGENT
+
+    subgraph AGENT["单主控状态化 Legal Agent（统一维护结构化案件记忆 CaseMemory）"]
+        MEM["多轮案件记忆与状态追踪<br/>confirmed/inferred 事实槽位 · pinned_article_ids · 防漂移改写"]
+        GATE{"总则/分则双通道门控<br/>+ 日期硬过滤 [valid_from, valid_to)"}
+        HG["四层刑事要件图谱 (15,196 节点 / 73,349 边)<br/>主题社区(61) → 真实类案(14k) → 竞争罪名 → 要件清单 + 两高解释(657)"]
+        MIX["全法域混合召回 + 统一时态单图谱<br/>刑法总则 1-101 · 29,854 法条槽位 · 企业多模态 RBAC 库"]
+        DEC{"显式拒答/追问决策模块<br/>(graph_clarifier.py)<br/>Abstain-or-Commit Gate"}
+        MEM --> GATE
+        GATE -->|分则定罪 / 易混辨析| HG --> DEC
+        GATE -->|总则量刑 / 跨法域| MIX --> DEC
+    end
+
+    DEC -->|"abstain_and_clarify<br/>（关键定性要件未决 · 跳过重型核验与沙箱）"| ASK["条件式边界提示 + 1~2 项高信息增益追问<br/>直击易混罪名分水岭 & 司法解释数额档位"]
+    ASK -.->|下一轮补齐事实| Q
+    DEC -->|"commit_and_execute<br/>（核心要件已收敛 / 明确执行请求）"| RT["深度证据核验 & 独立 Agent Runtime<br/>Python 精算沙箱 · 文件探索 · HITL 审批 · OOXML .docx<br/>（仅超长合同按需并发拉起隔离切片 Subagent）"]
 ```
 
 ---

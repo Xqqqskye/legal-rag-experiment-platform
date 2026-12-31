@@ -315,7 +315,7 @@
     });
   }
 
-  async function loadGraphExplorer(graphId) {
+  async function loadGraphExplorer(graphId, opts = {}) {
     if (graphId) state.graphId = graphId;
     state.domainFilter = "all";
     state.pathSourceId = null;
@@ -334,9 +334,11 @@
       renderLeftBrowser(ov);
       renderTracePresets();
 
-      state.layout = "panorama";
-      syncLayoutButtons();
-      await loadSubgraph({ mode: "panorama", id: "", q: "" }, { crumbLabel: "全景星座" });
+      if (!opts.skipDefaultSubgraph) {
+        state.layout = "panorama";
+        syncLayoutButtons();
+        await loadSubgraph({ mode: "panorama", id: "", q: "" }, { crumbLabel: "全景星座" });
+      }
     } catch (err) {
       if (status) status.textContent = `加载失败：${err.message}`;
     }
@@ -2145,6 +2147,19 @@
       state.layout = "layered";
       syncLayoutButtons();
       await loadSubgraph({ mode: "search", q: term });
+    },
+    traceCaseQuery: async (queryText) => {
+      initBindings();
+      const q = String(queryText || "").trim();
+      if (!q) return;
+      if (state.graphId !== "hierar" || !state.overview) {
+        await loadGraphExplorer("hierar", { skipDefaultSubgraph: true });
+      }
+      state.leftTab = "trace";
+      if (state.overview) renderLeftBrowser(state.overview);
+      const inp = document.getElementById("gxTraceInput");
+      if (inp) inp.value = q;
+      await runLiveQueryTrace(q);
     },
   };
 })();

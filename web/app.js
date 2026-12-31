@@ -1,8 +1,8 @@
 /**
- * LegalGraph Agent · Main Workspace & Lab Controller (v2026 Redesign)
- * Clean 3-workspace navigation (Chat / Enterprise KB / Evaluation Lab),
+ * GraphClarify · Main 3-Module Workspace Controller
+ * Clean 3-workspace navigation (Multi-Turn Clarification Chat / Four-Layer Graph Studio / Clarification Eval Dashboard),
  * editorial Markdown-lite assistant rendering, collapsible citation drawers,
- * compact inline case facts, and floating composer controls.
+ * competing-charge & element-gap diagnosis cards, and floating composer controls.
  */
 (function () {
   "use strict";
@@ -54,10 +54,10 @@
   let activeToolCategory = "all";
   let activeToolId = "law_check";
 
-  /* ==================== Navigation (4 Top Views + Lab Subtabs) ==================== */
-  function setMode(mode) {
-    const valid = ["chat", "kb", "graph", "lab"].includes(mode) ? mode : "chat";
-    ["chat", "kb", "graph", "lab"].forEach((name) => {
+  /* ==================== Navigation (Pure 3 Top Views) ==================== */
+  function setMode(mode, opts = {}) {
+    const valid = ["chat", "graph", "lab"].includes(mode) ? mode : "chat";
+    ["chat", "graph", "lab"].forEach((name) => {
       document.getElementById(`${name}Mode`)?.classList.toggle("hidden", name !== valid);
       const btn = document.getElementById(`${name}ModeBtn`);
       if (btn) {
@@ -65,8 +65,8 @@
         btn.setAttribute("aria-selected", String(name === valid));
       }
     });
+    if (opts.skipAutoLoad) return;
     if (valid === "chat") {
-      initWorkbench();
       loadChatSessions().catch((error) => {
         showChatError(error);
         const list = document.getElementById("chatSessionList");
@@ -76,35 +76,13 @@
         }
       });
     }
-    if (valid === "kb" && window.EnterpriseKbHub) window.EnterpriseKbHub.load();
     if (valid === "graph" && window.GraphExplorerUI) window.GraphExplorerUI.load();
-    if (valid === "lab") setLabTab(activeLabTab);
+    if (valid === "lab" && window.ClarifyEvalUI) window.ClarifyEvalUI.load();
   }
 
   function setLabTab(tab) {
-    activeLabTab = ["harness", "single", "compare", "batch", "prompt", "tools"].includes(tab) ? tab : "harness";
-    document.querySelectorAll("[data-lab-tab]").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.labTab === activeLabTab);
-    });
-    ["harness", "single", "compare", "batch", "prompt", "tools"].forEach((name) => {
-      document.getElementById(`${name}Mode`)?.classList.toggle("hidden", name !== activeLabTab);
-    });
-    if (activeLabTab === "harness" && window.AgentHarnessUI) {
-      window.AgentHarnessUI.load();
-    }
-    if (activeLabTab === "batch") {
-      loadEvaluationCases();
-      loadExperimentHistory();
-    }
-    if (activeLabTab === "prompt") {
-      loadPromptCatalog().catch((err) => {
-        const st = document.getElementById("promptSaveState");
-        if (st) st.textContent = err.message;
-      });
-    }
-    if (activeLabTab === "tools") {
-      initWorkbench().then(() => renderLegalToolsPanel());
-    }
+    activeLabTab = tab || "clarify";
+    if (window.ClarifyEvalUI) window.ClarifyEvalUI.load();
   }
 
   /* ==================== Markdown-lite & Citation Formatting ==================== */
@@ -455,12 +433,6 @@
     }
     if ((result.law_graph?.expanded_count || 0) > 0) badges.push(`<span class="mini-badge">图谱 +${Number(result.law_graph.expanded_count)}</span>`);
     if ((result.privacy?.masked_identifiers || 0) > 0) badges.push(`<span class="mini-badge teal">PII 已脱敏 ${Number(result.privacy.masked_identifiers)}</span>`);
-    if (result.enterprise_kb?.enabled) {
-      const kbHits = Number(result.enterprise_kb.hits_count || 0);
-      const kbBlocked = Number(result.enterprise_kb.acl_filtered_count || 0);
-      if (kbHits > 0) badges.push(`<span class="mini-badge teal">私域/多模态 +${kbHits}</span>`);
-      if (kbBlocked > 0) badges.push(`<span class="mini-badge warn">RBAC 拦截 ${kbBlocked}</span>`);
-    }
     return badges.length ? `<div class="turn-badges">${badges.join("")}</div>` : "";
   }
 
@@ -633,9 +605,9 @@
 
   function renderEmptyChatState() {
     return `<div class="chat-empty">
-      <div class="chat-empty-mark" aria-hidden="true">律</div>
+      <div class="chat-empty-mark" aria-hidden="true">图</div>
       <h3>今天想探讨什么法律问题？</h3>
-      <p>基于四层法律知识图谱桥接残缺口语案情、比对易混罪名构成要件并发起精准多轮追问，结合时态硬过滤与私域知识库溯源核验。</p>
+      <p>基于四层单向约束法律图谱桥接残缺口语案情、展开 1-hop 易混竞争罪名并发起高区分度多轮追问，结合总则/分则双通道路由与检索前日期硬过滤。</p>
       <div class="starter-grid">
         <button type="button" class="starter-card" data-starter="我朋友昨晚去便利店顺了一部手机，出门被保安拽住时推搡打了几下跑掉了，现在被派出所带走，会定什么罪？">
           <span>图谱多轮追问 · 易混转化罪名</span>
@@ -697,15 +669,11 @@
         const tagCls = sourceTagClass(kind);
         const label = kind === "案例"
           ? (ctx.chunk_type === "case_summary" ? "案件摘要" : ctx.chunk_type === "section_summary" ? `${ctx.section || "章节"}摘要` : "原文节选")
-          : (kind === "私域" || kind === "多模态")
-            ? `${ctx.collection_name || "企业库"} · ${ctx.modality_label || ctx.modality || "文本"}`
-            : (ctx.temporal_window ? `${ctx.is_transitional_rule ? "跨期衔接规则" : "多版本历史全文"} · ${ctx.temporal_window}` : "法条原文");
+          : (ctx.temporal_window ? `${ctx.is_transitional_rule ? "跨期衔接规则" : "多版本历史全文"} · ${ctx.temporal_window}` : "法条原文");
         const passages = [...new Map(group.items.map((part) => [String(part.text || "").replace(/\s+/g, " ").trim(), part.text || ""]).filter(([k]) => k)).values()];
         const aliases = group.items.slice(1).map((part) => `<span id="${prefix}-${Number(part.id)}"></span>`).join("");
-        const thumbHtml = ctx.thumbnail_data_uri ? `<div class="kb-thumb-box"><img src="${escapeHtml(ctx.thumbnail_data_uri)}" alt="${escapeHtml(ctx.title || "视觉凭证")}"></div>` : "";
-        const tableHtml = ctx.table_markdown && window.EnterpriseKbHub ? window.EnterpriseKbHub.renderMarkdownTableHtml(ctx.table_markdown) : "";
         const amendNote = ctx.amendment_note ? `<p class="note" style="margin:4px 0 6px"><strong>版本变迁说明：</strong>${escapeHtml(ctx.amendment_note)}</p>` : "";
-        return `<details id="${prefix}-${Number(ctx.id)}"><summary><span class="src-tag ${tagCls}">${kind}${Number(ctx.id)}</span>${escapeHtml(ctx.title || "未命名材料")} <span class="note" style="margin:0">· ${escapeHtml(label)}</span></summary>${aliases}${amendNote}${thumbHtml}${tableHtml}${passages.map((t) => `<p>${escapeHtml(t)}</p>`).join("")}</details>`;
+        return `<details id="${prefix}-${Number(ctx.id)}"><summary><span class="src-tag ${tagCls}">${kind}${Number(ctx.id)}</span>${escapeHtml(ctx.title || "未命名材料")} <span class="note" style="margin:0">· ${escapeHtml(label)}</span></summary>${aliases}${amendNote}${passages.map((t) => `<p>${escapeHtml(t)}</p>`).join("")}</details>`;
       }).join("");
 
       const onlineItems = (result.online_sources || []).map((source) => {
@@ -727,7 +695,7 @@
         : "";
 
       return `<div class="chat-message assistant">
-        <div class="assistant-avatar" aria-hidden="true">律</div>
+        <div class="assistant-avatar" aria-hidden="true">图</div>
         <div class="assistant-body">
           ${renderEditorialMarkdown(item.content || "", prefix, kinds)}
           ${gcCardHtml}
@@ -857,7 +825,7 @@
       stream.insertAdjacentHTML("beforeend",
         `<div class="chat-message user chat-pending">${escapeHtml(message)}</div>` +
         `<div class="chat-message assistant chat-pending" id="chatDraftBubble">` +
-        `<div class="assistant-avatar" aria-hidden="true">衡</div>` +
+        `<div class="assistant-avatar" aria-hidden="true">图</div>` +
         `<div class="assistant-body"><div class="chat-draft-box">` +
         `<div class="draft-state-bar"><span class="draft-badge" id="chatDraftBadge">检索中</span><span id="chatDraftStatus">正在理解案情并检索法条与案例…</span></div>` +
         `<div id="chatDraftText" style="white-space:pre-wrap;font-size:14px;line-height:1.75"></div>` +
@@ -865,24 +833,21 @@
       );
       box.scrollTop = box.scrollHeight;
 
-      const chatRerankMode = document.getElementById("chatRerankMode").value;
+      const chatRerankMode = document.getElementById("chatRerankMode")?.value || "direct_rrf";
       const response = await apiFetch(`/api/chat/sessions/${encodeURIComponent(sessionId)}/messages/stream`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message,
-          auto_route: document.getElementById("chatAutoRoute").checked,
+          auto_route: document.getElementById("chatAutoRoute")?.checked !== false,
           rerank_mode: chatRerankMode,
           skip_rerank: chatRerankMode === "direct_rrf",
-          include_cases: document.getElementById("chatIncludeCases").checked,
-          law_graph_hops: document.getElementById("chatLawGraph").checked ? 1 : 0,
-          deep_research_mode: document.getElementById("chatDeepResearch").checked,
-          corrective_rag: document.getElementById("chatCorrectiveRag").checked,
-          use_online_search: document.getElementById("chatOnline").checked,
-          run_evaluation: document.getElementById("chatReview").checked,
-          use_private_kb: document.getElementById("chatUsePrivateKb").checked,
-          kb_role: document.getElementById("chatKbRole").value,
-          kb_tenant_id: document.getElementById("chatKbTenant").value,
+          include_cases: document.getElementById("chatIncludeCases")?.checked !== false,
+          law_graph_hops: document.getElementById("chatLawGraph")?.checked !== false ? 1 : 0,
+          deep_research_mode: document.getElementById("chatDeepResearch")?.checked !== false,
+          corrective_rag: Boolean(document.getElementById("chatCorrectiveRag")?.checked),
+          use_online_search: Boolean(document.getElementById("chatOnline")?.checked),
+          run_evaluation: Boolean(document.getElementById("chatReview")?.checked),
           fact_date: (document.getElementById("chatFactDate")?.value || "").trim() || null,
           temporal_hard_filter: document.getElementById("chatTemporalHardFilter")?.checked !== false,
         }),
@@ -971,7 +936,7 @@
       btn.setAttribute("aria-expanded", String(!collapsed));
       btn.classList.toggle("active", !collapsed);
       const label = btn.querySelector("span");
-      if (label) label.textContent = collapsed ? "案件面板" : "收起面板";
+      if (label) label.textContent = collapsed ? "要件面板" : "收起面板";
     }
     if (!collapsed && activeChatSession) {
       renderCaseFacts(activeChatSession.case_memory || {}, document.getElementById("chatMemory"));
@@ -1008,6 +973,7 @@
 
   async function initWorkbench() {
     if (wbInitialized) return;
+    if (!document.getElementById("calcTypeTabs") && !document.getElementById("toolSelectChips")) return;
     wbInitialized = true;
     try {
       const [calcRes, tplRes, toolRes] = await Promise.all([
@@ -1332,11 +1298,8 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           question,
-          include_cases: document.getElementById("includeCases").checked,
-          use_private_kb: document.getElementById("singleUsePrivateKb").checked,
-          kb_role: document.getElementById("singleKbRole").value,
-          kb_tenant_id: document.getElementById("chatKbTenant")?.value || "default",
-          use_rewrite: document.getElementById("useRewrite").checked,
+          include_cases: document.getElementById("includeCases")?.checked !== false,
+          use_rewrite: document.getElementById("useRewrite")?.checked !== false,
           multi_query: document.getElementById("useMultiQuery").checked,
           evidence_guard: document.getElementById("useEvidenceGuard").checked,
           corrective_rag: document.getElementById("useCorrectiveRag").checked,
@@ -1587,11 +1550,20 @@
 
   /* ==================== Event Bindings ==================== */
   document.getElementById("chatModeBtn")?.addEventListener("click", () => setMode("chat"));
-  document.getElementById("kbModeBtn")?.addEventListener("click", () => setMode("kb"));
   document.getElementById("graphModeBtn")?.addEventListener("click", () => setMode("graph"));
   document.getElementById("labModeBtn")?.addEventListener("click", () => setMode("lab"));
-  document.getElementById("topRoleIndicator")?.addEventListener("click", () => setMode("kb"));
-  document.querySelectorAll("[data-lab-tab]").forEach((btn) => btn.addEventListener("click", () => setLabTab(btn.dataset.labTab)));
+  document.getElementById("traceActiveChatInGraphBtn")?.addEventListener("click", () => {
+    const userMsgs = (activeChatSession?.messages || [])
+      .filter((m) => m.role === "user" && m.content)
+      .map((m) => m.content.trim())
+      .filter(Boolean);
+    const draft = (document.getElementById("chatInput")?.value || "").trim();
+    const q = userMsgs.length
+      ? userMsgs.slice(-2).join("；")
+      : (draft || "深夜盗窃电动车被车主发现后，持刀威胁车主并抢走手机逃跑");
+    setMode("graph", { skipAutoLoad: true });
+    window.GraphExplorerUI?.traceCaseQuery(q);
+  });
 
   document.getElementById("newChatSession")?.addEventListener("click", () => createChatSession().catch((e) => alert(e.message)));
   document.getElementById("sendChatMessage")?.addEventListener("click", sendChatMessage);
@@ -1625,7 +1597,7 @@
   });
 
   // Preset mode pills (sync checkboxes + top header badge)
-  const PRESET_LABELS = { fast: "极速直答", deep: "深度核验", authority: "权威联网" };
+  const PRESET_LABELS = { fast: "极速追问", deep: "图谱门控核验", authority: "联网核验" };
   document.querySelectorAll("[data-chat-preset]").forEach((btn) => btn.addEventListener("click", () => {
     const mode = btn.dataset.chatPreset;
     document.querySelectorAll("[data-chat-preset]").forEach((b) => b.classList.toggle("active", b === btn));
@@ -1902,7 +1874,22 @@
     } catch (err) { st.textContent = `失败：${err.message}`; }
   });
 
-  /* ==================== Boot ==================== */
+  /* ==================== Public Cross-View Helpers & Boot ==================== */
+  window.LegalApp = {
+    openChatWithPrompt(promptText) {
+      setMode("chat");
+      const input = document.getElementById("chatInput");
+      if (input && !input.disabled) {
+        input.value = String(promptText || "");
+        input.focus();
+      }
+    },
+    traceInGraph(queryText) {
+      setMode("graph", { skipAutoLoad: true });
+      window.GraphExplorerUI?.traceCaseQuery(queryText);
+    },
+  };
+
   setMode("chat");
   checkHealth();
 })();

@@ -3,43 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LegalGraph Agent · 图谱驱动多轮法律追问与 Agent 工作台</title>
-<link rel="stylesheet" href="styles.css?v=20261224b">
+<title>GraphClarify · 分层法律图谱与多轮主动追问系统</title>
+<link rel="stylesheet" href="styles.css?v=20261231a">
 </head>
 <body>
 <div class="app-shell">
-  <!-- Slim Single-Row Topbar (56px) -->
+  <!-- Slim Single-Row Topbar (56px, Pure 3-Module Architecture) -->
   <header class="topbar">
     <div class="topbar-brand">
-      <div class="brand-mark" aria-hidden="true">律</div>
-      <span class="brand-title">LegalGraph Agent</span>
-      <span class="brand-sub">图谱多轮追问 · 时态过滤 · Agent Runtime</span>
+      <div class="brand-mark" aria-hidden="true">图</div>
+      <span class="brand-title">GraphClarify</span>
+      <span class="brand-sub">四层法律图谱 · 多轮主动追问 Agent</span>
     </div>
 
     <nav class="primary-nav" role="tablist" aria-label="主工作区">
       <button type="button" class="nav-tab active" id="chatModeBtn" role="tab" aria-selected="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        办案对话
-      </button>
-      <button type="button" class="nav-tab" id="kbModeBtn" role="tab" aria-selected="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        企业知识库
+        多轮追问对话
       </button>
       <button type="button" class="nav-tab" id="graphModeBtn" role="tab" aria-selected="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><line x1="8.6" y1="7.5" x2="10.5" y2="15.4"/><line x1="15.4" y1="7.5" x2="13.5" y2="15.4"/><line x1="9" y1="6" x2="15" y2="6"/></svg>
-        图谱可视化
+        四层图谱可视化
       </button>
       <button type="button" class="nav-tab" id="labModeBtn" role="tab" aria-selected="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6.5L4.5 19a2 2 0 0 0 1.7 3h11.6a2 2 0 0 0 1.7-3L14 9.5V3"/></svg>
-        评测实验室
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 3 5-7"/></svg>
+        图谱追问评测看板
       </button>
     </nav>
 
     <div class="topbar-meta">
-      <button type="button" class="role-quick-btn" id="topRoleIndicator" title="点击前往企业知识库切换 RBAC 权限角色">
-        <span aria-hidden="true">⚖️</span>
-        <span id="topRoleLabel">主办律师 · default</span>
-      </button>
+      <span class="mini-badge teal" id="topGraphSummaryBadge" title="四层单向约束刑事要件知识图谱规模">15,196 节点 · 73,349 边</span>
       <div class="status-pill-top" id="topServiceStatus" title="后端服务实时状态">
         <span class="status-dot"></span>
         <span>连接中…</span>
@@ -47,29 +40,32 @@
     </div>
   </header>
 
-  <!-- ==================== VIEW 1: Chat Workspace ==================== -->
-  <section class="mode-view" id="chatMode" aria-label="办案对话工作台">
+  <!-- ==================== VIEW 1: Graph-Guided Multi-Turn Clarification Chat ==================== -->
+  <section class="mode-view" id="chatMode" aria-label="多轮追问对话工作台">
     <div class="chat-layout" id="chatWorkspaceLayout">
-      <!-- Left: Case List -->
-      <aside class="chat-sidebar" aria-label="我的案件列表">
+      <!-- Left: Consultation Session List -->
+      <aside class="chat-sidebar" aria-label="咨询会话列表">
         <div class="chat-toolbar">
-          <h2>我的案件</h2>
+          <h2>咨询会话</h2>
           <button type="button" class="new-case-btn" id="newChatSession">+ 新建</button>
         </div>
         <div class="chat-session-list" id="chatSessionList"><p class="note" style="padding:8px">正在加载会话…</p></div>
       </aside>
 
-      <!-- Center: Editorial Conversation Canvas -->
+      <!-- Center: Multi-Turn Conversation Stream -->
       <main class="chat-main">
         <div class="chat-header">
           <div class="chat-header-left">
             <h2 id="chatTitle">新的法律咨询</h2>
-            <span class="chat-mode-tag" id="chatActiveModeBadge">深度核验</span>
+            <span class="chat-mode-tag" id="chatActiveModeBadge">图谱追问门控</span>
           </div>
           <div class="chat-header-actions">
-            <button type="button" class="icon-btn active" id="toggleChatMemory" aria-expanded="true" aria-controls="caseDock" title="展开或收起右侧案件面板">
+            <button type="button" class="secondary-btn" id="traceActiveChatInGraphBtn" style="height:30px;padding:0 10px;font-size:12px" title="跳转到四层图谱画布，实时点亮当前会话的三路召回路径">
+              在图谱中追踪本案 ↗
+            </button>
+            <button type="button" class="icon-btn active" id="toggleChatMemory" aria-expanded="true" aria-controls="caseDock" title="展开或收起右侧要件与记忆面板">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
-              <span>收起面板</span>
+              <span>要件面板</span>
             </button>
             <button type="button" class="icon-btn danger" id="deleteChatSession" title="删除当前会话" aria-label="删除当前会话">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
@@ -81,29 +77,21 @@
           <div class="chat-stream-inner"><p class="note">正在加载对话…</p></div>
         </div>
 
-        <!-- Unified Floating Single-Card Composer -->
+        <!-- Clean Composer (No Private KB / RBAC Clutter) -->
         <div class="composer-dock">
           <div class="composer-inner">
-            <!-- Popover: Advanced RAG & Tenant Options -->
-            <div class="composer-popover hidden" id="chatAdvPopover" role="dialog" aria-label="高级检索设置">
+            <div class="composer-popover hidden" id="chatAdvPopover" role="dialog" aria-label="检索与时态参数">
               <div class="composer-popover-head">
-                <strong>高级检索与核验参数</strong>
+                <strong>图谱路由与时间版本参数</strong>
                 <button type="button" class="icon-btn" id="closeChatAdvBtn" aria-label="关闭设置">✕</button>
               </div>
               <div class="composer-popover-row">
                 <label>重排策略
                   <select id="chatRerankMode">
-                    <option value="direct_rrf">直接 RRF（多轮最优）</option>
-                    <option value="dashscope_rerank">专业 Rerank (gte-rerank-v2)</option>
-                    <option value="local_cross_encoder">轻量 Cross-Encoder</option>
+                    <option value="direct_rrf">直接 RRF（多轮低延迟）</option>
+                    <option value="dashscope_rerank">语义 Rerank (gte-rerank-v2)</option>
+                    <option value="local_cross_encoder">本地 Cross-Encoder</option>
                     <option value="llm_rerank">LLM 适用性重排</option>
-                  </select>
-                </label>
-                <label>私域租户空间
-                  <select id="chatKbTenant" aria-label="对话检索租户隔离">
-                    <option value="default" selected>default（常规空间）</option>
-                    <option value="client-alpha">client-alpha（Alpha 专享）</option>
-                    <option value="client-beta">client-beta（Beta 跨境专享）</option>
                   </select>
                 </label>
                 <label>案发/行为日期（留空自动识别）
@@ -111,37 +99,27 @@
                 </label>
               </div>
               <div class="composer-popover-grid">
-                <label><input type="checkbox" id="chatTemporalHardFilter" checked> 日期硬过滤 [valid_from, valid_to)</label>
-                <label><input type="checkbox" id="chatAutoRoute" checked> 智能动态路由</label>
-                <label><input type="checkbox" id="chatIncludeCases" checked> 检索最高法参考案例</label>
-                <label><input type="checkbox" id="chatLawGraph" checked> 统一时态法条图谱</label>
-                <label><input type="checkbox" id="chatDeepResearch" checked> 多维证据深度核验</label>
+                <label><input type="checkbox" id="chatTemporalHardFilter" checked> 检索前日期硬过滤 [valid_from, valid_to)</label>
+                <label><input type="checkbox" id="chatAutoRoute" checked> 总则/分则双通道动态路由</label>
+                <label><input type="checkbox" id="chatIncludeCases" checked> 检索真实参考判例</label>
+                <label><input type="checkbox" id="chatLawGraph" checked> 法条关联图谱扩展</label>
+                <label><input type="checkbox" id="chatDeepResearch" checked> 收敛后多维证据核验</label>
                 <label><input type="checkbox" id="chatOnline"> 联网官方法源核验</label>
                 <label><input type="checkbox" id="chatReview"> 生成后质量评分</label>
-                <label><input type="checkbox" id="chatCorrectiveRag"> 生成后反思重写（实验）</label>
+                <label><input type="checkbox" id="chatCorrectiveRag"> 证据缺口补检</label>
               </div>
             </div>
 
             <div class="composer-card">
-              <textarea id="chatInput" aria-label="法律咨询问题" placeholder="描述你的法律问题，或补充案情细节…（⌘+Enter 发送）"></textarea>
+              <textarea id="chatInput" aria-label="法律咨询问题" placeholder="用口语描述案情起因，或回答上方的区分性追问以收敛定性…（⌘+Enter 发送）"></textarea>
               <div class="composer-toolbar">
                 <div class="composer-controls">
-                  <div class="mode-segmented" role="group" aria-label="核验模式">
-                    <button type="button" class="preset-pill" data-chat-preset="fast" title="跳过二次核验，约 5 秒响应">⚡ 极速</button>
-                    <button type="button" class="preset-pill active" data-chat-preset="deep" title="统一时态图谱 + DeepVerifier 三维核验">🛡️ 深度核验</button>
-                    <button type="button" class="preset-pill" data-chat-preset="authority" title="深度核验 + 国家法律法规库联网核对">🌐 联网核验</button>
+                  <div class="mode-segmented" role="group" aria-label="推理模式">
+                    <button type="button" class="preset-pill" data-chat-preset="fast" title="轻量追问快车道">⚡ 极速追问</button>
+                    <button type="button" class="preset-pill active" data-chat-preset="deep" title="Abstain-or-Commit 门控 + 收敛后深度核验">🛡️ 图谱门控核验</button>
+                    <button type="button" class="preset-pill" data-chat-preset="authority" title="叠加官方法源联网核对">🌐 联网核验</button>
                   </div>
-                  <label class="kb-toggle-pill" title="在公域法条基础上融合检索企业私域/多模态知识库（检索前 RBAC 硬过滤）">
-                    <input type="checkbox" id="chatUsePrivateKb" checked>
-                    <span>私域库</span>
-                  </label>
-                  <select id="chatKbRole" class="composer-select" aria-label="对话检索 RBAC 身份" title="当前检索使用的 RBAC 权限身份">
-                    <option value="partner">合伙人 · 绝密</option>
-                    <option value="senior_lawyer" selected>主办律师 · 机密</option>
-                    <option value="legal_counsel">企业法务 · 内部</option>
-                    <option value="extern_client">外部客户 · 公开</option>
-                  </select>
-                  <button type="button" class="icon-btn" id="toggleChatAdvBtn" title="高级检索与租户参数" aria-expanded="false" aria-controls="chatAdvPopover">
+                  <button type="button" class="icon-btn" id="toggleChatAdvBtn" title="图谱路由与日期硬过滤参数" aria-expanded="false" aria-controls="chatAdvPopover">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                   </button>
                 </div>
@@ -160,288 +138,30 @@
         </div>
       </main>
 
-      <!-- Right: Slim Case Inspector Dock (5 Single-Row Tabs) -->
-      <aside class="case-dock" id="caseDock" aria-label="案件工作面板">
+      <!-- Right: Focused Graph Elements & Case Memory Dock (Pure Single-Focus Panel) -->
+      <aside class="case-dock" id="caseDock" aria-label="图谱要件与案情记忆面板">
         <div class="case-dock-head">
           <div class="case-dock-head-left">
-            <h2>案件面板</h2>
+            <h2>竞争罪名与案情状态</h2>
             <span class="mini-badge teal" id="dockFactBadge">0 事实 · 0 法条</span>
           </div>
-          <button type="button" class="icon-btn" id="closeCaseDockBtn" title="收起面板" aria-label="收起案件面板">✕</button>
+          <button type="button" class="icon-btn" id="closeCaseDockBtn" title="收起面板" aria-label="收起要件面板">✕</button>
         </div>
-
-        <div class="case-dock-tabs" role="tablist" aria-label="案件工具">
-          <button type="button" class="dock-tab active" data-wb-tab="memory">案情</button>
-          <button type="button" class="dock-tab" data-wb-tab="calc">计算</button>
-          <button type="button" class="dock-tab" data-wb-tab="evidence">证据</button>
-          <button type="button" class="dock-tab" data-wb-tab="contract">合同</button>
-          <button type="button" class="dock-tab" data-wb-tab="artifact">文书</button>
-        </div>
-
         <div class="case-dock-body">
-          <!-- Tab 1: Case Memory -->
           <div class="wb-panel" id="wbPanelMemory">
-            <div id="chatMemory" role="region" aria-label="当前案件记忆"><p class="note">尚未记录案件事实。</p></div>
-          </div>
-
-          <!-- Tab 2: Calculators -->
-          <div class="wb-panel hidden" id="wbPanelCalc">
-            <div class="flow-head" style="margin-bottom:8px">
-              <h3>法定规则测算</h3>
-              <button type="button" class="secondary-btn" id="calcPrefillFromMemory">带入本案事实</button>
-            </div>
-            <div class="wb-subnav" id="calcTypeTabs"></div>
-            <p class="note" id="calcStatuteNote" style="margin-top:0"></p>
-            <form id="calcForm">
-              <div class="wb-form-grid" id="calcFormFields"></div>
-              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                <button type="submit" class="run-btn" id="runCalcBtn">执行测算</button>
-                <span class="note" id="calcStatus" style="margin:0"></span>
-              </div>
-            </form>
-            <div id="calcResultArea" style="margin-top:12px"></div>
-          </div>
-
-          <!-- Tab 3: Evidence OCR -->
-          <div class="wb-panel hidden" id="wbPanelEvidence">
-            <h3>上传证据 / OCR 提取</h3>
-            <p class="note">支持 PDF / DOCX / TXT / 图片（≤10MB），上云前自动脱敏，确认后写入本案记忆。</p>
-            <div class="upload-box" id="evidenceDropzone" style="margin-top:10px">
-              <strong>点击选择证据文件</strong>
-              <p class="note">合同、辞退通知书、借条、工资条、聊天截图</p>
-              <input type="file" id="evidenceFileInput" accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp" hidden>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">
-              <button type="button" class="secondary-btn" id="loadSampleNoticeBtn">载入示例材料</button>
-              <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text-2)"><input type="checkbox" id="evidenceUseLlm" checked> 脱敏后云端抽取</label>
-            </div>
-            <p class="note" id="evidenceStatus"></p>
-            <div id="evidencePreviewArea" style="margin-top:10px"></div>
-            <div id="proposedFactsArea" style="margin-top:10px"></div>
-          </div>
-
-          <!-- Tab 4: Contract Audit -->
-          <div class="wb-panel hidden" id="wbPanelContract">
-            <div class="flow-head" style="margin-bottom:6px">
-              <h3>合同风险体检</h3>
-              <div style="display:flex;gap:6px">
-                <button type="button" class="secondary-btn" id="loadSampleContractBtn">示例</button>
-                <button type="button" class="secondary-btn" id="uploadContractFileBtn">导入</button>
-                <input type="file" id="contractFileInput" accept=".pdf,.docx,.txt,.md" hidden>
-              </div>
-            </div>
-            <div class="wb-form-grid" style="margin:8px 0">
-              <label class="full">合同类型（可选）<input type="text" id="contractTypeInput" placeholder="如：劳动合同 / 房屋租赁合同"></label>
-              <label class="full">合同条款原文<textarea id="contractTextInput" rows="5" placeholder="粘贴合同条款，按条标注风险并生成修改 Diff…"></textarea></label>
-            </div>
-            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-              <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text-2)"><input type="checkbox" id="contractUseLlm" checked> 联合大模型审阅</label>
-              <button type="button" class="run-btn" id="runContractReviewBtn">开始体检</button>
-            </div>
-            <p class="note" id="contractReviewStatus"></p>
-            <div id="contractReviewResult"></div>
-          </div>
-
-          <!-- Tab 5: DOCX Artifacts -->
-          <div class="wb-panel hidden" id="wbPanelArtifact">
-            <h3>生成法律文书 (.docx)</h3>
-            <p class="note">自动带入当前案件事实，缺失项标黄提醒。</p>
-            <div class="wb-subnav" id="artifactTemplateTabs" style="margin-top:10px"></div>
-            <p class="note" id="artifactTemplateDesc" style="margin-top:0"></p>
-            <div class="wb-form-grid" id="artifactOverrideFields"></div>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-              <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text-2)"><input type="checkbox" id="artifactConfirmedOnly"> 仅已确认事实</label>
-              <button type="button" class="secondary-btn" id="previewArtifactBtn">刷新预览</button>
-              <button type="button" class="run-btn" id="downloadArtifactBtn">导出 .docx</button>
-            </div>
-            <p class="note" id="artifactStatus"></p>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
-              <strong id="artifactPreviewTitle" style="font-size:12.5px">文书预览</strong>
-              <span class="mini-badge warn" id="artifactMissingBadge">待补：—</span>
-            </div>
-            <div id="artifactMissingList" class="turn-badges" style="margin:6px 0 8px"></div>
-            <div class="artifact-preview-box" id="artifactPreviewBox">选择模板并点击“刷新预览”查看文书内容。</div>
+            <div id="chatMemory" role="region" aria-label="当前案件记忆与要件收敛状态"><p class="note">尚未记录案件事实。</p></div>
           </div>
         </div>
       </aside>
     </div>
   </section>
 
-  <!-- ==================== VIEW 2: Enterprise Knowledge Base Hub ==================== -->
-  <section class="mode-view hidden page-container" id="kbMode" aria-label="企业知识库中心">
-    <div class="subpage-header">
-      <div>
-        <h2>企业知识库</h2>
-        <p class="note" id="kbHubStatus" style="margin-top:2px">正在同步企业私域文档与多模态索引…</p>
-      </div>
-      <div class="subpage-tabs" role="tablist" aria-label="知识库视图">
-        <button type="button" class="subpage-tab active" data-kb-view="browse">检索与资产</button>
-        <button type="button" class="subpage-tab" data-kb-view="ingest">上传入库</button>
-        <button type="button" class="subpage-tab" data-kb-view="audit">审计与诊断</button>
-      </div>
-    </div>
-
-    <!-- Slim RBAC Identity Strip -->
-    <div class="kb-toolbar">
-      <div class="kb-role-pills" role="group" aria-label="切换 RBAC 身份">
-        <span class="note" style="margin:0 4px 0 0;font-weight:600">模拟身份：</span>
-        <button type="button" class="kb-role-pill" data-kb-role="partner">律所合伙人 · 绝密</button>
-        <button type="button" class="kb-role-pill active" data-kb-role="senior_lawyer">主办律师 · 机密</button>
-        <button type="button" class="kb-role-pill" data-kb-role="legal_counsel">企业法务 · 内部</button>
-        <button type="button" class="kb-role-pill" data-kb-role="extern_client">外部客户 · 公开</button>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px">
-        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2)">租户
-          <select id="kbTenantSelect" style="height:30px">
-            <option value="default" selected>default</option>
-            <option value="client-alpha">client-alpha</option>
-            <option value="client-beta">client-beta</option>
-          </select>
-        </label>
-        <button type="button" class="btn-primary" id="kbQuickUploadBtn" style="height:30px;padding:0 12px;font-size:12px">+ 上传入库</button>
-      </div>
-    </div>
-
-    <!-- KB Sub-view 1: Search & Asset Explorer -->
-    <div id="kbViewBrowse">
-      <div class="kb-kpi-grid" id="kbKpiGrid"></div>
-
-      <div class="card kb-search-card">
-        <div class="flow-head" style="margin-bottom:2px">
-          <h3>RBAC 权限隔离 &amp; 多模态检索</h3>
-          <div class="kb-badges">
-            <button type="button" class="wb-tab active" data-kb-mod="">全部模态</button>
-            <button type="button" class="wb-tab" data-kb-mod="text">文本</button>
-            <button type="button" class="wb-tab" data-kb-mod="table">表格</button>
-            <button type="button" class="wb-tab" data-kb-mod="image">图像/扫描</button>
-          </div>
-        </div>
-        <div class="kb-search-row">
-          <input type="text" id="kbSearchInput" placeholder="输入关键词测试多模态表格/图像召回与 RBAC 越权拦截…">
-          <button type="button" class="run-btn" id="kbSearchBtn" style="height:38px">检索</button>
-        </div>
-        <div class="kb-filter-bar">
-          <span class="note" style="margin:0 2px 0 0">快速测试：</span>
-          <button type="button" class="example-chip" data-kb-sample-q="P7 骨干岗竞业限制补偿标准和法定底线差异">表格：竞业补偿红线</button>
-          <button type="button" class="example-chip" data-kb-sample-q="存量有限公司五年实缴过渡期和董事会60日催缴失权">新公司法：五年实缴</button>
-          <button type="button" class="example-chip" data-kb-sample-q="设备采购补充协议手写批注违约金上限和合同专用章">多模态：手写批注扫描件</button>
-          <button type="button" class="example-chip" data-kb-sample-q="华东建工4200万工程欠款优先受偿权18个月截止日">机密卷宗：4200万欠款</button>
-          <button type="button" class="example-chip" data-kb-sample-q="Alpha 项目股权对赌回购内部妥协底线">RBAC 隔离：绝密回购底稿</button>
-          <button type="button" class="example-chip" data-kb-sample-q="2025年9月工资条加班费和薪酬核验章">多模态：工资条与核验章</button>
-        </div>
-        <div id="kbSearchResults" style="margin-top:8px"></div>
-      </div>
-
-      <div class="kb-workspace-grid">
-        <div class="card">
-          <div class="flow-head" style="margin-bottom:8px">
-            <h3>知识资产目录</h3>
-          </div>
-          <div class="wb-subnav" id="kbCollectionFilterBar"></div>
-          <div class="kb-doc-list" id="kbDocList"><p class="note">正在读取文档列表…</p></div>
-        </div>
-
-        <div class="card">
-          <div class="flow-head" style="margin-bottom:8px">
-            <h3>多模态块级透视</h3>
-          </div>
-          <div id="kbChunkInspector"><p class="note">点击左侧文档查看结构化表格与视觉缩略图。</p></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- KB Sub-view 2: Multimodal Upload & Ingestion -->
-    <div id="kbViewIngest" class="hidden">
-      <div class="card" style="max-width:860px">
-        <div class="flow-head" style="margin-bottom:6px">
-          <div>
-            <h3>多模态与私域文档入库</h3>
-            <p class="note">自动拆分正文与结构化表格（DOCX / Markdown / CSV），保留图片缩略图与视觉定位，同名重传自动升级版本（v1→v2）。</p>
-          </div>
-        </div>
-        <form id="kbIngestForm">
-          <div class="wb-form-grid">
-            <label class="full">文档标题（同名重传自动版本递增）
-              <input type="text" id="kbDocTitle" placeholder="例如：2026 版华东区采购合同审批红线表">
-            </label>
-            <label>所属知识域
-              <select id="kbDocCollection">
-                <option value="compliance_redlines">企业合规红线库</option>
-                <option value="firm_sop_templates">律所办案 SOP 与模板库</option>
-                <option value="client_dossiers">客户机密卷宗空间</option>
-                <option value="multimodal_evidence">多模态证据与表格归档</option>
-              </select>
-            </label>
-            <label>安全密级 (Clearance)
-              <select id="kbDocClearance">
-                <option value="public">公开 (Public)</option>
-                <option value="internal" selected>企业内部 (Internal)</option>
-                <option value="confidential">机密 (Confidential)</option>
-                <option value="restricted">绝密 (Restricted)</option>
-              </select>
-            </label>
-            <label>租户隔离 (tenant_id)
-              <input type="text" id="kbDocTenant" value="global" placeholder="global / default / client-alpha">
-            </label>
-            <label>生效日期
-              <input type="date" id="kbDocEffFrom">
-            </label>
-            <label class="full">标签（逗号或空格分隔）
-              <input type="text" id="kbDocTags" placeholder="例如：合规红线 竞业限制 审批表">
-            </label>
-            <div class="wb-check-row" style="flex-wrap:wrap">
-              <strong>允许访问角色：</strong>
-              <label style="display:inline-flex;align-items:center;gap:4px"><input type="checkbox" name="kbAllowedRole" value="partner" checked> 合伙人</label>
-              <label style="display:inline-flex;align-items:center;gap:4px"><input type="checkbox" name="kbAllowedRole" value="senior_lawyer" checked> 主办律师</label>
-              <label style="display:inline-flex;align-items:center;gap:4px"><input type="checkbox" name="kbAllowedRole" value="legal_counsel" checked> 企业法务</label>
-              <label style="display:inline-flex;align-items:center;gap:4px"><input type="checkbox" name="kbAllowedRole" value="extern_client"> 外部客户</label>
-            </div>
-            <label class="full">上传文件（PDF / DOCX / CSV / MD / TXT / PNG / JPG / WEBP）
-              <input type="file" id="kbFileInput" accept=".pdf,.docx,.csv,.tsv,.md,.txt,.png,.jpg,.jpeg,.webp">
-              <span class="note" id="kbFileSelectedNote" style="margin:2px 0 0">未选择文件（也可直接粘贴下方 Markdown / 表格文本）</span>
-            </label>
-            <label class="full">或直接粘贴结构化文本 / Markdown 表格
-              <textarea id="kbDocContent" rows="5" placeholder="支持标准 Markdown 标题与 | 列1 | 列2 | 表格，入库时自动拆为独立表格块…"></textarea>
-            </label>
-            <label class="full">视觉/扫描补充说明（可选）
-              <input type="text" id="kbDocVisualHint" placeholder="例如：合同盖章页扫描件，甲方加盖公章、签字日期 2026-04-12">
-            </label>
-            <div class="wb-check-row" style="flex-wrap:wrap">
-              <label style="display:inline-flex;align-items:center;gap:5px"><input type="checkbox" id="kbDocUseVlm"> 图像调用 Qwen-VL 识别</label>
-              <label style="display:inline-flex;align-items:center;gap:5px"><input type="checkbox" id="kbDocUseDense"> 同步写入 Qwen3.7 向量</label>
-            </div>
-          </div>
-          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <button type="submit" class="run-btn" id="kbIngestSubmitBtn">解析并入库</button>
-            <span class="note" id="kbIngestStatus" style="margin:0"></span>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- KB Sub-view 3: Audit Trail & Architecture Diagnostics -->
-    <div id="kbViewAudit" class="hidden">
-      <div class="kb-workspace-grid">
-        <div class="card">
-          <h3>RBAC 检索与变更审计日志</h3>
-          <div id="kbAuditLogBox" style="margin-top:8px"><p class="note">暂无日志。</p></div>
-        </div>
-        <div class="card">
-          <h3>图谱与 RAG 架构优化诊断</h3>
-          <div id="kbArchDiagnostics" style="margin-top:8px"><p class="note">正在读取架构指标…</p></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== VIEW 3: Interactive Knowledge Graph Studio ==================== -->
-  <section class="mode-view hidden gx-shell" id="graphMode" aria-label="知识图谱关系可视化">
-    <!-- Slim Single-Row Command Bar (zero topbar overlap, maximizes graph canvas height) -->
+  <!-- ==================== VIEW 2: Four-Layer Legal Knowledge Graph Studio ==================== -->
+  <section class="mode-view hidden gx-shell" id="graphMode" aria-label="四层法律知识图谱可视化">
     <div class="gx-topbar">
       <div class="gx-topbar-left">
-        <div class="subpage-tabs gx-dataset-tabs" role="tablist" aria-label="切换图谱">
-          <button type="button" class="subpage-tab active" data-graph-switch="hierar">四层刑事要件图谱 · HierarGraph</button>
-          <button type="button" class="subpage-tab" data-graph-switch="unified">本平台 · 统一单图谱</button>
+        <div class="subpage-tabs gx-dataset-tabs" role="tablist" aria-label="图谱层级说明">
+          <button type="button" class="subpage-tab active" data-graph-switch="hierar">四层刑事要件图谱（L1 社区 → L2 类案 → L3 法条罪名 → L4 要件与解释）</button>
         </div>
         <div class="gx-inline-stats" id="gxMacroSchema"></div>
       </div>
@@ -452,18 +172,16 @@
           <button type="button" class="run-btn" id="gxSearchBtn" style="height:30px;padding:0 12px;font-size:12px">定位</button>
         </div>
         <div class="mode-segmented gx-layout-seg" role="group" aria-label="图谱视图模式">
-          <button type="button" class="preset-pill active" data-gx-layout="panorama" title="全局社区与核心法条星座总览">全景星座</button>
-          <button type="button" class="preset-pill" data-gx-layout="layered" title="四层泳道结构视图">分层架构</button>
+          <button type="button" class="preset-pill active" data-gx-layout="panorama" title="全局 61 社区与核心法条星座总览">全景星座</button>
+          <button type="button" class="preset-pill" data-gx-layout="layered" title="四层单向约束泳道视图">分层架构</button>
         </div>
-        <button type="button" class="secondary-btn gx-icon-pill" id="gxThemeToggle" title="切换暗夜星图 / 浅色瓷白画布">浅色画布</button>
+        <button type="button" class="secondary-btn gx-icon-pill" id="gxThemeToggle" title="切换暗夜星图 / 浅色画布">浅色画布</button>
         <button type="button" class="secondary-btn gx-icon-pill" id="gxToggleLeft" title="展开或收起左侧导航栏">收起目录</button>
         <button type="button" class="secondary-btn gx-icon-pill" id="gxFullscreenBtn" title="全屏沉浸探索画布">⛶ 全屏</button>
       </div>
     </div>
 
-    <!-- Main Full-Height 3-Column Graph Workbench -->
     <div class="gx-studio" id="gxStudioGrid">
-      <!-- Left Explorer Sidebar: Communities / High-Freq Laws / Live Query Path Trace -->
       <aside class="gx-left-panel" id="gxLeftPanel">
         <div class="case-dock-tabs" id="gxLeftTabs" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
         <div class="gx-left-subbar hidden" id="gxDomainFilterBar"></div>
@@ -477,14 +195,13 @@
         </div>
       </aside>
 
-      <!-- Center Living Graph Canvas -->
       <div class="gx-canvas-wrap gx-theme-dark" id="gxCanvasWrap">
         <div class="gx-canvas-head">
           <div class="gx-head-left">
             <button type="button" class="gx-hud-btn hidden" id="gxBackBtn" title="返回上一视图">← 返回</button>
             <div class="gx-breadcrumbs" id="gxBreadcrumbs"></div>
             <div class="gx-title-meta">
-              <strong id="graphCanvasTitle">知识图谱全景</strong>
+              <strong id="graphCanvasTitle">四层知识图谱全景</strong>
               <span id="graphSubTitle">正在加载…</span>
             </div>
           </div>
@@ -504,10 +221,8 @@
           </div>
         </div>
 
-        <!-- Active Path / Query Trace Banner -->
         <div class="gx-path-banner hidden" id="gxPathBanner"></div>
 
-        <!-- Interactive SVG Canvas + Floating HUD + Minimap + Tooltip -->
         <div class="gx-svg-stage" id="gxSvgStage">
           <svg id="gxSvgCanvas" viewBox="0 0 1280 760" preserveAspectRatio="xMidYMid meet" aria-label="交互式知识图谱画布"></svg>
           <div class="gx-hover-tip hidden" id="gxHoverTip"></div>
@@ -518,338 +233,93 @@
         </div>
       </div>
 
-      <!-- Right Node Topology & Legal Text Inspector -->
       <aside class="gx-inspector">
         <div class="gx-inspector-head">
           <h3>节点详情 &amp; 拓扑操作</h3>
           <span class="gx-hint-chip">双击节点下钻/展开</span>
         </div>
-        <div class="gx-inspector-body" id="gxInspectorBody"><p class="note">点击画布中任意节点查看法条原文、四维案情、构成要件与关联路径。</p></div>
+        <div class="gx-inspector-body" id="gxInspectorBody"><p class="note">点击画布中任意节点查看法条原文、真实判例案情、构成要件清单与两高司法解释。</p></div>
       </aside>
     </div>
   </section>
 
-  <!-- ==================== VIEW 4: Research & Evaluation Lab ==================== -->
-  <section class="mode-view hidden page-container" id="labMode" aria-label="评测与调试实验室">
+  <!-- ==================== VIEW 3: Graph & Proactive Clarification Evaluation Dashboard ==================== -->
+  <section class="mode-view hidden page-container" id="labMode" aria-label="图谱追问评测看板">
     <div class="subpage-header">
       <div>
-        <h2>评测实验室</h2>
-        <p class="note" style="margin-top:2px">面向研发与评测人员：全链路逐步透视、同题 A/B 对照、批量评测集、提示词版本管理与 15 工具单步调试。</p>
+        <h2>四层图谱 &amp; 主动追问评测看板</h2>
+        <p class="note" style="margin-top:2px">聚焦验证「四层单向约束法律图谱」与「图谱驱动多轮主动追问」：2×2 正交消融（30 案 / 120 轨迹）、多轮连续追问 RAGAS（105 轮 / 420 次评测）与去串行 Auditor 消融。</p>
       </div>
-      <div class="subpage-tabs" role="tablist" aria-label="实验室子模块">
-        <button type="button" class="subpage-tab active" data-lab-tab="harness">Agent Harness (6大评测)</button>
-        <button type="button" class="subpage-tab" data-lab-tab="single">单链路透视</button>
-        <button type="button" class="subpage-tab" data-lab-tab="compare">A/B 对照</button>
-        <button type="button" class="subpage-tab" data-lab-tab="batch">批量评测</button>
-        <button type="button" class="subpage-tab" data-lab-tab="prompt">提示词对照</button>
-        <button type="button" class="subpage-tab" data-lab-tab="tools">工具调试 (15)</button>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" class="secondary-btn" id="ceRefreshBtn">刷新评测数据</button>
       </div>
     </div>
 
-    <!-- Lab 0: 6-Pillar Legal Agent Harness & Trajectory Eval Dashboard -->
-    <div class="lab-panel" id="harnessMode">
-      <div class="card" style="margin-bottom:14px">
-        <div class="flow-head" style="margin-bottom:10px">
-          <div>
-            <h3>Legal Agent Harness · 六大 Agent 工程能力实测看板</h3>
-            <p class="note" id="harnessBenchMeta">Context Engineering · Durable HITL · Agentic Sandbox · 34-Tool MCP · 并行 Subagent · Pass^3 自进化</p>
-          </div>
-          <button type="button" class="secondary-btn" id="refreshHarnessBtn">刷新实测数据</button>
-        </div>
-        <div class="kb-kpi-grid" id="harnessKpiGrid">
-          <div class="kb-kpi-card"><span class="kb-kpi-label">KV-Cache 命中率</span><strong class="kb-kpi-val" id="hkKvHit">—</strong><small id="hkKvSub">对比动态系统前缀</small></div>
-          <div class="kb-kpi-card"><span class="kb-kpi-label">HITL 越权写入</span><strong class="kb-kpi-val" id="hkHitl">—</strong><small id="hkHitlSub">挂起审批 + 幂等 + 崩溃续跑</small></div>
-          <div class="kb-kpi-card"><span class="kb-kpi-label">沙箱+文件探索通过率</span><strong class="kb-kpi-val" id="hkSandbox">—</strong><small id="hkSandboxSub">对比固定切片+心算</small></div>
-          <div class="kb-kpi-card"><span class="kb-kpi-label">4-Subagent 6陷阱检出</span><strong class="kb-kpi-val" id="hkMulti">—</strong><small id="hkMultiSub">上下文隔离 + 噪音消化</small></div>
-        </div>
-        <div id="harnessBenchTables" style="margin-top:12px"><p class="note">正在加载六大支柱实测数据…</p></div>
-      </div>
-
-      <div class="card" style="margin-bottom:14px">
-        <div class="flow-head" style="margin-bottom:8px">
-          <div>
-            <h3>Agent Runtime 实机运行台（HITL 审批 · 崩溃续跑 · 并行 Subagent · MCP）</h3>
-            <p class="note">现场体验持久化状态机、Diff 审批挂起、Python 沙箱精确核算、真实 OOXML 修订 `.docx` 导出与 Span 瀑布流追踪。</p>
-          </div>
-          <span class="mini-badge teal" id="harnessToolBadge">MCP 34 工具就绪</span>
-        </div>
-        <div class="wb-subnav" id="harnessPresets" style="margin-bottom:10px">
-          <button type="button" class="wb-tab" data-harness-preset="hitl_docx">① 高危条款 HITL 审批 + 导出批注 .docx</button>
-          <button type="button" class="wb-tab" data-harness-preset="sandbox_math">② 违约金 130% + LPR 复利沙箱精算</button>
-          <button type="button" class="wb-tab" data-harness-preset="crash_resume">③ 模拟 Step 1 崩溃 → Checkpoint 续跑</button>
-          <button type="button" class="wb-tab" data-harness-preset="parallel_audit">④ 4 并行隔离 Subagent 审 2万字合同</button>
-          <button type="button" class="wb-tab" data-harness-preset="mcp_probe">⑤ 标准 MCP JSON-RPC 2.0 探针</button>
-        </div>
-        <div class="ask-row">
-          <textarea class="ask-input" id="harnessGoalInput" style="min-height:68px">针对合同 doc_id='contract_xh_equipment_2023' 的第19.2条“或裁或审”无效仲裁条款：1) 先核查条款原文并调用 propose_contract_redline 提交高危修订建议；2) 审批通过后调用 export_annotated_docx 导出带 Word 修订批注的 .docx 文件。</textarea>
-          <button type="button" class="run-btn" id="runHarnessBtn" style="height:40px">运行 Agent</button>
-        </div>
-        <div class="config-row" style="margin-top:8px">
-          <label><input type="checkbox" id="hrKvCache" checked> KV-Cache 稳定前缀</label>
-          <label><input type="checkbox" id="hrOffload" checked> Artifact Offloading</label>
-          <label><input type="checkbox" id="hrHitl" checked> HITL 写入审批拦截</label>
-          <label>工具路由 <select id="hrRouting"><option value="routed_progressive" selected>动态渐进路由 (9-10)</option><option value="full_catalog">全量 34 工具灌入</option></select></label>
-          <label>模拟崩溃步数 <select id="hrCrashStep"><option value="">不崩溃</option><option value="1">Step 1 后崩溃</option></select></label>
-          <span class="note" id="harnessRunStatus" style="margin-left:auto"></span>
-        </div>
-
-        <!-- HITL Approval Interrupt Card -->
-        <div id="harnessApprovalBox" class="hidden" style="margin-top:12px;padding:12px;border:1.5px solid #c2410c;border-radius:10px;background:#fff7ed"></div>
-        <!-- Live Run Result & Span Waterfall -->
-        <div id="harnessRunOutput" style="margin-top:12px"></div>
-      </div>
+    <!-- 1. Hero KPI Cards -->
+    <div class="kb-kpi-grid" id="ceKpiGrid" style="margin-bottom:14px">
+      <div class="kb-kpi-card"><span class="kb-kpi-label">图谱+追问 定罪准确率</span><strong class="kb-kpi-val" id="ceKpiCharge">—</strong><small id="ceKpiChargeSub">对比纯图谱不追问 / 扁平直判</small></div>
+      <div class="kb-kpi-card"><span class="kb-kpi-label">隐藏关键事实挖出率</span><strong class="kb-kpi-val" id="ceKpiFact">—</strong><small id="ceKpiFactSub">对比无图谱大模型自由追问</small></div>
+      <div class="kb-kpi-card"><span class="kb-kpi-label">多轮连续追问 Hit@5 / RAGAS</span><strong class="kb-kpi-val" id="ceKpiLex">—</strong><small id="ceKpiLexSub">LexRAG-21 纯刑法 105 轮</small></div>
+      <div class="kb-kpi-card"><span class="kb-kpi-label">越权引法幻觉 / 错期泄露</span><strong class="kb-kpi-val" id="ceKpiGuard">—</strong><small id="ceKpiGuardSub">去串行 Auditor + 日期硬过滤</small></div>
     </div>
 
-    <!-- Lab 1: Single Pipeline Inspector -->
-    <div class="lab-panel hidden" id="singleMode">
-      <section class="playground" aria-labelledby="playTitle">
-        <h3 id="playTitle">单次全链路检索与生成透视</h3>
-        <p class="note" style="margin:4px 0 12px">实时查看意图识别、改写、BM25/向量初召回、RRF 融合、重排、上下文组装与答案生成的每一步详情。</p>
-        <div class="ask-row">
-          <textarea class="ask-input" id="askInput" aria-label="输入测试问题">我在餐厅吃饭，滑倒摔断了腿，餐厅地板确实很滑且没放提示牌，我可以索赔吗？</textarea>
-          <button class="run-btn" id="runDemo" style="height:40px">实时运行</button>
+    <!-- 2. Live Interactive Graph Clarification Sandbox -->
+    <div class="card" style="margin-bottom:14px">
+      <div class="flow-head" style="margin-bottom:8px">
+        <div>
+          <h3>实时沙盘：输入残缺口语案情 → 四层图谱竞争罪名展开 &amp; 要件缺口追问</h3>
+          <p class="note">现场测试单主控 Agent 的 <code>Abstain-or-Commit</code> 追问决策模块：自动桥接相似类案、展开 1-hop 易混/转化罪名、剔除低相关干扰并生成高区分度追问。</p>
         </div>
-        <details class="adv-config-drawer">
-          <summary>模型路由与链路参数配置</summary>
-          <div class="model-config" aria-label="各阶段模型选择">
-            <label class="model-choice"><span>① 意图与改写</span><select id="analysisModel"><option>读取中…</option></select><small>推荐 qwen3.5-35b-a3b</small></label>
-            <label class="model-choice"><span>② 适用性重排</span><select id="rerankModel"><option>读取中…</option></select><small>LLM 重排时调用</small></label>
-            <label class="model-choice"><span>③ 回答生成</span><select id="answerModel"><option>读取中…</option></select><small>推荐 qwen3.5-27b</small></label>
-            <label class="model-choice"><span>④ 质量评估</span><select id="evaluationModel"><option>读取中…</option></select><small>离线盲审打分</small></label>
-            <label class="model-choice"><span>⑤ 联网核验</span><select id="onlineModel"><option>读取中…</option></select><small>官方法源核验</small></label>
-          </div>
-          <div class="config-row">
-            <label><input type="checkbox" id="useRewrite" checked> Query 改写</label>
-            <label><input type="checkbox" id="useMultiQuery" checked> 多子查询</label>
-            <label><input type="checkbox" id="useDeepResearch" checked> 深度核验</label>
-            <label><input type="checkbox" id="useLawGraph" checked> 统一时态图谱</label>
-            <label><input type="checkbox" id="useTemporalHardFilter" checked> 日期硬过滤 [valid_from, valid_to)</label>
-            <label>案发日期 <input type="date" id="singleFactDate" aria-label="单链路测试案发日期"></label>
-            <label><input type="checkbox" id="includeCases" checked> 参考案例</label>
-            <label><input type="checkbox" id="singleUsePrivateKb" checked> 融合私域库</label>
-            <label>角色 <select id="singleKbRole"><option value="partner">合伙人</option><option value="senior_lawyer" selected>主办律师</option><option value="legal_counsel">企业法务</option><option value="extern_client">外部客户</option></select></label>
-            <label><input type="checkbox" id="useEvidenceGuard"> 证据不足降级</label>
-            <label><input type="checkbox" id="useCorrectiveRag"> 反思重写</label>
-            <label><input type="checkbox" id="runEvaluation"> 自动评估</label>
-            <label><input type="checkbox" id="useOnlineSearch"> 联网核验</label>
-            <label>检索 <select id="retrieveMode"><option>BM25 + Qwen3.7 向量 + RRF</option><option>仅 BM25</option><option>仅 Qwen3.7 向量</option></select></label>
-            <label>重排 <select id="singleRerankMode"><option value="direct_rrf">直接 RRF</option><option value="dashscope_rerank" selected>gte-rerank-v2</option><option value="local_cross_encoder">Cross-Encoder</option><option value="llm_rerank">LLM 重排</option></select></label>
-            <label>TopK <select id="finalTopK"><option value="3">Top 3</option><option value="5" selected>Top 5</option></select></label>
-            <label><input type="checkbox" id="skipRerank" hidden></label>
-            <label>提示词 <select id="singlePromptProfile"><option value="default">默认</option><option value="A">实验室 A</option><option value="B">实验室 B</option></select></label>
-          </div>
-        </details>
-        <div class="examples" aria-label="示例问题">
-          <button type="button" class="example-chip">我在2019年给朋友借款签了保证合同但没约定保证方式，现在起诉承担一般保证还是连带责任保证？</button>
-          <button type="button" class="example-chip">我在2023年3月把未届出资期限的股权转让给了别人，新公司法生效后债权人能要求我承担补充责任吗？</button>
-          <button type="button" class="example-chip">某员工2017年5月月薪6000元，按当时有效个税法起征点是多少、能否抵扣子女教育专项附加扣除？</button>
-          <button type="button" class="example-chip">公司未经同意调休抵扣加班费，这可以吗？</button>
-        </div>
-        <div class="note" id="serviceStatus"><span>正在检查实时服务…</span></div>
-        <div class="latency" id="latency"></div>
-      </section>
-
-      <div class="chain-steps" aria-label="处理链路">
-        <div class="chain-step">1 意图</div><div class="chain-step">2 改写</div>
-        <div class="chain-step">3 检索</div><div class="chain-step">4 融合</div>
-        <div class="chain-step">5 重排</div><div class="chain-step">6 联网</div>
-        <div class="chain-step">7 上下文</div><div class="chain-step">8 生成</div><div class="chain-step">9 评估</div>
+        <span class="mini-badge teal">POST /api/criminal-graph/clarify</span>
       </div>
-
-      <section class="chain-panel" id="chainPanel" aria-live="polite">
-        <div class="chain-summary" id="chainSummary"></div>
-        <div class="flow-section" id="retrievalSection"></div>
-        <div class="flow-section" id="fusionSection"></div>
-        <div class="flow-section" id="rerankSection"></div>
-        <div class="flow-section" id="onlineSection"></div>
-        <div class="flow-section" id="contextSection"></div>
-        <div class="flow-section" id="answerSection"></div>
-        <div class="flow-section" id="evaluationSection"></div>
-      </section>
+      <div class="wb-subnav" id="ceSandboxPresets" style="margin-bottom:8px">
+        <button type="button" class="wb-tab active" data-ce-preset="我朋友昨晚去便利店顺了一部手机，出门被保安拽住时推搡打了几下跑掉了，现在被派出所带走，会定什么罪？">① 顺走手机推搡保安（盗窃 vs 转化抢劫）</button>
+        <button type="button" class="wb-tab" data-ce-preset="我亲戚做航空燃油投资项目，拉了几个人投钱，后来钱没还上，人被公安带走了。">② 投资项目亏空被抓（非吸 vs 集资诈骗）</button>
+        <button type="button" class="wb-tab" data-ce-preset="我因为帮一个姓陈的朋友代卖他带回来的免税化妆品赚提成，现在被海关缉私带走了，这算销赃还是走私？">③ 代卖免税品赚提成（走私共犯 vs 掩隐 vs 非法经营）</button>
+        <button type="button" class="wb-tab" data-ce-preset="家里人在公司管财务，临时挪用了账上五十万货款一直没补上，现在被经侦传唤了，会判什么罪？">④ 财务私转公司货款（职务侵占 vs 贪污 vs 挪用）</button>
+      </div>
+      <div class="ask-row">
+        <textarea class="ask-input" id="ceSandboxInput" style="min-height:60px">我朋友昨晚去便利店顺了一部手机，出门被保安拽住时推搡打了几下跑掉了，现在被派出所带走，会定什么罪？</textarea>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <button type="button" class="run-btn" id="ceRunSandboxBtn" style="height:36px;white-space:nowrap">运行图谱要件诊断</button>
+          <div style="display:flex;gap:6px">
+            <button type="button" class="secondary-btn" id="ceToChatBtn" style="height:28px;font-size:11.5px;padding:0 8px" title="带入多轮对话工作台继续多轮追问">送入对话 ↗</button>
+            <button type="button" class="secondary-btn" id="ceToGraphBtn" style="height:28px;font-size:11.5px;padding:0 8px" title="在四层图谱可视化画布点亮本案三路召回子图">点亮图谱 ↗</button>
+          </div>
+        </div>
+      </div>
+      <div id="ceSandboxOutput" style="margin-top:10px"></div>
     </div>
 
-    <!-- Lab 2: A/B Comparison -->
-    <div class="lab-panel hidden" id="compareMode">
-      <div class="card">
-        <h3>同题 A/B 对照实验</h3>
-        <p class="experiment-intro">建议每次只修改一个变量，精准归因检索策略、模型或提示词带来的质量与延迟差异。</p>
-        <textarea class="compare-question" id="compareInput" aria-label="对照实验问题">我男朋友把我打了，我该如何索赔？</textarea>
-        <div class="compare-configs">
-          <div class="pipeline-config">
-            <h3>方案 A · Baseline</h3>
-            <div class="pipeline-fields">
-              <label>检索策略<select id="cmpARetrieval"><option>仅 BM25</option><option>仅 Qwen3.7 向量</option><option>BM25 + Qwen3.7 向量 + RRF</option></select></label>
-              <label>最终上下文<select id="cmpATopK"><option value="3">Top 3</option><option value="5" selected>Top 5</option></select></label>
-              <label>分析模型<select id="cmpAAnalysis"></select></label>
-              <label>重排模型<select id="cmpARerank"></select></label>
-              <label>回答模型<select id="cmpAAnswer"></select></label>
-              <label>评估模型<select id="cmpAEvaluation"></select></label>
-              <label>联网模型<select id="cmpAOnline"></select></label>
-              <label>提示词版本<select id="cmpAPromptProfile"><option value="default">默认提示词</option><option value="A" selected>实验室 A</option><option value="B">实验室 B</option></select></label>
-            </div>
-            <div class="pipeline-checks"><label><input type="checkbox" id="cmpARewrite" checked> Query 改写</label><label><input type="checkbox" id="cmpAEval" checked> 自动评估</label><label><input type="checkbox" id="cmpAWeb"> 联网核验</label><label><input type="checkbox" id="cmpAIncludeCases" checked> 参考案例</label><label><input type="checkbox" id="cmpAMulti"> 多子查询</label><label><input type="checkbox" id="cmpAGuard"> 证据不足降级</label></div>
-          </div>
-          <div class="pipeline-config">
-            <h3>方案 B · Challenger</h3>
-            <div class="pipeline-fields">
-              <label>检索策略<select id="cmpBRetrieval"><option>仅 BM25</option><option>仅 Qwen3.7 向量</option><option selected>BM25 + Qwen3.7 向量 + RRF</option></select></label>
-              <label>最终上下文<select id="cmpBTopK"><option value="3">Top 3</option><option value="5" selected>Top 5</option></select></label>
-              <label>分析模型<select id="cmpBAnalysis"></select></label>
-              <label>重排模型<select id="cmpBRerank"></select></label>
-              <label>回答模型<select id="cmpBAnswer"></select></label>
-              <label>评估模型<select id="cmpBEvaluation"></select></label>
-              <label>联网模型<select id="cmpBOnline"></select></label>
-              <label>提示词版本<select id="cmpBPromptProfile"><option value="default">默认提示词</option><option value="A">实验室 A</option><option value="B" selected>实验室 B</option></select></label>
-            </div>
-            <div class="pipeline-checks"><label><input type="checkbox" id="cmpBRewrite" checked> Query 改写</label><label><input type="checkbox" id="cmpBEval" checked> 自动评估</label><label><input type="checkbox" id="cmpBWeb"> 联网核验</label><label><input type="checkbox" id="cmpBIncludeCases" checked> 参考案例</label><label><input type="checkbox" id="cmpBMulti"> 多子查询</label><label><input type="checkbox" id="cmpBGuard"> 证据不足降级</label></div>
-          </div>
-        </div>
-        <div class="compare-run"><p class="note">顺序执行 A / B，避免并发污染延迟指标。</p><button class="run-btn" id="runCompare">运行 A/B 实验</button></div>
-        <div class="latency" id="compareStatus"></div>
-      </div>
-      <div class="compare-result" id="compareResult"></div>
-    </div>
+    <!-- 3. Core Benchmark Tables -->
+    <div id="ceTablesContainer"><p class="note">正在加载评测报告…</p></div>
 
-    <!-- Lab 3: Batch Evaluation -->
-    <div class="lab-panel hidden" id="batchMode">
-      <div class="batch-layout">
-        <div class="card">
-          <div class="batch-toolbar">
-            <div><h3>批量评测集</h3><p class="note" id="caseCount" style="margin-top:2px">正在读取样本…</p></div>
-            <div class="toolbar-actions">
-              <button class="secondary-btn" id="selectAllCases">全选</button>
-              <button class="secondary-btn" id="selectCoreCases">前 5 条</button>
-              <button class="secondary-btn" id="importCases">导入 JSON/CSV</button>
-              <input type="file" id="caseFile" accept=".json,.csv,application/json,text/csv" hidden>
-            </div>
-          </div>
-          <div class="case-list" id="caseList"><div class="case-row">正在加载评测集…</div></div>
-          <div class="inline-form" aria-label="新增评测样本">
-            <input id="newCaseQuestion" placeholder="新增法律测试问题">
-            <input id="newCaseCategory" placeholder="类别，如劳动争议">
-            <input id="newCaseLaws" placeholder="期望法源（顿号分隔）">
-            <button class="secondary-btn" id="addCase">加入</button>
-          </div>
+    <!-- 4. 30-Case Multi-Turn Trajectory 3-Arm Replay Inspector -->
+    <div class="card" style="margin-top:14px">
+      <div class="flow-head" style="margin-bottom:10px;flex-wrap:wrap;gap:10px">
+        <div>
+          <h3>30 案真实判决多轮追问轨迹回放器（纯图谱不追问 vs 大模型自由追问 vs 四层图谱要件追问）</h3>
+          <p class="note">全部轨迹均在开启原判例 Leave-One-Out 屏蔽与严格“只答所问”当事人模拟器下实跑录制，可逐案对比提问精准度与隐藏事实挖出过程。</p>
         </div>
-        <aside class="card">
-          <div class="batch-toolbar"><div><h3>历史实验</h3><p class="note" style="margin-top:2px">本地 SQLite 持久化</p></div><button class="secondary-btn" id="refreshHistory">刷新</button></div>
-          <div class="history-list" id="historyList"><p class="note">尚无实验记录。</p></div>
-        </aside>
-      </div>
-
-      <div class="card" style="margin-top:14px">
-        <h3>批量 A/B 配置</h3>
-        <input class="batch-name" id="batchName" value="BM25 vs 混合检索" aria-label="实验名称" style="margin-top:10px">
-        <div class="batch-configs">
-          <div class="pipeline-config">
-            <h3>方案 A · Baseline</h3>
-            <div class="pipeline-fields">
-              <label>检索策略<select id="batchARetrieval"><option>仅 BM25</option><option>仅 Qwen3.7 向量</option><option>BM25 + Qwen3.7 向量 + RRF</option></select></label>
-              <label>最终上下文<select id="batchATopK"><option value="3">Top 3</option><option value="5" selected>Top 5</option></select></label>
-              <label>分析模型<select id="batchAAnalysis"></select></label>
-              <label>重排模型<select id="batchARerank"></select></label>
-              <label>回答模型<select id="batchAAnswer"></select></label>
-              <label>评估模型<select id="batchAEvaluation"></select></label>
-              <label>联网模型<select id="batchAOnline"></select></label>
-              <label>提示词版本<select id="batchAPromptProfile"><option value="default">默认提示词</option><option value="A" selected>实验室 A</option><option value="B">实验室 B</option></select></label>
-            </div>
-            <div class="pipeline-checks"><label><input type="checkbox" id="batchARewrite" checked> Query 改写</label><label><input type="checkbox" id="batchAEval" checked> 自动评估</label><label><input type="checkbox" id="batchAWeb"> 联网核验</label><label><input type="checkbox" id="batchAIncludeCases" checked> 参考案例</label><label><input type="checkbox" id="batchAMulti"> 多子查询</label><label><input type="checkbox" id="batchAGuard"> 证据不足降级</label></div>
-          </div>
-          <div class="pipeline-config">
-            <h3>方案 B · Challenger</h3>
-            <div class="pipeline-fields">
-              <label>检索策略<select id="batchBRetrieval"><option>仅 BM25</option><option>仅 Qwen3.7 向量</option><option selected>BM25 + Qwen3.7 向量 + RRF</option></select></label>
-              <label>最终上下文<select id="batchBTopK"><option value="3">Top 3</option><option value="5" selected>Top 5</option></select></label>
-              <label>分析模型<select id="batchBAnalysis"></select></label>
-              <label>重排模型<select id="batchBRerank"></select></label>
-              <label>回答模型<select id="batchBAnswer"></select></label>
-              <label>评估模型<select id="batchBEvaluation"></select></label>
-              <label>联网模型<select id="batchBOnline"></select></label>
-              <label>提示词版本<select id="batchBPromptProfile"><option value="default">默认提示词</option><option value="A">实验室 A</option><option value="B" selected>实验室 B</option></select></label>
-            </div>
-            <div class="pipeline-checks"><label><input type="checkbox" id="batchBRewrite" checked> Query 改写</label><label><input type="checkbox" id="batchBEval" checked> 自动评估</label><label><input type="checkbox" id="batchBWeb"> 联网核验</label><label><input type="checkbox" id="batchBIncludeCases" checked> 参考案例</label><label><input type="checkbox" id="batchBMulti"> 多子查询</label><label><input type="checkbox" id="batchBGuard"> 证据不足降级</label></div>
-          </div>
-        </div>
-        <div class="compare-run"><p class="note" id="batchEstimate">选择样本后运行。</p><button class="run-btn" id="runBatch">开始批量实验</button></div>
-        <div class="batch-progress" id="batchProgress"><strong id="batchProgressTitle">实验排队中</strong><div class="progress-track"><div class="progress-fill" id="batchProgressFill"></div></div><p class="note" id="batchProgressText"></p><button class="secondary-btn" id="cancelBatch">取消实验</button></div>
-      </div>
-      <div class="batch-result" id="batchResult"></div>
-    </div>
-
-    <!-- Lab 4: Prompt Lab -->
-    <div class="lab-panel hidden" id="promptMode">
-      <div class="card prompt-shell">
-        <div class="prompt-toolbar">
-          <div>
-            <h3>逐阶段提示词对照</h3>
-            <p class="experiment-intro" style="margin-bottom:0">编辑实验室 A / B 的提示词并带入 A/B 或批量评测，保持评估阶段提示词一致以确保分数可比。</p>
-          </div>
-          <div class="prompt-actions-group">
-            <button class="secondary-btn" id="resetAllPrompts">全部恢复默认</button>
-            <button class="secondary-btn" id="savePrompts">保存到本地</button>
-          </div>
-        </div>
-        <div class="prompt-stage-tabs" id="promptStageTabs" role="tablist" aria-label="提示词阶段"></div>
-        <div class="prompt-meta" id="promptMeta"></div>
-        <div class="prompt-editors">
-          <div class="prompt-editor">
-            <div class="prompt-editor-head"><h4>实验室 A · Baseline</h4><span class="prompt-version" id="promptVersionA">默认</span></div>
-            <textarea class="prompt-textarea" id="promptEditorA" aria-label="实验室 A 提示词"></textarea>
-          </div>
-          <div class="prompt-editor">
-            <div class="prompt-editor-head"><h4>实验室 B · Challenger</h4><span class="prompt-version" id="promptVersionB">默认</span></div>
-            <textarea class="prompt-textarea" id="promptEditorB" aria-label="实验室 B 提示词"></textarea>
-          </div>
-        </div>
-        <div class="prompt-actions">
-          <div class="prompt-actions-group">
-            <button class="secondary-btn" id="resetPromptA">A 恢复默认</button>
-            <button class="secondary-btn" id="copyPromptAToB">复制 A → B</button>
-            <button class="secondary-btn" id="resetPromptB">B 恢复默认</button>
-          </div>
-          <div class="prompt-actions-group">
-            <span class="prompt-save-state" id="promptSaveState">正在读取默认提示词…</span>
-            <button class="run-btn" id="usePromptsInCompare">带入 A/B 对照</button>
-          </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <label style="font-size:12px;color:var(--text-2);display:inline-flex;align-items:center;gap:6px">筛选
+            <select id="ceCaseFilter" style="height:32px">
+              <option value="wins" selected>优先展示图谱追问显著胜出案例</option>
+              <option value="all">全部 30 个真实刑事案件</option>
+              <option value="dlaw">DLawBench-CN 刑事子集 (5 案)</option>
+            </select>
+          </label>
+          <select id="ceCaseSelect" style="height:32px;max-width:360px" aria-label="选择回放案件"></select>
         </div>
       </div>
-    </div>
-
-    <!-- Lab 5: 15 Specialized Legal Tools Debugger (moved from cluttered chat sidebar) -->
-    <div class="lab-panel hidden" id="toolsMode">
-      <div class="card">
-        <div class="flow-head" style="margin-bottom:8px">
-          <div>
-            <h3>LawThinker 15 专职法律工具单步调试</h3>
-            <p class="note">直接调用底层探索（7）、核验（6）、记忆（2）专职工具，并与当前会话记忆联动。</p>
-          </div>
-          <span class="mini-badge teal" id="toolCountBadge">探索 7 · 核验 6 · 记忆 2</span>
-        </div>
-        <div class="wb-subnav" id="toolCategoryTabs">
-          <button type="button" class="wb-tab active" data-tool-cat="all">全部 (15)</button>
-          <button type="button" class="wb-tab" data-tool-cat="explore">探索 Explore (7)</button>
-          <button type="button" class="wb-tab" data-tool-cat="verify">核验 Verify (6)</button>
-          <button type="button" class="wb-tab" data-tool-cat="memorize">记忆 Memorize (2)</button>
-        </div>
-        <div class="wb-subnav" id="toolSelectChips"></div>
-        <p class="note" id="activeToolDesc" style="margin:4px 0 8px"></p>
-        <form id="legalToolForm">
-          <div class="wb-form-grid" id="legalToolFields"></div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">
-            <button type="submit" class="run-btn" id="runLegalToolBtn">执行工具</button>
-            <span class="note" id="legalToolStatus" style="margin:0"></span>
-          </div>
-        </form>
-        <div id="legalToolResultArea" style="margin-top:12px"><p class="note">选择任意工具填写参数后点击“执行工具”。</p></div>
-      </div>
+      <div id="ceTrajectoryReplay"><p class="note">正在加载 30 案多轮轨迹…</p></div>
     </div>
   </section>
 </div>
 
 <script src="api-client.js"></script>
-<script src="kb-hub.js?v=20261224a"></script>
-<script src="graph-explorer.js?v=20261224a"></script>
-<script src="agent-harness.js?v=20261224a"></script>
-<script src="app.js?v=20261224a"></script>
+<script src="graph-explorer.js?v=20261231a"></script>
+<script src="clarify-eval.js?v=20261231a"></script>
+<script src="app.js?v=20261231a"></script>
 </body>
 </html>

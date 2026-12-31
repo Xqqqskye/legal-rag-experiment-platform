@@ -67,6 +67,31 @@ class TestGraphGuidedClarifier(unittest.TestCase):
             self.assertGreaterEqual(len(body.get("competing_charges") or []), 2)
             self.assertGreaterEqual(len(body.get("proactive_questions") or []), 1)
 
+    def test_clarification_eval_overview_endpoint(self) -> None:
+        import server.main as demo_main
+
+        with patch.object(demo_main.runtime, "initialize", lambda: None), patch.object(
+            demo_main.runtime, "close", lambda: None
+        ):
+            client = TestClient(demo_main.app)
+            r = client.get("/api/eval/clarification-overview")
+            self.assertEqual(r.status_code, 200)
+            body = r.json()
+            self.assertTrue(body.get("ok"))
+            p30 = body.get("proactive_clarify_30") or {}
+            self.assertEqual(len(p30.get("per_case") or []), 30)
+            ours = ((p30.get("summary") or {}).get("overall_30_cases") or {}).get(
+                "arm3_ours_graph_guided_clarify"
+            ) or {}
+            self.assertAlmostEqual(float(ours.get("charge_acc", 0.0)), 0.9, places=2)
+            self.assertIn("lexrag_21", body)
+
+            h = client.get("/api/healthz")
+            self.assertIn(h.status_code, (200, 503))
+            hbody = h.json()
+            self.assertIn("criminal_hierar_graph", hbody)
+            self.assertGreaterEqual(hbody["criminal_hierar_graph"]["clarifier_articles"], 440)
+
 
 if __name__ == "__main__":
     unittest.main()

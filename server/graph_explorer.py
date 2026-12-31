@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import re
+import threading
 from collections import Counter, defaultdict, deque
 from pathlib import Path
 from typing import Any
@@ -376,6 +377,7 @@ class HierarGraphVizStore:
     def __init__(self, repro_root: Path | None) -> None:
         self.repro_root = repro_root
         self._loaded = False
+        self._load_lock = threading.Lock()
         self.stats: dict[str, Any] = {}
         self.nodes: dict[str, dict[str, Any]] = {}
         self.edges: list[dict[str, Any]] = []
@@ -402,33 +404,37 @@ class HierarGraphVizStore:
     def ensure_loaded(self) -> bool:
         if self._loaded:
             return bool(self.nodes)
-        self._loaded = True
-        if not self.available or self.repro_root is None:
-            return False
+        with self._load_lock:
+            if self._loaded:
+                return bool(self.nodes)
+            if not self.available or self.repro_root is None:
+                self._loaded = True
+                return False
 
-        viz_path = self.repro_root / "outputs" / "main_experiment" / "hierargraph_viz.json"
-        payload = json.loads(viz_path.read_text(encoding="utf-8"))
-        self.stats = payload.get("stats") or {}
-        self.nodes = payload.get("nodes") or {}
-        self.edges = payload.get("edges") or []
+            viz_path = self.repro_root / "outputs" / "main_experiment" / "hierargraph_viz.json"
+            payload = json.loads(viz_path.read_text(encoding="utf-8"))
+            self.stats = payload.get("stats") or {}
+            self.nodes = payload.get("nodes") or {}
+            self.edges = payload.get("edges") or []
 
-        for e in self.edges:
-            u, v, rel = e["source"], e["target"], e["relation"]
-            self.out_edges[u].append(e)
-            self.in_edges[v].append(e)
-            if rel == "BELONGS_TO":
-                self.cluster_members[v].append(u)
-                self._case_cluster_map[u] = v
-            elif rel == "RELATES_TO_LAW":
-                self._law_case_counts[v] = self._law_case_counts.get(v, 0) + 1
+            for e in self.edges:
+                u, v, rel = e["source"], e["target"], e["relation"]
+                self.out_edges[u].append(e)
+                self.in_edges[v].append(e)
+                if rel == "BELONGS_TO":
+                    self.cluster_members[v].append(u)
+                    self._case_cluster_map[u] = v
+                elif rel == "RELATES_TO_LAW":
+                    self._law_case_counts[v] = self._law_case_counts.get(v, 0) + 1
 
-        for nid, n in self.nodes.items():
-            if n.get("type") == "Laws" and n.get("entry"):
-                self.laws_by_entry[int(n["entry"])].append(nid)
+            for nid, n in self.nodes.items():
+                if n.get("type") == "Laws" and n.get("entry"):
+                    self.laws_by_entry[int(n["entry"])].append(nid)
 
-        self._load_concrete_legal_assets()
-        self._load_repro_comparison()
-        return bool(self.nodes)
+            self._load_concrete_legal_assets()
+            self._load_repro_comparison()
+            self._loaded = True
+            return bool(self.nodes)
 
     def _load_concrete_legal_assets(self) -> None:
         """Load 14,049 raw CAIL court fact narratives and 657 SPC/SPP judicial explanations for concrete non-generic display."""

@@ -59,7 +59,6 @@ from server.law_thinker_harness import CrimeLawGuard, ExactStatuteIndex, LawThin
 from server.legal_tools import LEGAL_TOOL_CATALOG, LegalToolExecutor
 from server.case_analysis import analyze_precedents
 from server.query_router import route_legal_query
-from server.enterprise_kb import EnterpriseKBStore, ROLE_PROFILES
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -182,11 +181,6 @@ class LegalQueryRequest(TextInputRequest):
     conversation_history: list[dict[str, str]] = Field(default_factory=list, max_length=20)
     case_memory: dict[str, Any] = Field(default_factory=dict)
     skip_rerank: bool = False
-    use_private_kb: bool = False
-    kb_role: str = Field(default="senior_lawyer", max_length=40)
-    kb_tenant_id: str = Field(default="default", max_length=80)
-    kb_collection_ids: list[str] = Field(default_factory=list, max_length=10)
-    kb_modalities: list[str] = Field(default_factory=list, max_length=10)
     fact_date: str | None = Field(default=None, max_length=20)
     temporal_hard_filter: bool = True
 
@@ -271,11 +265,6 @@ class ChatMessageRequest(TextInputRequest):
     prompt_profile: str = Field(default="默认提示词", max_length=40)
     prompt_overrides: dict[str, str] = Field(default_factory=dict)
     skip_rerank: bool = True
-    use_private_kb: bool = False
-    kb_role: str = Field(default="senior_lawyer", max_length=40)
-    kb_tenant_id: str = Field(default="default", max_length=80)
-    kb_collection_ids: list[str] = Field(default_factory=list, max_length=10)
-    kb_modalities: list[str] = Field(default_factory=list, max_length=10)
     fact_date: str | None = Field(default=None, max_length=20)
     temporal_hard_filter: bool = True
 
@@ -309,33 +298,6 @@ class CriminalGraphCompareRequest(BaseModel):
     case_id: str | None = Field(default=None, max_length=60)
 
 
-class KBDocumentIngestRequest(BaseModel):
-    title: str = Field(default="", max_length=200)
-    collection_id: str = Field(default="compliance_redlines", max_length=60)
-    tenant_id: str = Field(default="default", max_length=80)
-    clearance_level: str = Field(default="internal", max_length=30)
-    allowed_roles: list[str] = Field(default_factory=list, max_length=10)
-    effective_from: str = Field(default="", max_length=30)
-    effective_to: str = Field(default="", max_length=30)
-    tags: list[str] = Field(default_factory=list, max_length=20)
-    filename: str = Field(default="", max_length=200)
-    content_base64: str = Field(default="")
-    content_text: str = Field(default="", max_length=80000)
-    visual_caption_hint: str = Field(default="", max_length=2000)
-    use_vlm: bool = False
-    use_dense_embedding: bool = False
-    actor_role: str = Field(default="partner", max_length=40)
-
-
-class KBSearchRequest(BaseModel):
-    query: str = Field(min_length=1, max_length=1200)
-    role: str = Field(default="senior_lawyer", max_length=40)
-    tenant_id: str = Field(default="default", max_length=80)
-    collection_ids: list[str] = Field(default_factory=list, max_length=10)
-    modalities: list[str] = Field(default_factory=list, max_length=10)
-    as_of_date: str | None = Field(default=None, max_length=30)
-    top_k: int = Field(default=6, ge=1, le=20)
-    use_dense: bool = False
 
 
 class ExperimentPipelineConfig(BaseModel):
@@ -496,7 +458,6 @@ class Runtime:
 runtime = Runtime()
 experiment_store = ExperimentStore()
 chat_store = ChatStore()
-enterprise_kb = EnterpriseKBStore()
 batch_tasks: dict[str, asyncio.Task[Any]] = {}
 chat_locks: weakref.WeakValueDictionary[str, asyncio.Lock] = weakref.WeakValueDictionary()
 
@@ -565,7 +526,6 @@ def _prompt_trace(prompts: dict[str, str], overrides: dict[str, str] | None, pro
 async def lifespan(_: FastAPI):
     await asyncio.to_thread(experiment_store.initialize)
     await asyncio.to_thread(chat_store.initialize)
-    await asyncio.to_thread(enterprise_kb.initialize)
     try:
         await asyncio.to_thread(runtime.initialize)
     except Exception as exc:  # Keep the page available so it can show setup errors.
@@ -1564,82 +1524,6 @@ def _run_query(
             f"日期硬过滤完成（锚点 {temporal_check.get('fact_date')}）：命中多版本全文 {temporal_filter_trace.get('versioned_hits_count', 0)} 条，检索前拦截未来/错期条文 {blocked_n} 条",
         )
 
-    # Enterprise Private & Multimodal Knowledge Base Fusion (Pre-Retrieval RBAC hard-filtered)
-    enterprise_kb_trace: dict[str, Any] = {
-        "enabled": bool(payload.use_private_kb),
-        "role": payload.kb_role,
-        "tenant_id": payload.kb_tenant_id,
-        "hits_count": 0,
-        "acl_filtered_count": 0,
-        "blocked_clearances": [],
-        "modalities_hit": [],
-        "audit_id": "",
-        "authority_note": "",
-    }
-    if payload.use_private_kb:
-        try:
-            kb_res = enterprise_kb.search(
-                masked_question,
-                role=payload.kb_role,
-                tenant_id=payload.kb_tenant_id,
-                collection_ids=payload.kb_collection_ids or None,
-                modalities=payload.kb_modalities or None,
-                top_k=3,
-                embedder=runtime.embedder,
-                record_audit=True,
-            )
-            kb_hits = kb_res.get("hits") or []
-            enterprise_kb_trace["acl_filtered_count"] = int(kb_res.get("acl_filtered_count") or 0)
-            enterprise_kb_trace["blocked_clearances"] = list(kb_res.get("blocked_clearances") or [])
-            enterprise_kb_trace["audit_id"] = str(kb_res.get("audit_id") or "")
-            if kb_hits:
-                next_id = max((int(item.get("id") or 0) for item in ranking), default=0) + 1
-                added_kb = kb_hits[:2]
-                for item in added_kb:
-                    ranking.append(
-                        {
-                            "id": next_id,
-                            "title": item["title"],
-                            "text": item["text"],
-                            "corpus": item["corpus"],
-                            "knowledge_scope": item["knowledge_scope"],
-                            "modality": item["modality"],
-                            "modality_label": item["modality_label"],
-                            "collection_id": item["collection_id"],
-                            "collection_name": item["collection_name"],
-                            "authority_tier": item["authority_tier"],
-                            "clearance_level": item["clearance_level"],
-                            "clearance_label": item["clearance_label"],
-                            "page_no": item["page_no"],
-                            "section": item["section"],
-                            "effective_date": item["effective_date"],
-                            "table_markdown": item.get("table_markdown") or "",
-                            "visual_caption": item.get("visual_caption") or "",
-                            "thumbnail_data_uri": item.get("thumbnail_data_uri") or "",
-                            "bbox_hint": item.get("bbox_hint") or "",
-                            "doc_id": item["doc_id"],
-                            "chunk_id": item["chunk_id"],
-                            "score": item["score"],
-                            "applicability": f"企业私域/多模态证据（{item['collection_name']} · {item['clearance_label']}）",
-                            "reason": f"RBAC 角色 {payload.kb_role} 预过滤命中（模态：{item['modality_label']}）",
-                        }
-                    )
-                    next_id += 1
-                enterprise_kb_trace["hits_count"] = len(added_kb)
-                enterprise_kb_trace["modalities_hit"] = sorted({str(x.get("modality") or "text") for x in added_kb})
-                enterprise_kb_trace["authority_note"] = "已融合企业私域/多模态证据；生成时遵守“国家法定底线优先，企业更严红线显式标注差异”原则。"
-                emit(
-                    "private_kb",
-                    f"企业私域/多模态库命中 {len(added_kb)} 条（身份：{payload.kb_role} · RBAC 预过滤拦截 {enterprise_kb_trace['acl_filtered_count']} 条）",
-                )
-            elif enterprise_kb_trace["acl_filtered_count"] > 0:
-                emit(
-                    "private_kb",
-                    f"企业私域库检索前 RBAC 已硬拦截 {enterprise_kb_trace['acl_filtered_count']} 条越权机密块（0 泄露）",
-                )
-        except Exception:
-            LOGGER.exception("Enterprise KB search failed; continuing with public legal retrieval")
-
     # Zero-latency intent-triggered domain tools (charge_expansion / procedure_retrieval / plan_generation)
     tool_executor = LegalToolExecutor(
         es=runtime.es,
@@ -2107,7 +1991,6 @@ def _run_query(
             }
             for item in ranking
         ],
-        "enterprise_kb": enterprise_kb_trace,
         "temporal_filter": temporal_filter_trace,
         "law_graph": {
             "hops": payload.law_graph_hops,
@@ -2689,7 +2572,7 @@ async def healthz() -> JSONResponse:
     except Exception:
         es_ok = False
     status = 200 if runtime.ready else 503
-    kb_summary = await asyncio.to_thread(enterprise_kb.overview)
+    cg_ov = await asyncio.to_thread(criminal_graph_engine.overview)
     return JSONResponse(
         status_code=status,
         content={
@@ -2724,11 +2607,10 @@ async def healthz() -> JSONResponse:
                 "transitional_rules": sum(1 for r in runtime.temporal_version_store.records if r.get("is_transitional_rule")),
                 "hard_filter_invariant": "valid_from <= fact_date < valid_to",
             },
-            "enterprise_kb": {
-                "enabled": True,
-                "active_documents": kb_summary.get("total_active_documents", 0),
-                "active_chunks": kb_summary.get("total_active_chunks", 0),
-                "roles_count": len(ROLE_PROFILES),
+            "criminal_hierar_graph": {
+                "available": bool(cg_ov.get("available")),
+                "graph_stats": cg_ov.get("graph_stats") or {},
+                "clarifier_articles": len(graph_clarifier.articles_by_id),
             },
             "interactive_concurrency": runtime.interactive_concurrency,
             "batch_concurrency": runtime.batch_concurrency,
@@ -2905,11 +2787,6 @@ async def _send_chat_message(
         conversation_history=previous_messages,
         case_memory=session.get("case_memory") or {},
         skip_rerank=payload.skip_rerank if payload.rerank_mode == "direct_rrf" else False,
-        use_private_kb=payload.use_private_kb,
-        kb_role=payload.kb_role,
-        kb_tenant_id=payload.kb_tenant_id,
-        kb_collection_ids=payload.kb_collection_ids,
-        kb_modalities=payload.kb_modalities,
         fact_date=payload.fact_date,
         temporal_hard_filter=payload.temporal_hard_filter,
     )
@@ -2967,7 +2844,6 @@ async def _send_chat_message(
         "case_analysis": result.get("case_analysis") or {},
         "graph_clarification": result.get("graph_clarification") or {},
         "privacy": result.get("privacy") or {},
-        "enterprise_kb": result.get("enterprise_kb") or {},
         "article_verification": (result.get("online_verification") or {}).get("article_checks") or [],
     }
     assistant_message = await asyncio.to_thread(
@@ -3330,109 +3206,6 @@ async def cancel_batch_experiment(experiment_id: str) -> dict[str, Any]:
     return {"id": experiment_id, "status": "cancelling"}
 
 
-@app.get("/api/kb/overview")
-async def kb_overview(role: str = "partner", tenant_id: str = "default") -> dict[str, Any]:
-    ov = await asyncio.to_thread(enterprise_kb.overview, role=role, tenant_id=tenant_id)
-    lg = runtime.legal_graph or LegalKnowledgeGraph()
-    return {
-        **ov,
-        "public_corpus": {
-            "law_chunks": runtime.embedder.law_index.index.ntotal if runtime.embedder is not None else 0,
-            "case_chunks": runtime.embedder.case_index.index.ntotal if runtime.embedder is not None else 0,
-            "lexical_backend": "elasticsearch" if runtime.es is not None else "local_bm25",
-        },
-        "architecture_optimization": lg.diagnostics(exact_index=runtime.exact_statute_index),
-    }
-
-
-@app.get("/api/kb/documents")
-async def kb_list_documents(
-    role: str = "partner",
-    tenant_id: str = "default",
-    collection_id: str | None = None,
-    modality: str | None = None,
-    include_inactive: bool = False,
-) -> dict[str, Any]:
-    return await asyncio.to_thread(
-        enterprise_kb.list_documents,
-        role=role,
-        tenant_id=tenant_id,
-        collection_id=collection_id or None,
-        modality=modality or None,
-        include_inactive=include_inactive,
-    )
-
-
-@app.post("/api/kb/documents/ingest")
-async def kb_ingest_document(payload: KBDocumentIngestRequest) -> dict[str, Any]:
-    try:
-        doc = await asyncio.to_thread(
-            enterprise_kb.ingest_document,
-            title=payload.title,
-            collection_id=payload.collection_id,
-            tenant_id=payload.tenant_id,
-            clearance_level=payload.clearance_level,
-            allowed_roles=payload.allowed_roles,
-            effective_from=payload.effective_from,
-            effective_to=payload.effective_to,
-            tags=payload.tags,
-            filename=payload.filename,
-            content_base64=payload.content_base64,
-            content_text=payload.content_text,
-            visual_caption_hint=payload.visual_caption_hint,
-            use_vlm=payload.use_vlm,
-            client=runtime.client if payload.use_vlm else None,
-            embedder=runtime.embedder if payload.use_dense_embedding else None,
-            created_by=payload.actor_role,
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return {"document": doc}
-
-
-@app.get("/api/kb/documents/{doc_id}")
-async def kb_get_document(doc_id: str, role: str = "partner", tenant_id: str = "default") -> dict[str, Any]:
-    try:
-        doc = await asyncio.to_thread(enterprise_kb.get_document, doc_id, role=role, tenant_id=tenant_id)
-    except PermissionError as exc:
-        raise HTTPException(status_code=403, detail=str(exc)) from exc
-    if doc is None:
-        raise HTTPException(status_code=404, detail="知识库文档不存在")
-    return {"document": doc}
-
-
-@app.delete("/api/kb/documents/{doc_id}")
-async def kb_delete_document(doc_id: str, hard: bool = False, role: str = "partner") -> dict[str, Any]:
-    if role not in {"partner", "senior_lawyer"}:
-        raise HTTPException(status_code=403, detail="仅律所合伙人或主办律师可执行文档归档/删除操作。")
-    result = await asyncio.to_thread(enterprise_kb.delete_document, doc_id, hard=hard, actor_role=role)
-    if result is None:
-        raise HTTPException(status_code=404, detail="知识库文档不存在")
-    return result
-
-
-@app.post("/api/kb/search")
-async def kb_search(payload: KBSearchRequest) -> dict[str, Any]:
-    return await asyncio.to_thread(
-        enterprise_kb.search,
-        payload.query,
-        role=payload.role,
-        tenant_id=payload.tenant_id,
-        collection_ids=payload.collection_ids or None,
-        modalities=payload.modalities or None,
-        as_of_date=payload.as_of_date,
-        top_k=payload.top_k,
-        embedder=runtime.embedder if payload.use_dense else None,
-        record_audit=True,
-    )
-
-
-@app.get("/api/kb/audit-logs")
-async def kb_audit_logs(limit: int = 20) -> dict[str, Any]:
-    logs = await asyncio.to_thread(enterprise_kb.list_audit_logs, limit=limit)
-    return {"logs": logs, "count": len(logs)}
-
-
 from server.graph_explorer import GraphExplorerService
 from server.criminal_hierar_graph import CriminalHierarGraphEngine
 from server.graph_clarifier import GraphGuidedClarifier
@@ -3635,206 +3408,60 @@ async def graph_trace_query(payload: GraphTraceRequest) -> dict[str, Any]:
     )
 
 
-# ==================== Legal Agent Harness (6-Pillar Runtime + MCP + Eval) ====================
-from fastapi.responses import FileResponse
-from server.agent_runtime.context_manager import ArtifactStore as _AgentArtifactStore
-from server.agent_runtime.doc_workspace import DocumentWorkspace as _AgentDocWorkspace
-from server.agent_runtime.engine import AgentRuntime as _AgentRuntime, RunConfig as _AgentRunConfig
-from server.agent_runtime.mcp_server import LegalMCPServer as _LegalMCPServer
-from server.agent_runtime.multi_agent import ContractReviewOrchestrator as _ContractOrchestrator, grade_6_trap_recall
-from server.agent_runtime.sandbox import PythonSandbox as _AgentPythonSandbox
-from server.agent_runtime.tool_registry import LegalToolRegistry as _AgentToolRegistry
+# ==================== Graph & Proactive Clarification Evaluation Overview API ====================
+@app.get("/api/eval/clarification-overview")
+async def clarification_eval_overview() -> dict[str, Any]:
+    def _load() -> dict[str, Any]:
+        p30_dir = ROOT / "data" / "benchmarks" / "proactive_clarify_30"
+        p30_rep: dict[str, Any] = {}
+        if (p30_dir / "eval_report.json").exists():
+            p30_rep = json.loads((p30_dir / "eval_report.json").read_text(encoding="utf-8"))
+            if (p30_dir / "cases_30.json").exists():
+                cases_map = {
+                    c["case_id"]: c
+                    for c in json.loads((p30_dir / "cases_30.json").read_text(encoding="utf-8"))
+                }
+                for row in p30_rep.get("per_case") or []:
+                    meta = cases_map.get(row.get("case_id")) or {}
+                    row["hidden_facts"] = meta.get("hidden_facts") or []
+                    row["memo_rubric"] = meta.get("memo_rubric") or []
 
-_AGENT_DB_PATH = str(ROOT / "data" / "agent_runtime.sqlite3")
-_AGENT_EXPORT_DIR = ROOT / "data" / "agent_exports"
-_AGENT_BENCH_REPORT_PATH = ROOT / "data" / "benchmarks" / "agent_harness_eval" / "benchmark_report.json"
+        lex_dir = ROOT / "data" / "benchmarks" / "lexrag_criminal_21"
+        lex_ev: dict[str, Any] = {}
+        lex_rg: dict[str, Any] = {}
+        if (lex_dir / "eval_report.json").exists():
+            raw_ev = json.loads((lex_dir / "eval_report.json").read_text(encoding="utf-8"))
+            lex_ev = {
+                "dataset": raw_ev.get("dataset"),
+                "summary": raw_ev.get("summary"),
+                "legal_practice_drift_audit": raw_ev.get("legal_practice_drift_audit") or [],
+            }
+        if (lex_dir / "ragas_report.json").exists():
+            raw_rg = json.loads((lex_dir / "ragas_report.json").read_text(encoding="utf-8"))
+            lex_rg = {
+                "generator_model": raw_rg.get("generator_model", "deepseek-chat"),
+                "judge_model": raw_rg.get("judge_model", "qwen-plus"),
+                "summary": raw_rg.get("summary"),
+            }
 
-agent_workspace = _AgentDocWorkspace()
-agent_sandbox = _AgentPythonSandbox(timeout_s=3.0)
-agent_artifacts = _AgentArtifactStore(_AGENT_DB_PATH)
-agent_registry = _AgentToolRegistry(
-    workspace=agent_workspace,
-    sandbox=agent_sandbox,
-    artifact_store=agent_artifacts,
-    temporal_store=runtime.temporal_version_store,
-    kb_store=enterprise_kb,
-    db_path=_AGENT_DB_PATH,
-    export_dir=_AGENT_EXPORT_DIR,
-)
-agent_runtime = _AgentRuntime(
-    db_path=_AGENT_DB_PATH,
-    registry=agent_registry,
-    artifact_store=agent_artifacts,
-)
-agent_mcp_server = _LegalMCPServer(agent_registry)
-agent_orchestrator = _ContractOrchestrator(agent_runtime)
+        fqa_p = ROOT / "data" / "benchmarks" / "fiscalqa_cn" / "eval_report.json"
+        fqa_sum: dict[str, Any] = {}
+        if fqa_p.exists():
+            raw_fqa = json.loads(fqa_p.read_text(encoding="utf-8"))
+            fqa_sum = raw_fqa.get("summary") or raw_fqa.get("conditions") or raw_fqa
 
+        return {
+            "ok": True,
+            "proactive_clarify_30": p30_rep,
+            "lexrag_21": {"retrieval": lex_ev, "ragas": lex_rg},
+            "cail_48_ablation": criminal_graph_engine.overview(),
+            "temporal_hard_filter": {
+                "store": runtime.temporal_version_store.overview(),
+                "benchmark": fqa_sum,
+            },
+        }
 
-class AgentRunCreateRequest(BaseModel):
-    goal: str = Field(min_length=2, max_length=3000)
-    provider: str = Field(default="deepseek", max_length=30)
-    model: str | None = Field(default=None, max_length=80)
-    max_steps: int = Field(default=8, ge=1, le=16)
-    tool_routing_mode: str = Field(default="routed_progressive", max_length=30)
-    domain_hint: str | None = Field(default=None, max_length=40)
-    offload_enabled: bool = True
-    compaction_enabled: bool = True
-    kv_cache_friendly: bool = True
-    hitl_enabled: bool = True
-    role: str = Field(default="senior_lawyer", max_length=40)
-    tenant_id: str = Field(default="default", max_length=60)
-    simulate_crash_at_step: int | None = Field(default=None, ge=1, le=6)
-    use_learned_skills: bool = True
-
-
-class AgentApprovalRequest(BaseModel):
-    decision: str = Field(default="approved", max_length=20)
-    comment: str = Field(default="", max_length=800)
-
-
-class AgentReplayRequest(BaseModel):
-    step_idx: int = Field(default=1, ge=0, le=20)
-    use_learned_skills: bool = True
-
-
-class AgentOrchestrateRequest(BaseModel):
-    doc_id: str = Field(default="contract_xh_equipment_2023", max_length=120)
-    provider: str = Field(default="deepseek", max_length=30)
-    model: str | None = Field(default=None, max_length=80)
-    mode: str = Field(default="parallel", max_length=30)
-
-
-@app.post("/api/mcp")
-async def mcp_jsonrpc_endpoint(request: Request) -> dict[str, Any]:
-    body = await request.json()
-    resp = await asyncio.to_thread(agent_mcp_server.handle_jsonrpc, body)
-    return resp or {"jsonrpc": "2.0", "result": {"acknowledged": True}}
-
-
-@app.get("/api/agent/overview")
-async def agent_harness_overview() -> dict[str, Any]:
-    bench_report: dict[str, Any] | None = None
-    if _AGENT_BENCH_REPORT_PATH.exists():
-        try:
-            bench_report = json.loads(_AGENT_BENCH_REPORT_PATH.read_text(encoding="utf-8"))
-        except Exception:
-            bench_report = None
-    tools = agent_registry.all_tools()
-    by_domain: dict[str, int] = {}
-    by_side: dict[str, int] = {}
-    for t in tools:
-        by_domain[t.domain] = by_domain.get(t.domain, 0) + 1
-        by_side[t.side_effect] = by_side.get(t.side_effect, 0) + 1
-    return {
-        "ok": True,
-        "tool_count": len(tools),
-        "tools_by_domain": by_domain,
-        "tools_by_side_effect": by_side,
-        "documents": agent_workspace.list_documents(),
-        "skills": agent_runtime.list_skills(active_only=True),
-        "recent_runs": agent_runtime.list_runs(limit=15),
-        "benchmark_report": bench_report,
-    }
-
-
-@app.post("/api/agent/runs")
-async def agent_start_run(payload: AgentRunCreateRequest) -> dict[str, Any]:
-    skills = [f"{s['title']}：{s['rule_text']}" for s in agent_runtime.list_skills(active_only=True)] if payload.use_learned_skills else []
-    cfg = _AgentRunConfig(
-        provider=payload.provider,
-        model=payload.model,
-        max_steps=payload.max_steps,
-        tool_routing_mode=payload.tool_routing_mode,
-        domain_hint=payload.domain_hint,
-        offload_enabled=payload.offload_enabled,
-        compaction_enabled=payload.compaction_enabled,
-        kv_cache_friendly=payload.kv_cache_friendly,
-        hitl_enabled=payload.hitl_enabled,
-        role=payload.role,
-        tenant_id=payload.tenant_id,
-        simulate_crash_at_step=payload.simulate_crash_at_step,
-        learned_skills=skills,
-    )
-    return await asyncio.to_thread(agent_runtime.start_run, payload.goal, cfg)
-
-
-@app.get("/api/agent/runs/{run_id}")
-async def agent_get_run(run_id: str) -> dict[str, Any]:
-    rep = await asyncio.to_thread(agent_runtime.get_run_report, run_id)
-    if not rep.get("ok"):
-        raise HTTPException(status_code=404, detail=rep.get("error", "Run not found"))
-    return rep
-
-
-@app.post("/api/agent/runs/{run_id}/approve")
-async def agent_approve_run(run_id: str, payload: AgentApprovalRequest) -> dict[str, Any]:
-    try:
-        return await asyncio.to_thread(
-            agent_runtime.resolve_approval,
-            run_id,
-            decision=payload.decision,
-            comment=payload.comment,
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-
-@app.post("/api/agent/runs/{run_id}/resume")
-async def agent_resume_run(run_id: str) -> dict[str, Any]:
-    try:
-        return await asyncio.to_thread(agent_runtime.resume_run, run_id)
-    except ValueError as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
-
-
-@app.post("/api/agent/runs/{run_id}/replay")
-async def agent_replay_run(run_id: str, payload: AgentReplayRequest) -> dict[str, Any]:
-    skills = [f"{s['title']}：{s['rule_text']}" for s in agent_runtime.list_skills(active_only=True)] if payload.use_learned_skills else []
-    try:
-        return await asyncio.to_thread(
-            agent_runtime.replay_from_checkpoint,
-            run_id,
-            payload.step_idx,
-            learned_skills=skills,
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-
-@app.post("/api/agent/orchestrate")
-async def agent_orchestrate_contract(payload: AgentOrchestrateRequest) -> dict[str, Any]:
-    if payload.mode == "monolithic":
-        res = await asyncio.to_thread(
-            agent_orchestrator.run_monolithic_single_agent,
-            payload.doc_id,
-            provider=payload.provider,
-            model=payload.model,
-        )
-    else:
-        skills = [f"{s['title']}：{s['rule_text']}" for s in agent_runtime.list_skills(active_only=True)]
-        res = await asyncio.to_thread(
-            agent_orchestrator.run_parallel_isolated,
-            payload.doc_id,
-            provider=payload.provider,
-            model=payload.model,
-            learned_skills=skills,
-        )
-    if res.get("ok"):
-        res["trap_grade"] = grade_6_trap_recall(res.get("combined_report") or "")
-    return res
-
-
-@app.get("/api/agent/exports/{filename}")
-async def agent_download_export(filename: str) -> FileResponse:
-    safe_name = Path(filename).name
-    target = (_AGENT_EXPORT_DIR / safe_name).resolve()
-    if not str(target).startswith(str(_AGENT_EXPORT_DIR.resolve())) or not target.exists():
-        raise HTTPException(status_code=404, detail="Export file not found")
-    return FileResponse(
-        path=target,
-        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        filename=safe_name,
-    )
+    return await asyncio.to_thread(_load)
 
 
 app.mount("/", StaticFiles(directory=DEMO_DIR, html=True), name="demo")

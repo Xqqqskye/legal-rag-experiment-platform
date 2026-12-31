@@ -93,9 +93,8 @@
 
   function sourceKind(item) {
     if (!item) return "法条";
-    if (item.knowledge_scope === "multimodal_evidence" || item.corpus === "multimodal_evidence" || item.modality === "image" || item.modality === "scan_page") return "多模态";
-    if (item.knowledge_scope === "private_kb" || item.corpus === "private_kb") return "私域";
-    if (item.corpus === "case" || item.case_id || item.parent_id || item.chunk_type) return "案例";
+    if (item.corpus === "law") return "法条";
+    if (item.corpus === "case" || item.case_id || item.chunk_type) return "案例";
     return /(?:案|判决书|裁定书)$/.test(String(item.title || "").trim()) ? "案例" : "法条";
   }
 
@@ -465,12 +464,17 @@
   function renderGraphClarificationCard(gc, compact = false) {
     if (!gc || !gc.applicable || !(gc.competing_charges || []).length) return "";
     const converged = gc.convergence_status === "converged";
+    const activeCharges = (gc.competing_charges || []).filter((c) => c.likelihood !== "unlikely");
+    const excludedCharges = (gc.competing_charges || []).filter((c) => c.likelihood === "unlikely");
+    const displayCharges = (activeCharges.length ? activeCharges : (gc.competing_charges || [])).slice(0, 3);
+    const satCount = displayCharges.reduce((acc, c) => acc + (c.satisfied_elements || []).length, 0);
+    const missCount = displayCharges.reduce((acc, c) => acc + (c.missing_elements || []).length, 0);
     const statusBadge = converged
-      ? `<span class="mini-badge teal">要件已收敛</span>`
-      : `<span class="mini-badge warn">存在竞争罪名 · 待追问核实</span>`;
-    const chargesHtml = (gc.competing_charges || []).slice(0, 3).map((c) => {
-      const sat = (c.satisfied_elements || []).slice(0, 3).map((e) => `<span class="gc-el sat">✓ ${escapeHtml(e)}</span>`).join("");
-      const miss = (c.missing_elements || []).slice(0, 3).map((e) => `<span class="gc-el miss">? ${escapeHtml(e)}</span>`).join("");
+      ? `<span class="mini-badge teal">要件已收敛（✓${satCount}）</span>`
+      : `<span class="mini-badge warn">待核实要件（✓${satCount} / ?${missCount}）</span>`;
+    const chargesHtml = displayCharges.map((c) => {
+      const sat = (c.satisfied_elements || []).slice(0, 4).map((e) => `<span class="gc-el sat">✓ ${escapeHtml(e)}</span>`).join("");
+      const miss = (c.missing_elements || []).slice(0, 4).map((e) => `<span class="gc-el miss">? ${escapeHtml(e)}</span>`).join("");
       return `<div class="gc-charge-item">
         <div class="gc-charge-head">
           <strong>${escapeHtml(c.charge || "")}</strong>
@@ -479,20 +483,29 @@
         ${sat || miss ? `<div class="gc-el-list">${sat}${miss}</div>` : ""}
       </div>`;
     }).join("");
+    const excludedHtml = excludedCharges.length
+      ? `<div class="note" style="margin-top:6px;font-size:11px">已自动排除低相关干扰：${excludedCharges.map((c) => escapeHtml(`${c.charge || ""}(${c.article || ""})`)).join("、")}</div>`
+      : "";
     const qsHtml = !compact && (gc.proactive_questions || []).length
-      ? `<div class="gc-q-list">${(gc.proactive_questions || []).map((q) => `
-          <div class="gc-q-row">
+      ? `<div class="gc-q-list">${(gc.proactive_questions || []).map((q) => {
+          const chips = (q.quick_replies || []).slice(0, 4).map((opt) =>
+            `<button type="button" class="gc-quick-chip" data-quick-reply="${escapeHtml(opt)}">+ ${escapeHtml(opt)}</button>`
+          ).join("");
+          return `<div class="gc-q-row">
             <div class="gc-q-meta">🎯 ${escapeHtml(q.distinguishes || q.target_element || "区分关键要件")}</div>
-            <button type="button" class="secondary-btn gc-q-btn" data-intake="${escapeHtml(q.question || "")}">↳ 回答此点：${escapeHtml(q.question || "")}</button>
-          </div>`).join("")}</div>`
+            <button type="button" class="secondary-btn gc-q-btn" data-intake="${escapeHtml(q.question || "")}">↳ 回答：${escapeHtml(q.question || "")}</button>
+            ${chips ? `<div class="gc-quick-row">${chips}</div>` : ""}
+          </div>`;
+        }).join("")}</div>`
       : "";
     return `<div class="gc-card ${compact ? "gc-compact" : ""}">
       <div class="gc-card-head">
-        <span>四层图谱 · 竞争罪名与要件缺口诊断</span>
+        <span>图谱竞争罪名与要件核对</span>
         ${statusBadge}
       </div>
       ${gc.case_stage_summary ? `<p class="note" style="margin:4px 0 8px">${escapeHtml(gc.case_stage_summary)}</p>` : ""}
       <div class="gc-charge-grid">${chargesHtml}</div>
+      ${excludedHtml}
       ${qsHtml}
     </div>`;
   }
@@ -514,7 +527,7 @@
     const [caseId, file] = cases.find(([id]) => id === (selectedId || memory.active_case_id)) || cases[0];
     const facts = Object.entries(file.facts || {});
     const verifiedStatutes = Array.isArray(file.verified_statutes) ? file.verified_statutes : [];
-    const names = ["入职时间", "离职时间", "月工资", "劳动合同", "解除方式", "解除理由", "工作地点", "争议金额"];
+    const names = ["案发时间", "涉案财物/金额", "暴力/行为细节", "伤情鉴定结果", "单位/主体性质", "资金去向", "共犯分工(主/从犯)", "到案经过(自首/被抓)", "退赃退赔与谅解"];
     const conflicts = (memory.conflicts || []).filter((item) => item.case_id === caseId && item.status === "待确认");
 
     const caseSelector = cases.length > 1
@@ -1618,8 +1631,19 @@
   });
 
   document.getElementById("chatMessages")?.addEventListener("click", (ev) => {
-    const action = ev.target.closest("button[data-intake]");
+    const quick = ev.target.closest("button[data-quick-reply]");
     const input = document.getElementById("chatInput");
+    if (quick && input && !input.disabled) {
+      const val = String(quick.dataset.quickReply || "").trim();
+      if (val) {
+        const cur = input.value.trim();
+        input.value = cur ? (cur.includes(val) ? cur : `${cur}；${val}`) : val;
+        quick.classList.add("selected");
+        input.focus();
+      }
+      return;
+    }
+    const action = ev.target.closest("button[data-intake]");
     if (action && input && !input.disabled && !input.value.trim()) {
       input.value = `补充案情（${action.dataset.intake}）：`;
       input.focus();

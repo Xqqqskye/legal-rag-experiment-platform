@@ -1449,6 +1449,28 @@ th { color: var(--text-2); background: var(--bg); font-size: 11px; font-weight: 
   line-height: 1.4;
   font-size: 12px;
 }
+.gc-quick-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+}
+.gc-quick-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  border: 1px solid rgba(13, 148, 136, 0.34);
+  background: #f0fdfa;
+  color: #0f766e;
+  cursor: pointer;
+  transition: all .14s;
+}
+.gc-quick-chip:hover,
+.gc-quick-chip.selected {
+  background: #0d9488;
+  color: #fff;
+  border-color: #0d9488;
+}
 .mini-badge.warn {
   background: rgba(245, 158, 11, 0.15);
   color: #b45309;

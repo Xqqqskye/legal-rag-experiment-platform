@@ -50,9 +50,6 @@ from server.experiment_store import ExperimentStore
 from server.chat_store import ChatStore
 from server.online_legal_search import search_official_legal_sources, verify_selected_articles
 from server.reranker import ALLOWED_RERANK_MODES, rerank_with_backend
-from server.calculators import CALCULATOR_CATALOG, run_calculator
-from server.documents import parse_evidence_document, review_contract
-from server.artifacts import ARTIFACT_TEMPLATES, preview_legal_artifact, generate_legal_docx
 from server.legal_graph import LegalKnowledgeGraph
 from server.temporal_version_store import TemporalVersionStore
 from server.law_thinker_harness import CrimeLawGuard, ExactStatuteIndex, LawThinkerHarness
@@ -206,38 +203,10 @@ class ConfirmFactsRequest(BaseModel):
     source: str = Field(default="document_confirmed", max_length=60)
 
 
-class CalculatorRunRequest(BaseModel):
-    calculator_id: str = Field(min_length=1, max_length=60)
-    params: dict[str, Any] = Field(default_factory=dict)
-
-
 class LegalToolRunRequest(BaseModel):
     tool_name: str = Field(min_length=1, max_length=60)
     arguments: dict[str, Any] = Field(default_factory=dict)
     session_id: str | None = Field(default=None, max_length=64)
-
-
-class DocumentParseRequest(BaseModel):
-    filename: str = Field(min_length=1, max_length=200)
-    content_base64: str = Field(min_length=1)
-    use_llm: bool = True
-
-
-class ContractReviewRequest(BaseModel):
-    contract_text: str = Field(min_length=15, max_length=30000)
-    contract_type: str = Field(default="", max_length=60)
-    use_llm: bool = True
-    retrieve_laws: bool = True
-
-
-class ArtifactRequest(BaseModel):
-    template_id: str = Field(min_length=1, max_length=60)
-    session_id: str | None = Field(default=None, max_length=64)
-    case_memory: dict[str, Any] | None = None
-    overrides: dict[str, str] = Field(default_factory=dict)
-    evidence_matrix: list[dict[str, Any]] = Field(default_factory=list)
-    law_citations: list[str] = Field(default_factory=list)
-    confirmed_only: bool = False
 
 
 class ChatMessageRequest(TextInputRequest):
@@ -1185,7 +1154,45 @@ def _run_query(
         "case_memory": masked_memory,
     }))
     emit("analysis", "案情拆解中：识别意图、法律关系与核心争点")
-    analysis = analyze_query(runtime.client, analysis_model, effective_question, prompts["analysis"])
+    real_llm_client = (
+        runtime.client
+        if runtime.client is not None and isinstance(getattr(runtime.client, "api_key", None), str)
+        else None
+    )
+    history_dicts = [
+        {
+            "role": getattr(h, "role", "") or (h.get("role", "") if isinstance(h, dict) else ""),
+            "content": getattr(h, "content", "") or (h.get("content", "") if isinstance(h, dict) else ""),
+        }
+        for h in (payload.conversation_history or [])
+    ]
+    history_preview = "\n".join(str(m.get("content") or "") for m in history_dicts[-6:])
+    clarifier_inst = _get_graph_clarifier()
+    prefire_clarifier = bool(
+        real_llm_client is not None
+        and clarifier_inst.is_criminal_consultation(masked_question, history_preview, masked_memory)
+    )
+    prefired_gc_result: dict[str, Any] | None = None
+    if prefire_clarifier:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            f_analysis = pool.submit(analyze_query, runtime.client, analysis_model, effective_question, prompts["analysis"])
+            f_gc = pool.submit(
+                clarifier_inst.analyze_and_clarify,
+                masked_question,
+                history_messages=history_dicts,
+                case_memory=masked_memory,
+                llm_client=real_llm_client,
+                llm_model=analysis_model,
+                max_questions=2,
+            )
+            analysis = f_analysis.result()
+            try:
+                prefired_gc_result = f_gc.result()
+            except Exception:
+                LOGGER.exception("Parallel GraphGuidedClarifier failed")
+                prefired_gc_result = None
+    else:
+        analysis = analyze_query(runtime.client, analysis_model, effective_question, prompts["analysis"])
     analysis_usage = _usage_view(analysis.pop("_usage", None))
     analysis = mask.data(analysis)
     after_analysis = time.perf_counter()
@@ -1542,70 +1549,88 @@ def _run_query(
     if auto_tools_invoked:
         emit("auto_tools", "专职工具自动挂载：" + "、".join(auto_tools_invoked))
 
-    # Single-Agent Explicit Abstention & Proactive Clarification Decision Gate (Paradigm 1)
+    # Single-Agent Explicit Abstention & Proactive Clarification Decision Gate
     # Runs BEFORE heavy multi-hop DeepVerifier: when decisive statutory elements separating competing
     # charges are missing (`needs_clarification`), the single master agent sets `decision_policy="abstain_and_clarify"`,
-    # skips redundant multi-hop verification / corrective retries, and fast-paths conditional guidance + targeted questions.
+    # skips redundant multi-hop verification / heavy textbook answer generation, and fast-paths concise intake guidance.
     graph_clarification: dict[str, Any] = {"applicable": False, "decision_policy": "commit_and_execute"}
     try:
-        real_llm_client = (
-            runtime.client
-            if runtime.client is not None and isinstance(getattr(runtime.client, "api_key", None), str)
-            else None
-        )
-        history_dicts = [
-            {"role": getattr(h, "role", "") or (h.get("role", "") if isinstance(h, dict) else ""),
-             "content": getattr(h, "content", "") or (h.get("content", "") if isinstance(h, dict) else "")}
-            for h in (payload.history or [])
-        ]
-        graph_clarification = _get_graph_clarifier().analyze_and_clarify(
-            masked_question,
-            history_messages=history_dicts,
-            case_memory=masked_memory,
-            llm_client=real_llm_client,
-            llm_model=analysis_model,
-            max_questions=2,
-        )
+        if prefired_gc_result is not None:
+            graph_clarification = prefired_gc_result
+        else:
+            graph_clarification = clarifier_inst.analyze_and_clarify(
+                masked_question,
+                history_messages=history_dicts,
+                case_memory=masked_memory,
+                llm_client=real_llm_client,
+                llm_model=analysis_model,
+                max_questions=2,
+            )
         if graph_clarification.get("applicable"):
             is_unconverged = graph_clarification.get("convergence_status") == "needs_clarification" and bool(
                 graph_clarification.get("follow_up_strings")
             )
             graph_clarification["decision_policy"] = "abstain_and_clarify" if is_unconverged else "commit_and_execute"
-            existing_titles = {str(item.get("title") or "") for item in ranking}
-            next_gid = max((int(item.get("id") or 0) for item in ranking), default=0) + 1
-            injected_graph = 0
-            for cand in (graph_clarification.get("retrieved_candidates") or [])[:3]:
-                art_lbl = f"中华人民共和国刑法 第{cand['article_id']}条"
-                if any(f"第{cand['article_id']}条" in t and "刑法" in t for t in existing_titles):
+            # Build clean L3/L4 Criminal Law statute cards first so [1]/[2]/[3] always refer to statutes, never mislabeled cases
+            graph_statute_cards: list[dict[str, Any]] = []
+            seen_arts: set[int] = set()
+            for cand in (graph_clarification.get("retrieved_candidates") or [])[:4]:
+                aid = int(cand["article_id"])
+                if aid in seen_arts:
                     continue
+                seen_arts.add(aid)
+                art_lbl = f"《中华人民共和国刑法》第{aid}条"
                 je_lines = [
                     f"【{je['title']} {je['article']}】{je['content']}"
-                    for je in (cand.get("judicial_explanations") or [])[:1]
+                    for je in (cand.get("judicial_explanations") or [])[:2]
                 ]
-                dep_line = "构成要件核对清单：" + "；".join((cand.get("judge_dep") or [])[:5]) if cand.get("judge_dep") else ""
+                dep_line = "构成要件核对清单：" + "；".join((cand.get("judge_dep") or [])[:6]) if cand.get("judge_dep") else ""
                 full_rule_text = "\n".join(x for x in [cand.get("statute_excerpt", ""), dep_line, *je_lines] if x)
-                ranking.append(
+                graph_statute_cards.append(
                     {
-                        "id": next_gid,
-                        "title": f"{art_lbl}（{'/'.join(cand.get('charges') or [])}）",
+                        "id": len(graph_statute_cards) + 1,
+                        "title": f"{art_lbl}（{' / '.join(cand.get('charges') or [])}）",
                         "text": full_rule_text,
                         "corpus": "law",
+                        "parent_id": "",
                         "law_name": "中华人民共和国刑法",
-                        "article_display": f"第{cand['article_id']}条",
-                        "score": round(88.0 + float(cand.get("graph_score") or 0.0), 2),
-                        "applicability": "四层刑事图谱 · 竞争罪名与司法解释要件",
+                        "article_display": f"第{aid}条",
+                        "score": round(92.0 + float(cand.get("graph_score") or 0.0), 2),
+                        "applicability": "四层刑事图谱 · 竞争罪名与两高司法解释要件",
                         "reason": "由相似类案与易混罪名边召回，用于核对构成要件缺口",
                     }
                 )
-                existing_titles.add(art_lbl)
-                next_gid += 1
-                injected_graph += 1
-                if injected_graph >= 2:
-                    break
+            if is_unconverged and graph_statute_cards:
+                # Prioritize the graph-retrieved competing statutes as IDs 1..N, followed by non-duplicate existing hits
+                merged_rank = list(graph_statute_cards)
+                for item in ranking:
+                    it_title = str(item.get("title") or "")
+                    if item.get("corpus") == "law" and any(f"第{aid}条" in it_title or f"criminal-law-{aid:04d}" == str(item.get("parent_id") or "") for aid in seen_arts):
+                        continue
+                    item_copy = dict(item)
+                    item_copy["id"] = len(merged_rank) + 1
+                    merged_rank.append(item_copy)
+                    if len(merged_rank) >= max(5, payload.final_top_k):
+                        break
+                ranking = merged_rank
+            else:
+                existing_titles = {str(item.get("title") or "") for item in ranking}
+                next_gid = max((int(item.get("id") or 0) for item in ranking), default=0) + 1
+                injected_graph = 0
+                for card in graph_statute_cards:
+                    if any(card["article_display"] in t and "刑法" in t for t in existing_titles):
+                        continue
+                    card["id"] = next_gid
+                    ranking.append(card)
+                    existing_titles.add(card["title"])
+                    next_gid += 1
+                    injected_graph += 1
+                    if injected_graph >= 2:
+                        break
             comp_names = " vs ".join(
                 f"{c.get('charge')}({c.get('article')})"
                 for c in (graph_clarification.get("competing_charges") or [])[:3]
-                if c.get("charge")
+                if c.get("charge") and c.get("likelihood") != "unlikely"
             )
             policy_lbl = "暂缓单一定论·追问快车道" if is_unconverged else "要件收敛·深度执行"
             emit(
@@ -1710,26 +1735,56 @@ def _run_query(
         display_chunk = mask.restore(chunk) if payload.restore_pii_locally else chunk
         emit_event("draft_delta", {"delta": display_chunk, "state": "draft"})
 
-    effective_answer_budget = (
-        min(1300, int(query_route.get("answer_max_tokens") or 2400))
-        if abstain_fast_lane
-        else int(query_route.get("answer_max_tokens") or 2400)
-    )
-    answer_result = generate_answer(
-        runtime.client,
-        answer_model,
-        effective_question,
-        analysis,
-        ranking,
-        online_for_answer,
-        prompts["answer"],
-        on_delta=_stream_delta if on_event is not None else None,
-        max_tokens=effective_answer_budget,
-    )
-    answer_usage = _usage_view(answer_result.pop("_usage", None))
-    selected_ids = {int(item["id"]) for item in ranking}
-    online_ids = {int(item["id"]) for item in online_for_answer["official_sources"]}
-    answer_structured, rendered_answer = _normalize_answer_result(answer_result, selected_ids, online_ids)
+    concise_intake = str(graph_clarification.get("concise_intake_reply") or "").strip() if abstain_fast_lane else ""
+    if abstain_fast_lane and concise_intake:
+        emit("answer", "关键定性要件未齐备，已走快车道直接输出分水岭诊断与针对性追问")
+        emit_event("status", {"state": "drafting", "label": "已生成图谱要件诊断与精准追问…"})
+        _stream_delta(concise_intake)
+        law_ids = [int(item["id"]) for item in ranking if item.get("corpus") == "law"][:3]
+        answer_result = {
+            "conclusion": {"text": concise_intake, "evidence_ids": law_ids, "online_evidence_ids": []},
+            "sections": [],
+            "uncertainties": [
+                str(g.get("missing_fact") or "")
+                for g in (graph_clarification.get("decisive_gaps") or [])
+                if g.get("missing_fact")
+            ],
+            "follow_up_questions": list(graph_clarification.get("follow_up_strings") or []),
+            "risk_notice": "当前核心事实尚未核实完整，以上为分水岭边界提示，补充后可进一步确定罪名与量刑区间。",
+            "_usage": {},
+        }
+        answer_usage = _usage_view(answer_result.pop("_usage", None))
+        selected_ids = {int(item["id"]) for item in ranking}
+        online_ids = {int(item["id"]) for item in online_for_answer["official_sources"]}
+        answer_structured = {
+            "conclusion": answer_result["conclusion"],
+            "sections": [],
+            "uncertainties": answer_result["uncertainties"],
+            "follow_up_questions": answer_result["follow_up_questions"],
+            "risk_notice": answer_result["risk_notice"],
+        }
+        rendered_answer = concise_intake
+    else:
+        effective_answer_budget = (
+            min(1300, int(query_route.get("answer_max_tokens") or 2400))
+            if abstain_fast_lane
+            else int(query_route.get("answer_max_tokens") or 2400)
+        )
+        answer_result = generate_answer(
+            runtime.client,
+            answer_model,
+            effective_question,
+            analysis,
+            ranking,
+            online_for_answer,
+            prompts["answer"],
+            on_delta=_stream_delta if on_event is not None else None,
+            max_tokens=effective_answer_budget,
+        )
+        answer_usage = _usage_view(answer_result.pop("_usage", None))
+        selected_ids = {int(item["id"]) for item in ranking}
+        online_ids = {int(item["id"]) for item in online_for_answer["official_sources"]}
+        answer_structured, rendered_answer = _normalize_answer_result(answer_result, selected_ids, online_ids)
     after_answer = time.perf_counter()
     corpus_cutoff = os.getenv("CORPUS_CUTOFF", "2022-06-24")
 
@@ -2153,7 +2208,7 @@ def _merge_case_memory(previous: dict[str, Any], analysis: dict[str, Any], user_
     corrections = _normalize_facts(analysis.get("corrections"))
     entities = analysis.get("entities")
     protected = set(active.get("deleted_facts") or [])
-    if isinstance(entities, dict):
+    if isinstance(entities, (dict, list)):
         for key, value in _normalize_facts(entities).items():
             if key in corrections or key in protected or (provenance.get(key) or {}).get("source") == "user_confirmed":
                 continue
@@ -2223,6 +2278,25 @@ _FACT_ALIASES = {
 
 
 def _normalize_facts(values):
+    if isinstance(values, list):
+        flat: dict[str, Any] = {}
+        for item in values:
+            if not isinstance(item, dict):
+                continue
+            role_lbl = str(item.get("role") or item.get("type") or item.get("name") or "").strip()
+            parts: list[str] = []
+            for k, v in item.items():
+                if k in ("role", "type", "name") or v in (None, "", [], {}):
+                    continue
+                parts.append(str(v).strip())
+            if role_lbl and parts:
+                flat[_FACT_ALIASES.get(role_lbl, role_lbl)] = " · ".join(parts)[:180]
+            elif len(item) == 1:
+                for k, v in item.items():
+                    ks, vs = str(k).strip(), str(v).strip()
+                    if ks and vs:
+                        flat[_FACT_ALIASES.get(ks, ks)] = vs[:180]
+        return flat
     if not isinstance(values, dict):
         return {}
     return {_FACT_ALIASES.get(str(key).strip(), str(key).strip()): value for key, value in values.items() if str(key).strip()}
@@ -2614,9 +2688,7 @@ async def healthz() -> JSONResponse:
             },
             "interactive_concurrency": runtime.interactive_concurrency,
             "batch_concurrency": runtime.batch_concurrency,
-            "calculators_count": len(CALCULATOR_CATALOG),
             "legal_tools_count": len(LEGAL_TOOL_CATALOG),
-            "artifact_templates_count": len(ARTIFACT_TEMPLATES),
             "model_options": _model_options(),
             "pricing_date": MODEL_PRICING_SNAPSHOT_DATE,
             "corpus_cutoff": os.getenv("CORPUS_CUTOFF", "2022-06-24"),
@@ -2811,8 +2883,34 @@ async def _send_chat_message(
 
     analysis = result.get("analysis") or {}
     case_memory = _merge_case_memory(session.get("case_memory") or {}, analysis, payload.message)
-    if (result.get("graph_clarification") or {}).get("applicable"):
-        case_memory["graph_clarification"] = result["graph_clarification"]
+    gc_payload = result.get("graph_clarification") or {}
+    if gc_payload.get("applicable"):
+        case_memory["graph_clarification"] = gc_payload
+        active_cid = str(case_memory.get("active_case_id") or "case-1")
+        active_obj = (case_memory.get("cases") or {}).get(active_cid)
+        if isinstance(active_obj, dict):
+            ef = gc_payload.get("extracted_facts") or {}
+            if isinstance(ef, dict) and ef:
+                facts = _normalize_facts(active_obj.get("facts") or active_obj.get("entities"))
+                prov = _normalize_facts(active_obj.get("fact_provenance"))
+                now_ts = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+                for fk, fv in ef.items():
+                    if fk and fv and (prov.get(fk) or {}).get("source") != "user_confirmed":
+                        facts[fk] = fv
+                        prov[fk] = {"source": "graph_clarifier_extracted", "updated_at": now_ts}
+                active_obj["facts"] = facts
+                active_obj["entities"] = facts
+                active_obj["fact_provenance"] = prov
+                active_obj["summary"] = "；".join(f"{k}：{v}" for k, v in facts.items())[:600]
+                case_memory["entities"] = facts
+            existing_vs = list(active_obj.get("verified_statutes") or [])
+            for cc in (gc_payload.get("competing_charges") or []):
+                if cc.get("likelihood") == "unlikely":
+                    continue
+                lbl = f"《中华人民共和国刑法》{cc.get('article', '')}（{cc.get('charge', '')}）".strip()
+                if cc.get("article") and lbl not in existing_vs:
+                    existing_vs.append(lbl)
+            active_obj["verified_statutes"] = existing_vs[-18:]
     deep_research_info = result.get("deep_research") or {}
     if deep_research_info.get("enabled") and deep_research_info.get("verified_labels"):
         active_cid = str(case_memory.get("active_case_id") or "")
@@ -2904,19 +3002,6 @@ async def confirm_case_facts(session_id: str, payload: ConfirmFactsRequest) -> d
         return {"case_memory": memory, "confirmed_fields": confirmed_fields}
 
 
-@app.get("/api/calculators")
-async def list_calculators() -> dict[str, Any]:
-    return {"calculators": CALCULATOR_CATALOG}
-
-
-@app.post("/api/calculators/run")
-async def execute_calculator(payload: CalculatorRunRequest) -> dict[str, Any]:
-    try:
-        return run_calculator(payload.calculator_id, payload.params)
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-
-
 @app.get("/api/tools")
 async def list_legal_tools() -> dict[str, Any]:
     return {
@@ -3001,126 +3086,6 @@ async def execute_legal_tool(payload: LegalToolRunRequest) -> dict[str, Any]:
                 await asyncio.to_thread(chat_store.update_memory, payload.session_id, mem)
                 res["case_memory"] = mem
     return res
-
-
-@app.post("/api/documents/parse")
-async def parse_uploaded_document(payload: DocumentParseRequest) -> dict[str, Any]:
-    try:
-        raw_b64 = payload.content_base64.split(",", 1)[-1].strip()
-        raw_bytes = base64.b64decode(raw_b64, validate=True)
-    except Exception as exc:
-        raise HTTPException(status_code=400, detail="上传文件编码无效") from exc
-    try:
-        extract_model = runtime.analysis_model or None
-        return await asyncio.to_thread(
-            parse_evidence_document,
-            filename=payload.filename,
-            raw_bytes=raw_bytes,
-            client=runtime.client if payload.use_llm else None,
-            extract_model=extract_model,
-            use_llm=payload.use_llm and runtime.client is not None,
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-    except Exception as exc:
-        LOGGER.exception("Document parsing failed")
-        raise HTTPException(status_code=502, detail=f"证据材料解析失败：{exc}") from exc
-
-
-@app.post("/api/contracts/review")
-async def review_contract_endpoint(payload: ContractReviewRequest) -> dict[str, Any]:
-    reference_laws: list[dict[str, Any]] = []
-    if payload.retrieve_laws and runtime.embedder is not None:
-        try:
-            q_sample = payload.contract_type or payload.contract_text[:240]
-            bm25_hits, dense_hits, _, _, _ = await asyncio.to_thread(
-                retrieve_multiple_queries,
-                runtime.es,
-                runtime.embedder,
-                [q_sample],
-                include_dense=False,
-                include_bm25=True,
-                include_cases=False,
-            )
-            reference_laws = [
-                {"title": (h.get("_source") or {}).get("title", ""), "text": (h.get("_source") or {}).get("text", "")}
-                for h in (bm25_hits or dense_hits)[:6]
-            ]
-        except Exception:
-            reference_laws = []
-    try:
-        return await asyncio.to_thread(
-            review_contract,
-            contract_text=payload.contract_text,
-            contract_type=payload.contract_type,
-            client=runtime.client if payload.use_llm else None,
-            review_model=runtime.answer_model or runtime.analysis_model or None,
-            reference_laws=reference_laws,
-            use_llm=payload.use_llm and runtime.client is not None,
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-    except Exception as exc:
-        LOGGER.exception("Contract review failed")
-        raise HTTPException(status_code=502, detail=f"合同审阅失败：{exc}") from exc
-
-
-@app.get("/api/artifacts/templates")
-async def list_artifact_templates() -> dict[str, Any]:
-    return {"templates": ARTIFACT_TEMPLATES}
-
-
-async def _resolve_artifact_memory(payload: ArtifactRequest) -> dict[str, Any]:
-    if payload.case_memory is not None:
-        return payload.case_memory
-    if payload.session_id:
-        session = await asyncio.to_thread(chat_store.get_session, payload.session_id)
-        if session is not None:
-            return session.get("case_memory") or {}
-    return {}
-
-
-@app.post("/api/artifacts/preview")
-async def preview_artifact_endpoint(payload: ArtifactRequest) -> dict[str, Any]:
-    memory = await _resolve_artifact_memory(payload)
-    try:
-        return await asyncio.to_thread(
-            preview_legal_artifact,
-            payload.template_id,
-            case_memory=memory,
-            overrides=payload.overrides,
-            evidence_matrix=payload.evidence_matrix,
-            law_citations=payload.law_citations,
-            confirmed_only=payload.confirmed_only,
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-
-
-@app.post("/api/artifacts/generate")
-async def generate_artifact_endpoint(payload: ArtifactRequest) -> Response:
-    memory = await _resolve_artifact_memory(payload)
-    try:
-        docx_bytes, model = await asyncio.to_thread(
-            generate_legal_docx,
-            payload.template_id,
-            case_memory=memory,
-            overrides=payload.overrides,
-            evidence_matrix=payload.evidence_matrix,
-            law_citations=payload.law_citations,
-            confirmed_only=payload.confirmed_only,
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-    encoded_name = quote(model["filename"])
-    return Response(
-        content=docx_bytes,
-        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        headers={
-            "Content-Disposition": f"attachment; filename=\"legal_artifact.docx\"; filename*=UTF-8''{encoded_name}",
-            "X-Missing-Fields-Count": str(len(model["missing_fields"])),
-        },
-    )
 
 
 @app.post("/api/compare")
@@ -3450,9 +3415,14 @@ async def clarification_eval_overview() -> dict[str, Any]:
             raw_fqa = json.loads(fqa_p.read_text(encoding="utf-8"))
             fqa_sum = raw_fqa.get("summary") or raw_fqa.get("conditions") or raw_fqa
 
+        conv_curve: dict[str, Any] = {}
+        if (p30_dir / "convergence_curve.json").exists():
+            conv_curve = json.loads((p30_dir / "convergence_curve.json").read_text(encoding="utf-8"))
+
         return {
             "ok": True,
             "proactive_clarify_30": p30_rep,
+            "convergence_curve": conv_curve,
             "lexrag_21": {"retrieval": lex_ev, "ragas": lex_rg},
             "cail_48_ablation": criminal_graph_engine.overview(),
             "temporal_hard_filter": {

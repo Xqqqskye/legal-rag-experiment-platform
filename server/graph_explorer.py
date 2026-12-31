@@ -374,10 +374,12 @@ def _find_repro_root(platform_root: Path) -> Path | None:
 class HierarGraphVizStore:
     """Lazy-loaded pure-JSON query engine for the 4-layer Criminal HierarGraph."""
 
-    def __init__(self, repro_root: Path | None) -> None:
+    def __init__(self, repro_root: Path | None, platform_root: Path | None = None) -> None:
         self.repro_root = repro_root
+        self.platform_root = Path(platform_root).resolve() if platform_root is not None else Path(__file__).resolve().parents[1]
         self._loaded = False
         self._load_lock = threading.Lock()
+        self.snapshot_mode = "unavailable"
         self.stats: dict[str, Any] = {}
         self.nodes: dict[str, dict[str, Any]] = {}
         self.edges: list[dict[str, Any]] = []
@@ -396,10 +398,19 @@ class HierarGraphVizStore:
         self._cluster_scenes: dict[str, dict[str, Any]] = {}
 
     @property
+    def _viz_path(self) -> Path | None:
+        if self.repro_root is not None:
+            full_p = self.repro_root / "outputs" / "main_experiment" / "hierargraph_viz.json"
+            if full_p.exists():
+                return full_p
+        lite_p = self.platform_root / "data" / "criminal_graph_bench" / "hierargraph_viz_lite.json"
+        if lite_p.exists():
+            return lite_p
+        return None
+
+    @property
     def available(self) -> bool:
-        return self.repro_root is not None and (
-            self.repro_root / "outputs" / "main_experiment" / "hierargraph_viz.json"
-        ).exists()
+        return self._viz_path is not None
 
     def ensure_loaded(self) -> bool:
         if self._loaded:
@@ -407,12 +418,13 @@ class HierarGraphVizStore:
         with self._load_lock:
             if self._loaded:
                 return bool(self.nodes)
-            if not self.available or self.repro_root is None:
+            viz_path = self._viz_path
+            if viz_path is None:
                 self._loaded = True
                 return False
 
-            viz_path = self.repro_root / "outputs" / "main_experiment" / "hierargraph_viz.json"
             payload = json.loads(viz_path.read_text(encoding="utf-8"))
+            self.snapshot_mode = str(payload.get("snapshot_mode") or "full_local")
             self.stats = payload.get("stats") or {}
             self.nodes = payload.get("nodes") or {}
             self.edges = payload.get("edges") or []
@@ -430,6 +442,10 @@ class HierarGraphVizStore:
             for nid, n in self.nodes.items():
                 if n.get("type") == "Laws" and n.get("entry"):
                     self.laws_by_entry[int(n["entry"])].append(nid)
+                    if n.get("full_case_count"):
+                        self._law_case_counts[nid] = max(
+                            self._law_case_counts.get(nid, 0), int(n["full_case_count"])
+                        )
 
             self._load_concrete_legal_assets()
             self._load_repro_comparison()
@@ -437,37 +453,46 @@ class HierarGraphVizStore:
             return bool(self.nodes)
 
     def _load_concrete_legal_assets(self) -> None:
-        """Load 14,049 raw CAIL court fact narratives and 657 SPC/SPP judicial explanations for concrete non-generic display."""
-        if self.repro_root is None:
-            return
-        # 1) Full court judgment facts
-        big_path = self.repro_root / "datas" / "main_experiment" / "cases_with_feature_big.json"
-        if big_path.exists():
-            try:
-                raw_list = json.loads(big_path.read_text(encoding="utf-8"))
-                for rec in raw_list:
-                    cid = str(rec.get("id") or "")
-                    if cid:
-                        raw_name = rec.get("name")
-                        if isinstance(raw_name, list):
-                            clean_name = "、".join(str(x).strip() for x in raw_name if str(x).strip())
-                        else:
-                            clean_name = str(raw_name or "").strip()
-                        clean_name = re.sub(r"^被告人\s*", "", clean_name)
-                        self.raw_cases_by_id[cid] = {
-                            "name": clean_name,
-                            "fact": str(rec.get("fact") or "").replace("\r\n", "\n").strip(),
-                        }
-            except Exception:
-                pass
+        """Load raw CAIL court fact narratives (when local) and 657 bundled SPC/SPP judicial explanations."""
+        # 1) Full court judgment facts (local full repro asset when present)
+        if self.repro_root is not None:
+            big_path = self.repro_root / "datas" / "main_experiment" / "cases_with_feature_big.json"
+            if big_path.exists():
+                try:
+                    raw_list = json.loads(big_path.read_text(encoding="utf-8"))
+                    for rec in raw_list:
+                        cid = str(rec.get("id") or "")
+                        if cid:
+                            raw_name = rec.get("name")
+                            if isinstance(raw_name, list):
+                                clean_name = "、".join(str(x).strip() for x in raw_name if str(x).strip())
+                            else:
+                                clean_name = str(raw_name or "").strip()
+                            clean_name = re.sub(r"^被告人\s*", "", clean_name)
+                            self.raw_cases_by_id[cid] = {
+                                "name": clean_name,
+                                "fact": str(rec.get("fact") or "").replace("\r\n", "\n").strip(),
+                            }
+                except Exception:
+                    pass
 
-        # 2) 657 real SPC/SPP judicial explanation articles indexed by Criminal Law article entry
-        je_path = self.repro_root / "raw_data" / "judicial_explanations.json"
-        if je_path.exists():
+        # 2) 657 real SPC/SPP judicial explanation articles (prefer bundled bench file, fallback to repro_root)
+        je_candidates = [self.platform_root / "data" / "criminal_graph_bench" / "judicial_explanations.json"]
+        if self.repro_root is not None:
+            je_candidates.append(self.repro_root / "raw_data" / "judicial_explanations.json")
+        je_path = next((p for p in je_candidates if p.exists()), None)
+        if je_path is not None:
             try:
                 je_list = json.loads(je_path.read_text(encoding="utf-8"))
                 for raw_item in je_list:
-                    formatted = _format_judicial_explanation(raw_item)
+                    norm_item = raw_item
+                    if "explain" not in raw_item and "content" in raw_item:
+                        norm_item = {
+                            "from": raw_item.get("source") or "",
+                            "explain": f"{raw_item.get('article') or ''} {raw_item.get('content') or ''}".strip(),
+                            "laws": raw_item.get("laws") or [],
+                        }
+                    formatted = _format_judicial_explanation(norm_item)
                     for entry in raw_item.get("laws") or []:
                         try:
                             self.je_by_entry[int(entry)].append(formatted)
@@ -2088,7 +2113,7 @@ class UnifiedLegalGraphExplorer:
 
 class GraphExplorerService:
     def __init__(self, platform_root: Path, legal_graph_getter) -> None:
-        self.hierar = HierarGraphVizStore(_find_repro_root(platform_root))
+        self.hierar = HierarGraphVizStore(_find_repro_root(platform_root), platform_root=platform_root)
         self._legal_graph_getter = legal_graph_getter
 
     @property

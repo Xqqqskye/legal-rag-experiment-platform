@@ -52,14 +52,54 @@
     set("ceKpiGuard", `${(cailDirect.out_of_context_cite_pct ?? 0).toFixed(1)}% / 0.0%`);
     set("ceKpiGuardSub", "越权引法幻觉 0/79 · 跨期错法泄露 81.2%→0%");
 
-    // 2. Render Core Tables
-    renderTables(p30Sum, lexRet, lexRg, cailArms);
+    // 2. Render Core Tables (including Turn 0-5 Convergence Curve if present)
+    renderTables(p30Sum, lexRet, lexRg, cailArms, data.convergence_curve || null);
 
     // 3. Populate 30-Case Replay Selector
     populateCaseSelector(p30.per_case || []);
   }
 
-  function renderTables(p30Sum, lexRet, lexRg, cailArms) {
+  function renderConvergenceCard(conv) {
+    if (!conv || !conv.summary || !conv.summary.graph_guided_dynamic) return "";
+    const g = conv.summary.graph_guided_dynamic;
+    const f = conv.summary.free_llm_dynamic || {};
+    const gCurve = g.turn_curve || [];
+    const fCurve = f.turn_curve || [];
+    const rowsHtml = gCurve.map((pt, idx) => {
+      const fp = fCurve[idx] || {};
+      const hi = pt.turn === 2 || pt.turn === 3 ? ' style="background:rgba(13,148,136,0.06)"' : "";
+      return `<tr${hi}>
+        <td><strong>第 ${pt.turn} 轮</strong>${pt.turn === 0 ? "（不追问）" : ""}</td>
+        <td>${pct(fp.fact_discovery_rate)}</td>
+        <td><strong>${pct(pt.fact_discovery_rate)}</strong></td>
+        <td>${pct(fp.charge_acc)}</td>
+        <td><strong>${pct(pt.charge_acc)}</strong></td>
+        <td>${pct(pt.cum_stopped_rate)}</td>
+      </tr>`;
+    }).join("");
+
+    return `<div class="card" style="margin-bottom:14px">
+      <div class="flow-head" style="margin-bottom:6px;flex-wrap:wrap;gap:8px">
+        <div>
+          <h3>补充实验：0–5 轮动态追问收敛曲线与自主停止评测（30 案 · 允许提前收敛停止）</h3>
+          <p class="note">放宽上限至 5 轮并开启显式停止条件，统计每轮累计事实挖出率、定罪准确率与平均收敛轮数。<strong>实测：图谱追问平均 ${Number(g.avg_turns_to_converge || 0).toFixed(2)} 轮自主收敛（自主停止率 ${pct(g.autonomous_stop_rate)}），过早误停率 ${pct(g.premature_stop_rate)}（自由追问为 ${pct(f.premature_stop_rate)}），最终定罪准确率 ${pct(g.final_charge_acc)}。</strong></p>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="mini-badge teal">图谱平均收敛：${Number(g.avg_turns_to_converge || 0).toFixed(2)} 轮</span>
+          <span class="mini-badge">自由追问平均：${Number(f.avg_turns_to_converge || 0).toFixed(2)} 轮</span>
+          <span class="mini-badge warn">过早停止率：${pct(g.premature_stop_rate)} vs ${pct(f.premature_stop_rate)}</span>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="data-table">
+          <thead><tr><th>追问轮次</th><th>自由追问 · 事实挖出</th><th>图谱追问 · 事实挖出 (Ours)</th><th>自由追问 · 定罪准确率</th><th>图谱追问 · 定罪准确率 (Ours)</th><th>图谱累计已收敛比例</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    </div>`;
+  }
+
+  function renderTables(p30Sum, lexRet, lexRg, cailArms, convCurve) {
     const box = document.getElementById("ceTablesContainer");
     if (!box) return;
 
@@ -125,6 +165,8 @@
           </table>
         </div>
       </div>
+
+      ${renderConvergenceCard(convCurve)}
 
       <div class="card" style="margin-bottom:14px">
         <div class="flow-head" style="margin-bottom:6px">

@@ -114,17 +114,31 @@ _CLARIFIER_SYSTEM_PROMPT = """你是中国刑事法律「四层图谱要件缺�
 你的核心任务是通过严格比对「图谱法定要件/司法解释阈值 + 总则必查槽位」与「已知事实」，计算高信息增益的缺失事实并发起精准追问：
 1. **剔除牵强罪名干扰**：先在候选罪名中识别真正现实可争辩的 1-2 个核心/易混罪名（将明显不符合基本场景的边缘罪名标为 `"unlikely"`，**绝对不要浪费追问名额去问 `"unlikely"` 边缘罪名的要件**）。
 2. **严禁重复追问 & 严禁空泛废话**：仔细阅读【前序多轮对话记录】，凡是当事人已经回答过的维度（如已知金额、已知资金去向），严禁换个说法重复再问；严禁问“在哪个城市”“请没请律师”等无意义背景。
-3. **两阶段高密度追问策略（每轮输出 2 个互补且互不重叠的精准问题，覆盖不同缺失槽位）**：
+3. **两阶段高密度追问策略（每轮输出 1-2 个互补且互不重叠的精准问题，覆盖不同缺失槽位）**：
    - **槽位 A · 定性分水岭与主体/共犯分工**：区分 Top-2 易混/转化罪名的决定性行为或主观目的（如：当场暴力/威胁抗拒抓捕 vs 单纯挣脱；国企受委派公务 vs 民企职务；资金用于真实经营 vs 个人挥霍/赌博/还债；事前通谋共犯 vs 事后代销；追逐竞驶/主观放任 vs 普通交通违章；索要超额赎金 vs 讨要真实债务）以及单位性质/本人组织层级作用（主从犯 第26-28条）；
    - **槽位 B · 两高司法解释硬指标（数额/人数/伤情/次数）**：追问决定入罪门槛与“数额巨大/特别巨大/情节严重”升档线的精确金额、涉案人数/批次、伤情鉴定等级、催收时间与血检数值等；
    - **槽位 C · 刑法总则必查量刑要件（第67条自首坦白 / 退赃退赔谅解）**：一旦前两项已知或进入第 2 轮追问，必须核查：①到案经过（是主动投案自首还是被抓获归案、到案后是否如实供述）与②退赃退赔、补缴税款及是否取得被害人谅解！
-   *提示：每个问题可以把紧密关联的两个小点自然合在一句口语发问里（例如既问涉案总金额与亏损去向，或既问到案方式又问退赔谅解情况），但单个问题控制在 30-65 字，自然恳切、像资深刑辩律师面谈。*
-4. 若上述 A/B/C 核心事实均已清晰齐备，将 `convergence_status` 设为 `"converged"`；否则设为 `"needs_clarification"`。
+   *提示：每个问题可以把紧密关联的两个小点自然合在一句口语发问里，单个问题控制在 28-62 字，自然恳切、像资深刑辩律师面谈。*
+4. **严格遵守两高司法解释例外规则（避免教科书式机械错误）**：
+   - 例如《刑法》第269条转化型抢劫，依据最高法《审理抢劫刑事案件意见》（法发〔2005〕8号）第5条，**并非必须先达到盗窃“数额较大”才转化**——即使财物价值未达“数额较大”，若当场使用暴力致人轻伤以上或持凶器威胁，同样构成转化型抢劫；只有“财物未达数额较大 **且** 仅为轻微拉扯挣脱、未致轻伤且无凶器”才不按抢劫论。请务必准确参考输入中挂载的司法解释原文。
+5. **同时输出 3 个直接服务前端对话体验的结构化字段**：
+   - `extracted_facts`：从当事人已说内容中提炼 3-6 条简洁键值对（如 `{"案发时间": "昨晚", "涉案财物": "一部手机", "抗拒行为": "出门被保安拽住时推搡打了几下", "当前状态": "已被派出所带走"}`），绝不虚构未提及内容；
+   - `concise_intake_reply`：当 `convergence_status` 为 `"needs_clarification"` 时，写一段 **150-240 字的真人刑辩律师口语回复**——不要背法条教科书！先用 2 句话挑明最核心的罪名分水岭与刑期利害（可自然引用 `[1]` `[2]` 对应候选法条序号），紧接着直接编号列出这 1-2 个最关键的追问问题，说明问清后就能给出精准定性与量刑评估；
+   - `quick_replies`：每个追问附带 2-3 个 6-14 字的常见情况快捷回复短语（供当事人一键点选补充）。
+6. **明确的停止/收敛铁律（既防过早误停，也防死缠烂打）**：
+   - **严禁过早收敛**：只要**仍存在 2 个及以上可争辩的竞争罪名**未明确排除，或者**数额/伤情档位**与**到案自首/退赔谅解**尚未向当事人核实过，就必须保持 `"convergence_status": "needs_clarification"` 并提出针对性追问；
+   - **何时必须收敛（`"convergence_status": "converged"` 且 `"proactive_questions": []`）**：
+     只要同时满足：① 竞争罪名已收敛到唯一主罪名（核心定性分水岭事实已获答复）、② 主要数额/伤情档位及到案/退赔情况已得到当事人回应（即使当事人答复“不太清楚/没退赔/被抓的”也视为已核查完毕），**必须立即输出 `"converged"` 并停止追问**，严禁继续问无关细节。
 
 严格只输出如下 JSON 对象：
 {
   "convergence_status": "needs_clarification" | "converged",
   "case_stage_summary": "一句话概括当前已确认事实与尚待核实的定性/量刑关键缺口",
+  "extracted_facts": {
+    "案发时间": "昨晚",
+    "核心行为": "顺走手机后与保安推搡"
+  },
+  "concise_intake_reply": "这事眼下最核心的分水岭是普通盗窃/治安违法，还是《刑法》第269条转化型抢劫（三年起跳）[1][2]。按两高意见，哪怕手机不贵，只要动手致人轻伤或亮了凶器也可能转化抢劫；如果只是轻微挣脱且价值不高，性质完全不同。\n\n为了帮您准确判断，请先核实这两个关键点：\n1. ...\n2. ...",
   "competing_charges": [
     {
       "article": "第264条",
@@ -143,14 +157,10 @@ _CLARIFIER_SYSTEM_PROMPT = """你是中国刑事法律「四层图谱要件缺�
   ],
   "proactive_questions": [
     {
-      "question": "自然口语追问1（30-65字）",
+      "question": "自然口语追问1（28-62字）",
       "target_element": "瞄准的法定要件/司法解释阈值",
-      "distinguishes": "区分 X罪 vs Y罪 / 核定量刑档"
-    },
-    {
-      "question": "自然口语追问2（30-65字，必须与问题1覆盖不同槽位）",
-      "target_element": "瞄准的另一缺失要件或总则自首/退赔/共犯槽位",
-      "distinguishes": "核定司法解释数额档位 / 第67条自首与退赔从宽"
+      "distinguishes": "区分 X罪 vs Y罪 / 核定量刑档",
+      "quick_replies": ["常见情况A（简短）", "常见情况B（简短）"]
     }
   ]
 }"""
@@ -171,6 +181,7 @@ class GraphGuidedClarifier:
         self.articles_by_id: dict[int, dict[str, Any]] = {}
         self.charge_to_articles: dict[str, list[int]] = defaultdict(list)
         self.je_by_article: dict[int, list[dict[str, str]]] = defaultdict(list)
+        self.mined_confusable_edges: dict[int, list[int]] = {}
         self._law_bm25: _MemoryBM25 | None = None
         self._loaded = False
 
@@ -240,6 +251,19 @@ class GraphGuidedClarifier:
                     break
                 except Exception:
                     pass
+
+        # Load data-mined confusable charge edges from 14,047 cases (covers 287 articles automatically)
+        mined_path = self.bench_dir / "mined_confusable_edges.json"
+        if mined_path.exists():
+            try:
+                raw_mined = json.loads(mined_path.read_text(encoding="utf-8"))
+                for src_str, targets in (raw_mined.get("edges") or {}).items():
+                    src_id = int(src_str)
+                    self.mined_confusable_edges[src_id] = [
+                        int(t["article"]) for t in (targets or []) if isinstance(t, dict) and t.get("article")
+                    ]
+            except Exception:
+                pass
 
         self._loaded = True
 
@@ -385,11 +409,23 @@ class GraphGuidedClarifier:
         seed_ranked = sorted(law_scores.items(), key=lambda x: -x[1])
         primary_ids = [aid for aid, _ in seed_ranked[: max(2, top_k - 1)]]
 
-        # Expand 1-hop confusable / statutory conversion charges so competing hypotheses are explicit!
+        # Expand 1-hop confusable / statutory conversion charges:
+        # Use explicit statutory conversion rules first; automatically fall back to 14k-case graph-mined
+        # SIMILAR_TO co-occurrence edges (covering 287 articles) + statutory related_laws for full generalization.
         expanded_ids: list[int] = list(primary_ids)
         for pid in primary_ids[:2]:
-            neighbors = list(CONFUSABLE_CHARGE_GRAPH.get(pid) or [])
-            neighbors.extend(self.articles_by_id.get(pid, {}).get("related_laws") or [])
+            neighbors: list[int] = []
+            if pid in CONFUSABLE_CHARGE_GRAPH:
+                neighbors.extend(CONFUSABLE_CHARGE_GRAPH[pid])
+            else:
+                neighbors.extend((self.mined_confusable_edges.get(pid) or [])[:3])
+            for nb in self.articles_by_id.get(pid, {}).get("related_laws") or []:
+                if nb not in neighbors:
+                    neighbors.append(nb)
+            if pid in CONFUSABLE_CHARGE_GRAPH:
+                for nb in (self.mined_confusable_edges.get(pid) or [])[:2]:
+                    if nb not in neighbors:
+                        neighbors.append(nb)
             for nb in neighbors:
                 if nb >= 102 and nb in self.articles_by_id and nb not in expanded_ids:
                     expanded_ids.append(nb)
@@ -479,11 +515,22 @@ class GraphGuidedClarifier:
                     "question": f"为了准确判断罪名与量刑档位，请确认本案中是否存在「{clean_q}」的具体情况（包括具体数额或当时的行为细节）？",
                     "target_element": target_el,
                     "distinguishes": dist,
+                    "quick_replies": ["存在该情形（请补充细节）", "不存在该情形"],
                 })
 
+        top_names = "、".join(c["charge"] for c in competing[:2]) or "相关罪名"
+        q_lines = "\n".join(f"{i+1}. {q['question']}" for i, q in enumerate(questions[:max_questions]))
+        intake_reply = (
+            f"根据您目前提供的信息，本案主要在 **{top_names}** 之间存在定性分叉 [1][2]，关键事实尚未齐备，暂时不宜直接下结论。\n\n"
+            f"为了帮您准确区分罪名与量刑档位，请先确认：\n{q_lines}"
+            if questions
+            else f"已核对 {top_names} 的主要构成要件。"
+        )
         return {
             "convergence_status": "needs_clarification" if questions else "converged",
             "case_stage_summary": "已依据四层刑事图谱锁定候选罪名与待核实构成要件。",
+            "extracted_facts": {},
+            "concise_intake_reply": intake_reply,
             "competing_charges": competing,
             "decisive_gaps": gaps,
             "proactive_questions": questions[:max_questions],
@@ -589,16 +636,19 @@ class GraphGuidedClarifier:
                 f"【四层刑事图谱召回的候选罪名、要件清单与司法解释标准】\n{chr(10).join(rule_packet_lines)}"
             )
             try:
-                resp = llm_client.chat.completions.create(
-                    model=llm_model,
-                    messages=[
+                req_kwargs: dict[str, Any] = {
+                    "model": llm_model,
+                    "messages": [
                         {"role": "system", "content": _CLARIFIER_SYSTEM_PROMPT},
                         {"role": "user", "content": user_payload},
                     ],
-                    temperature=0.0,
-                    max_tokens=1600,
-                    response_format={"type": "json_object"},
-                )
+                    "temperature": 0.0,
+                    "max_tokens": 1600,
+                    "response_format": {"type": "json_object"},
+                }
+                if str(llm_model or "").lower().startswith(("qwen", "farui", "glm", "zhipu/")):
+                    req_kwargs["extra_body"] = {"enable_thinking": False}
+                resp = llm_client.chat.completions.create(**req_kwargs)
                 raw = (resp.choices[0].message.content or "{}").strip()
                 m_obj = re.search(r"\{[\s\S]*\}", raw)
                 diagnostic = json.loads(m_obj.group(0) if m_obj else raw)
@@ -608,12 +658,20 @@ class GraphGuidedClarifier:
         if not isinstance(diagnostic, dict) or not diagnostic.get("competing_charges"):
             diagnostic = self._deterministic_gap_fallback(retrieval_narrative, candidates, max_questions=max_questions)
 
-        proactive_qs = (diagnostic.get("proactive_questions") or [])[:max_questions]
-        question_strings = [
-            str(q.get("question") or "").strip()
-            for q in proactive_qs
-            if isinstance(q, dict) and str(q.get("question") or "").strip()
-        ]
+        conv_status = str(diagnostic.get("convergence_status") or "needs_clarification").strip().lower()
+        if conv_status == "converged":
+            proactive_qs = []
+            question_strings = []
+        else:
+            conv_status = "needs_clarification"
+            proactive_qs = (diagnostic.get("proactive_questions") or [])[:max_questions]
+            question_strings = [
+                str(q.get("question") or "").strip()
+                for q in proactive_qs
+                if isinstance(q, dict) and str(q.get("question") or "").strip()
+            ]
+            if not question_strings:
+                conv_status = "converged"
 
         # Pin realistic leading/competing article IDs across turns so early hypotheses are never lost
         pinned_ids: list[int] = []
@@ -627,6 +685,14 @@ class GraphGuidedClarifier:
             if pid not in pinned_ids:
                 pinned_ids.append(pid)
 
+        raw_ef = diagnostic.get("extracted_facts")
+        clean_ef: dict[str, str] = {}
+        if isinstance(raw_ef, dict):
+            for k, v in raw_ef.items():
+                ks, vs = str(k or "").strip(), str(v or "").strip()
+                if ks and vs:
+                    clean_ef[ks[:24]] = vs[:180]
+
         return {
             "applicable": True,
             "graph_mode": graph_bundle["graph_mode"],
@@ -634,8 +700,10 @@ class GraphGuidedClarifier:
             "bridge_cases": graph_bundle["bridge_cases"],
             "retrieved_candidates": candidates,
             "pinned_article_ids": pinned_ids[:5],
-            "convergence_status": str(diagnostic.get("convergence_status") or "needs_clarification"),
+            "convergence_status": conv_status,
             "case_stage_summary": str(diagnostic.get("case_stage_summary") or ""),
+            "extracted_facts": clean_ef,
+            "concise_intake_reply": str(diagnostic.get("concise_intake_reply") or "").strip(),
             "competing_charges": (diagnostic.get("competing_charges") or [])[:4],
             "decisive_gaps": (diagnostic.get("decisive_gaps") or [])[:3],
             "proactive_questions": proactive_qs,

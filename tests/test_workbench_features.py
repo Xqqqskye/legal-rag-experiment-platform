@@ -2,17 +2,12 @@
 
 from __future__ import annotations
 
-import io
 import unittest
-import zipfile
 from types import SimpleNamespace
 from unittest.mock import patch
 
 from server import main
-from server.artifacts import ARTIFACT_TEMPLATES, generate_legal_docx, preview_legal_artifact
-from server.calculators import CALCULATOR_CATALOG, run_calculator
 from server.case_analysis import analyze_precedents
-from server.documents import compute_clause_diff, parse_evidence_document, review_contract
 from server.legal_graph import LegalKnowledgeGraph, extract_references, parse_article_number
 from server.pipeline import _JsonTextExtractor
 from server.privacy import ConsultationMask
@@ -71,123 +66,6 @@ class P0StreamingRerankAndRetrievalTests(unittest.TestCase):
         self.assertEqual(law_dense, [])
         self.assertIn("degraded_branches", timings)
         self.assertIn("query_embedding", timings["degraded_branches"])
-
-
-class P0DeterministicCalculatorTests(unittest.TestCase):
-    def test_catalog_contains_four_calculators(self):
-        ids = {item["id"] for item in CALCULATOR_CATALOG}
-        self.assertEqual(ids, {"labor_severance", "limitation_period", "private_lending_interest", "litigation_fee"})
-
-    def test_labor_severance_n_2n_and_triple_cap(self):
-        # 2 years 7 months -> N=3.0; 2N with 10,000/mo -> 60,000
-        res = run_calculator("labor_severance", {
-            "monthly_wage": 10000,
-            "start_date": "2023-01-01",
-            "end_date": "2025-08-15",
-            "termination_type": "2N",
-        })
-        self.assertEqual(res["primary_result"], "¥60,000.00")
-
-        # 15 years, wage 50,000 > 3x local avg (10,000 * 3 = 30,000) -> capped at 30,000 * 12 = 360,000
-        capped = run_calculator("labor_severance", {
-            "monthly_wage": 50000,
-            "work_months": 180,
-            "termination_type": "N",
-            "local_avg_wage_monthly": 10000,
-        })
-        self.assertEqual(capped["primary_result"], "¥360,000.00")
-        self.assertTrue(capped["requires_manual_review"])
-
-    def test_limitation_period_and_manual_review_flags(self):
-        res = run_calculator("limitation_period", {
-            "dispute_type": "labor_arbitration",
-            "start_date": "2026-01-01",
-            "as_of_date": "2026-06-01",
-            "start_date_uncertain": True,
-            "has_suspension": True,
-        })
-        self.assertIn("2027-01-01", res["primary_result"])
-        self.assertTrue(res["requires_manual_review"])
-        self.assertTrue(any("人工核查" in w for w in res["warnings"]))
-
-    def test_private_lending_lpr_four_times_cap(self):
-        res = run_calculator("private_lending_interest", {
-            "principal": 100000,
-            "annual_rate_pct": 20.0,
-            "lpr_1y_pct": 3.1,
-            "days": 365,
-            "day_count_base": 365,
-        })
-        # 4 * 3.1% = 12.4% -> ¥12,400.00 protected
-        self.assertIn("¥12,400.00", res["primary_result"])
-        self.assertTrue(res["requires_manual_review"])
-
-    def test_litigation_fee_property_brackets_and_half_fee(self):
-        # 250,000: 50 + 90000*2.5% (2250) + 100000*2% (2000) + 50000*1.5% (750) = 5050
-        full = run_calculator("litigation_fee", {"case_type": "property", "claim_amount": 250000, "half_fee": False})
-        half = run_calculator("litigation_fee", {"case_type": "property", "claim_amount": 250000, "half_fee": True})
-        labor = run_calculator("litigation_fee", {"case_type": "labor"})
-        self.assertEqual(full["primary_result"], "¥5,050.00")
-        self.assertEqual(half["primary_result"], "¥2,525.00")
-        self.assertEqual(labor["primary_result"], "¥10.00")
-
-
-class P1DocumentsContractsAndArtifactsTests(unittest.TestCase):
-    def test_docx_generation_highlights_missing_fields_and_roundtrips_parser(self):
-        self.assertEqual(len(ARTIFACT_TEMPLATES), 4)
-        memory = {
-            "active_case_id": "case-1",
-            "cases": {
-                "case-1": {
-                    "facts": {"劳动者姓名": "王测试", "月工资": "12000 元", "入职时间": "2022-03-01"},
-                    "fact_provenance": {"劳动者姓名": {"source": "user_confirmed"}},
-                    "legal_issues": ["违法解除劳动合同"],
-                    "proof_gaps": ["离职前12个月工资流水"],
-                }
-            },
-        }
-        docx_bytes, model = generate_legal_docx("labor_arbitration", case_memory=memory)
-        self.assertIn("身份证号", model["missing_fields"])
-        self.assertEqual(model["filled_fields"]["月工资"], "12000 元")
-
-        with zipfile.ZipFile(io.BytesIO(docx_bytes)) as zf:
-            xml = zf.read("word/document.xml").decode("utf-8")
-        self.assertIn('<w:highlight w:val="yellow"/>', xml)
-        self.assertIn("王测试", xml)
-        self.assertIn("【待补：身份证号】", xml)
-
-        # Round-trip through our DOCX parser & heuristic extractor
-        parsed = parse_evidence_document(filename="申请书.docx", raw_bytes=docx_bytes, use_llm=False)
-        self.assertEqual(parsed["parser"], "docx_ooxml")
-        self.assertTrue(parsed["requires_user_confirmation"])
-        self.assertIn("劳动争议仲裁申请书", parsed["text_preview"])
-        self.assertTrue(any(f["field"] == "月工资" for f in parsed["proposed_facts"]))
-
-        # Verify all 4 templates preview cleanly
-        for tpl in ARTIFACT_TEMPLATES:
-            prev = preview_legal_artifact(tpl["id"], case_memory=memory)
-            self.assertTrue(prev["plain_text"])
-
-    def test_upload_validation_rejects_bad_ext_and_header(self):
-        with self.assertRaises(ValueError):
-            parse_evidence_document(filename="malware.exe", raw_bytes=b"MZ123", use_llm=False)
-        with self.assertRaises(ValueError):
-            parse_evidence_document(filename="fake.pdf", raw_bytes=b"not-a-pdf", use_llm=False)
-
-    def test_contract_review_flags_high_risks_and_produces_diff(self):
-        sample = (
-            "第一条 本合同期限二年，试用期为八个月，试用期不缴纳社保。\n"
-            "第二条 乙方自愿放弃社会保险，由甲方发放补贴代替。\n"
-            "第三条 甲方有权随时无条件解除合同且概不负责。"
-        )
-        review = review_contract(contract_text=sample, contract_type="劳动合同", use_llm=False)
-        self.assertEqual(review["overall_risk"], "high")
-        self.assertGreaterEqual(review["risk_counts"]["high"], 3)
-        first = review["clause_reviews"][0]
-        ops = {tok["op"] for tok in first["diff_tokens"]}
-        self.assertIn("delete", ops)
-        self.assertIn("insert", ops)
-        self.assertTrue(compute_clause_diff("原条款", "新条款"))
 
     def test_irac_matrix_separates_stated_and_pending_with_valid_citations(self):
         rows = [

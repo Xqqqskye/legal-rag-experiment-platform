@@ -1,0 +1,3561 @@
+{
+  "benchmark": "ProactiveClarifyBench-30 Dynamic Convergence Curve (Turn 0-5)",
+  "max_rounds": 5,
+  "elapsed_sec": 252.1,
+  "models": {
+    "lawyer": "deepseek-chat",
+    "client_simulator": "qwen-plus"
+  },
+  "summary": {
+    "free_llm_dynamic": {
+      "avg_turns_to_converge": 3.83,
+      "avg_questions_asked": 7.67,
+      "autonomous_stop_rate": 0.5,
+      "premature_stop_rate": 0.1667,
+      "over_asking_turns_avg": 0.47,
+      "cases_100pct_discovered": 15,
+      "final_fact_discovery": 0.8383,
+      "final_charge_acc": 0.9,
+      "final_core_statute_hit": 0.9,
+      "rounds_distribution": {
+        "1": 2,
+        "2": 3,
+        "3": 8,
+        "4": 2,
+        "5": 15
+      },
+      "turn_curve": [
+        {
+          "turn": 0,
+          "fact_discovery_rate": 0.0,
+          "charge_acc": 0.6,
+          "core_statute_hit": 0.7,
+          "cum_stopped_rate": 0.0
+        },
+        {
+          "turn": 1,
+          "fact_discovery_rate": 0.5683,
+          "charge_acc": 0.9,
+          "core_statute_hit": 0.9,
+          "cum_stopped_rate": 0.0667
+        },
+        {
+          "turn": 2,
+          "fact_discovery_rate": 0.745,
+          "charge_acc": 0.9333,
+          "core_statute_hit": 0.9333,
+          "cum_stopped_rate": 0.1667
+        },
+        {
+          "turn": 3,
+          "fact_discovery_rate": 0.8067,
+          "charge_acc": 0.9,
+          "core_statute_hit": 0.9,
+          "cum_stopped_rate": 0.4333
+        },
+        {
+          "turn": 4,
+          "fact_discovery_rate": 0.8217,
+          "charge_acc": 0.9,
+          "core_statute_hit": 0.9,
+          "cum_stopped_rate": 0.5
+        },
+        {
+          "turn": 5,
+          "fact_discovery_rate": 0.8383,
+          "charge_acc": 0.9,
+          "core_statute_hit": 0.9,
+          "cum_stopped_rate": 1.0
+        }
+      ]
+    },
+    "graph_guided_dynamic": {
+      "avg_turns_to_converge": 2.7,
+      "avg_questions_asked": 5.4,
+      "autonomous_stop_rate": 0.8333,
+      "premature_stop_rate": 0.2333,
+      "over_asking_turns_avg": 0.73,
+      "cases_100pct_discovered": 19,
+      "final_fact_discovery": 0.87,
+      "final_charge_acc": 0.8333,
+      "final_core_statute_hit": 0.8667,
+      "rounds_distribution": {
+        "1": 5,
+        "2": 10,
+        "3": 9,
+        "4": 1,
+        "5": 5
+      },
+      "turn_curve": [
+        {
+          "turn": 0,
+          "fact_discovery_rate": 0.0,
+          "charge_acc": 0.6333,
+          "core_statute_hit": 0.7667,
+          "cum_stopped_rate": 0.0
+        },
+        {
+          "turn": 1,
+          "fact_discovery_rate": 0.67,
+          "charge_acc": 0.8333,
+          "core_statute_hit": 0.8667,
+          "cum_stopped_rate": 0.1667
+        },
+        {
+          "turn": 2,
+          "fact_discovery_rate": 0.8633,
+          "charge_acc": 0.8333,
+          "core_statute_hit": 0.8667,
+          "cum_stopped_rate": 0.5
+        },
+        {
+          "turn": 3,
+          "fact_discovery_rate": 0.87,
+          "charge_acc": 0.8,
+          "core_statute_hit": 0.8333,
+          "cum_stopped_rate": 0.8
+        },
+        {
+          "turn": 4,
+          "fact_discovery_rate": 0.87,
+          "charge_acc": 0.8,
+          "core_statute_hit": 0.8333,
+          "cum_stopped_rate": 0.8333
+        },
+        {
+          "turn": 5,
+          "fact_discovery_rate": 0.87,
+          "charge_acc": 0.8333,
+          "core_statute_hit": 0.8667,
+          "cum_stopped_rate": 1.0
+        }
+      ]
+    }
+  },
+  "per_case": {
+    "free_llm_dynamic": [
+      {
+        "case_id": "CAIL_1065",
+        "gold_charge": "集资诈骗罪",
+        "rounds_used": 1,
+        "questions_asked": 2,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": 1,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "集资诈骗罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "集资诈骗罪",
+            "stopped_here": true
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "集资诈骗罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "集资诈骗罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "集资诈骗罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_1091",
+        "gold_charge": "集资诈骗罪",
+        "rounds_used": 2,
+        "questions_asked": 4,
+        "autonomous_stopped": true,
+        "premature_stop": true,
+        "over_asking_turns": 0,
+        "first_100_turn": 2,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 0.0,
+        "final_core_statute_hit": 0.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": true
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_1117",
+        "gold_charge": "集资诈骗罪",
+        "rounds_used": 5,
+        "questions_asked": 10,
+        "autonomous_stopped": false,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.75,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.25,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "诈骗罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "集资诈骗罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "集资诈骗罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "集资诈骗罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "集资诈骗罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_1515",
+        "gold_charge": "绑架罪",
+        "rounds_used": 3,
+        "questions_asked": 6,
+        "autonomous_stopped": true,
+        "premature_stop": true,
+        "over_asking_turns": 1,
+        "first_100_turn": 2,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 0.0,
+        "final_core_statute_hit": 0.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "绑架罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "绑架罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "绑架罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "非法拘禁罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "非法拘禁罪",
+            "stopped_here": true
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "非法拘禁罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_26",
+        "gold_charge": "盗窃罪",
+        "rounds_used": 5,
+        "questions_asked": 10,
+        "autonomous_stopped": false,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.75,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "盗窃罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "盗窃罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "盗窃罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "盗窃罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "盗窃罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "盗窃罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_28",
+        "gold_charge": "盗窃罪",
+        "rounds_used": 5,
+        "questions_asked": 10,
+        "autonomous_stopped": false,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.75,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "盗窃罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "盗窃罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "盗窃罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "盗窃罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "盗窃罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "盗窃罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_2860",
+        "gold_charge": "非国家工作人员受贿罪",
+        "rounds_used": 5,
+        "questions_asked": 10,
+        "autonomous_stopped": false,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.75,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_2861",
+        "gold_charge": "非国家工作人员受贿罪",
+        "rounds_used": 5,
+        "questions_asked": 10,
+        "autonomous_stopped": false,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.75,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_318",
+        "gold_charge": "抢劫罪",
+        "rounds_used": 5,
+        "questions_asked": 10,
+        "autonomous_stopped": false,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.5,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "抢夺罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.25,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "抢劫罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.25,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "抢劫罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "抢劫罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "抢劫罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "抢劫罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_3594",
+        "gold_charge": "贪污罪",
+        "rounds_used": 5,
+        "questions_asked": 10,
+        "autonomous_stopped": false,
+        "premature_stop": false,
+        "over_asking_turns": 3,
+        "first_100_turn": 2,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_3595",
+        "gold_charge": "贪污罪",
+        "rounds_used": 3,
+        "questions_asked": 6,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 1,
+        "first_100_turn": 2,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": true
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_3654",
+        "gold_charge": "职务侵占罪",
+        "rounds_used": 5,
+        "questions_asked": 10,
+        "autonomous_stopped": false,
+        "premature_stop": false,
+        "over_asking_turns": 2,
+        "first_100_turn": 3,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "职务侵占罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "职务侵占罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "职务侵占罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "职务侵占罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "职务侵占罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "职务侵占罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_3742",
+        "gold_charge": "非法拘禁罪",
+        "rounds_used": 5,
+        "questions_asked": 10,
+        "autonomous_stopped": false,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.5,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法拘禁罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法拘禁罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法拘禁罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法拘禁罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法拘禁罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法拘禁罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_381",
+        "gold_charge": "信用卡诈骗罪",
+        "rounds_used": 4,
+        "questions_asked": 8,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 2,
+        "first_100_turn": 2,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "信用卡诈骗罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "信用卡诈骗罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "信用卡诈骗罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "信用卡诈骗罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "信用卡诈骗罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "信用卡诈骗罪",
+            "stopped_here": true
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_3848",
+        "gold_charge": "职务侵占罪",
+        "rounds_used": 3,
+        "questions_asked": 6,
+        "autonomous_stopped": true,
+        "premature_stop": true,
+        "over_asking_turns": 1,
+        "first_100_turn": 2,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 0.0,
+        "final_core_statute_hit": 0.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": true
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_408",
+        "gold_charge": "合同诈骗罪",
+        "rounds_used": 3,
+        "questions_asked": 6,
+        "autonomous_stopped": true,
+        "premature_stop": true,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.5,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": true
+          },
+          "5": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_412",
+        "gold_charge": "合同诈骗罪",
+        "rounds_used": 3,
+        "questions_asked": 6,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.75,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": true
+          },
+          "5": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_4200",
+        "gold_charge": "非法吸收公众存款罪",
+        "rounds_used": 3,
+        "questions_asked": 6,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 1,
+        "first_100_turn": 2,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "集资诈骗罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": true
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_4201",
+        "gold_charge": "非法吸收公众存款罪",
+        "rounds_used": 5,
+        "questions_asked": 10,
+        "autonomous_stopped": false,
+        "premature_stop": false,
+        "over_asking_turns": 2,
+        "first_100_turn": 3,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_4307",
+        "gold_charge": "职务侵占罪",
+        "rounds_used": 2,
+        "questions_asked": 4,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": 2,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "职务侵占罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "职务侵占罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "职务侵占罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "职务侵占罪",
+            "stopped_here": true
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "职务侵占罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "职务侵占罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_5700",
+        "gold_charge": "非法吸收公众存款罪",
+        "rounds_used": 5,
+        "questions_asked": 10,
+        "autonomous_stopped": false,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": 5,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_585",
+        "gold_charge": "贪污罪",
+        "rounds_used": 2,
+        "questions_asked": 4,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": 2,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": true
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_592",
+        "gold_charge": "生产、销售有毒、有害食品罪",
+        "rounds_used": 3,
+        "questions_asked": 6,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.75,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "抢劫罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "生产、销售有毒、有害食品罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "生产、销售有毒、有害食品罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "生产、销售有毒、有害食品罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "生产、销售有毒、有害食品罪",
+            "stopped_here": true
+          },
+          "5": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "生产、销售有毒、有害食品罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_916",
+        "gold_charge": "受贿罪",
+        "rounds_used": 5,
+        "questions_asked": 10,
+        "autonomous_stopped": false,
+        "premature_stop": false,
+        "over_asking_turns": 1,
+        "first_100_turn": 4,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "掩饰、隐瞒犯罪所得、犯罪所得收益罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "受贿罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "受贿罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "受贿罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "受贿罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "受贿罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_917",
+        "gold_charge": "受贿罪",
+        "rounds_used": 1,
+        "questions_asked": 2,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": 1,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "受贿罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "受贿罪",
+            "stopped_here": true
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "受贿罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "受贿罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "受贿罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "DLAW_case_cn_0001",
+        "gold_charge": "交通肇事罪",
+        "rounds_used": 4,
+        "questions_asked": 8,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.8,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.6,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "交通肇事罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.8,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "交通肇事罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 0.8,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "交通肇事罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 0.8,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "交通肇事罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 0.8,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "交通肇事罪",
+            "stopped_here": true
+          }
+        }
+      },
+      {
+        "case_id": "DLAW_case_cn_0002",
+        "gold_charge": "走私普通货物、物品罪",
+        "rounds_used": 3,
+        "questions_asked": 6,
+        "autonomous_stopped": true,
+        "premature_stop": true,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.6,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "走私普通货物、物品罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.2,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "走私普通货物、物品罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.2,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "走私普通货物、物品罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 0.6,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "走私普通货物、物品罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 0.6,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "走私普通货物、物品罪",
+            "stopped_here": true
+          },
+          "5": {
+            "fact_discovery_rate": 0.6,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "走私普通货物、物品罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "DLAW_case_cn_0003",
+        "gold_charge": "运送他人偷越国（边）境罪",
+        "rounds_used": 5,
+        "questions_asked": 10,
+        "autonomous_stopped": false,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.8,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "运送他人偷越国（边）境罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.4,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "运送他人偷越国（边）境罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.6,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "运送他人偷越国（边）境罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 0.6,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "运送他人偷越国（边）境罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 0.8,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "运送他人偷越国（边）境罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 0.8,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "运送他人偷越国（边）境罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "DLAW_case_cn_0004",
+        "gold_charge": "组织、领导传销活动罪",
+        "rounds_used": 5,
+        "questions_asked": 10,
+        "autonomous_stopped": false,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.6,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.4,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "组织、领导传销活动罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.6,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "组织、领导传销活动罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 0.6,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "组织、领导传销活动罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 0.6,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "组织、领导传销活动罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 0.6,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "组织、领导传销活动罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "DLAW_case_cn_0005",
+        "gold_charge": "以危险方法危害公共安全罪",
+        "rounds_used": 5,
+        "questions_asked": 10,
+        "autonomous_stopped": false,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.6,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "交通肇事罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.2,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "以危险方法危害公共安全罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.4,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "以危险方法危害公共安全罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 0.6,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "以危险方法危害公共安全罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 0.6,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "以危险方法危害公共安全罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 0.6,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "以危险方法危害公共安全罪",
+            "stopped_here": false
+          }
+        }
+      }
+    ],
+    "graph_guided_dynamic": [
+      {
+        "case_id": "CAIL_1065",
+        "gold_charge": "集资诈骗罪",
+        "rounds_used": 3,
+        "questions_asked": 6,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 1,
+        "first_100_turn": 2,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "集资诈骗罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "集资诈骗罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "集资诈骗罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "集资诈骗罪",
+            "stopped_here": true
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "集资诈骗罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_1091",
+        "gold_charge": "集资诈骗罪",
+        "rounds_used": 3,
+        "questions_asked": 6,
+        "autonomous_stopped": true,
+        "premature_stop": true,
+        "over_asking_turns": 1,
+        "first_100_turn": 2,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 0.0,
+        "final_core_statute_hit": 0.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "诈骗罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "诈骗罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "诈骗罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "诈骗罪",
+            "stopped_here": true
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "诈骗罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_1117",
+        "gold_charge": "集资诈骗罪",
+        "rounds_used": 5,
+        "questions_asked": 10,
+        "autonomous_stopped": false,
+        "premature_stop": false,
+        "over_asking_turns": 3,
+        "first_100_turn": 2,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 0.0,
+        "final_core_statute_hit": 0.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "诈骗罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "诈骗罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "诈骗罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "诈骗罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "诈骗罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "诈骗罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_1515",
+        "gold_charge": "绑架罪",
+        "rounds_used": 1,
+        "questions_asked": 2,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": 1,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "绑架罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "绑架罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "绑架罪",
+            "stopped_here": true
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "绑架罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "绑架罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "绑架罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_26",
+        "gold_charge": "盗窃罪",
+        "rounds_used": 3,
+        "questions_asked": 6,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 1,
+        "first_100_turn": 2,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "盗窃罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "盗窃罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "盗窃罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "盗窃罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "盗窃罪",
+            "stopped_here": true
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "盗窃罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_28",
+        "gold_charge": "盗窃罪",
+        "rounds_used": 2,
+        "questions_asked": 4,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": 2,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "盗窃罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "盗窃罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "盗窃罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "盗窃罪",
+            "stopped_here": true
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "盗窃罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "盗窃罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_2860",
+        "gold_charge": "非国家工作人员受贿罪",
+        "rounds_used": 1,
+        "questions_asked": 2,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.75,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": true
+          },
+          "3": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_2861",
+        "gold_charge": "非国家工作人员受贿罪",
+        "rounds_used": 2,
+        "questions_asked": 4,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": 2,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": true
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_318",
+        "gold_charge": "抢劫罪",
+        "rounds_used": 1,
+        "questions_asked": 2,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.75,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "抢夺罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "抢劫罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "抢劫罪",
+            "stopped_here": true
+          },
+          "3": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "抢劫罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "抢劫罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "抢劫罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_3594",
+        "gold_charge": "贪污罪",
+        "rounds_used": 1,
+        "questions_asked": 2,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.75,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": true
+          },
+          "3": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_3595",
+        "gold_charge": "贪污罪",
+        "rounds_used": 5,
+        "questions_asked": 10,
+        "autonomous_stopped": false,
+        "premature_stop": false,
+        "over_asking_turns": 3,
+        "first_100_turn": 2,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_3654",
+        "gold_charge": "职务侵占罪",
+        "rounds_used": 2,
+        "questions_asked": 4,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.75,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "职务侵占罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "职务侵占罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "职务侵占罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "职务侵占罪",
+            "stopped_here": true
+          },
+          "4": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "职务侵占罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "职务侵占罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_3742",
+        "gold_charge": "非法拘禁罪",
+        "rounds_used": 2,
+        "questions_asked": 4,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": 2,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法拘禁罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法拘禁罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法拘禁罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法拘禁罪",
+            "stopped_here": true
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法拘禁罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法拘禁罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_381",
+        "gold_charge": "信用卡诈骗罪",
+        "rounds_used": 3,
+        "questions_asked": 6,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 1,
+        "first_100_turn": 2,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "信用卡诈骗罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "信用卡诈骗罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "信用卡诈骗罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "信用卡诈骗罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "信用卡诈骗罪",
+            "stopped_here": true
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "信用卡诈骗罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_3848",
+        "gold_charge": "职务侵占罪",
+        "rounds_used": 1,
+        "questions_asked": 2,
+        "autonomous_stopped": true,
+        "premature_stop": true,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.75,
+        "final_charge_acc": 0.0,
+        "final_core_statute_hit": 0.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": true
+          },
+          "3": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_408",
+        "gold_charge": "合同诈骗罪",
+        "rounds_used": 2,
+        "questions_asked": 4,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": 2,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": true
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_412",
+        "gold_charge": "合同诈骗罪",
+        "rounds_used": 2,
+        "questions_asked": 4,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.75,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": true
+          },
+          "4": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "合同诈骗罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_4200",
+        "gold_charge": "非法吸收公众存款罪",
+        "rounds_used": 5,
+        "questions_asked": 10,
+        "autonomous_stopped": false,
+        "premature_stop": false,
+        "over_asking_turns": 3,
+        "first_100_turn": 2,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.5,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_4201",
+        "gold_charge": "非法吸收公众存款罪",
+        "rounds_used": 3,
+        "questions_asked": 6,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 1,
+        "first_100_turn": 2,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": true
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_4307",
+        "gold_charge": "职务侵占罪",
+        "rounds_used": 2,
+        "questions_asked": 4,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": 2,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "职务侵占罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "职务侵占罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "职务侵占罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "职务侵占罪",
+            "stopped_here": true
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "职务侵占罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "职务侵占罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_5700",
+        "gold_charge": "非法吸收公众存款罪",
+        "rounds_used": 3,
+        "questions_asked": 6,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 2,
+        "first_100_turn": 1,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": true
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_585",
+        "gold_charge": "贪污罪",
+        "rounds_used": 2,
+        "questions_asked": 4,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": 2,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": true
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "贪污罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_592",
+        "gold_charge": "生产、销售有毒、有害食品罪",
+        "rounds_used": 5,
+        "questions_asked": 10,
+        "autonomous_stopped": false,
+        "premature_stop": false,
+        "over_asking_turns": 4,
+        "first_100_turn": 1,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 0.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "抢劫罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "抢劫罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "抢劫罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "抢劫罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "抢劫罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "抢劫罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_916",
+        "gold_charge": "受贿罪",
+        "rounds_used": 3,
+        "questions_asked": 6,
+        "autonomous_stopped": true,
+        "premature_stop": true,
+        "over_asking_turns": 2,
+        "first_100_turn": 1,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 0.0,
+        "final_core_statute_hit": 0.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "职务侵占罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "掩饰、隐瞒犯罪所得罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "掩饰、隐瞒犯罪所得罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "掩饰、隐瞒犯罪所得、犯罪所得收益罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "掩饰、隐瞒犯罪所得、犯罪所得收益罪",
+            "stopped_here": true
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "掩饰、隐瞒犯罪所得、犯罪所得收益罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "CAIL_917",
+        "gold_charge": "受贿罪",
+        "rounds_used": 2,
+        "questions_asked": 4,
+        "autonomous_stopped": true,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": 2,
+        "final_fact_discovery": 1.0,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "非国家工作人员受贿罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.75,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "受贿罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "受贿罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "受贿罪",
+            "stopped_here": true
+          },
+          "4": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "受贿罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 1.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "受贿罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "DLAW_case_cn_0001",
+        "gold_charge": "交通肇事罪",
+        "rounds_used": 3,
+        "questions_asked": 6,
+        "autonomous_stopped": true,
+        "premature_stop": true,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.6,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "交通肇事罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.4,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "交通肇事罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.6,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "交通肇事罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 0.6,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "交通肇事罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 0.6,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "交通肇事罪",
+            "stopped_here": true
+          },
+          "5": {
+            "fact_discovery_rate": 0.6,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "交通肇事罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "DLAW_case_cn_0002",
+        "gold_charge": "走私普通货物、物品罪",
+        "rounds_used": 3,
+        "questions_asked": 6,
+        "autonomous_stopped": true,
+        "premature_stop": true,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.6,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "走私普通货物、物品罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.2,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "走私普通货物、物品罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.4,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "走私普通货物、物品罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 0.6,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "走私普通货物、物品罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 0.6,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "走私普通货物、物品罪",
+            "stopped_here": true
+          },
+          "5": {
+            "fact_discovery_rate": 0.6,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "走私普通货物、物品罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "DLAW_case_cn_0003",
+        "gold_charge": "运送他人偷越国（边）境罪",
+        "rounds_used": 2,
+        "questions_asked": 4,
+        "autonomous_stopped": true,
+        "premature_stop": true,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.6,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "运送他人偷越国（边）境罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.4,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "运送他人偷越国（边）境罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.6,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "运送他人偷越国（边）境罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 0.6,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "运送他人偷越国（边）境罪",
+            "stopped_here": true
+          },
+          "4": {
+            "fact_discovery_rate": 0.6,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "运送他人偷越国（边）境罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 0.6,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "运送他人偷越国（边）境罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "DLAW_case_cn_0004",
+        "gold_charge": "组织、领导传销活动罪",
+        "rounds_used": 5,
+        "questions_asked": 10,
+        "autonomous_stopped": false,
+        "premature_stop": false,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.4,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.4,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "组织、领导传销活动罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.4,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "组织、领导传销活动罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 0.4,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 0.4,
+            "charge_acc": 0.0,
+            "core_statute_hit": 0.0,
+            "pred_charge": "非法吸收公众存款罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 0.4,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "组织、领导传销活动罪",
+            "stopped_here": false
+          }
+        }
+      },
+      {
+        "case_id": "DLAW_case_cn_0005",
+        "gold_charge": "以危险方法危害公共安全罪",
+        "rounds_used": 4,
+        "questions_asked": 8,
+        "autonomous_stopped": true,
+        "premature_stop": true,
+        "over_asking_turns": 0,
+        "first_100_turn": null,
+        "final_fact_discovery": 0.4,
+        "final_charge_acc": 1.0,
+        "final_core_statute_hit": 1.0,
+        "turn_metrics": {
+          "0": {
+            "fact_discovery_rate": 0.0,
+            "charge_acc": 0.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "交通肇事罪",
+            "stopped_here": false
+          },
+          "1": {
+            "fact_discovery_rate": 0.2,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "以危险方法危害公共安全罪",
+            "stopped_here": false
+          },
+          "2": {
+            "fact_discovery_rate": 0.4,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "以危险方法危害公共安全罪",
+            "stopped_here": false
+          },
+          "3": {
+            "fact_discovery_rate": 0.4,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "以危险方法危害公共安全罪",
+            "stopped_here": false
+          },
+          "4": {
+            "fact_discovery_rate": 0.4,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "以危险方法危害公共安全罪",
+            "stopped_here": false
+          },
+          "5": {
+            "fact_discovery_rate": 0.4,
+            "charge_acc": 1.0,
+            "core_statute_hit": 1.0,
+            "pred_charge": "以危险方法危害公共安全罪",
+            "stopped_here": true
+          }
+        }
+      }
+    ]
+  }
+}

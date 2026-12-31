@@ -28,6 +28,20 @@ class TestGraphGuidedClarifier(unittest.TestCase):
         self.assertIn(269, self.clarifier.articles_by_id)
         self.assertGreater(len(self.clarifier.articles_by_id[264]["judge_dep"]), 0)
         self.assertGreater(len(self.clarifier.je_by_article), 50)
+        self.assertGreaterEqual(len(self.clarifier.mined_confusable_edges), 200)
+
+    def test_bundled_lite_graph_snapshot_works_without_local_repro_dir(self) -> None:
+        from server.graph_explorer import HierarGraphVizStore
+
+        store = HierarGraphVizStore(repro_root=None, platform_root=ROOT)
+        self.assertTrue(store.available)
+        self.assertTrue(store.ensure_loaded())
+        self.assertEqual(store.snapshot_mode, "bundled_lite")
+        ov = store.overview()
+        self.assertTrue(ov.get("available"))
+        self.assertEqual(len(ov.get("clusters") or []), 61)
+        tr = store.trace_query("深夜盗窃电动车被车主发现后持刀威胁抢走手机")
+        self.assertGreaterEqual(len(tr.get("nodes") or []), 5)
 
     def test_civil_query_skips_criminal_clarifier(self) -> None:
         res = self.clarifier.analyze_and_clarify("小区物业费拖欠两年，物业公司停水停电合法吗？")

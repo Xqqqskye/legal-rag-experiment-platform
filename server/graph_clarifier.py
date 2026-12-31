@@ -390,12 +390,14 @@ class GraphGuidedClarifier:
             if pat.search(narrative):
                 for pos_i, aid in enumerate(anchor_aids):
                     if aid in self.articles_by_id:
-                        law_scores[aid] += 2.2 / (1.0 + 0.25 * pos_i)
+                        law_scores[aid] += 2.6 / (1.0 + 0.15 * pos_i)
 
-        # Blend lexical BM25 over Layer-3/4 checklists (downweighted when vector graph is active)
-        bm25_weight = 0.04 if (qv is not None and self.graph_engine.backend_mode == "hierargraph_pkl_vector") else 0.16
+        # Blend lexical BM25 over Layer-3/4 checklists (downweighted when vector graph is active;
+        # neutralize "便利店" -> "商店" so "便利" never collides with "利用职务上的便利"!)
+        bm25_query = re.sub(r"便利店", "商店", narrative)
+        bm25_weight = 0.04 if (qv is not None and self.graph_engine.backend_mode == "hierargraph_pkl_vector") else 0.12
         if self._law_bm25 is not None:
-            for aid_str, b_score in self._law_bm25.search(narrative, top_k=8):
+            for aid_str, b_score in self._law_bm25.search(bm25_query, top_k=8):
                 aid = int(aid_str)
                 law_scores[aid] += bm25_weight * min(12.0, b_score)
 

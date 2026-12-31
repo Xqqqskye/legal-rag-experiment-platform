@@ -593,16 +593,20 @@
     }
   }
 
-  async function runLiveQueryTrace(queryText) {
+  async function runLiveQueryTrace(queryText, focusArticles = []) {
     const q = String(queryText || "").trim();
     if (!q) return;
     const subEl = document.getElementById("graphSubTitle");
-    if (subEl) subEl.textContent = "正在追踪三路图谱召回路径…";
+    if (subEl) subEl.textContent = "正在追踪四层图谱召回路径…";
     try {
+      const payload = { graph: state.graphId, query: q, limit: state.density };
+      if (Array.isArray(focusArticles) && focusArticles.length) {
+        payload.focus_articles = focusArticles.map((x) => Number(x)).filter((x) => Number.isFinite(x) && x > 0);
+      }
       const res = await window.apiFetch("/api/graph/trace-query", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ graph: state.graphId, query: q, limit: state.density }),
+        body: JSON.stringify(payload),
       });
       const sub = await res.json();
       if (!res.ok) throw new Error(sub.detail || "案情追踪失败");
@@ -611,6 +615,7 @@
       state.subgraph = sub;
       state.hiddenEdges.clear();
       state.activePathNodes = new Set(sub.path_node_ids || []);
+      state.activePathEdges = new Set(sub.path_edge_keys || []);
       state.layout = "layered";
       syncLayoutButtons();
       state.selectedNodeId = sub.center_id || (sub.nodes || [])[0]?.id || null;
@@ -1019,9 +1024,17 @@
     const colSpan = laneKeys.length > 1 ? (W - leftMargin - rightMargin) / (laneKeys.length - 1) : 0;
 
     const yById = new Map();
+    const isTrace = state.subgraph?.mode === "trace";
     laneKeys.forEach((lk, colIdx) => {
       const arr = lanes.get(lk);
-      if (colIdx === 0) {
+      if (isTrace) {
+        arr.sort((a, b) => {
+          const oa = typeof a.trace_order === "number" ? a.trace_order : 999;
+          const ob = typeof b.trace_order === "number" ? b.trace_order : 999;
+          if (oa !== ob) return oa - ob;
+          return (b.is_center ? 1 : 0) - (a.is_center ? 1 : 0);
+        });
+      } else if (colIdx === 0) {
         arr.sort((a, b) => (b.is_center ? 1 : 0) - (a.is_center ? 1 : 0));
       } else {
         arr.sort((a, b) => {
@@ -2148,7 +2161,7 @@
       syncLayoutButtons();
       await loadSubgraph({ mode: "search", q: term });
     },
-    traceCaseQuery: async (queryText) => {
+    traceCaseQuery: async (queryText, focusArticles = []) => {
       initBindings();
       const q = String(queryText || "").trim();
       if (!q) return;
@@ -2159,7 +2172,7 @@
       if (state.overview) renderLeftBrowser(state.overview);
       const inp = document.getElementById("gxTraceInput");
       if (inp) inp.value = q;
-      await runLiveQueryTrace(q);
+      await runLiveQueryTrace(q, focusArticles);
     },
   };
 })();

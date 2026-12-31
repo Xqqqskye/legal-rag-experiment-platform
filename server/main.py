@@ -3314,6 +3314,7 @@ class GraphTraceRequest(BaseModel):
     graph: str = "hierar"
     query: str
     limit: int = Field(default=16, ge=6, le=30)
+    focus_articles: list[int] = Field(default_factory=list)
 
 
 @app.get("/api/graph/overview")
@@ -3372,6 +3373,7 @@ async def graph_trace_query(payload: GraphTraceRequest) -> dict[str, Any]:
         graph=payload.graph,
         query=payload.query,
         limit=payload.limit,
+        focus_articles=payload.focus_articles or None,
     )
 
 

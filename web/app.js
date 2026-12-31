@@ -1574,8 +1574,9 @@
     const q = userMsgs.length
       ? userMsgs.slice(-2).join("；")
       : (draft || "深夜盗窃电动车被车主发现后，持刀威胁车主并抢走手机逃跑");
+    const pinnedArticles = activeChatSession?.case_memory?.graph_clarification?.pinned_article_ids || [];
     setMode("graph", { skipAutoLoad: true });
-    window.GraphExplorerUI?.traceCaseQuery(q);
+    window.GraphExplorerUI?.traceCaseQuery(q, pinnedArticles);
   });
 
   document.getElementById("newChatSession")?.addEventListener("click", () => createChatSession().catch((e) => alert(e.message)));
@@ -1637,7 +1638,12 @@
       const val = String(quick.dataset.quickReply || "").trim();
       if (val) {
         const cur = input.value.trim();
-        input.value = cur ? (cur.includes(val) ? cur : `${cur}；${val}`) : val;
+        if (!cur) {
+          input.value = val;
+        } else if (!cur.includes(val)) {
+          const sep = /[：:，,；;]$/.test(cur) ? "" : "；";
+          input.value = `${cur}${sep}${val}`;
+        }
         quick.classList.add("selected");
         input.focus();
       }

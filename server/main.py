@@ -3175,13 +3175,15 @@ from server.graph_explorer import GraphExplorerService
 from server.criminal_hierar_graph import CriminalHierarGraphEngine
 from server.graph_clarifier import GraphGuidedClarifier
 
-graph_explorer = GraphExplorerService(ROOT, lambda: runtime.legal_graph)
 criminal_graph_engine = CriminalHierarGraphEngine(ROOT, temporal_store=runtime.temporal_version_store)
 graph_clarifier = GraphGuidedClarifier(ROOT, graph_engine=criminal_graph_engine)
 
 
 def _get_graph_clarifier() -> GraphGuidedClarifier:
     return graph_clarifier
+
+
+graph_explorer = GraphExplorerService(ROOT, lambda: runtime.legal_graph, clarifier_getter=_get_graph_clarifier)
 
 
 class GraphClarifyRequest(BaseModel):

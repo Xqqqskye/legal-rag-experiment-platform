@@ -341,11 +341,13 @@ def _classify_criminal_domain(text: str) -> tuple[str, str, str]:
 
 
 def _extract_zh_terms(text: str) -> list[str]:
+    cleaned = re.sub(r"便利店", "商店", str(text or ""))
+    stop_grams = {"什么", "现在", "朋友", "昨晚", "一个", "一部", "一下", "时候", "我们", "他们", "已经", "可以", "怎么", "这个", "那个"}
     terms: list[str] = []
     seen: set[str] = set()
-    for m in _ZH_TOKEN_RE.findall(str(text or "")):
+    for m in _ZH_TOKEN_RE.findall(cleaned):
         if len(m) <= 4:
-            if m not in seen:
+            if m not in seen and m not in stop_grams:
                 seen.add(m)
                 terms.append(m)
         else:
@@ -353,7 +355,7 @@ def _extract_zh_terms(text: str) -> list[str]:
             for n in (2, 3, 4):
                 for i in range(0, len(m) - n + 1):
                     sub = m[i : i + n]
-                    if sub not in seen:
+                    if sub not in seen and sub not in stop_grams:
                         seen.add(sub)
                         terms.append(sub)
     return terms[:120]
@@ -1172,7 +1174,7 @@ class HierarGraphVizStore:
         node_ids.update(crime_ids)
 
         # Attach real Rule Layer constituent elements for the top 2 laws in this community
-        rule_nodes, rule_edges = self._build_rule_elements(top_laws[:2], max_per_law=3, max_total=6)
+        rule_nodes, rule_edges = self._build_rule_elements(top_laws[:3], max_per_law=3, max_total=8)
 
         cnode = self.nodes[cid]
         return self._pack_subgraph(
@@ -1317,8 +1319,8 @@ class HierarGraphVizStore:
             "subgraph": sub,
         }
 
-    def trace_query(self, query_text: str, limit: int = 14) -> dict[str, Any]:
-        """Simulate live 3-channel hierarchical graph retrieval (R_com ∪ R_sem ∪ R_chg -> Rule Laws) directly on the graph."""
+    def trace_query(self, query_text: str, limit: int = 14, clarifier: Any = None) -> dict[str, Any]:
+        """Run unified 3-channel hierarchical graph retrieval (R_com ∪ R_sem ∪ R_chg -> Rule Laws) aligned with GraphGuidedClarifier."""
         if not self.ensure_loaded():
             return {"nodes": [], "edges": [], "title": "图谱未就绪"}
         q = str(query_text or "").strip()
@@ -1337,75 +1339,148 @@ class HierarGraphVizStore:
                     s += 1.0 + 0.45 * min(len(t), 4)
             return s
 
-        # 1. R_com: rank 61 communities
-        cl_scored = []
-        for nid, n in self.nodes.items():
-            if n.get("type") != "Cluster":
-                continue
-            blob = " ".join(n.get("top_crimes") or []) * 2 + " " + str(n.get("summary") or "")
-            sc = _score_blob(blob)
-            if sc > 0:
-                cl_scored.append((sc, len(self.cluster_members.get(nid) or []), nid))
-        cl_scored.sort(reverse=True)
-        top_clusters = [nid for _, _, nid in cl_scored[:3]]
+        top_clusters: list[str] = []
+        top_cases: list[str] = []
+        top_laws: list[str] = []
+        top_crimes: list[str] = []
+        case_target = max(5, min(10, limit // 2))
 
-        # 2. R_chg: rank 601 crimes
-        chg_scored = []
-        for nid, n in self.nodes.items():
-            if n.get("type") != "Crimes":
-                continue
-            sc = _score_blob(str(n.get("label") or ""))
-            if sc > 0:
-                chg_scored.append((sc, -len(str(n.get("label") or "")), nid))
-        chg_scored.sort(reverse=True)
-        top_crimes = [nid for _, _, nid in chg_scored[:4]]
+        # Unified semantic + colloquial bridge retrieval via GraphGuidedClarifier (exact parity with Chat Tab!)
+        if clarifier is not None:
+            try:
+                bundle = clarifier.retrieve_competing_candidates(q, top_k=5)
+                for cand in (bundle.get("candidates") or [])[:6]:
+                    aid = int(cand["article_id"])
+                    for lid in self.laws_by_entry.get(aid, []):
+                        if lid not in top_laws:
+                            top_laws.append(lid)
+                            break
 
-        # 3. R_sem: rank cases (focus on top communities + direct scan of highest-degree cases for speed)
-        case_pool: set[str] = set()
-        for cid in top_clusters:
-            case_pool.update((self.cluster_members.get(cid) or [])[:120])
-        if len(case_pool) < 120:
-            for nid, n in self.nodes.items():
-                if n.get("type") == "Cases":
-                    case_pool.add(nid)
-                    if len(case_pool) >= 2500:
+                # Map bridge_cases directly to graph Case nodes when present
+                for bc in bundle.get("bridge_cases") or []:
+                    bc_id = str(bc.get("case_id") or "")
+                    if bc_id in self.nodes and bc_id not in top_cases:
+                        top_cases.append(bc_id)
+
+                # Fill remaining case slots with real cases linked to the retrieved competing laws
+                if top_laws and len(top_cases) < case_target:
+                    law_set = set(top_laws[:4])
+                    cand_cases: list[tuple[int, float, float, str]] = []
+                    seen_c = set(top_cases)
+                    for lid in top_laws[:4]:
+                        for e in self.in_edges.get(lid, []):
+                            if e["relation"] != "RELATES_TO_LAW":
+                                continue
+                            cid = e["source"]
+                            if cid in seen_c or cid not in self.nodes:
+                                continue
+                            seen_c.add(cid)
+                            cn = self.nodes[cid]
+                            linked_n = sum(
+                                1 for oe in self.out_edges.get(cid, [])
+                                if oe["relation"] == "RELATES_TO_LAW" and oe["target"] in law_set
+                            )
+                            lex_sc = _score_blob(" ".join(cn.get("crime") or []) + " " + str(cn.get("description") or ""))
+                            cand_cases.append((linked_n, lex_sc, float(cn.get("pagerank") or 0), cid))
+                    cand_cases.sort(reverse=True)
+                    for _, _, _, cid in cand_cases[: max(0, case_target - len(top_cases))]:
+                        top_cases.append(cid)
+
+                # Map communities owning top_cases (and vector-matched communities)
+                cl_votes: Counter[str] = Counter()
+                for cid in top_cases:
+                    cl_id = self._case_cluster_map.get(cid)
+                    if cl_id and cl_id in self.nodes:
+                        cl_votes[cl_id] += 2
+                code_to_cl = {
+                    str(n.get("code") or nid): nid
+                    for nid, n in self.nodes.items()
+                    if n.get("type") == "Cluster"
+                }
+                for mcode in bundle.get("matched_communities") or []:
+                    cl_id = code_to_cl.get(str(mcode))
+                    if cl_id:
+                        cl_votes[cl_id] += 1
+                top_clusters = [cid for cid, _ in cl_votes.most_common(3)]
+
+                # Map crimes attached to retrieved competing laws
+                for lid in top_laws[:5]:
+                    for e in self.out_edges.get(lid, []):
+                        if e["relation"] == "RELATED_CRIME" and e["target"] not in top_crimes:
+                            top_crimes.append(e["target"])
+                            if len(top_crimes) >= 6:
+                                break
+                    if len(top_crimes) >= 6:
                         break
-        case_scored = []
-        for nid in case_pool:
-            n = self.nodes.get(nid) or {}
-            blob = " ".join(n.get("crime") or []) * 2 + " " + str(n.get("description") or "")
-            sc = _score_blob(blob)
-            if sc > 0:
-                case_scored.append((sc, float(n.get("pagerank") or 0), nid))
-        case_scored.sort(reverse=True)
-        top_cases = [nid for _, _, nid in case_scored[: max(5, min(10, limit // 2))]]
+            except Exception:
+                top_clusters, top_cases, top_laws, top_crimes = [], [], [], []
 
-        # 4. Also score Laws directly (entry mention or constituent keywords)
-        law_scores: Counter[str] = Counter()
-        for m in _ENTRY_RE.findall(q):
-            for lid in self.laws_by_entry.get(int(m), []):
-                law_scores[lid] += 25
-        for cid_case in top_cases:
-            for e in self.out_edges.get(cid_case, []):
-                if e["relation"] == "RELATES_TO_LAW":
-                    law_scores[e["target"]] += 4
-        for cr_id in top_crimes:
-            for e in self.in_edges.get(cr_id, []):
-                if e["relation"] == "RELATED_CRIME":
-                    law_scores[e["source"]] += 6
-        for nid, n in self.nodes.items():
-            if n.get("type") == "Laws":
-                sc = _score_blob(" ".join(n.get("crimes") or []) + " " + str(n.get("description") or "")[:240])
-                if sc >= 3.0:
-                    law_scores[nid] += int(sc)
+        if not top_laws:
+            # Lexical fallback when clarifier is unavailable
+            cl_scored = []
+            for nid, n in self.nodes.items():
+                if n.get("type") != "Cluster":
+                    continue
+                blob = " ".join(n.get("top_crimes") or []) * 2 + " " + str(n.get("summary") or "")
+                sc = _score_blob(blob)
+                if sc > 0:
+                    cl_scored.append((sc, len(self.cluster_members.get(nid) or []), nid))
+            cl_scored.sort(reverse=True)
+            top_clusters = [nid for _, _, nid in cl_scored[:3]]
 
-        top_laws = [lid for lid, _ in law_scores.most_common(6)]
+            chg_scored = []
+            for nid, n in self.nodes.items():
+                if n.get("type") != "Crimes":
+                    continue
+                sc = _score_blob(str(n.get("label") or ""))
+                if sc > 0:
+                    chg_scored.append((sc, -len(str(n.get("label") or "")), nid))
+            chg_scored.sort(reverse=True)
+            top_crimes = [nid for _, _, nid in chg_scored[:4]]
 
-        # Include crimes attached to top_laws so right column is complete
-        for lid in top_laws:
-            for e in self.out_edges.get(lid, []):
-                if e["relation"] == "RELATED_CRIME" and e["target"] not in top_crimes and len(top_crimes) < 7:
-                    top_crimes.append(e["target"])
+            case_pool: set[str] = set()
+            for cid in top_clusters:
+                case_pool.update((self.cluster_members.get(cid) or [])[:120])
+            if len(case_pool) < 120:
+                for nid, n in self.nodes.items():
+                    if n.get("type") == "Cases":
+                        case_pool.add(nid)
+                        if len(case_pool) >= 2500:
+                            break
+            case_scored = []
+            for nid in case_pool:
+                n = self.nodes.get(nid) or {}
+                blob = " ".join(n.get("crime") or []) * 2 + " " + str(n.get("description") or "")
+                sc = _score_blob(blob)
+                if sc > 0:
+                    case_scored.append((sc, float(n.get("pagerank") or 0), nid))
+            case_scored.sort(reverse=True)
+            top_cases = [nid for _, _, nid in case_scored[:case_target]]
+
+            law_scores: Counter[str] = Counter()
+            for m in _ENTRY_RE.findall(q):
+                for lid in self.laws_by_entry.get(int(m), []):
+                    law_scores[lid] += 25
+            for cid_case in top_cases:
+                for e in self.out_edges.get(cid_case, []):
+                    if e["relation"] == "RELATES_TO_LAW":
+                        law_scores[e["target"]] += 4
+            for cr_id in top_crimes:
+                for e in self.in_edges.get(cr_id, []):
+                    if e["relation"] == "RELATED_CRIME":
+                        law_scores[e["source"]] += 6
+            for nid, n in self.nodes.items():
+                if n.get("type") == "Laws":
+                    sc = _score_blob(" ".join(n.get("crimes") or []) + " " + str(n.get("description") or "")[:240])
+                    if sc >= 3.0:
+                        law_scores[nid] += int(sc)
+
+            top_laws = [lid for lid, _ in law_scores.most_common(6)]
+
+            for lid in top_laws:
+                for e in self.out_edges.get(lid, []):
+                    if e["relation"] == "RELATED_CRIME" and e["target"] not in top_crimes and len(top_crimes) < 7:
+                        top_crimes.append(e["target"])
 
         node_ids: set[str] = set(top_clusters) | set(top_cases) | set(top_laws) | set(top_crimes)
         if not node_ids:
@@ -1433,7 +1508,7 @@ class HierarGraphVizStore:
         for cr_id in top_crimes[:3]:
             extra_edges.append({"source": qnode_id, "target": cr_id, "relation": "QUERY_R_CHG"})
 
-        rule_nodes, rule_edges = self._build_rule_elements(top_laws[:2], max_per_law=3, max_total=6)
+        rule_nodes, rule_edges = self._build_rule_elements(top_laws[:3], max_per_law=3, max_total=8)
         sub = self._pack_subgraph(
             node_ids,
             center_id=qnode_id,
@@ -2112,9 +2187,10 @@ class UnifiedLegalGraphExplorer:
 
 
 class GraphExplorerService:
-    def __init__(self, platform_root: Path, legal_graph_getter) -> None:
+    def __init__(self, platform_root: Path, legal_graph_getter, clarifier_getter=None) -> None:
         self.hierar = HierarGraphVizStore(_find_repro_root(platform_root), platform_root=platform_root)
         self._legal_graph_getter = legal_graph_getter
+        self._clarifier_getter = clarifier_getter
 
     @property
     def unified(self) -> UnifiedLegalGraphExplorer:
@@ -2162,4 +2238,5 @@ class GraphExplorerService:
     def trace_query(self, *, graph: str = "hierar", query: str, limit: int = 16) -> dict[str, Any]:
         if graph == "unified":
             return self.unified.trace_query(query)
-        return self.hierar.trace_query(query, limit=limit)
+        clarifier = self._clarifier_getter() if callable(self._clarifier_getter) else None
+        return self.hierar.trace_query(query, limit=limit, clarifier=clarifier)

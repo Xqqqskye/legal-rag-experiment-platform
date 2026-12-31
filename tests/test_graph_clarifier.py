@@ -106,6 +106,23 @@ class TestGraphGuidedClarifier(unittest.TestCase):
             self.assertIn("criminal_hierar_graph", hbody)
             self.assertGreaterEqual(hbody["criminal_hierar_graph"]["clarifier_articles"], 440)
 
+            # Verify trace-query aligns with GraphGuidedClarifier (no "便利店" -> "利用职务便利/挪用公款" lexical collision!)
+            tr = client.post(
+                "/api/graph/trace-query",
+                json={
+                    "graph": "hierar",
+                    "query": "我朋友昨晚去便利店顺了一部手机，出门被保安拽住时推搡打了几下跑掉了，现在被派出所带走，会定什么罪？",
+                    "limit": 16,
+                },
+            )
+            self.assertEqual(tr.status_code, 200)
+            tr_body = tr.json()
+            qnode = next((n for n in (tr_body.get("nodes") or []) if n.get("type") == "QueryCase"), {})
+            cand_laws = (qnode.get("matched_channels") or {}).get("candidate_laws") or []
+            self.assertTrue(any("264" in lbl for lbl in cand_laws), f"Expected Art 264 in {cand_laws}")
+            self.assertTrue(any("269" in lbl for lbl in cand_laws), f"Expected Art 269 in {cand_laws}")
+            self.assertFalse(any("384" in lbl for lbl in cand_laws), f"Unexpected Art 384 in {cand_laws}")
+
 
 if __name__ == "__main__":
     unittest.main()
